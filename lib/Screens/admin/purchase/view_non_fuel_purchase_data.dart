@@ -70,7 +70,16 @@ class NonFuelPurchasePreviewScreen extends ConsumerWidget {
         child: fuelDataAsync.when(
           data: (fuelList) {
             if (fuelList.isEmpty) {
-              return const Center(child: Text("No data available."));
+              return Center(
+                  child: Text(
+                "No data available.",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_SECONDARY,
+                  FontWeight.w500,
+                  Constant.CONTAINER_SIZE_20,
+                ),
+              ));
             }
 
             final fuelData = fuelList.first;
@@ -111,110 +120,137 @@ class NonFuelPurchasePreviewScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  _buildSectionCard(
-                    context: context,
-                    title: 'Invoice Details',
-                    child: Column(
-                      children: [
-                        _buildKeyValueRow(context, 'Vendor',
-                            fuelData.nonFuelData?.vendorName ?? 'N/A'),
-                        const DividerWidget(),
-                        _buildKeyValueRow(context, 'Invoice Date',
-                            fuelData.nonFuelData?.invoiceDate ?? 'N/A'),
-                        const DividerWidget(),
-                        _buildKeyValueRow(context, 'Invoice Number',
-                            fuelData.nonFuelData?.invoiceNo ?? 'N/A'),
-                        const DividerWidget(),
-                        _buildKeyValueRow(context, 'Delivery Date',
-                            fuelData.nonFuelData?.deliveryDate ?? 'N/A'),
-                        const DividerWidget(),
-                        _buildKeyValueRow(
-                            context,
-                            'Round Off',
-                            fuelData.nonFuelData?.roundOff
-                                    ?.toStringAsFixed(2) ??
-                                '0.00'),
-                        const DividerWidget(),
-                        _buildKeyValueRow(
-                            context,
-                            'Gross Amount',
-                            fuelData.nonFuelData?.grossAmount
-                                    ?.toStringAsFixed(2) ??
-                                '0.00'),
-                        const DividerWidget(),
-                        _buildKeyValueRow(
-                            context,
-                            'Schema Discount',
-                            fuelData.nonFuelData?.schemaDiscount
-                                    ?.toStringAsFixed(2) ??
-                                '0.00'),
-                        const DividerWidget(),
-                        _buildKeyValueRow(
-                            context,
-                            'Taxable Amount',
-                            fuelData.nonFuelData?.taxableAmount
-                                    ?.toStringAsFixed(2) ??
-                                '0.00'),
-                        const DividerWidget(),
-                        _buildKeyValueRow(
-                            context,
-                            'CGST',
-                            fuelData.nonFuelData?.cgst?.toStringAsFixed(2) ??
-                                '0.00'),
-                        const DividerWidget(),
-                        _buildKeyValueRow(
-                            context,
-                            'SGST',
-                            fuelData.nonFuelData?.sgst?.toStringAsFixed(2) ??
-                                '0.00'),
-                        const DividerWidget(),
-                        _buildKeyValueRow(
-                            context,
-                            'Net Total',
-                            fuelData.nonFuelData?.netTotal
-                                    ?.toStringAsFixed(2) ??
-                                '0.00'),
-                        const DividerWidget(),
-                        _buildKeyValueRow(
-                            context,
-                            'Invoice Amount',
-                            fuelData.nonFuelData?.invoiceAmount
-                                    ?.toStringAsFixed(2) ??
-                                '0.00'),
-                      ],
+
+                  if (fuelData.nonFuelData != null)
+                    _buildSectionCard(
+                      context: context,
+                      title: 'Invoice Details',
+                      child: Column(
+                        children: [
+                          _buildKeyValueRow(context, 'Vendor',
+                              fuelData.nonFuelData?.vendorName ?? 'N/A'),
+                          const DividerWidget(),
+                          _buildKeyValueRow(context, 'Invoice Date',
+                              fuelData.nonFuelData?.invoiceDate ?? 'N/A'),
+                          const DividerWidget(),
+                          _buildKeyValueRow(context, 'Invoice Number',
+                              fuelData.nonFuelData?.invoiceNo ?? 'N/A'),
+                          const DividerWidget(),
+                          _buildKeyValueRow(context, 'Delivery Date',
+                              fuelData.nonFuelData?.deliveryDate ?? 'N/A'),
+                          const DividerWidget(),
+                          _buildKeyValueRow(
+                              context,
+                              'Round Off',
+                              fuelData.nonFuelData?.roundOff
+                                      ?.toStringAsFixed(2) ??
+                                  '0.00'),
+                          const DividerWidget(),
+                          _buildKeyValueRow(
+                              context,
+                              'Gross Amount',
+                              fuelData.nonFuelData?.grossAmount
+                                      ?.toStringAsFixed(2) ??
+                                  '0.00'),
+                          const DividerWidget(),
+                          _buildKeyValueRow(
+                              context,
+                              'Schema Discount',
+                              fuelData.nonFuelData?.schemaDiscount
+                                      ?.toStringAsFixed(2) ??
+                                  '0.00'),
+                          const DividerWidget(),
+                          _buildKeyValueRow(
+                              context,
+                              'Taxable Amount',
+                              fuelData.nonFuelData?.taxableAmount
+                                      ?.toStringAsFixed(2) ??
+                                  '0.00'),
+                          const DividerWidget(),
+                          _buildKeyValueRow(
+                              context,
+                              'CGST',
+                              fuelData.nonFuelData?.cgst?.toStringAsFixed(2) ??
+                                  '0.00'),
+                          const DividerWidget(),
+                          _buildKeyValueRow(
+                              context,
+                              'SGST',
+                              fuelData.nonFuelData?.sgst?.toStringAsFixed(2) ??
+                                  '0.00'),
+                          const DividerWidget(),
+                          _buildKeyValueRow(
+                              context,
+                              'Net Total',
+                              fuelData.nonFuelData?.netTotal
+                                      ?.toStringAsFixed(2) ??
+                                  '0.00'),
+                          const DividerWidget(),
+                          _buildKeyValueRow(
+                              context,
+                              'Invoice Amount',
+                              fuelData.nonFuelData?.invoiceAmount
+                                      ?.toStringAsFixed(2) ??
+                                  '0.00'),
+                        ],
+                      ),
                     ),
-                  ),
+
+                  // ✅ Product Details
                   _buildSectionCard(
                     context: context,
                     title: 'Product Details',
-                    child: Column(
-                      children: (fuelData.productDetails ?? [])
-                          .map<Widget>((product) {
-                        return Column(
-                          children: [
-                            _buildKeyValueRow(context, 'Category',
-                                product.productCategory ?? 'N/A'),
-                            _buildKeyValueRow(
-                                context, 'Type', product.productType ?? 'N/A'),
-                            _buildKeyValueRow(
-                                context, 'Name', product.productName ?? 'N/A'),
-                            _buildKeyValueRow(context, 'Quantity',
-                                product.uomQuantity?.toString() ?? '0'),
-                            _buildKeyValueRow(context, 'Price',
-                                product.price?.toStringAsFixed(2) ?? '0.00'),
-                            const Divider(),
-                          ],
-                        );
-                      }).toList(),
-                    ),
+                    child: (fuelData.productDetails == null ||
+                            fuelData.productDetails!.isEmpty)
+                        ? Center(
+                            child: Text(
+                            "No product found",
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_SECONDARY,
+                              FontWeight.w500,
+                              Constant.CONTAINER_SIZE_20,
+                            ),
+                          ))
+                        : Column(
+                            children:
+                                fuelData.productDetails!.map<Widget>((product) {
+                              return Column(
+                                children: [
+                                  _buildKeyValueRow(context, 'Category',
+                                      product.productCategory ?? 'N/A'),
+                                  _buildKeyValueRow(context, 'Type',
+                                      product.productType ?? 'N/A'),
+                                  _buildKeyValueRow(context, 'Name',
+                                      product.productName ?? 'N/A'),
+                                  _buildKeyValueRow(context, 'Quantity',
+                                      product.uomQuantity?.toString() ?? '0'),
+                                  _buildKeyValueRow(
+                                      context,
+                                      'Price',
+                                      product.price?.toStringAsFixed(2) ??
+                                          '0.00'),
+                                  const Divider(),
+                                ],
+                              );
+                            }).toList(),
+                          ),
                   ),
                 ],
               ),
             );
           },
           loading: () => Center(child: ColorLoader3()),
-          error: (error, stack) =>
-              Center(child: Text('Error: ${error.toString()}')),
+          error: (error, stack) => Center(
+              child: Text(
+            error.toString(),
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_SECONDARY,
+              FontWeight.w500,
+              Constant.CONTAINER_SIZE_20,
+            ),
+          )),
         ),
       ),
     );

@@ -69,6 +69,9 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
                   SearchBarWidget(
                     placeholder: "Search by Vendor Name and Invoice No",
                     controller: searchController,
+                    onChanged: (p0) {
+                      setState(() {});
+                    },
                   ),
                   const SizedBox(height: 12),
                   Row(

@@ -18,6 +18,7 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
 
   int loginUserId = 0;
   int petrolPumpId = 0;
+  bool _isInitialized = false;
   @override
   void initState() {
     super.initState();
@@ -33,6 +34,7 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
@@ -85,6 +87,9 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final params = jsonEncode({
       'partUrl':
           "efuel/densityDetails/density-details?date=${widget.date}&petrolPumpId=$petrolPumpId",

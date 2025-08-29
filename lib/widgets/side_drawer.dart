@@ -138,10 +138,11 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
           label: "Fuel Price",
           svgPath: "assets/svgs/Fuel Drop.svg",
           screen: const DashboardScreen()),
-      DrawerOption(
-          label: "Sales Margin",
-          svgPath: "assets/svgs/Dealer Margin.svg",
-          screen: const DashboardScreen()),
+      if (userType == "ADMIN")
+        DrawerOption(
+            label: "Sales Margin",
+            svgPath: "assets/svgs/Dealer Margin.svg",
+            screen: const DashboardScreen()),
     ];
   }
 

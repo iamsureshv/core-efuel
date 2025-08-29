@@ -12,19 +12,26 @@ class ProfitAndLossReportsScreen extends ConsumerStatefulWidget {
 class _ProfitAndLossReportsScreenState
     extends ConsumerState<ProfitAndLossReportsScreen> {
   int? _selectedMonthIndex;
-  String? selectedMonth;
+  // String? selectedMonth;
+  String? selectedYear = "2025";
 
   int loginUserId = 0;
   int petrolPumpId = 0;
+  String? selectedMonth;
+
   @override
   void initState() {
     super.initState();
     fetchLoginUserDetails();
+    int currentMonthIndex = DateTime.now().month - 1;
+    selectedMonth = ListUtil.monthList[currentMonthIndex];
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
     setState(() {
       loginUserId = userId;
@@ -36,7 +43,8 @@ class _ProfitAndLossReportsScreenState
   Widget build(BuildContext context) {
     final params = jsonEncode({
       'petrolPumpId': petrolPumpId,
-      'year': selectedMonth ?? "2025",
+      'year': selectedYear ?? "2025",
+      'month': selectedMonth ?? "",
       'partUrl': NetworkUrl.dboardProfitAndLossUrl,
     });
 
@@ -50,22 +58,49 @@ class _ProfitAndLossReportsScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            decoration: AppStyles.cardContainerDecoration(context),
+            decoration: BoxDecoration(
+              color: Constant.WHITE_PRIMARY,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(Constant.CONTAINER_SIZE_20),
+                topRight: Radius.circular(Constant.CONTAINER_SIZE_20),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Constant.WHITE_PRIMARY.withOpacity(Constant.SIZE_005),
+                  blurRadius: Constant.SIZE_02,
+                ),
+              ],
+            ),
             padding: EdgeInsets.all(Constant.CONTAINER_SIZE_10),
             width: double.infinity,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildSelectionField(
-                  context: context,
-                  title: "Year",
-                  items: ListUtil.yearList,
-                  selectedValue: selectedMonth,
-                  selectedFilter: selectedMonth != null,
-                  onItemSelected: (value) => setState(() {
-                    selectedMonth = value;
-                  }),
+                Row(
+                  children: [
+                    _buildSelectionField(
+                      context: context,
+                      title: "Year",
+                      items: ListUtil.yearList,
+                      selectedValue: selectedYear,
+                      selectedFilter: selectedYear != null,
+                      onItemSelected: (value) => setState(() {
+                        selectedYear = value;
+                      }),
+                    ),
+                    SizedBox(width: Constant.SIZE_10),
+                    _buildSelectionField(
+                      context: context,
+                      title: "Month",
+                      items: ["All", ...ListUtil.monthList],
+                      selectedValue: selectedMonth,
+                      selectedFilter: selectedMonth != null,
+                      onItemSelected: (value) => setState(() {
+                        selectedMonth = value;
+                      }),
+                    ),
+                  ],
                 ),
                 Row(
                   children: [
@@ -135,8 +170,22 @@ class _ProfitAndLossReportsScreenState
                   child: Column(
                     children: [
                       Container(
-                        decoration:
-                            AppStyles.cardContainerDecoration(context),
+                        decoration: BoxDecoration(
+                          color: Constant.WHITE_PRIMARY,
+                          borderRadius: BorderRadius.only(
+                            bottomLeft:
+                                Radius.circular(Constant.CONTAINER_SIZE_20),
+                            bottomRight:
+                                Radius.circular(Constant.CONTAINER_SIZE_20),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Constant.WHITE_PRIMARY
+                                  .withOpacity(Constant.SIZE_005),
+                              blurRadius: Constant.SIZE_02,
+                            ),
+                          ],
+                        ),
                         padding: EdgeInsets.all(Constant.CONTAINER_SIZE_10),
                         child: Column(
                           children: [
@@ -386,8 +435,10 @@ class _ProfitLossChartState extends State<_ProfitLossChart> {
   @override
   Widget build(BuildContext context) {
     final barWidth = 40.0;
-    final baseMaxY = widget.maxY == 0 ? 10000 : widget.maxY;
-    final roundedMaxY = ((baseMaxY / 30000).ceil()) * 30000;
+    final baseMaxY = widget.maxY <= 0 ? 1 : widget.maxY;
+
+    final step = (baseMaxY / 6).ceilToDouble();
+    final roundedMaxY = step * 6;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -436,7 +487,9 @@ class _ProfitLossChartState extends State<_ProfitLossChart> {
                             touchTooltipData: BarTouchTooltipData(),
                             touchCallback: (event, response) {
                               if (!event.isInterestedForInteractions ||
-                                  response?.spot == null) return;
+                                  response?.spot == null) {
+                                return;
+                              }
                               final index =
                                   response!.spot!.touchedBarGroupIndex;
                               if (index >= 0 && index < widget.months.length) {
@@ -451,7 +504,7 @@ class _ProfitLossChartState extends State<_ProfitLossChart> {
                               sideTitles: SideTitles(
                                 showTitles: true,
                                 reservedSize: 40,
-                                interval: 30000,
+                                interval: step,
                                 getTitlesWidget: (value, _) {
                                   if (value == 0) {
                                     return Text(
@@ -463,9 +516,17 @@ class _ProfitLossChartState extends State<_ProfitLossChart> {
                                         Constant.CONTAINER_SIZE_12,
                                       ),
                                     );
-                                  } else if (value % 30000 == 0) {
+                                  } else {
+                                    String displayValue;
+                                    if (value >= 1000) {
+                                      displayValue =
+                                          '${(value / 1000).toStringAsFixed(0)}k';
+                                    } else {
+                                      displayValue = value.toStringAsFixed(0);
+                                    }
+
                                     return Text(
-                                      '${(value / 1000).toInt()}k',
+                                      displayValue,
                                       style: AppStyles.customTextStyle(
                                         context,
                                         Constant.BLACK_PRIMARY,
@@ -473,8 +534,6 @@ class _ProfitLossChartState extends State<_ProfitLossChart> {
                                         Constant.CONTAINER_SIZE_12,
                                       ),
                                     );
-                                  } else {
-                                    return const SizedBox.shrink();
                                   }
                                 },
                               ),
@@ -487,22 +546,48 @@ class _ProfitLossChartState extends State<_ProfitLossChart> {
                                   if (index >= widget.months.length) {
                                     return const SizedBox.shrink();
                                   }
+
                                   final isSelected =
                                       widget.selectedIndex == index;
-                                  return Padding(
-                                    padding: const EdgeInsets.only(top: 4),
-                                    child: Text(
-                                      widget.months[index].substring(0, 3),
-                                      style: TextStyle(
-                                        fontSize: Constant.CONTAINER_SIZE_12,
-                                        fontWeight: isSelected
-                                            ? Constant.FONT_WEIGHT_500
-                                            : Constant.FONT_WEIGHT_500,
-                                        color: isSelected
-                                            ? Constant.GREEN_PRIMARY
-                                            : Constant.BLACK_PRIMARY,
+                                  final fullMonth =
+                                      widget.months[index]; // e.g. "July-2025"
+                                  final shortMonth = widget.months[index]
+                                      .substring(0, 3); // e.g. "Jul"
+
+                                  return Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      // Full month-year on top only if selected
+                                      if (isSelected)
+                                        Text(
+                                          fullMonth,
+                                          style: TextStyle(
+                                            fontSize:
+                                                Constant.CONTAINER_SIZE_12,
+                                            fontWeight:
+                                                Constant.FONT_WEIGHT_500,
+                                            color: Constant.BLACK_PRIMARY,
+                                          ),
+                                        )
+                                      else
+                                        const SizedBox(
+                                            height:
+                                                16), // keep space aligned for non-selected
+
+                                      // Always show short month
+                                      Text(
+                                        shortMonth,
+                                        style: TextStyle(
+                                          fontSize: Constant.CONTAINER_SIZE_12,
+                                          fontWeight: isSelected
+                                              ? Constant.FONT_WEIGHT_500
+                                              : Constant.FONT_WEIGHT_400,
+                                          color: isSelected
+                                              ? Constant.GREEN_PRIMARY
+                                              : Constant.BLACK_PRIMARY,
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                   );
                                 },
                               ),
@@ -549,8 +634,6 @@ class _ProfitLossChartState extends State<_ProfitLossChart> {
                       ),
                     ),
                   ),
-                  // Toggle scroll button
-
                   Positioned(
                     right: 0,
                     top: 0,
