@@ -147,3 +147,43 @@ final densityRegisterProvider =
     StateNotifierProvider<DensityRegisterNotifier, List<TankerData>>(
   (ref) => DensityRegisterNotifier(),
 );
+extension DensityRegisterNotifierValidation on DensityRegisterNotifier {
+  /// Validates only the tanker data for the given fuelType.
+  /// Returns true if all tanks have required fields, else false.
+  bool validate(String fuelType) {
+    bool allValid = true;
+
+    final index = state.indexWhere((data) => data.fuelType == fuelType);
+    if (index == -1) return false; // no data for this fuelType, consider invalid
+
+    final data = state[index];
+    final entries = data.model.tankerDetailsRequests ?? [];
+    final newErrors = <TankerFieldError>[];
+
+    for (final entry in entries) {
+      final obs = entry.observedDensity?.trim();
+      final temp = entry.observedTemp?.trim();
+      final corr = entry.densityAt15degCel?.trim();
+
+      final error = TankerFieldError(
+        observedDensity: obs == null || obs.isEmpty ? 'Required' : null,
+        observedTemp: temp == null || temp.isEmpty ? 'Required' : null,
+        correctedDensity: corr == null || corr.isEmpty ? 'Required' : null,
+      );
+
+      if (error.hasError) allValid = false;
+      newErrors.add(error);
+    }
+
+    // Update errors only for this fuelType
+    final updatedState = [...state];
+    updatedState[index] = TankerData(
+      fuelType: fuelType,
+      model: data.model,
+      errors: newErrors,
+    );
+
+    state = updatedState;
+    return allValid;
+  }
+}
