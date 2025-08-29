@@ -48,22 +48,47 @@ class CreditPaymentApprovalListState
         loading: () => Center(child: ColorLoader3()),
         error: (err, stack) => _buildErrorMessage(context, err.toString()),
         data: (creditList) {
-          final items = creditList.pendingCreditPaymentList;
+  var items = creditList.pendingCreditPaymentList;
 
-          if (items == null || items.isEmpty) {
-            return _buildNoDataMessage(context);
-          }
+  if (items == null || items.isEmpty) {
+    return _buildNoDataMessage(context);
+  }
 
-          return ListView.separated(
-            padding: EdgeInsets.all(Constant.SIZE_06),
-            itemCount: items.length,
-            separatorBuilder: (_, __) => SizedBox(height: Constant.SIZE_08),
-            itemBuilder: (context, index) {
-              final item = items[index];
-              return _buildCreditPaymentTile(context, item);
-            },
-          );
-        },
+  // 🔑 Sort items by date (latest first)
+  items.sort((a, b) {
+    final dateA = DateTime.tryParse(a.date ?? '') ?? DateTime(1900);
+    final dateB = DateTime.tryParse(b.date ?? '') ?? DateTime(1900);
+    return dateB.compareTo(dateA); // descending
+  });
+
+  return ListView.separated(
+    padding: EdgeInsets.all(Constant.SIZE_06),
+    itemCount: items.length,
+    separatorBuilder: (_, __) => SizedBox(height: Constant.SIZE_08),
+    itemBuilder: (context, index) {
+      final item = items[index];
+      return _buildCreditPaymentTile(context, item);
+    },
+  );
+},
+
+        // data: (creditList) {
+        //   final items = creditList.pendingCreditPaymentList;
+
+        //   if (items == null || items.isEmpty) {
+        //     return _buildNoDataMessage(context);
+        //   }
+
+        //   return ListView.separated(
+        //     padding: EdgeInsets.all(Constant.SIZE_06),
+        //     itemCount: items.length,
+        //     separatorBuilder: (_, __) => SizedBox(height: Constant.SIZE_08),
+        //     itemBuilder: (context, index) {
+        //       final item = items[index];
+        //       return _buildCreditPaymentTile(context, item);
+        //     },
+        //   );
+        // },
       ),
     );
   }
