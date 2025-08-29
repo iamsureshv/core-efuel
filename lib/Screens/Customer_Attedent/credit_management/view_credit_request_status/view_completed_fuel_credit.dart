@@ -225,7 +225,7 @@ class ViewCompletedCreditFuelState
                             return Container(
                               decoration:
                                   AppStyles.cardContainerDecoration(context),
-                              margin: EdgeInsets.all(5),
+                              margin: const EdgeInsets.all(5),
                               child: Theme(
                                 data: Theme.of(context)
                                     .copyWith(dividerColor: Colors.transparent),
@@ -264,7 +264,7 @@ class ViewCompletedCreditFuelState
                                         item.requestedLitres.toString()),
                                     const DividerWidget(),
                                     buildRowsKeyValue(
-                                        "Amoujjjjnt", item.price.toString()),
+                                        "Amount", item.price.toString()),
                                     if (widget.status == "Completed")
                                       const DividerWidget(),
                                     if (widget.status == "Completed")
@@ -293,9 +293,7 @@ class ViewCompletedCreditFuelState
                                             Constant.CONTAINER_SIZE_14),
                                       ),
                                     ),
-                                    const SizedBox(
-                                      height: 8,
-                                    ),
+                                    const SizedBox(height: 8),
                                   ],
                                 ),
                               ),

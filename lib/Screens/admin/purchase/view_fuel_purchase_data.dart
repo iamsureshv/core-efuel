@@ -127,14 +127,21 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
                         _buildKeyValueRow(context, 'Vendor',
                             fuelData.fuelData?.vendorName ?? 'N/A'),
                         const DividerWidget(),
-                        _buildKeyValueRow(context, 'Invoice Date',
-                            fuelData.fuelData?.invoiceDate ?? 'N/A'),
+                        _buildKeyValueRow(
+                            context,
+                            'Invoice Date',
+                            Utils.toSlashDateFormat(
+                                fuelData.fuelData?.invoiceDate ?? '')),
                         const DividerWidget(),
                         _buildKeyValueRow(context, 'Invoice Number',
                             fuelData.fuelData?.invoiceNo ?? 'N/A'),
                         const DividerWidget(),
-                        _buildKeyValueRow(context, 'Delivery Date',
-                            fuelData.fuelData?.deliveryDate ?? 'N/A'),
+                        _buildKeyValueRow(
+                          context,
+                          'Delivery Date',
+                          Utils.toSlashDateFormat(
+                              fuelData.fuelData?.deliveryDate ?? ''),
+                        ),
                         const DividerWidget(),
                         _buildKeyValueRow(
                             context,

@@ -482,8 +482,8 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
                           shift.status! == "Pending"
                               ? Constant.BLACK_PRIMARY
                               : statusColor,
-                          Constant.FONT_WEIGHT_500,
-                          Constant.CONTAINER_SIZE_16)),
+                          Constant.FONT_WEIGHT_400,
+                          Constant.CONTAINER_SIZE_14)),
               ],
             ),
             Text(
