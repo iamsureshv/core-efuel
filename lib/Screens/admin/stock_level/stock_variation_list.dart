@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/Screens/admin/stock_level/view_stock_variation_details.dart';
 
@@ -11,7 +13,7 @@ class StockVariationScreen extends ConsumerStatefulWidget {
 
 class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
   int petrolPumpId = 0;
-
+  String selectedMonth = "All";
   @override
   void initState() {
     super.initState();
@@ -39,63 +41,60 @@ class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const _MonthSelector(),
+            _MonthSelector(
+              selectedMonth: selectedMonth,
+              onMonthChanged: (month) {
+                setState(() => selectedMonth = month);
+              },
+            ),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.0),
               child: _LegendRow(),
             ),
             const SizedBox(height: 10),
             stockLevel.when(
-              // data: (data) {
-              //   final stockData = data.data;
-
-              //   if (stockData == null || stockData.isEmpty) {
-              //     return const Expanded(
-              //         child: Center(child: Text("No stock data available")));
-              //   }
-
-              //   return Expanded(
-              //     child: ListView.builder(
-              //       padding: const EdgeInsets.only(bottom: 100),
-              //       itemCount: stockData.length,
-              //       itemBuilder: (context, index) {
-              //         final monthData = stockData[index];
-              //         return _MonthSection(
-              //           month: monthData.monthYear ?? "",
-              //           entries: monthData.stockLeveldata ?? [],
-              //         );
-              //       },
-              //     ),
-              //   );
-              // },
-
               data: (data) {
-                final stockData = data.data;
+                var stockData = data.data ?? [];
 
-                if (stockData == null || stockData.isEmpty) {
-                  return const Expanded(
-                      child: Center(child: Text("No stock data available")));
+                if (selectedMonth != "All") {
+                  stockData = stockData
+                      .where((m) =>
+                          m.monthYear?.startsWith(selectedMonth) ?? false)
+                      .toList();
                 }
 
-                // 🔽 Sort inside each month
                 for (var monthData in stockData) {
                   monthData.stockLeveldata?.sort((a, b) {
                     final dateA =
                         DateFormat("dd/MM/yyyy").parse(a.date ?? "01/01/1900");
                     final dateB =
                         DateFormat("dd/MM/yyyy").parse(b.date ?? "01/01/1900");
-                    return dateB.compareTo(dateA); // recent first
+                    return dateB.compareTo(dateA);
                   });
                 }
 
-                // 🔽 Sort months themselves (August 2025 should come before July 2025)
                 stockData.sort((a, b) {
-                  final format =
-                      DateFormat("MMMM-yyyy"); // parses "August-2025"
+                  final format = DateFormat("MMMM-yyyy");
                   final dateA = format.parse(a.monthYear ?? "January-1900");
                   final dateB = format.parse(b.monthYear ?? "January-1900");
-                  return dateB.compareTo(dateA); // recent first
+                  return dateB.compareTo(dateA);
                 });
+
+                if (stockData.isEmpty) {
+                  return Expanded(
+                    child: Center(
+                      child: Text(
+                        "No stock data available",
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_400,
+                          Constant.CONTAINER_SIZE_16,
+                        ),
+                      ),
+                    ),
+                  );
+                }
 
                 return Expanded(
                   child: ListView.builder(
@@ -111,7 +110,6 @@ class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
                   ),
                 );
               },
-
               loading: () => Expanded(child: Center(child: ColorLoader3())),
               error: (err, _) =>
                   Expanded(child: Center(child: Text("Error: $err"))),
@@ -209,79 +207,80 @@ class _StockCard extends StatelessWidget {
       BuildContext context, StockLeveldata entry) {
     List<Widget> widgets = [];
 
+    final Map<String, List<Tanks>> groupedTanks = {};
     for (var fuel in entry.fuelDetails ?? []) {
-      final fuelColor = _getColorByFuelType(fuel.fuelType ?? "");
-
-      for (var tank in fuel.tanks ?? []) {
-        widgets.add(
-          Padding(
-            padding: const EdgeInsets.only(right: 10),
-            child: RichText(
-              text: TextSpan(
-                text: (tank.currentStock ?? 0).toStringAsFixed(2),
-                style: AppStyles.customTextStyle(
-                  context,
-                  fuelColor,
-                  FontWeight.w600,
-                  Constant.CONTAINER_SIZE_14,
-                ),
-                children: [
-                  if ((fuel.fuelType?.isNotEmpty ?? false))
-                    TextSpan(
-                      text: ' ${fuel.fuelType}',
-                      style: AppStyles.customTextStyle(
-                        context,
-                        fuelColor.withOpacity(0.6),
-                        FontWeight.w400,
-                        Constant.SIZE_10,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        );
-
-        widgets.add(
-          Text("|",
-              style: TextStyle(
-                  color: Colors.grey.shade400, fontWeight: FontWeight.w500)),
-        );
-      }
+      final type = fuel.fuelType ?? "";
+      groupedTanks.putIfAbsent(type, () => []);
+      groupedTanks[type]!.addAll(fuel.tanks ?? []);
     }
 
-    // Remove trailing pipe if exists
+    groupedTanks.forEach((fuelType, tanks) {
+      final Color fuelColor = _getColorByFuelType(fuelType);
+
+      Widget fuelWidget;
+
+      if (tanks.length > 1) {
+        fuelWidget = _AutoVerticalScrollList(
+          tanks: tanks,
+          fuelType: fuelType,
+          fuelColor: fuelColor,
+        );
+      } else {
+        final tank = tanks.first;
+        fuelWidget = Text(
+          "${(tank.currentStock ?? 0).toStringAsFixed(2)} $fuelType",
+          style: TextStyle(
+            color: fuelColor,
+            fontWeight: FontWeight.w600,
+            fontSize: 14,
+          ),
+        );
+      }
+
+      widgets.add(fuelWidget);
+      widgets.add(Text(
+        "|",
+        style:
+            TextStyle(color: Colors.grey.shade400, fontWeight: FontWeight.w500),
+      ));
+    });
+
     if (widgets.isNotEmpty) widgets.removeLast();
 
     return widgets;
   }
+}
 
-  Color _getColorByFuelType(String type) {
-    switch (type.toUpperCase()) {
-      case "MS":
-        return Constant.GREEN_PRIMARY;
-      case "XP95":
-        return Constant.blue;
-      case "HSD":
-        return Constant.containerColor;
-      case "XG":
-        return Constant.RED_PRIMARY;
-      default:
-        return Colors.grey;
-    }
+Color _getColorByFuelType(String type) {
+  switch (type.toUpperCase()) {
+    case "MS":
+      return Constant.GREEN_PRIMARY;
+    case "XP95":
+      return Constant.blue;
+    case "HSD":
+      return Constant.containerColor;
+    case "XG":
+      return Constant.RED_PRIMARY;
+    default:
+      return Colors.grey;
   }
 }
 
 class _MonthSelector extends StatefulWidget {
-  const _MonthSelector();
+  final String selectedMonth;
+  final ValueChanged<String> onMonthChanged;
+
+  const _MonthSelector({
+    required this.selectedMonth,
+    required this.onMonthChanged,
+    super.key,
+  });
 
   @override
   State<_MonthSelector> createState() => _MonthSelectorState();
 }
 
 class _MonthSelectorState extends State<_MonthSelector> {
-  String selectedMonth = "All";
-
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -290,17 +289,15 @@ class _MonthSelectorState extends State<_MonthSelector> {
           child: SizedBox(
             height: Constant.CONTAINER_SIZE_50,
             child: ListView.builder(
-              shrinkWrap: true,
               scrollDirection: Axis.horizontal,
               itemCount: ListUtil.monthList.length + 1,
               itemBuilder: (context, index) {
-                final isSelected = index == 0
-                    ? selectedMonth == "All"
-                    : selectedMonth == ListUtil.monthList[index - 1];
+                final monthName =
+                    index == 0 ? "All" : ListUtil.monthList[index - 1];
+                final isSelected = widget.selectedMonth == monthName;
 
                 return GestureDetector(
-                  onTap: () => setState(() => selectedMonth =
-                      index == 0 ? "All" : ListUtil.monthList[index - 1]),
+                  onTap: () => widget.onMonthChanged(monthName),
                   child: Container(
                     margin:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -316,7 +313,7 @@ class _MonthSelectorState extends State<_MonthSelector> {
                     ),
                     child: Center(
                       child: Text(
-                        index == 0 ? "All" : ListUtil.monthList[index - 1],
+                        monthName,
                         style: AppStyles.customTextStyle(
                           context,
                           isSelected
@@ -372,6 +369,84 @@ class _LegendRow extends StatelessWidget {
           ),
         );
       }).toList(),
+    );
+  }
+}
+
+class _AutoVerticalScrollList extends StatefulWidget {
+  final List<Tanks> tanks;
+  final String fuelType;
+  final Color fuelColor;
+
+  const _AutoVerticalScrollList({
+    Key? key,
+    required this.tanks,
+    required this.fuelType,
+    required this.fuelColor,
+  }) : super(key: key);
+
+  @override
+  State<_AutoVerticalScrollList> createState() =>
+      _AutoVerticalScrollListState();
+}
+
+class _AutoVerticalScrollListState extends State<_AutoVerticalScrollList> {
+  final ScrollController _scrollController = ScrollController();
+  int _currentIndex = 0;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _timer = Timer.periodic(const Duration(seconds: 2), (_) {
+      if (!mounted) return;
+
+      _currentIndex++;
+      if (_currentIndex >= widget.tanks.length) {
+        _currentIndex = 0;
+      }
+
+      _scrollController.animateTo(
+        _currentIndex * 20.0,
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeInOut,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 20, maxWidth: 80),
+      child: ListView.builder(
+        controller: _scrollController,
+        physics: const NeverScrollableScrollPhysics(),
+        scrollDirection: Axis.vertical,
+        
+        itemCount: widget.tanks.length,
+        itemBuilder: (context, index) {
+          final tank = widget.tanks[index];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 00),
+            child: Text(
+              "${(tank.currentStock ?? 0).toStringAsFixed(2)} ${widget.fuelType}",
+              style: TextStyle(
+                color: widget.fuelColor,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }
