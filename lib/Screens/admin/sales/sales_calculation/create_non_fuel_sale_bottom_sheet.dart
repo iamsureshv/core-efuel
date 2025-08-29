@@ -1,6 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/non_fuel_sale_model.dart';
-import 'package:uuid/uuid.dart';
 
 class CreateNonFuelSaleBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -101,6 +100,8 @@ class _CreateNonFuelSaleBottomSheetState
   }
 
   Future<void> _submitData() async {
+    FocusScope.of(context).requestFocus(FocusNode());
+
     if (!_validateFields()) {
       Utils.showToasts(
           StringsUtil.MANDATORY_FIELDS_TEXT, context, ToastGravity.CENTER);
@@ -124,22 +125,34 @@ class _CreateNonFuelSaleBottomSheetState
 
         try {
           setState(() => _isLoading = true);
-          final responseData = await ref.read(
+          final response = await ref.read(
             creditNonFuelCustomerRequestProvider({
               'jsonData': jsonData,
               'url': NetworkUrl.createNonFuelSaleUrl,
             }).future,
           );
 
-          final message = responseData.message?.isNotEmpty == true
-              ? responseData.message
-              : responseData.error;
+          setState(() => _isLoading = false);
 
-          if (message?.isNotEmpty == true) {
-            // ignore: use_build_context_synchronously
-            Utils.showToasts(message!, context, ToastGravity.CENTER);
+          final message = (response.message?.isNotEmpty ?? false)
+              ? response.message
+              : response.error;
+
+          final statusCode = response.statusCode ?? 500;
+
+          if (!mounted) return;
+
+          Utils.showToasts(
+              message ?? "Something went wrong",
+              // ignore: use_build_context_synchronously
+              context,
+              ToastGravity.CENTER);
+
+          setState(() => _isLoading = false);
+
+          if (statusCode == 200) {
             ref.invalidate(getcreateNonFueldetails);
-            if (mounted) NavUtil.onBackPressed(context);
+            NavUtil.onBackPressed(context);
           }
         } catch (e) {
           Utils.printLog('Error during submission: $e');

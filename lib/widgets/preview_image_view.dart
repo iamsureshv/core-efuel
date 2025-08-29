@@ -76,7 +76,7 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
                       shape: BoxShape.rectangle,
                       borderRadius: BorderRadius.circular(Constant.SIZE_06),
                     ),
-                     child: IconButton(
+                    child: IconButton(
                       icon: SvgPicture.asset(
                           ImageAndSvgUtils.ARROW_BACKWORD_IOS,
                           height: 15,
@@ -129,8 +129,6 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
     );
   }
 
-
-
   Widget buildSmartPhotoView(dynamic source) {
     const placeholder = ImageAndSvgUtils.NO_IMAGE_JPG;
 
@@ -154,8 +152,6 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
           final f = File(source);
           if (f.existsSync()) file = f;
         }
-
-
       }
 
       if (file != null && file.path.toLowerCase().endsWith('.pdf')) {
@@ -198,8 +194,6 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
     return _buildPlaceholderPhotoView(placeholder);
   }
 
-  
-
   Widget loadPDFViewWidget(String path) {
     // Check if the path is base64 PDF data (starts with 'JVBER')
     if (path.trim().startsWith('JVBER')) {
@@ -214,7 +208,6 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
       }
     }
 
-   
     final file = File(path);
     if (file.existsSync()) {
       return PDFViewWidget(filePath: path);
@@ -228,73 +221,77 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
       padding: const EdgeInsets.all(16.0),
       child: PhotoView(
         imageProvider: AssetImage(assetPath),
-        backgroundDecoration: const BoxDecoration(color: Constant.BLACK_PRIMARY),
+        backgroundDecoration:
+            const BoxDecoration(color: Constant.BLACK_PRIMARY),
       ),
     );
   }
 
   Widget buildSmartImage(dynamic source) {
-    const placeholder = ImageAndSvgUtils.NO_IMAGE_JPG; // Your asset path
+    const placeholder = ImageAndSvgUtils.NO_IMAGE_JPG;
 
     try {
       if (source == null) {
-        return Image.asset(placeholder, fit: BoxFit.contain);
+        return _buildPlaceholderPhotoView(placeholder);
       }
 
-      // Handle File
+      // --- 1. Base64 image (raw or with prefix) ---
+      if (source is String &&
+          (source.startsWith('data:image') ||
+              (source.length > 100 &&
+                  !source.startsWith('http') &&
+                  !File(source).existsSync()))) {
+        final base64Str =
+            source.contains(',') ? source.split(',').last : source;
+        return PhotoView(
+          imageProvider: MemoryImage(base64Decode(base64Str)),
+          backgroundDecoration:
+              const BoxDecoration(color: Constant.BLACK_PRIMARY),
+        );
+      }
+
+      // --- 2. Base64 PDF ---
+      if (source is String && source.trim().startsWith('JVBER')) {
+        final pdfBytes = base64Decode(source);
+        final tempDir = Directory.systemTemp;
+        final file = File('${tempDir.path}/temp_invoice.pdf')
+          ..writeAsBytesSync(pdfBytes);
+        return PDFViewWidget(filePath: file.path);
+      }
+
+      // --- 3. File ---
+      File? file;
       if (source is File) {
-        return Image.file(source, fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) {
-          return Image.asset(placeholder, fit: BoxFit.contain);
-        });
+        file = source;
+      } else if (source is String) {
+        final f = File(source);
+        if (f.existsSync()) file = f;
       }
 
-      // Convert to string if possible
-      String path = source.toString();
-
-      if (path.isEmpty) {
-        return Image.asset(placeholder, fit: BoxFit.contain);
+      if (file != null && file.path.toLowerCase().endsWith('.pdf')) {
+        return PDFViewWidget(filePath: file.path);
       }
 
-      // Handle base64 with prefix
-      if (path.startsWith('data:image')) {
-        final base64Str = path.split(',').last;
-        return Image.memory(base64Decode(base64Str), fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) {
-          return Image.asset(placeholder, fit: BoxFit.contain);
-        });
+      if (file != null) {
+        return PhotoView(
+          imageProvider: FileImage(file),
+          backgroundDecoration:
+              const BoxDecoration(color: Constant.BLACK_PRIMARY),
+        );
       }
 
-      // Handle raw base64
-      if (path.length > 100 &&
-          !path.startsWith('http') &&
-          !File(path).existsSync()) {
-        return Image.memory(base64Decode(path), fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) {
-          return Image.asset(placeholder, fit: BoxFit.contain);
-        });
+      // --- 4. Network ---
+      if (source is String && source.startsWith('http')) {
+        return PhotoView(
+          imageProvider: NetworkImage(source),
+          backgroundDecoration:
+              const BoxDecoration(color: Constant.BLACK_PRIMARY),
+        );
       }
-
-      // Handle file path
-      if (File(path).existsSync()) {
-        return Image.file(File(path), fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) {
-          return Image.asset(placeholder, fit: BoxFit.contain);
-        });
-      }
-
-      // Handle network URL
-      if (path.startsWith('http')) {
-        return Image.network(path, fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) {
-          return Image.asset(placeholder, fit: BoxFit.contain);
-        });
-      }
-    } catch (_) {
-      // Any decoding or IO error
+    } catch (e) {
+      debugPrint('Error rendering image/pdf: $e');
     }
 
-    // Fallback
-    return Image.asset(placeholder, fit: BoxFit.contain);
+    return _buildPlaceholderPhotoView(placeholder);
   }
 }

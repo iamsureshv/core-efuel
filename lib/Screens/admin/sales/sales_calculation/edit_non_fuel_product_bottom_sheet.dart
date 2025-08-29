@@ -32,20 +32,16 @@ class _EditNonFuelProductBottomSheetState
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
     });
   }
-
-  // @override
-  // void initState() {
-  //   super.initState();
-  // }
 
   String getFormattedDate(DateTime date) {
     final DateFormat formatter = DateFormat('dd-MM-yyyy');
@@ -124,26 +120,12 @@ class _EditNonFuelProductBottomSheetState
                           ),
                         ),
                         const SizedBox(width: 10),
-                        SizedBox(
+                        Container(
                           width: 70,
-                          height: 35,
-                          child: TextFormField(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: CommonTextFieldWidget(
                             controller: qtyControllers[index],
-                            keyboardType: TextInputType.number,
-                            textAlign: TextAlign.center,
-                            decoration: const InputDecoration(
-                              isDense: true,
-                              contentPadding: EdgeInsets.all(8),
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide(
-                                  width: 0.5,
-                                  color: Constant.BLACK_SECONDARY,
-                                ),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(5.0),
-                                ),
-                              ),
-                            ),
+                            isDecimalEnable: true,
                           ),
                         ),
                       ],
@@ -155,39 +137,68 @@ class _EditNonFuelProductBottomSheetState
                   onPressed: () async {
                     final now = DateTime.now();
                     final formattedDate = getFormattedDate(now);
-                    Utils.printLog(formattedDate);
+
                     setState(() {
                       _isLoading = true;
                     });
+
                     final List<Map<String, dynamic>> updatedData = [];
 
                     for (int i = 0; i < widget.data!.length; i++) {
-                      final qty =
+                      final existingQty = widget.data![i].product.uomQty ?? 0;
+                      final newQty =
                           double.tryParse(qtyControllers[i].text.trim()) ?? 0.0;
+
+                      // 👇 Check condition
+                      if (newQty <= existingQty) {
+                        Utils.showToasts(
+                          "New quantity (${newQty.toStringAsFixed(2)}) "
+                          "must be greater than existing (${existingQty.toStringAsFixed(2)})",
+                          context,
+                          ToastGravity.CENTER,
+                        );
+                        setState(() => _isLoading = false);
+                        return; // stop saving
+                      }
+
                       final product = widget.data![i];
 
                       updatedData.add({
                         "productName": product.product.productName,
                         "productType": product.productType,
-                        "quantity": qty,
+                        "quantity": newQty,
                         "petrolPumpId": petrolPumpId,
                         "soldDate": formattedDate,
                       });
                     }
+
                     final params = {
                       "jsonData": updatedData,
                       'url': "efuel/nonfuelsale/editnonfuelsalequantity"
                     };
+
                     try {
-                      final SuccessErrorMessageModel responseData;
-                      responseData =
+                      final SuccessErrorMessageModel response =
                           await ref.read(editnonfuelsalecreate(params).future);
-                      if (responseData.error != "success") {
-                        setState(() {
-                          _isLoading = false;
-                        });
+
+                      setState(() => _isLoading = false);
+
+                      final message = (response.message?.isNotEmpty ?? false)
+                          ? response.message
+                          : response.error;
+
+                      final statusCode = response.statusCode ?? 500;
+
+                      if (!mounted) return;
+
+                      Utils.showToasts(
+                        message ?? "Something went wrong",
+                        context,
+                        ToastGravity.CENTER,
+                      );
+
+                      if (statusCode == 200) {
                         ref.invalidate(getcreateNonFueldetails);
-                        // ignore: use_build_context_synchronously
                         NavUtil.onBackPressed(context);
                       }
                     } catch (e) {
@@ -206,10 +217,11 @@ class _EditNonFuelProductBottomSheetState
                   child: Text(
                     "Save Changes",
                     style: AppStyles.customTextStyle(
-                        context,
-                        Constant.WHITE_PRIMARY,
-                        Constant.FONT_WEIGHT_500,
-                        Constant.CONTAINER_SIZE_16),
+                      context,
+                      Constant.WHITE_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -218,10 +230,12 @@ class _EditNonFuelProductBottomSheetState
           ),
         ),
         if (_isLoading)
-          SizedBox(
-            height: 320,
-            child: Center(
-              child: ColorLoader3(),
+          Positioned.fill(
+            child: Container(
+              color: Constant.transparent,
+              child: Center(
+                child: ColorLoader3(),
+              ),
             ),
           )
       ],
