@@ -184,7 +184,7 @@ class PreviewPaymentCard extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG,
+               if(label!="UTR No")   SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG,
                       width: 12, height: 12),
                   const SizedBox(width: 4),
                   Text(

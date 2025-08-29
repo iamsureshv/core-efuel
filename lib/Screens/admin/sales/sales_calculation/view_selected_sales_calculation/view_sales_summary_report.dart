@@ -68,7 +68,7 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
                     "₹ $value",
                     style: AppStyles.customTextStyle(
                         context,
-                        isNegative
+                        isNegative || key=="Credit Given" || key=="Expenses" 
                             ? Constant.RED_PRIMARY
                             : Constant.BLACK_PRIMARY,
                         Constant.FONT_WEIGHT_500,
@@ -163,11 +163,12 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
                 // const Divider(),
                 _buildKeyValueRow(
                     'Online Payment', formatAmount(data.onlinePayment)),
-                _buildKeyValueRow('Online Total (Without Payment)',
-                    formatAmount(data.onlinePaymentWithoutTotal)),
+           
                 // const Divider(),
                 _buildKeyValueRow('Total Sales', formatAmount(data.total),
                     isHighlighted: true),
+                         _buildKeyValueRow('Online Total (Without Payment)',
+                    formatAmount(data.onlinePaymentWithoutTotal)),
                 _buildKeyValueRow(
                     'Closing Balance', formatAmount(data.closingBalance),
                     isHighlighted: true),
