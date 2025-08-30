@@ -13,6 +13,7 @@ class CommonDateFieldWidget extends ConsumerWidget {
   final Function(String) onTaped;
   final String? header;
   final bool isTransparent;
+  final bool isEditable;
 
   const CommonDateFieldWidget({
     super.key,
@@ -21,6 +22,7 @@ class CommonDateFieldWidget extends ConsumerWidget {
     required this.onTaped,
     this.header,
     this.isTransparent = false,
+    this.isEditable = false,
   });
 
   @override
@@ -112,7 +114,7 @@ class CommonDateFieldWidget extends ConsumerWidget {
               ),
             ),
           ),
-          onTap: () => onTaped(header ?? ""),
+          onTap: () => isEditable ? null : onTaped(header ?? ""),
         ),
       ],
     );

@@ -689,7 +689,7 @@ class Utils {
       barrierColor: Colors.black54,
       transitionDuration: const Duration(milliseconds: 800),
       pageBuilder: (context, animation, secondaryAnimation) {
-        return const SizedBox.shrink(); // Required but unused
+        return const SizedBox.shrink();
       },
       transitionBuilder: (context, animation, secondaryAnimation, _) {
         final curvedAnimation = CurvedAnimation(

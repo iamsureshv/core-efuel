@@ -87,7 +87,8 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   final Map<String, List<File>> receiptImagesByTab = {};
 
   void initControllersForTab(String tab) {
-    _dateControllers.putIfAbsent(tab, () => TextEditingController());
+    _dateControllers.putIfAbsent(
+        tab, () => TextEditingController(text: widget.saleDate));
     _timeControllers.putIfAbsent(tab, () => TextEditingController());
     _receiptImages.putIfAbsent(tab, () => <File>[]);
   }
@@ -235,6 +236,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           date = dateTimeMatch.group(1);
           time = dateTimeMatch.group(2);
           debugPrint("📅 Date: $date 🕒 Time: $time");
+
           _dateControllers[selectedDispenseUnit]?.text = date!;
           _timeControllers[selectedDispenseUnit]?.text = time!;
         }
@@ -376,6 +378,187 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
       );
     }
   }
+
+  // Future<void> processText(
+  //   String imagePath,
+  //   String selectedDispenseUnit,
+  //   List<dynamic> apiNozzleData, {
+  //   required bool isEdit,
+  // }) async {
+  //   try {
+  //     final inputImage = InputImage.fromFilePath(imagePath);
+  //     final textRecognizer =
+  //         TextRecognizer(script: TextRecognitionScript.latin);
+  //     final recognizedText = await textRecognizer.processImage(inputImage);
+
+  //     scannedText = recognizedText.text;
+  //     final lines = scannedText.split('\n');
+  //     debugPrint("📄 OCR Raw Text:\n$scannedText");
+
+  //     String? date;
+  //     String? time;
+  //     String? smallDU;
+  //     String cumVolume = '';
+  //     int? extractedNozzleNumber;
+
+  //     final List<String> detectedNozzles = [];
+  //     final List<String> detectedVolumes = [];
+
+  //     for (int i = 0; i < lines.length - 1; i++) {
+  //       final originalLine = lines[i];
+  //       final cleanLine = originalLine.toLowerCase().replaceAll(' ', '');
+
+  //       // 📅 Date & Time (Small Format)
+  //       final dateTimeMatch = RegExp(
+  //         r'Date[:\s]*(\d{2}/\d{2}/\d{2})\s*Time[:\s]*(\d{2}:\d{2})',
+  //         caseSensitive: false,
+  //       ).firstMatch(originalLine);
+
+  //       if (dateTimeMatch != null) {
+  //         date = dateTimeMatch.group(1);
+  //         time = dateTimeMatch.group(2);
+  //         debugPrint("📅 Date: $date 🕒 Time: $time");
+  //         _dateControllers[selectedDispenseUnit]?.text = date!;
+  //         _timeControllers[selectedDispenseUnit]?.text = time!;
+  //       }
+
+  //       // 🔢 DU SERIAL NO
+  //       final duMatch = RegExp(
+  //         r'DU\s+SERIAL\s+NO[:\s]*([A-Z0-9]+)',
+  //         caseSensitive: false,
+  //       ).firstMatch(originalLine);
+
+  //       if (duMatch != null) {
+  //         smallDU = duMatch.group(1);
+  //         debugPrint("🔢 DU SERIAL NO: $smallDU");
+
+  //         if (smallDU != selectedDispenseUnit) {
+  //           Utils.showToasts(
+  //             "Scanned DU SERIAL NO ($smallDU) does not match selected DU ($selectedDispenseUnit)",
+  //             // ignore: use_build_context_synchronously
+  //             context,
+  //             ToastGravity.CENTER,
+  //           );
+  //           await textRecognizer.close();
+  //           return;
+  //         }
+  //       }
+
+  //       // ✅ Small Receipt Nozzle + Volume
+  //       final nozzleMatch = RegExp(
+  //         r'Nozzle\s+No\.?\s*[:\s]*(\d+)',
+  //         caseSensitive: false,
+  //       ).firstMatch(originalLine);
+
+  //       if (nozzleMatch != null) {
+  //         final nozzle = nozzleMatch.group(1);
+  //         detectedNozzles.add(nozzle!);
+  //         debugPrint("🔢 Nozzle No: $nozzle");
+  //       }
+
+  //       final vtotMatch = RegExp(
+  //         r'Vto[lt]?:?\s*([0-9]+\.[0-9]+)',
+  //         caseSensitive: false,
+  //       ).firstMatch(originalLine);
+
+  //       if (vtotMatch != null) {
+  //         final volume = vtotMatch.group(1);
+  //         detectedVolumes.add(volume!);
+  //         debugPrint("⛽ CumVolume (Vtot): $volume");
+  //       }
+
+  //       // ✅ Big Receipt Format
+  //       if (_looksLikeNozzleId(cleanLine) && extractedNozzleNumber == null) {
+  //         final normalizedLine = originalLine
+  //             .toLowerCase()
+  //             .replaceAll(RegExp(r'nol\b'), 'no1')
+  //             .replaceAll('nozzle nol', 'nozzle no1')
+  //             .replaceAll('nozzle noI', 'nozzle no1')
+  //             .replaceAll('nozzle no|', 'nozzle no1');
+
+  //         final match = RegExp(r'nozzle\s*no?\.?\s*(\d+)', caseSensitive: false)
+  //             .firstMatch(normalizedLine);
+
+  //         if (match != null) {
+  //           extractedNozzleNumber = int.tryParse(match.group(1)!);
+  //           debugPrint(
+  //               "🔢 Extracted Nozzle Number (big): $extractedNozzleNumber");
+  //         }
+  //       }
+
+  //       if (_looksLikeCumVolume(cleanLine)) {
+  //         final nextLine = lines[i + 1]
+  //             .replaceAll(RegExp(r'[^\d.]'), '')
+  //             .replaceAll(' ', '');
+
+  //         cumVolume = (!nextLine.contains('.') && nextLine.length > 3)
+  //             ? '${nextLine.substring(0, nextLine.length - 3)}.${nextLine.substring(nextLine.length - 3)}'
+  //             : nextLine;
+
+  //         debugPrint("⛽ Extracted CumVolume (big): $cumVolume");
+  //       }
+  //     }
+
+  //     // Fallback Date & Time (Big Receipt)
+  //     final dateMatch = RegExp(r'\b(\d{2})\s*/\s*(\d{2})\s*/\s*(\d{4})\b')
+  //         .firstMatch(scannedText);
+  //     if (dateMatch != null) {
+  //       final formatted =
+  //           '${dateMatch.group(1)}/${dateMatch.group(2)}/${dateMatch.group(3)}';
+  //       _dateControllers[selectedDispenseUnit]?.text = formatted;
+  //       debugPrint("📅 Date (fallback): $formatted");
+  //     }
+
+  //     final timeMatch =
+  //         RegExp(r'\b(\d{2}:\d{2}:\d{2})\b').firstMatch(scannedText);
+  //     if (timeMatch != null) {
+  //       final timeFormatted = timeMatch.group(1)!;
+  //       _timeControllers[selectedDispenseUnit]?.text = timeFormatted;
+  //       debugPrint("🕒 Time (fallback): $timeFormatted");
+  //     }
+
+  //     // ✅ Fix: cast nozzle IDs as String
+  //     final Set<String> addedNozzleIds = finalData['nozzles']
+  //         .map<String>((e) => e['nozzleId'].toString())
+  //         .toSet();
+
+  //     // Store Small Format Entries (multi-nozzle)
+  //     final count = min(detectedNozzles.length, detectedVolumes.length);
+  //     for (int i = 0; i < count; i++) {
+  //       await _addNozzleToFinalData(
+  //         detectedNozzles[i],
+  //         detectedVolumes[i],
+  //         selectedDispenseUnit,
+  //         apiNozzleData,
+  //         isEdit,
+  //         addedNozzleIds,
+  //       );
+  //     }
+
+  //     // Store Big Format Entry (one nozzle)
+  //     if (cumVolume.isNotEmpty && extractedNozzleNumber != null) {
+  //       await _addNozzleToFinalData(
+  //         extractedNozzleNumber.toString(),
+  //         cumVolume,
+  //         selectedDispenseUnit,
+  //         apiNozzleData,
+  //         isEdit,
+  //         addedNozzleIds,
+  //       );
+  //     }
+
+  //     await textRecognizer.close();
+  //     setState(() {});
+  //   } catch (e) {
+  //     debugPrint("❌ Error processing image: $e");
+  //     Utils.showToasts(
+  //       "Error processing receipt image.",
+  //       // ignore: use_build_context_synchronously
+  //       context,
+  //       ToastGravity.CENTER,
+  //     );
+  //   }
+  // }
 
   Future<void> _addNozzleToFinalData(
     String rawNozzle,
@@ -654,6 +837,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                             onTaped: (value) => {
                               _selectDateOrTime("Date", selectedDU),
                             },
+                            isEditable: true,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -830,6 +1014,27 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
     final lowerLabel = label.toLowerCase();
 
+    // if (lowerLabel == "date") {
+    //   picker.DatePicker.showDatePicker(
+    //     context,
+    //     theme: const picker.DatePickerTheme(containerHeight: 210.0),
+    //     minTime: DateTime(1900, 1, 1),
+    //     maxTime: now,
+    //     showTitleActions: true,
+    //     onConfirm: (date) {
+    //       String formattedDate = DateFormat('dd/MM/yyyy').format(date);
+    //       setState(() {
+    //         _dateControllers[selectedDU]?.text = formattedDate;
+    //       });
+
+    //       // 🔥 Update FuelSaleRequest immediately
+    //       _updateFuelRequestWithDateTime(selectedDU);
+    //     },
+    //     currentTime: now,
+    //     locale: picker.LocaleType.en,
+    //   );
+    // }
+
     if (lowerLabel == "date") {
       picker.DatePicker.showDatePicker(
         context,
@@ -839,6 +1044,23 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
         showTitleActions: true,
         onConfirm: (date) {
           String formattedDate = DateFormat('dd/MM/yyyy').format(date);
+
+          // 🔍 Compare with widget.selected (your sales date)
+          final String? selectedSaleDate = widget.saleDate;
+          if (selectedSaleDate != null && selectedSaleDate.isNotEmpty) {
+            // normalize both dates to dd/MM/yyyy for comparison
+            final saleDate = selectedSaleDate.trim();
+            if (formattedDate != saleDate) {
+              Utils.showToasts(
+                "Sales date and receipt date are not matched, please select correct sale date",
+                context,
+                ToastGravity.CENTER,
+              );
+              return; // 🚫 stop further processing
+            }
+          }
+
+          // ✅ If matched, proceed
           setState(() {
             _dateControllers[selectedDU]?.text = formattedDate;
           });
@@ -1003,7 +1225,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           final fuelRequest = FuelSaleRequests(
             id: id,
             dispensingUnit: dispensingUnit,
-            date: date,
+            date: widget.saleDate,
             time: time,
             receiptCopy: base64String,
             nozzleReadings: readingsByUnit[dispensingUnit] ?? [],

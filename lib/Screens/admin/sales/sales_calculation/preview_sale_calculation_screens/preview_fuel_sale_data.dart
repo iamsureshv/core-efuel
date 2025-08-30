@@ -71,20 +71,10 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
       (e) => e.dispensingUnit == selectedDU,
       orElse: () => FuelSaleRequests(),
     );
-
-    // Parse date from unitData
-    final DateTime? requestDateTime =
-        unitData.date != null ? DateTime.tryParse(unitData.date!) : null;
-
-    final String formattedDate = requestDateTime != null
-        ? DateFormat('yyyy-MM-dd').format(requestDateTime)
-        : '-';
-
-    final String formattedTime = requestDateTime != null
-        ? DateFormat('hh:mm a').format(requestDateTime)
-        : '-';
-
     final nozzles = unitData.nozzleReadings ?? [];
+
+    final String? rawDate = unitData.date;
+    final String? rawTime = unitData.time;
 
     return SingleChildScrollView(
       child: Column(
@@ -152,9 +142,9 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
               padding: const EdgeInsets.all(10.0),
               child: Column(
                 children: [
-                  _buildRowsKeyValue(context, "Date", formattedDate),
+                  _buildRowsKeyValue(context, "Date", rawDate),
                   const DividerWidget(),
-                  _buildRowsKeyValue(context, "Time", formattedTime),
+                  _buildRowsKeyValue(context, "Time", rawTime),
                 ],
               ),
             ),
@@ -178,6 +168,9 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                     const SizedBox(height: 10),
                     ...List.generate(nozzles.length, (index) {
                       final item = nozzles[index];
+                      debugPrint("Parsed nozzle: ${item.nozzleId}, "
+           "cumulative: ${item.toJson()}, "
+           "saleVolume: ${item.saleVolume}");
                       return Column(
                         children: [
                           _buildNozzleSection(
@@ -186,11 +179,13 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                             opening: item.openingReading?.toString() ?? "-",
                             closing: item.closingReading?.toString() ?? "-",
                             saleVolume: item.saleVolume?.toString() ?? "-",
-                            saleAmount: item.saleAmount?.toString() ?? "-",
+                            saleAmount:
+                                item.saleAmount?.toStringAsFixed(2) ?? "-",
                             dispensingUnit: selectedDU,
                             pricePerLiter: 0.0,
-                            cumulativeVolume:
-                                item.cumulativeVolume?.toString() ?? "-",
+                            // cumulativeVolume:
+                            //     item.cumulativeVolume?.toStringAsFixed(2) ??
+                            //         "-",
                           ),
                           if (index < nozzles.length - 1) const Divider(),
                           const SizedBox(height: 20),
@@ -252,7 +247,7 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
     required String saleAmount,
     required String dispensingUnit,
     required double pricePerLiter,
-    required String cumulativeVolume,
+    // required String cumulativeVolume,
   }) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _buildRowsKeyValue(context, "Nozzle", nozzle),
@@ -263,8 +258,7 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
       const DividerWidget(),
       _buildRowsKeyValue(context, "Calculated Sales Volume", saleVolume),
       const DividerWidget(),
-      _buildRowsKeyValue(context, "Cumulative Volume", cumulativeVolume),
-      const DividerWidget(),
+       
       _buildRowsKeyValue(context, "Total Sales Amount", saleAmount),
     ]);
   }
@@ -345,7 +339,7 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                     final closingVolumeInputs = savedData.closingVolumeInputs;
                     Utils.printLog(
                         "Closing Volume Inptur $closingVolumeInputs");
-                    return _buildClosingVolumeList(closingVolumeInputs??[]);
+                    return _buildClosingVolumeList(closingVolumeInputs ?? []);
                   }
                   return _buildSalesVolume(du, fuelSaleRequestsList);
                 }).toList(),
