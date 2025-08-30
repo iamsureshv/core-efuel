@@ -543,7 +543,6 @@ class _ProfitLossChartState extends State<_ProfitLossChart> {
                                 },
                               ),
                             ),
-
                             bottomTitles: AxisTitles(
                               sideTitles: SideTitles(
                                 showTitles: true,
@@ -580,40 +579,6 @@ class _ProfitLossChartState extends State<_ProfitLossChart> {
                                 },
                               ),
                             ),
-
-                            // bottomTitles: AxisTitles(
-                            //   sideTitles: SideTitles(
-                            //     showTitles: true,
-                            //     interval: 1, // 👈 force showing every index
-                            //     getTitlesWidget: (value, _) {
-                            //       final index = value.toInt();
-                            //       if (index >= widget.months.length) {
-                            //         return const SizedBox.shrink();
-                            //       }
-
-                            //       final shortMonth = widget.months[index];
-
-                            //       Utils.printLog("Selected Month $shortMonth");
-                            //       final isSelected =
-                            //           widget.selectedIndex == index;
-
-                            //       Utils.printLog("Is Selected  $isSelected");
-
-                            //       return Text(
-                            //         "MDDDJJFFJF",
-                            //         style: TextStyle(
-                            //           fontSize: Constant.CONTAINER_SIZE_12,
-                            //           fontWeight: isSelected
-                            //               ? Constant.FONT_WEIGHT_500
-                            //               : Constant.FONT_WEIGHT_400,
-                            //           color: isSelected
-                            //               ? Constant.GREEN_PRIMARY
-                            //               : Constant.BLACK_PRIMARY,
-                            //         ),
-                            //       );
-                            //     },
-                            //   ),
-                            // ),
                             rightTitles: const AxisTitles(
                                 sideTitles: SideTitles(showTitles: false)),
                             topTitles: const AxisTitles(

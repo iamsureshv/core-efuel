@@ -60,6 +60,7 @@ class _SalesAndPurchaseReportsScreenState
     return jsonEncode({
       'year': selectedYear,
       'petrolPumpId': petrolPumpId,
+      'selectedMonth': selectedMonth == "All" ? " " : selectedMonth,
       'partUrl': tab == StockTab.fuel
           ? NetworkUrl.dboardSalesAndPurchaseFuelUrl
           : NetworkUrl.dboardSalesAndPurchaseNonFuelUrl,
@@ -88,23 +89,6 @@ class _SalesAndPurchaseReportsScreenState
           Expanded(
             child: salesAndPurchaseAsyncValue.when(
               data: (data) {
-                // if (!isInitialized && selectedStockTab == StockTab.fuel) {
-                //   final model = _getTypedModel(data);
-                //   if ((model.monthlyData?.isNotEmpty ?? false) &&
-                //       selectedFuelType.isEmpty) {
-                //     final firstFuelType =
-                //         model.monthlyData?.first.fuelType ?? '';
-                //     WidgetsBinding.instance.addPostFrameCallback((_) {
-                //       if (mounted) {
-                //         setState(() {
-                //           selectedFuelType = firstFuelType;
-                //           isInitialized = true;
-                //         });
-                //       }
-                //     });
-                //   }
-                // }
-
                 return SingleChildScrollView(
                     child: buildMainContainer(context, data));
               },
@@ -266,8 +250,13 @@ class _SalesAndPurchaseReportsScreenState
 
     for (var entry in filteredMonthly) {
       months.add(entry.month ?? '');
-      salesData.add(entry.salesKl ?? 0.0);
-      purchaseData.add(entry.purchaseKl ?? 0.0);
+      if (selectedStockTab == StockTab.fuel) {
+        salesData.add(entry.salesKl ?? 0.0);
+        purchaseData.add(entry.purchaseKl ?? 0.0);
+      } else {
+        salesData.add(entry.salesQuantity ?? 0.0);
+        purchaseData.add(entry.purchaseQuantity ?? 0.0);
+      }
     }
 
     final filteredList = model.dailyTransactions
@@ -294,14 +283,16 @@ class _SalesAndPurchaseReportsScreenState
                       _extractMonthName(tx.date!) == selectedMonth);
 
               final isCorrectTab = selectedSalesTab == SalesTab.sales
-                  ? ['sale', 'sales'].contains(type)
+                  ? type.contains("sale")
                   : type == 'purchase';
 
               return isCorrectTab && matchesType && matchesMonth;
             })
             .map((e) => {
                   "date": e.date ?? '',
-                  "amount": "${e.quantityKl ?? 0.0} KL",
+                  "amount": selectedStockTab == StockTab.fuel
+                      ? "${e.quantityKl ?? 0.0} KL"
+                      : "${e.quantity ?? 0.0}",
                 })
             .toList() ??
         [];
@@ -360,7 +351,9 @@ class _SalesAndPurchaseReportsScreenState
                     ),
                     SizedBox(width: Constant.SIZE_05),
                     Text(
-                      "${model.totalSalesKl.toString()} KL",
+                      selectedStockTab == StockTab.fuel
+                          ? "${model.totalSalesKl.toString()} KL"
+                          : model.totalSalesQuantity.toString(),
                       style: AppStyles.customTextStyle(
                           context,
                           Constant.GREEN_PRIMARY,
@@ -411,7 +404,7 @@ class _SalesAndPurchaseReportsScreenState
                     Text(
                       selectedStockTab == StockTab.fuel
                           ? "${model.totalPurchaseKl.toString()} KL"
-                          : model.totalPurchaseKl.toString(),
+                          : model.totalPurchaseQuantity.toString(),
                       style: AppStyles.customTextStyle(
                         context,
                         Constant.RED_PRIMARY,
@@ -523,6 +516,35 @@ class _SalesAndPurchaseReportsScreenState
   Widget _buildFuelChartAndList(BuildContext context, dynamic data) {
     List<dynamic> filteredMonthly;
 
+    // if (selectedStockTab == StockTab.fuel) {
+    //   final String selectedType = selectedFuelType.trim().toLowerCase();
+
+    //   filteredMonthly = data.monthlyData?.where((e) {
+    //         final bool monthMatch =
+    //             selectedMonth == 'All' || e.month == selectedMonth;
+    //         return monthMatch;
+    //       }).toList() ??
+    //       [];
+
+    //   if (!(selectedType.isEmpty || selectedType == "all")) {
+    //     filteredMonthly = filteredMonthly.where((e) {
+    //       final fuelType = (e.fuelType ?? '').toLowerCase().trim();
+    //       return fuelType == selectedType;
+    //     }).toList();
+    //   }
+    // } else {
+    //   final String selectedType = selectedProductType.toLowerCase().trim();
+
+    //   filteredMonthly = data.monthlyData?.where((e) {
+    //         final typeMatch =
+    //             (e.productType ?? '').toLowerCase().trim() == selectedType;
+    //         final monthMatch =
+    //             selectedMonth == null || e.month == selectedMonth;
+    //         return typeMatch && monthMatch;
+    //       }).toList() ??
+    //       [];
+    // }
+
     if (selectedStockTab == StockTab.fuel) {
       final String selectedType = selectedFuelType.trim().toLowerCase();
 
@@ -540,12 +562,16 @@ class _SalesAndPurchaseReportsScreenState
         }).toList();
       }
     } else {
-      final String selectedType = selectedProductType.toLowerCase().trim();
+      final String selectedType = selectedProductType.trim().toLowerCase();
+
       filteredMonthly = data.monthlyData?.where((e) {
-            final typeMatch =
-                (e.productType ?? '').toLowerCase().trim() == selectedType;
-            final monthMatch =
-                selectedMonth == null || e.month == selectedMonth;
+            final productType = (e.productType ?? '').toLowerCase().trim();
+            final typeMatch = selectedType.isEmpty ||
+                selectedType == "all" ||
+                productType == selectedType;
+            final monthMatch = selectedMonth == null ||
+                selectedMonth == "All" ||
+                e.month == selectedMonth;
             return typeMatch && monthMatch;
           }).toList() ??
           [];
@@ -554,26 +580,40 @@ class _SalesAndPurchaseReportsScreenState
     final salesData = <double>[];
     final purchaseData = <double>[];
     final months = <String>[];
-    final fuelTypes = <String>[]; // ✅ new
+    final fuelTypes = <String>[];
 
     for (var entry in filteredMonthly) {
       months.add(entry.month ?? '');
-      fuelTypes.add(entry.fuelType ?? '');
-      salesData.add(entry.salesKl ?? 0.0);
-      purchaseData.add(entry.purchaseKl ?? 0.0);
+      if (selectedStockTab == StockTab.fuel) {
+        // 🚛 Fuel: use salesKl / purchaseKl
+        fuelTypes.add(entry.fuelType ?? '');
+        salesData.add(entry.salesKl ?? 0.0);
+        purchaseData.add(entry.purchaseKl ?? 0.0);
+      } else {
+        fuelTypes.add(entry.productType ?? '');
+        salesData.add(entry.salesQuantity ?? 0.0);
+        purchaseData.add(entry.purchaseQuantity ?? 0.0);
+      }
     }
 
     final rawMaxY = [
       ...salesData,
       ...purchaseData,
     ].fold<double>(0.0, (max, value) => value > max ? value : max);
+
     final roundedMaxY = (rawMaxY / 20).ceil() * 20;
     final maxY = roundedMaxY > 100 ? 100.0 : roundedMaxY.toDouble();
 
     return Column(
       children: [
         _buildBarChart(
-            context, salesData, purchaseData, months, fuelTypes, maxY),
+          context,
+          salesData,
+          purchaseData,
+          months,
+          fuelTypes,
+          maxY,
+        ),
       ],
     );
   }

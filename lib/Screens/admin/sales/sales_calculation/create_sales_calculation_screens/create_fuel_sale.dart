@@ -1286,11 +1286,11 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
               controller: _subTabController,
               children: List.generate(subTabs.length, (index) {
                 final selectedDU = subTabs[index];
-                final now = DateTime.now();
-                final formattedDate = getFormattedDate(now);
+                // final now = DateTime.now();
+                // final formattedDate = getFormattedDate(now);
                 final params = jsonEncode({
                   'partUrl':
-                      "efuel/salesCalculation/listOfNozzles?petrolpumpId=$petrolPumpId&dispensingUnit=$selectedDU&date=$formattedDate",
+                      "efuel/salesCalculation/listOfNozzles?petrolpumpId=$petrolPumpId&dispensingUnit=$selectedDU&date=${widget.saleDate}",
                 });
 
                 final dispensingUnitListDetails =

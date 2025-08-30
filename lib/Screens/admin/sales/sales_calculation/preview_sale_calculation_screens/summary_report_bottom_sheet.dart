@@ -102,67 +102,66 @@ class _SummaryReportBottomSheetState
   }
 
   Widget buildProductDetails(GetCreateNonFuelDetails? data) {
-  if (data == null || data.nonFuelSales == null) {
-    return const SizedBox.shrink();
-  }
+    if (data == null || data.nonFuelSales == null) {
+      return const SizedBox.shrink();
+    }
 
-  List<Widget> productWidgets = [];
+    List<Widget> productWidgets = [];
 
-  for (var sale in data.nonFuelSales!) {
-    if (sale.productType == null) continue;
+    for (var sale in data.nonFuelSales!) {
+      if (sale.productType == null) continue;
 
-    for (var type in sale.productType!) {
-      if (type.product == null) continue;
+      for (var type in sale.productType!) {
+        if (type.product == null) continue;
 
-      for (var product in type.product!) {
-        final quantity = product.uomQty ?? 0;
-        final total = product.total ?? 0;
-        final name = product.productName ?? 'Unnamed Product';
-        final unit = product.uomQty ?? '';
+        for (var product in type.product!) {
+          final quantity = product.uomQty ?? 0;
+          final total = product.total ?? 0;
+          final name = product.productName ?? 'Unnamed Product';
+          final unit = product.uomQty ?? '';
 
-        productWidgets.add(
-          _buildKeyValueRow(
-            "$name ( $unit)",
-            formatAmount(total),
-          ),
-        );
+          productWidgets.add(
+            _buildKeyValueRow(
+              "$name ( $unit)",
+              formatAmount(total),
+            ),
+          );
+        }
       }
     }
-  }
 
-  // ✅ If no products found, return empty widget (skip label and section)
-  if (productWidgets.isEmpty) {
-    return const SizedBox.shrink();
-  }
+    // ✅ If no products found, return empty widget (skip label and section)
+    if (productWidgets.isEmpty) {
+      return const SizedBox.shrink();
+    }
 
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const SizedBox(height: 10),
-      Text(
-        "Non-Fuel Sales",
-        style: AppStyles.customTextStyle(
-          context,
-          Constant.BLACK_PRIMARY,
-          Constant.FONT_WEIGHT_500,
-          Constant.CONTAINER_SIZE_16,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 10),
+        Text(
+          "Non-Fuel Sales",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            Constant.FONT_WEIGHT_500,
+            Constant.CONTAINER_SIZE_16,
+          ),
         ),
-      ),
-      const SizedBox(height: 6),
-      ...List.generate(productWidgets.length, (index) {
-        return Column(
-          children: [
-            productWidgets[index],
-            if (index < productWidgets.length - 1)
-              const Divider(thickness: 0.5),
-          ],
-        );
-      }),
-      const SizedBox(height: 10),
-    ],
-  );
-}
-
+        const SizedBox(height: 6),
+        ...List.generate(productWidgets.length, (index) {
+          return Column(
+            children: [
+              productWidgets[index],
+              if (index < productWidgets.length - 1)
+                const Divider(thickness: 0.5),
+            ],
+          );
+        }),
+        const SizedBox(height: 10),
+      ],
+    );
+  }
 
   String getFormattedDate(DateTime date) {
     return DateFormat('dd/MM/yyyy').format(date);
@@ -175,14 +174,6 @@ class _SummaryReportBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    // final yesterday = DateTime.now().subtract(const Duration(days: 1));
-    // final formattedDate = getFormattedDate(yesterday);
-
-    // final params = jsonEncode({
-    //   'partUrl':
-    //       "efuel/salesCalculation/reportsummary?petrolPumpId=$petrolPumpId&date=$formattedDate",
-    // });
-    // final closingData = ref.watch(getSummaryReportProvider(params));
     final openingBalance = ref.watch(openingBalanceProvider);
     final fuelSales = ref.watch(fuelSaleResponsesProvider);
     final totalGiven = ref.watch(totalCreditGivenProvider);
@@ -288,24 +279,23 @@ class _SummaryReportBottomSheetState
                     }),
 
                     const SizedBox(height: 10),
-                    // if (nonfuelSaleDetails != null)
                     buildProductDetails(nonfuelSaleDetails),
 
                     const SizedBox(height: 10),
 
                     _buildKeyValueRow(
-                        'Credit Payment Received', formatAmount(totalReceived) ,   isHighlighted: true),
-                    // const Divider(),
-       const SizedBox(height: 10),
+                        'Credit Payment Received', formatAmount(totalReceived),
+                        isHighlighted: true),
+                    const SizedBox(height: 10),
                     _buildKeyValueRow(
-                        'Credit Given', '-${formatAmount(totalGiven)}' ,   isHighlighted: true),
-                    // const Divider(),
-                           const SizedBox(height: 10),
+                        'Credit Given', '-${formatAmount(totalGiven)}',
+                        isHighlighted: true),
+                    const SizedBox(height: 10),
 
                     _buildKeyValueRow(
-                        'Expenses', '-${formatAmount(GrandtotalExpanse)}' ,   isHighlighted: true),
-                    // const Divider(),
-                           const SizedBox(height: 10),
+                        'Expenses', '-${formatAmount(GrandtotalExpanse)}',
+                        isHighlighted: true),
+                    const SizedBox(height: 10),
 
                     // _buildKeyValueRow('Online Total (Without Payment)',
                     //     formatAmount(data.onlinePaymentWithoutTotal)),
@@ -313,13 +303,13 @@ class _SummaryReportBottomSheetState
                         isHighlighted: true),
 
                     // const Divider(),
-                           const SizedBox(height: 10),
+                    const SizedBox(height: 10),
 
                     _buildKeyValueRow('Total Online Payment / Cash in Hand',
                         formatAmount(grandaTotalPayment),
                         isHighlighted: true),
                     // const Divider(),
-                      const SizedBox(height: 10),
+                    const SizedBox(height: 10),
 
                     // _buildKeyValueRow(
                     //     'Total sale (-) Total Online Payment / Cash in Hand',
@@ -327,61 +317,63 @@ class _SummaryReportBottomSheetState
                     //     isHighlighted: true),
 
                     Padding(
-  padding: EdgeInsets.symmetric(vertical: Constant.SIZE_08),
-  child: Row(
-    children: [
-      Expanded(
-        child: RichText(
-          text: TextSpan(
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              Constant.FONT_WEIGHT_500,
-              Constant.CONTAINER_SIZE_16,
-            ),
-            children: [
-              const TextSpan(text: 'Total sale ('),
-              TextSpan(
-                text: '-',
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.RED_PRIMARY,
-                  Constant.FONT_WEIGHT_500,
-                  Constant.CONTAINER_SIZE_16,
-                ),
-              ),
-              const TextSpan(text: ') Total Online Payment / Cash in Hand'),
-            ],
-          ),
-        ),
-      ),
-      const Text(":", style: TextStyle(fontSize: 14)),
-      Expanded(
-        child: Align(
-          alignment: Alignment.centerRight,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG,
-                  width: 12, height: 12),
-              const SizedBox(width: 4),
-              Text(
-                formatAmount(totalSale - grandaTotalPayment),
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_500,
-                  Constant.CONTAINER_SIZE_16,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  ),
-),
-
+                      padding: EdgeInsets.symmetric(vertical: Constant.SIZE_08),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: RichText(
+                              text: TextSpan(
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  Constant.FONT_WEIGHT_500,
+                                  Constant.CONTAINER_SIZE_16,
+                                ),
+                                children: [
+                                  const TextSpan(text: 'Total sale ('),
+                                  TextSpan(
+                                    text: '-',
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.RED_PRIMARY,
+                                      Constant.FONT_WEIGHT_500,
+                                      Constant.CONTAINER_SIZE_16,
+                                    ),
+                                  ),
+                                  const TextSpan(
+                                      text:
+                                          ') Total Online Payment / Cash in Hand'),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const Text(":", style: TextStyle(fontSize: 14)),
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG,
+                                      width: 12, height: 12),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    formatAmount(
+                                        totalSale - grandaTotalPayment),
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      Constant.FONT_WEIGHT_500,
+                                      Constant.CONTAINER_SIZE_16,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),

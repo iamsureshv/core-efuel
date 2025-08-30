@@ -49,20 +49,57 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
   }
 
   void _calculateTotalAmount() {
-    final computedTotal = ref.read(totalSaleAmountProvider);
-    final totalPayment = ref.read(totalPaymentAmountProvider);
+    // final computedTotal = ref.read(totalSaleAmountProvider);
+    // final totalPayment = ref.read(totalPaymentAmountProvider);
 
-    final balanceAmount = computedTotal - totalPayment;
+    // final balanceAmount = computedTotal - totalPayment;
 
     // Set value in state
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      final openingBalance = ref.watch(openingBalanceProvider);
+      final fuelSales = ref.watch(fuelSaleResponsesProvider);
+      final totalGiven = ref.watch(totalCreditGivenProvider);
+      final totalReceived = ref.watch(totalCreditReceivedProvider);
+      final totalAdvance = ref.watch(totalAdvanceSalaryProvider);
+      final nonfuelSaleDetails = ref.watch(nonFuelSaleDataProvider);
+
+      Text("Credit Given: $totalGiven");
+      Text("Credit Received: $totalReceived");
+      Text("Advance Salary: $totalAdvance");
+
+      final totalDgFuel = ref.watch(totalDgFuelAmountProvider);
+      final otherexpense = ref.watch(totalExpenseAmountProvider);
+      final advanceSalaryExpense = ref.watch(totalAdvanceSalaryExpenseProvider);
+
+      final totalPayment = ref.watch(totalPaymentAmountProvider);
+      final carryForward = ref.watch(totalCarryForwardAmountProvider);
+      final grandaTotalPayment = totalPayment + carryForward;
+
+      final GrandtotalExpanse =
+          totalDgFuel + otherexpense + advanceSalaryExpense;
+
+      final totalfuelSales = fuelSales.fold<double>(
+        0.0,
+        (prev, fuel) => prev + (fuel.salesAmount ?? 0.0),
+      );
+      final totalNonFuelSales = nonfuelSaleDetails?.nonFuelSales
+              ?.expand((category) => category.productType ?? [])
+              .expand((productType) => productType.product ?? [])
+              .fold<double>(
+                  0.0, (sum, product) => sum + (product.total ?? 0.0)) ??
+          0.0;
+      final totalSale = (totalfuelSales +
+              totalNonFuelSales +
+              totalReceived +
+              openingBalance) -
+          (totalGiven + GrandtotalExpanse);
       setState(() {
-        totalAmount = balanceAmount.toStringAsFixed(2);
+        totalAmount = totalSale.toStringAsFixed(2);
       });
 
       ref
           .read(salesCalculationProvider.notifier)
-          .setTotalAmount(double.parse(balanceAmount.toStringAsFixed(2)));
+          .setTotalAmount(double.parse(totalSale.toStringAsFixed(2)));
     });
   }
 
