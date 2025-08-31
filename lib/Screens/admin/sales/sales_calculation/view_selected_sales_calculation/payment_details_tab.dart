@@ -197,7 +197,8 @@ class PaymentDetailsState extends ConsumerState<PaymentDetailsScreen> {
         Utils.printLog("Pased Error $error");
         return Center(
           child: Text(
-            error.toString(),
+            "No Payment Data Available",
+            // error.toString(),
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_SECONDARY,

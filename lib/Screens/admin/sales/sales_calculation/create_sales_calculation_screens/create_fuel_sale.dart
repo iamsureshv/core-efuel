@@ -87,8 +87,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   final Map<String, List<File>> receiptImagesByTab = {};
 
   void initControllersForTab(String tab) {
-    _dateControllers.putIfAbsent(
-        tab, () => TextEditingController(text: widget.saleDate));
+    _dateControllers.putIfAbsent(tab, () => TextEditingController());
     _timeControllers.putIfAbsent(tab, () => TextEditingController());
     _receiptImages.putIfAbsent(tab, () => <File>[]);
   }

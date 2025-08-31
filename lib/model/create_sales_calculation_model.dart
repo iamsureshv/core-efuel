@@ -163,9 +163,7 @@ class NozzleReadings {
     closingReading = json['closingReading'];
     saleAmount = json['saleAmount'];
     saleVolume = json['saleVolume'];
-    cumulativeVolume = (json['cumulativeVolume'] as num?)?.toDouble();
-
-    // cumulativeVolume = json['cumulativeVolume'];
+    cumulativeVolume = json['cumulativeVolume'];
     fuelType = json['fuelType'] ?? "";
   }
 

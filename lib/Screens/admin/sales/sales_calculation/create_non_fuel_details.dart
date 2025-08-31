@@ -38,7 +38,6 @@ class NonFuelSalescalculationDetailsState
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
@@ -49,12 +48,15 @@ class NonFuelSalescalculationDetailsState
   Widget build(
     BuildContext context,
   ) {
-    final now = DateTime.now();
-    final formattedDate = getFormattedDate(now);
-    Utils.printLog(formattedDate);
+    String? apiDate;
+    if (widget.saleDate != null && widget.saleDate!.isNotEmpty) {
+      final parsedDate = DateFormat("dd/MM/yyyy").parse(widget.saleDate!);
+      apiDate = DateFormat("dd-MM-yyyy").format(parsedDate);
+    }
+
     var params = jsonEncode({
       'partUrl':
-          "efuel/nonfuelsale/soldallnonfuelproduct?petrolPumpId=$petrolPumpId&soldDate=$formattedDate",
+          "efuel/nonfuelsale/soldallnonfuelproduct?petrolPumpId=$petrolPumpId&soldDate=$apiDate",
     });
 
     final nonFuelSaleDetails = ref.watch(getcreateNonFueldetails(params));
