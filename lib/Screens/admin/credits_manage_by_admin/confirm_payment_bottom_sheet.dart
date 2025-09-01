@@ -127,6 +127,7 @@ class _ConfirmPaymentBottomSheetState
                         onChanged: (value) => ref
                             .watch(commonFormFieldsValidationProvider.notifier)
                             .setfirstField(value),
+                        maxLength: 10,
                         isDecimalEnable: true,
                       ),
                     ),
@@ -141,6 +142,7 @@ class _ConfirmPaymentBottomSheetState
                         placeholder: StringsUtil.ENTER_TEXT,
                         errorText: null,
                         controller: transactionController,
+                        maxLength: 30,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -252,6 +254,9 @@ class _ConfirmPaymentBottomSheetState
                                             .addPostFrameCallback((_) {
                                           ref.invalidate(
                                               getAllTransactionProvider);
+                                          ref.invalidate(
+                                              getCreditCustomerDetailsProvider);
+
                                           NavUtil.onBackPressed(context);
                                           if (mounted) {
                                             setState(() {
@@ -295,10 +300,12 @@ class _ConfirmPaymentBottomSheetState
           ),
         ),
         if (_isLoading)
-          SizedBox(
-            height: 320,
-            child: Center(
-              child: ColorLoader3(),
+          Positioned.fill(
+            child: Container(
+              color: Constant.transparent,
+              child: Center(
+                child: ColorLoader3(),
+              ),
             ),
           )
       ],
@@ -416,8 +423,6 @@ class _ConfirmPaymentBottomSheetState
       maxTime: DateTime(2100, 12, 31),
       showTitleActions: true,
       onConfirm: (date) {
-        print('Selected Date: $date');
-
         String formattedDate = DateFormat('dd-MM-yyyy').format(date);
         setState(() {
           dateController.text = formattedDate;

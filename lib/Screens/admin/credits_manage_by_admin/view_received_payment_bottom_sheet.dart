@@ -73,9 +73,6 @@ class _ViewReceivedPaymentBottomSheetState
                           ),
                         ),
                       ),
-                      // if ((selectedTransaction?.paymentId != null &&
-                      //         selectedTransaction?.status != "Approved") ||
-                      //     userRole == "ADMIN")
                       if (selectedTransaction?.status != "Approved" ||
                           userRole == "ADMIN")
                         Align(
@@ -94,7 +91,7 @@ class _ViewReceivedPaymentBottomSheetState
                     ],
                   ),
 
-                const SizedBox(height: 10),
+                SizedBox(height: Constant.SIZE_10),
 
                 /// Amount
                 Text(
@@ -106,16 +103,15 @@ class _ViewReceivedPaymentBottomSheetState
                     Constant.CONTAINER_SIZE_25,
                   ),
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: Constant.SIZE_10),
 
-                /// Date
                 Text(
-                  selectedTransaction?.date ?? "-",
+                  Utils.toSlashDateFormat(selectedTransaction?.date ?? "-"),
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_SECONDARY,
-                    FontWeight.w500,
-                    16,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16,
                   ),
                 ),
                 const DividerWidget(),
@@ -149,10 +145,12 @@ class _ViewReceivedPaymentBottomSheetState
           ),
         ),
         if (_isLoading)
-          SizedBox(
-            height: 300,
-            child: Center(
-              child: ColorLoader3(),
+          Positioned.fill(
+            child: Container(
+              color: Constant.transparent,
+              child: Center(
+                child: ColorLoader3(),
+              ),
             ),
           )
       ],
@@ -205,7 +203,7 @@ class _ViewReceivedPaymentBottomSheetState
             14,
           ),
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: Constant.SIZE_10),
         Text(
           value,
           style: AppStyles.customTextStyle(
