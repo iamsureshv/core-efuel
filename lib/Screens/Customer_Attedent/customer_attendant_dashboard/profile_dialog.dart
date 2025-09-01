@@ -125,8 +125,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
+    return 
+       Stack(
         children: [
           Padding(
             padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
@@ -137,13 +137,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   alignment: Alignment.center,
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+                      borderRadius: BorderRadius.circular(Constant.SIZE_08),
                       child: selectedImage != null
                           ? Stack(
                               children: [
                                 Image.file(
                                   selectedImage!,
-                                  height: 190,
+                                  height: MediaQuery.of(context).size.height/3.5,
                                   width: double.infinity,
                                   fit: BoxFit.cover,
                                 ),
@@ -191,6 +191,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     ),
                                   ),
                                 ),
+
+                                
                               ],
                             )
                           : Center(
@@ -227,9 +229,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                       ),
                     ),
+
+                if( selectedImage == null)      Positioned(
+                                  top: 5,
+                                  // left: 0,
+                                  right: 2,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                    child: GestureDetector(
+                                      onTap: (){
+                                        NavUtil.onBackPressed(context);
+                                      },
+                                      child:SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG , color: Constant.BLACK_PRIMARY,),
+                                    ),
+                                  ),
+                                ),
                   ],
                 ),
-
+       
                 if (selectedImage == null) ...[
                   const SizedBox(height: 20),
                   Text(
@@ -260,25 +277,29 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ),
                 ],
-
-                const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: selectedImage != null ? _handleUploadImage : _handleLogout,
-                  style: AppStyles.alertBoxButtonStyle(),
-                  child: Text(
-                    selectedImage != null ? "Upload Image" : "Logout",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.WHITE_PRIMARY,
-                      Constant.FONT_WEIGHT_400,
-                      Constant.CONTAINER_SIZE_16,
+       
+            // selectedImage == null ?      const SizedBox(height: 20):
+                Spacer(),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: selectedImage != null ? _handleUploadImage : _handleLogout,
+                    style: AppStyles.alertBoxButtonStyle(),
+                    child: Text(
+                      selectedImage != null ? "Upload Image" : "Logout",
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.WHITE_PRIMARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
           ),
-
+       
           if (selectedImage != null)
             Positioned(
               top: Constant.SIZE_08,
@@ -308,13 +329,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               ),
             ),
-
+       
           if (_isLoading)
              Center(
               child: ColorLoader3(), 
             ),
         ],
-      ),
-    );
+             );
+    
   }
 }

@@ -501,13 +501,14 @@ Future<void> _showProfileDialog() async {
     context: context,
     barrierDismissible: false,
     builder: (_) => Dialog(
+      backgroundColor: Constant.WHITE_PRIMARY,
       surfaceTintColor: Constant.WHITE_PRIMARY,
       insetPadding: EdgeInsets.all(Constant.SIZE_15),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+        borderRadius: BorderRadius.circular(Constant.SIZE_08),
       ),
       child: SizedBox(
-        height: MediaQuery.of(context).size.height / 3,
+        height: MediaQuery.of(context).size.height / 2.5,
         child: Center(
           child: ProfileScreen(
             userName: userName,
