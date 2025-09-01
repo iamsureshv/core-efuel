@@ -145,6 +145,7 @@ class _CustomerAttendentDashboardScreenState
                   selectedImage = null;
                 }),
                 _showProfileDialog(),
+                
               },
               child: CircleAvatar(
                   radius: Constant.CONTAINER_SIZE_16,
@@ -495,20 +496,38 @@ class _CustomerAttendentDashboardScreenState
     );
   }
 
-  Future<void> _showProfileDialog() async {
-    await showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => Dialog(
-        surfaceTintColor: Constant.WHITE_PRIMARY,
-        insetPadding: EdgeInsets.all(Constant.SIZE_15),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
-        ),
-        child:SizedBox(height: MediaQuery.of(context).size.height/3,    child: Center(child: ProfileScreen(userName: userName,userNumber: userNumber,profileImage: profileImage,loginUserId: loginUserId,))),
+Future<void> _showProfileDialog() async {
+  final updated = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => Dialog(
+      surfaceTintColor: Constant.WHITE_PRIMARY,
+      insetPadding: EdgeInsets.all(Constant.SIZE_15),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
       ),
-    );
-  }
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height / 3,
+        child: Center(
+          child: ProfileScreen(
+            userName: userName,
+            userNumber: userNumber,
+            profileImage: profileImage,
+            loginUserId: loginUserId,
+          ),
+        ),
+      ),
+    ),
+  );
+ ref.invalidate(getProfileDetailsProvider); 
+    _loadProfileImage(); 
+
+  // if (updated == true) {
+  //   ref.invalidate(getProfileDetailsProvider); 
+  //   _loadProfileImage(); 
+  // }
+}
+
 
   Widget _buildUploadButton(setState) {
     return Row(

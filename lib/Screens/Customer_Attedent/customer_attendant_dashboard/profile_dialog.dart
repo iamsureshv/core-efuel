@@ -35,49 +35,54 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _handleUploadImage() async {
-    setState(() => _isLoading = true);
+  setState(() => _isLoading = true);
 
-    try {
-      final params = {
-        'employeeKey': "employeedetails",
-        'jsonEmployeeData': _addEmployeeJsonData(),
-        'url': NetworkUrl.updateEmployeeUrl,
-      };
+  try {
+    final params = {
+      'employeeKey': "employeedetails",
+      'jsonEmployeeData': _addEmployeeJsonData(),
+      'url': NetworkUrl.updateEmployeeUrl,
+    };
 
-      final SuccessErrorMessageModel response =
-          await ref.read(updateEmployeeDetailsProvider(params).future);
+    final SuccessErrorMessageModel response =
+        await ref.read(updateEmployeeDetailsProvider(params).future);
 
-      final message = response.message?.isNotEmpty == true
-          ? response.message
-          : response.error;
+    final message = response.message?.isNotEmpty == true
+        ? response.message
+        : response.error;
 
-      SharedPreferenceUtils.removeValueFromSF(StringsUtil.USERPROFILE);
-      ref.invalidate(getProfileDetailsProvider);
+    if (selectedImage != null && await selectedImage!.exists()) {
+      final base64Image = await Utils.encodeFileToBase64(selectedImage!);
 
-      Utils.showToasts("Employee has been updated successfully", context, ToastGravity.CENTER);
+      // Save new image first
+      await SharedPreferenceUtils.saveDataInSF(
+        StringsUtil.USERPROFILE,
+        base64Image,
+      );
+    }
 
-      if (selectedImage != null && await selectedImage!.exists()) {
-        final base64Image = await Utils.encodeFileToBase64(selectedImage!);
+    // Remove old cached value only after saving new image
+    // SharedPreferenceUtils.removeValueFromSF(StringsUtil.USERPROFILE);
 
-        await SharedPreferenceUtils.saveDataInSF(
-          StringsUtil.USERPROFILE,
-          base64Image,
-        );
-      }
+    // Invalidate to reload fresh profile data from SharedPreferences
+    ref.invalidate(getProfileDetailsProvider);
 
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          selectedImage = null; // Reset image after upload
-        });
-        NavUtil.onBackPressed(context);
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+    Utils.showToasts(message ?? "", context, ToastGravity.CENTER);
+
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+        selectedImage = null; 
+      });
+      NavUtil.onBackPressed(context);
+    }
+  } catch (e) {
+    if (mounted) {
+      setState(() => _isLoading = false);
     }
   }
+}
+
 
   Map<String, dynamic> _addEmployeeJsonData() {
     return {
