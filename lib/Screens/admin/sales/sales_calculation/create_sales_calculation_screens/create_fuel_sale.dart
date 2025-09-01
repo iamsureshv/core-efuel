@@ -1440,4 +1440,45 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
       );
     }
   }
+
+  bool validateAllNozzleReadings({
+  required String dispensingUnit,
+  required List<dynamic> apiNozzleData,
+  required bool isEdit,
+}) {
+  final currentReadings = readingsByUnit[dispensingUnit] ?? [];
+
+  // Extract expected nozzleIds for this DU from API
+  final expectedNozzleIds = isEdit
+      ? (apiNozzleData as sales.Data)
+          .dispensingUnitSalesDetailResponses
+          ?.where((unit) => unit.dispensingUnit == dispensingUnit)
+          .expand((unit) => unit.dispensingUnitSales ?? [])
+          .map((e) => e.nozzleId.toString())
+          .toSet()
+      : (apiNozzleData as List<dispense.Data?>)
+          .where((n) =>
+              n?.dispensingUnitId == dispensingUnit && n?.nozzleId != null)
+          .map((n) => n!.nozzleId.toString())
+          .toSet();
+
+  final recordedNozzleIds = currentReadings
+      .map((r) => r.nozzleId?.toString())
+      .where((id) => id != null)
+      .toSet();
+
+  // Validate each nozzle has proper readings
+  for (var r in currentReadings) {
+    if ((r.openingReading ?? 0) <= 0 ||
+        (r.closingReading ?? 0) <= (r.openingReading ?? 0) ||
+        (r.saleVolume ?? 0) <= 0 ||
+        (r.saleAmount ?? 0) <= 0) {
+      return false;
+    }
+  }
+
+  // Final validation: Are all expected nozzles added?
+return recordedNozzleIds.containsAll(expectedNozzleIds ?? {});
+}
+
 }

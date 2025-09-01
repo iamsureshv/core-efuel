@@ -427,7 +427,7 @@ class _SalesCalculationPageState
       }
 
       final imageRequired =
-          (carryForward > 0) || (amount > 0 && paymentType != "Cash");
+          (carryForward > 0 || amount > 0 )&& paymentType != "Cash";
       if (imageRequired && !hasImage) {
         Utils.showToasts(
           "Please attach image for $paymentType.",
