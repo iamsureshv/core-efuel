@@ -66,16 +66,19 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
     );
   }
 
-  Widget _buildMonthSelector(BuildContext context, String? selectedMonth) {
-    return _SelectionField(
-      title: selectedMonth ?? "Select Month",
-      items: ListUtil.monthList,
-      selectedValue: selectedMonth,
-      selectedFilter: selectedMonth != 'All',
-      onItemSelected: (val) =>
-          ref.read(selectedMonthProvider.notifier).state = val,
-    );
-  }
+Widget _buildMonthSelector(BuildContext context, String? selectedMonth) {
+  final isSelectAllOrEmpty = selectedMonth == null || selectedMonth == "All";
+
+  return _SelectionField(
+    title: isSelectAllOrEmpty ? "Select Month" : selectedMonth!,
+    items: ListUtil.monthList,
+    selectedValue: isSelectAllOrEmpty ? null : selectedMonth,
+    selectedFilter: !isSelectAllOrEmpty,
+    onItemSelected: (val) =>
+        ref.read(selectedMonthProvider.notifier).state = val,
+  );
+}
+
 
   Widget _buildStatusSelector(BuildContext context) {
     return _SelectionField(

@@ -276,5 +276,6 @@ class NetworkUrl {
   static const String notificaionUrl = "efuel/user/sendall";
   static const String markAsReadUrl = "efuel/user/markselectedread";
     static const String booleanApprovedRequestUrl = "efuel/user/booleanapprovedrequest";
+    static const String densitylistUrl = "efuel/densityDetails/getAllDatesForSubmittedOrnot?petrolPumpId=";
   
 }
