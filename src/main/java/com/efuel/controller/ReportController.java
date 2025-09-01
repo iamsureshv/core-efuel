@@ -1,5 +1,6 @@
 package com.efuel.controller;
 
+import com.efuel.constants.EfuelConstants;
 import com.efuel.input.CSOReportInput;
 import com.efuel.model.CSOReport;
 import com.efuel.response.CSOReportResponse;
@@ -9,11 +10,13 @@ import com.efuel.service.ReportService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -82,7 +85,14 @@ public class ReportController {
             @RequestParam String startDate,
             @RequestParam String endDate,
             HttpServletResponse response) throws IOException {
-        reportService.generateGSTExcelReport(petrolPumpId, startDate, endDate, response);
+        boolean hasData = reportService.generateGSTExcelReport(petrolPumpId, startDate, endDate, response);
+
+        if (!hasData) {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Collections.singletonMap(EfuelConstants.MESSAGE, "No data found for the given date range."));
+        }
+
         return ResponseEntity.ok().build();
     }
 }

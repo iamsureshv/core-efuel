@@ -11,6 +11,7 @@ import com.efuel.response.StockReportResponse;
 import com.efuel.service.ReportService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -357,28 +358,30 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
-    public void generateGSTExcelReport(Integer petrolPumpId, String startDate, String endDate, HttpServletResponse response) throws IOException {
-//        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-////        DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-//
-//        LocalDate start = LocalDate.parse(startDate, formatter);
-//        LocalDate end = LocalDate.parse(endDate, formatter);
-//        System.err.println(start + " "+ end);
+    public boolean generateGSTExcelReport(Integer petrolPumpId, String startDate, String endDate, HttpServletResponse response) throws IOException {
 
         Workbook workbook = new XSSFWorkbook();
 
-        addPurchaseSheet(workbook, petrolPumpId, startDate, endDate);
-        addDGExpenseSheet(workbook, petrolPumpId, startDate, endDate);
-        addFuelSaleSheet(workbook, petrolPumpId, startDate, endDate);
-        addNonFuelSaleSheet(workbook, petrolPumpId, startDate, endDate);
+        boolean hasData = false;
+
+        hasData |= addPurchaseSheet(workbook, petrolPumpId, startDate, endDate);
+        hasData |= addDGExpenseSheet(workbook, petrolPumpId, startDate, endDate);
+        hasData |= addFuelSaleSheet(workbook, petrolPumpId, startDate, endDate);
+        hasData |= addNonFuelSaleSheet(workbook, petrolPumpId, startDate, endDate);
+
+        if (!hasData) {
+            workbook.close();
+            return false; // No data found
+        }
 
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         response.setHeader("Content-Disposition", "attachment; filename=report.xlsx");
         workbook.write(response.getOutputStream());
         workbook.close();
+        return true;
     }
 
-    private void addPurchaseSheet(Workbook workbook, Integer pumpId, String start, String end) {
+    private boolean addPurchaseSheet(Workbook workbook, Integer pumpId, String start, String end) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
         LocalDate startDate = LocalDate.parse(start, formatter);
         LocalDate endDate = LocalDate.parse(end, formatter).plusDays(1); // inclusive
@@ -386,6 +389,10 @@ public class ReportServiceImpl implements ReportService {
         LocalDateTime endDateTime = endDate.atStartOfDay();
 
         List<PurchaseDetails> purchases = purchaseRepository.findAllByPumpIdAndDateRange(pumpId, startDateTime, endDateTime);
+
+        if (CollectionUtils.isEmpty(purchases)) {
+            return false;
+        }
 
         // MS HSD Purchase Sheet
         Sheet fuelSheet = workbook.createSheet("MS HSD Purchase");
@@ -438,11 +445,16 @@ public class ReportServiceImpl implements ReportService {
                         row.createCell(9).setCellValue(safeDouble(pd.getInvoiceAmount()));
             }
         }
+
+        return true;
     }
 
 
-    private void addDGExpenseSheet(Workbook workbook, Integer pumpId, String start, String end) {
+    private boolean addDGExpenseSheet(Workbook workbook, Integer pumpId, String start, String end) {
         List<ExpenseDetails> data = expenseRepository.findDGExpenseByPumpAndDate(pumpId, start, end);
+        if (CollectionUtils.isEmpty(data) ){
+            return false;
+        }
         System.out.println("Dg Fuel: "+data.size());
         Sheet sheet = workbook.createSheet("DG Fuel Expense");
         Row header = sheet.createRow(0);
@@ -460,22 +472,15 @@ public class ReportServiceImpl implements ReportService {
             row.createCell(2).setCellValue(safeDouble(d.getTotalAmount()/d.getVolume()));
             row.createCell(3).setCellValue(safeDouble(d.getTotalAmount()));
         }
+        return true;
     }
 
-    private void addFuelSaleSheet(Workbook workbook, Integer pumpId, String start, String end) {
-//        List<FuelSale> fuelSales = fuelSaleRepository.findFuelSalesWithNozzleByPumpAndDate(pumpId, start, end);
-//        String [] fuelType = {"MS", "HSD", "XP95", "XD"};
-//        String [] data = {"Date", "Rate", "Nozzle Sales", "Amount", "Cumulative Amount"};
-//        Sheet fuelSheet = workbook.createSheet("Fuel Sales");
-//        Row fuelHeader = fuelSheet.createRow(0);
-//        Row sabHeader = fuelSheet.createRow(1);
-//        for (int i = 0; i < fuelType.length; i ++){
-//            fuelHeader.createCell(i).setCellValue(fuelType[i]);
-//            for (int j = 0; j < data.length; j++) {
-//                sabHeader.createCell(j).setCellValue(data[j]);
-//            }
-//        }
+    private boolean addFuelSaleSheet(Workbook workbook, Integer pumpId, String start, String end) {
+
         List<FuelSale> fuelSales = fuelSaleRepository.findFuelSalesWithNozzleByPumpAndDate(pumpId, start, end);
+        if (CollectionUtils.isEmpty(fuelSales)){
+            return false;
+        }
         System.out.println("Fuel sale: "+fuelSales.size());
         Sheet sheet = workbook.createSheet("Fuel Sale & Nozzle");
         Row header = sheet.createRow(0);
@@ -499,10 +504,15 @@ public class ReportServiceImpl implements ReportService {
                 row.createCell(5).setCellValue(safeDouble(r.getSaleAmount()));
             }
         }
+        return true;
     }
 
-    private void addNonFuelSaleSheet(Workbook workbook, Integer pumpId, String start, String end) {
+    private boolean addNonFuelSaleSheet(Workbook workbook, Integer pumpId, String start, String end) {
         List<NonFuelSale> data = nonFuelSaleRepository.findByPumpAndSoldDateRange(pumpId, start, end);
+
+        if (CollectionUtils.isEmpty(data)){
+            return false;
+        }
         System.out.println("Non fuel sale: "+data.size());
         Sheet sheet = workbook.createSheet("Non-Fuel Sale");
         Row header = sheet.createRow(0);
@@ -525,6 +535,7 @@ public class ReportServiceImpl implements ReportService {
             row.createCell(5).setCellValue(safeString(s.getPaymentType()));
             row.createCell(6).setCellValue(safeDouble(s.getTotal()));
         }
+        return true;
     }
 
     private double safeDouble(Double value) {

@@ -225,25 +225,33 @@ public class ShiftController {
 
 
     @GetMapping("/advancesalaryexcel")
-    public ResponseEntity<byte[]> downloadAdvanceSalaryReport(
+    public ResponseEntity<?> downloadAdvanceSalaryReport(
             @RequestParam Integer petrolPumpId,
             @RequestParam String fromDate,
             @RequestParam String toDate
     ) throws Exception {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
-        LocalDateTime startDateTime = LocalDate.parse(fromDate, formatter).atStartOfDay();
-        LocalDateTime endDateTime = LocalDate.parse(toDate, formatter).atTime(23, 59, 59);
+            LocalDateTime startDateTime = LocalDate.parse(fromDate, formatter).atStartOfDay();
+            LocalDateTime endDateTime = LocalDate.parse(toDate, formatter).atTime(23, 59, 59);
 
-        ByteArrayInputStream in = shiftService.generateAdvanceSalaryExcel(petrolPumpId, startDateTime, endDateTime);
+            ByteArrayInputStream in = shiftService.generateAdvanceSalaryExcel(petrolPumpId, startDateTime, endDateTime);
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.add("Content-Disposition", "attachment; filename=advance_salary_report.xlsx");
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("Content-Disposition", "attachment; filename=advance_salary_report.xlsx");
 
-        return ResponseEntity.ok()
-                .headers(headers)
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .body(in.readAllBytes());
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .body(in.readAllBytes());
+        } catch (Exception e) {
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NO_ADVANCE_SALARY_RECORDS_FOUND_FOR_THE_GIVEN_DATE_RANGE)){
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
     }
 
     @GetMapping("/personalattendance")

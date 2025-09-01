@@ -189,7 +189,7 @@ public class ExpenseController {
 
 
     @GetMapping(value = "/generateexpensereport")
-    public ResponseEntity<ByteArrayResource> exportToExcel(
+    public ResponseEntity<?> exportToExcel(
             @RequestParam Integer petrolPumpId,
             @RequestParam String startDate,
             @RequestParam String endDate,
@@ -220,8 +220,12 @@ public class ExpenseController {
             }else {
                 throw new IllegalArgumentException("Invalid expense type: " + type);
             }
-        } catch (IllegalArgumentException e) {
-            throw new RuntimeException(e);
+        } catch (Exception e) {
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NO_EXPENSE_DATA_FOUND_FOR_THE_GIVEN_DATE_RANGE)){
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
         }
 
     }

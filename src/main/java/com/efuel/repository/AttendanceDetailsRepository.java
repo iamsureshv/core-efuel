@@ -58,27 +58,83 @@ public interface AttendanceDetailsRepository extends JpaRepository<AttendanceDet
 
 
 
+//    @Query("""
+//        SELECT new com.efuel.response.AttendanceDetailsExcelResponse(
+//            a.id,
+//            CASE
+//                WHEN a.status = 'Ongoing' THEN 'InShift'
+//                WHEN a.id IS NOT NULL THEN 'OffShift'
+//                ELSE 'OffShift'
+//            END,
+//            a.startDate,
+//            a.endDate,
+//            COALESCE(a.date, :fromDate),
+//            u.fullName,
+//            u.designation
+//        )
+//        FROM PetrolPumpEmployee pe
+//        JOIN User u ON u.id = pe.employeeId
+//        LEFT JOIN AttendanceDetails a ON a.user.id = u.id AND a.date BETWEEN :fromDate AND :toDate
+//        WHERE pe.petrolPumpId = :petrolPumpId
+//       """)
+//    List<AttendanceDetailsExcelResponse> findByPetrolPumpIdAndStartDateAndToDate(@Param("petrolPumpId") Integer petrolPumpId,
+//                                                                                 @Param("fromDate") String fromDate,
+//                                                                                 @Param("toDate") String toDate);
+
+
+//    @Query("""
+//        SELECT new com.efuel.response.AttendanceDetailsExcelResponse(
+//            a.id,
+//            CASE
+//                WHEN a.status = 'Ongoing' THEN 'InShift'
+//                WHEN a.id IS NOT NULL THEN 'OffShift'
+//                ELSE 'OffShift'
+//            END,
+//            a.startDate,
+//            a.endDate,
+//            a.date,
+//            u.fullName,
+//            u.designation
+//        )
+//        FROM PetrolPumpEmployee pe
+//        JOIN User u ON u.id = pe.employeeId
+//        LEFT JOIN AttendanceDetails a
+//            ON a.user.id = u.id
+//           AND a.createdTime BETWEEN :fromDateTime AND :toDateTime
+//        WHERE pe.petrolPumpId = :petrolPumpId
+//        ORDER BY a.createdTime ASC
+//    """)
     @Query("""
         SELECT new com.efuel.response.AttendanceDetailsExcelResponse(
             a.id,
             CASE
-                WHEN a.status = 'Ongoing' THEN 'InShift'
-                WHEN a.id IS NOT NULL THEN 'OffShift'
-                ELSE 'OffShift'
+                WHEN a.status = 'Ongoing' OR a.status = 'Present' THEN 'Present'
+                WHEN a.status = 'Leave' THEN 'On Leave'
             END,
             a.startDate,
             a.endDate,
-            COALESCE(a.date, :fromDate),
-            u.fullName,
-            u.designation
+            FUNCTION('to_char', a.createdTime, 'DD-MM-YYYY'),
+            Case
+                WHEN a.status = 'Ongoing' OR a.status = 'Present' OR a.status = 'Leave' THEN u.fullName
+            END,
+            Case
+                WHEN a.status = 'Ongoing' OR a.status = 'Present' OR a.status = 'Leave' THEN u.designation
+            END
         )
         FROM PetrolPumpEmployee pe
         JOIN User u ON u.id = pe.employeeId
-        LEFT JOIN AttendanceDetails a ON a.user.id = u.id AND a.date BETWEEN :fromDate AND :toDate
+        LEFT JOIN AttendanceDetails a 
+            ON a.user.id = u.id 
+           AND a.createdTime BETWEEN :fromDateTime AND :toDateTime
+           And a.status IN ('Ongoing', 'Present', 'Leave')
         WHERE pe.petrolPumpId = :petrolPumpId
-       """)
-    List<AttendanceDetailsExcelResponse> findByPetrolPumpIdAndStartDateAndToDate(@Param("petrolPumpId") Integer petrolPumpId,
-                                                                                 @Param("fromDate") String fromDate,
-                                                                                 @Param("toDate") String toDate);
+        ORDER BY a.createdTime ASC
+    """)
+    List<AttendanceDetailsExcelResponse> findByPetrolPumpIdAndStartDateAndToDate(
+            @Param("petrolPumpId") Integer petrolPumpId,
+            @Param("fromDateTime") LocalDateTime fromDateTime,
+            @Param("toDateTime") LocalDateTime toDateTime
+    );
+
 
 }

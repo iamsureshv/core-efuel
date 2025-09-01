@@ -604,6 +604,9 @@ public class ExpenseServiceImpl implements ExpenseService {
         String startWithTime = startDate + " 00:00";
         String endWithTime = endDate + " 23:59";
         List<ExpenseDetailsResponse> expenses = expenseRepository.findExpensesForExcelAndPdfExport(petrolPumpId, startWithTime, endWithTime);
+        if (CollectionUtils.isEmpty(expenses)){
+            throw new RuntimeException(EfuelConstants.NO_EXPENSE_DATA_FOUND_FOR_THE_GIVEN_DATE_RANGE);
+        }
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet("Expense Details");
 
@@ -644,6 +647,10 @@ public class ExpenseServiceImpl implements ExpenseService {
         String startWithTime = startDate + " 00:00";
         String endWithTime = endDate + " 23:59";
         List<ExpenseDetailsResponse> expenses = expenseRepository.findExpensesForExcelAndPdfExport(petrolPumpId, startWithTime, endWithTime);
+
+        if (CollectionUtils.isEmpty(expenses)){
+            throw new RuntimeException(EfuelConstants.NO_EXPENSE_DATA_FOUND_FOR_THE_GIVEN_DATE_RANGE);
+        }
 
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             PdfWriter writer = new PdfWriter(out);

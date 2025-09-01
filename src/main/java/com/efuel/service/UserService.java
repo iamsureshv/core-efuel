@@ -63,7 +63,7 @@ public interface UserService {
 
     byte[] getAttendanceExcel(Integer userId, String fromDate, String toDate) throws IOException;
 
-    byte[] getEmployeeExcel(Integer petrolPumpId, String fromDate, String toDate);
+    byte[] getEmployeeExcel(Integer petrolPumpId, String fromDate, String toDate) throws IOException;
 
     Map<String, Object> getAllAcceptedTransactionType(Integer petrolPumpId);
 
