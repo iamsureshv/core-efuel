@@ -94,7 +94,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
               openingBalance) -
           (totalGiven + GrandtotalExpanse);
       setState(() {
-        totalAmount = totalSale.toStringAsFixed(2);
+        totalAmount = (totalSale -grandaTotalPayment).toStringAsFixed(2) ;
       });
 
       ref

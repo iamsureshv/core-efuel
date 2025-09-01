@@ -61,10 +61,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       );
     }
 
-    // Remove old cached value only after saving new image
-    // SharedPreferenceUtils.removeValueFromSF(StringsUtil.USERPROFILE);
-
-    // Invalidate to reload fresh profile data from SharedPreferences
     ref.invalidate(getProfileDetailsProvider);
 
     Utils.showToasts(message ?? "", context, ToastGravity.CENTER);
@@ -147,17 +143,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                   width: double.infinity,
                                   fit: BoxFit.cover,
                                 ),
-                                if (_isLoading)
-                                  Positioned.fill(
-                                    child: Container(
-                                      color: Colors.black.withOpacity(0.4),
-                                      child: const Center(
-                                        child: CircularProgressIndicator(
-                                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
+                                // if (_isLoading)
+                                //   Positioned.fill(
+                                //     child: Container(
+                                //       color: Colors.black.withOpacity(0.4),
+                                //       child: const Center(
+                                //         child: CircularProgressIndicator(
+                                //           valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                //         ),
+                                //       ),
+                                //     ),
+                                //   ),
                                 Positioned(
                                   bottom: 10,
                                   left: 0,

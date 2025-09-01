@@ -258,8 +258,7 @@ class _SummaryReportBottomSheetState
                 0.0, (sum, product) => sum + (product.total ?? 0.0)) ??
         0.0;
     final totalSale =
-        (totalfuelSales + totalNonFuelSales + totalReceived + openingBalance) -
-            (totalGiven + GrandtotalExpanse);
+        (totalfuelSales + totalNonFuelSales + totalReceived + openingBalance) - (totalGiven + GrandtotalExpanse);
 
     Utils.printLog(" totalExpanse : $GrandtotalExpanse");
     Utils.printLog(" totalReceived : $totalReceived");
