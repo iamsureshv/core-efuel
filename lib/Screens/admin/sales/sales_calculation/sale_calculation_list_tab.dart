@@ -66,19 +66,18 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
     );
   }
 
-Widget _buildMonthSelector(BuildContext context, String? selectedMonth) {
-  final isSelectAllOrEmpty = selectedMonth == null || selectedMonth == "All";
+  Widget _buildMonthSelector(BuildContext context, String? selectedMonth) {
+    final isSelectAllOrEmpty = selectedMonth == null || selectedMonth == "All";
 
-  return _SelectionField(
-    title: isSelectAllOrEmpty ? "Select Month" : selectedMonth!,
-    items: ListUtil.monthList,
-    selectedValue: isSelectAllOrEmpty ? null : selectedMonth,
-    selectedFilter: !isSelectAllOrEmpty,
-    onItemSelected: (val) =>
-        ref.read(selectedMonthProvider.notifier).state = val,
-  );
-}
-
+    return _SelectionField(
+      title: isSelectAllOrEmpty ? "Select Month" : selectedMonth!,
+      items: ListUtil.monthList,
+      selectedValue: isSelectAllOrEmpty ? null : selectedMonth,
+      selectedFilter: !isSelectAllOrEmpty,
+      onItemSelected: (val) =>
+          ref.read(selectedMonthProvider.notifier).state = val,
+    );
+  }
 
   Widget _buildStatusSelector(BuildContext context) {
     return _SelectionField(
@@ -234,7 +233,6 @@ Widget _buildMonthSelector(BuildContext context, String? selectedMonth) {
                       Constant.CONTAINER_SIZE_14,
                     ),
                   ),
-                   
                 ],
               ),
               trailing: Row(
@@ -268,7 +266,7 @@ Widget _buildMonthSelector(BuildContext context, String? selectedMonth) {
 //     if(isNotSubmitted)
 // {}
     ref.read(editnonfuelsaleCal.notifier).state = false;
-Utils.printLog("sale['closingBalance']: ${sale['closingBalance']}");
+    Utils.printLog("sale['closingBalance']: ${sale['closingBalance']}");
     final isNotSubmitted = sale['status'] == "Not Submitted";
     final screen = isNotSubmitted
         ? CreateSalesCalculationPage(
@@ -288,6 +286,7 @@ Utils.printLog("sale['closingBalance']: ${sale['closingBalance']}");
       ref.read(editnonfuelsaleCal.notifier).state = true;
     } else {
       ref.read(editnonfuelsaleCal.notifier).state = false;
+      ref.invalidate(getFuelSaleDetailsProvider);
     }
 
     NavUtil.navigateToPushScreen(context, screen);

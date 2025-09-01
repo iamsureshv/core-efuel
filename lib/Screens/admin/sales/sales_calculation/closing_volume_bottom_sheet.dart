@@ -98,30 +98,19 @@ class _ClosingVolumeBottomSheetState
                 final tankNumbers = fuelType.tankNumbers ?? [];
                 final volumes = fuelType.closingVolume ?? [];
 
-                // for (int i = 0; i < tankNumbers.length; i++) {
-                //   final fieldKey = "$fuelKey-${tankNumbers[i]}";
-                //   final value =
-                //       (volumes.length > i) ? volumes[i].toString() : '';
-
-                //   if (!_controllers.containsKey(fieldKey)) {
-                //     final controller = TextEditingController(text: value);
-                //     _controllers[fieldKey] = controller;
-                //     _initialValues[fieldKey] = value;
-                //   }
-                // }
-
                 for (int i = 0; i < tankNumbers.length; i++) {
                   final fieldKey = "$fuelKey-${tankNumbers[i]}";
                   final value =
                       (volumes.length > i) ? volumes[i].toString() : '';
 
                   if (!_controllers.containsKey(fieldKey)) {
-                    // Get saved value from provider if available
-                    final savedValue =
-                        ref.read(closingVolumeProvider)[fieldKey] ?? value;
-                    final controller = TextEditingController(text: savedValue);
+                    // On edit, prefer cached (value) instead of provider
+                    final initialText = widget.isEdit
+                        ? value
+                        : ref.read(closingVolumeProvider)[fieldKey] ?? value;
 
-                    // 🔗 Sync provider when typing
+                    final controller = TextEditingController(text: initialText);
+
                     controller.addListener(() {
                       ref
                           .read(closingVolumeProvider.notifier)
@@ -130,6 +119,11 @@ class _ClosingVolumeBottomSheetState
 
                     _controllers[fieldKey] = controller;
                     _initialValues[fieldKey] = value;
+                  } else {
+                    // 🔑 Update controller text when editing to ensure prefill
+                    if (widget.isEdit) {
+                      _controllers[fieldKey]!.text = value;
+                    }
                   }
                 }
               }
@@ -258,14 +252,6 @@ class _ClosingVolumeBottomSheetState
       }
     }
     _submitToApi(fuelTypes);
-//TODO
-    // Utils.showCustomDialogueBox(
-    //   context: context,
-    //   title: "Confirm Update",
-    //   message:
-    //       "Please ensure the sales margin details entered are accurate. Do you want to proceed?",
-    //   onConfirm: () => _submitToApi(fuelTypes),
-    // );
   }
 
   Future<void> _submitToApi(List<ClosingVolumeFuelTypeModel> fuelTypes) async {

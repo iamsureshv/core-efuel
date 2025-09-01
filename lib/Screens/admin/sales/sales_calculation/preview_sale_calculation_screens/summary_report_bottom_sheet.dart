@@ -117,9 +117,8 @@ class _SummaryReportBottomSheetState
           final hasMessage = responseData.message?.isNotEmpty == true;
 
           if (hasError) {
-            // Show error and stay on same screen
             // ignore: use_build_context_synchronously
-            Utils.showToasts(responseData.error!, context, ToastGravity.CENTER);
+            Utils.showToasts(responseData.error??"", context, ToastGravity.CENTER);
           } else if (hasMessage) {
             ref.invalidate(getDensityListProvider);
             // Show success and navigate
@@ -128,8 +127,7 @@ class _SummaryReportBottomSheetState
                 // ignore: use_build_context_synchronously
                 context,
                 ToastGravity.CENTER);
-            // ref.invalidate(getDensityListProvider);
-            // ignore: use_build_context_synchronously
+             // ignore: use_build_context_synchronously
             NavUtil.navigateToPushScreen(context, const SalesListTabScreen());
           }
 
