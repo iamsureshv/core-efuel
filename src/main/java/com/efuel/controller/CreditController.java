@@ -723,26 +723,34 @@ public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeI
     }
 
     @GetMapping("/creditexcel")
-    public ResponseEntity<ByteArrayResource> downloadFuelAndNonFuelCreditExcel(
+    public ResponseEntity<?> downloadFuelAndNonFuelCreditExcel(
             @RequestParam Integer petrolPumpId,
             @RequestParam String startDate,
             @RequestParam String endDate) {
 
-        byte[] excelBytes = creditService.generateFuelAndNonFuelCreditExcel(petrolPumpId, startDate, endDate);
+        try {
+            byte[] excelBytes = creditService.generateFuelAndNonFuelCreditExcel(petrolPumpId, startDate, endDate);
 
-        String fileName = "Fuel_NonFuel_Credit_Report_" + startDate + "_to_" + endDate + ".xlsx";
+            String fileName = "Fuel_NonFuel_Credit_Report_" + startDate + "_to_" + endDate + ".xlsx";
 
-        ByteArrayResource resource = new ByteArrayResource(excelBytes);
+            ByteArrayResource resource = new ByteArrayResource(excelBytes);
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
-        headers.set(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"");
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+            headers.set(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"");
 
-        return ResponseEntity
-                .ok()
-                .headers(headers)
-                .contentLength(excelBytes.length)
-                .body(resource);
+            return ResponseEntity
+                    .ok()
+                    .headers(headers)
+                    .contentLength(excelBytes.length)
+                    .body(resource);
+        } catch (Exception e) {
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NO_CREDIT_DATA_FOUND_FOR_THE_GIVEN_DATE_RANGE)){
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
     }
 
 }

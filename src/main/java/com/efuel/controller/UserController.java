@@ -114,7 +114,7 @@ public class UserController {
     This API works in the case of getting all the attendance details of an employee in excel format
     */
     @GetMapping("/getallemployeeexcel")
-    public ResponseEntity<ByteArrayResource> getAllEmployeeDetailsExcel(
+    public ResponseEntity<?> getAllEmployeeDetailsExcel(
             @RequestParam Integer petrolPumpId,
             @RequestParam String fromDate,
             @RequestParam String toDate) throws Exception {
@@ -134,7 +134,11 @@ public class UserController {
                     .body(resource);
 
         } catch (RuntimeException e) {
-            throw new RuntimeException(e);
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NO_ATTENDANCE_DATA_FOUND_FOR_THE_GIVEN_DATE_REANGE)){
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
         }
     }
 

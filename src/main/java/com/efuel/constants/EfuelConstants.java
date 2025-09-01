@@ -142,6 +142,12 @@ public class EfuelConstants {
     public static final String ONCE_IN_SEVEN_DAY = "Once in 7 days";
     public static final String DENSITY_REGISTER_REMINDER = "density_register_reminder";
     public static final String PAYMENT = "payment";
+    public static final String NO_ADVANCE_SALARY_RECORDS_FOUND_FOR_THE_GIVEN_DATE_RANGE = "No advance salary records found for the given date range.";
+    public static final String NO_EXPENSE_DATA_FOUND_FOR_THE_GIVEN_DATE_RANGE = "No expense data found for the given date range";
+    public static final String NO_CREDIT_DATA_FOUND_FOR_THE_GIVEN_DATE_RANGE = "No credit data found for the given date range";
+    public static final String NO_ATTENDANCE_DATA_FOUND_FOR_THE_GIVEN_DATE_REANGE = "No attendance data found for the given date reange.";
+    public static final String NO_PURCHASE_DATA_AVAILABLE_TO_GENERATE_THE_REPORT = "No purchase data available to generate the report.";
+    public static final String NO_FUEL_STOCK_LOG_DATA_FOUND_FOR_THE_GIVEN_DATE_AND_PETROL_PUMP = "No fuel stock log data found for the given date and petrol pump.";
     public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
 	public static final String DG_FUELLING ="DG Fueling" ;
 	public static final String OTHER_EXPENSE ="Other Expense" ;

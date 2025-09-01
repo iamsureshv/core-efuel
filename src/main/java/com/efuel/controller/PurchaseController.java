@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
@@ -213,28 +214,36 @@ public class PurchaseController {
     }
 
     @GetMapping("/download")
-    public ResponseEntity<ByteArrayResource> downloadPurchasesExcel(
+    public ResponseEntity<?> downloadPurchasesExcel(
             @RequestParam("startDate") String startDateStr,
             @RequestParam("endDate") String endDateStr,
             @RequestParam(value = "petrolPumpId", required = false) Integer petrolPumpId
     ) throws IOException {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
-        startDateStr = startDateStr.trim();
-        endDateStr = endDateStr.trim();
+            startDateStr = startDateStr.trim();
+            endDateStr = endDateStr.trim();
 
-        LocalDate startDate = LocalDate.parse(startDateStr, formatter);
-        LocalDate endDate = LocalDate.parse(endDateStr, formatter);
+            LocalDate startDate = LocalDate.parse(startDateStr, formatter);
+            LocalDate endDate = LocalDate.parse(endDateStr, formatter);
 
-        List<PurchaseDetails> purchases = purchaseService.getPurchasesBetweenDatesAndPump(startDate, endDate, petrolPumpId);
-        byte[] excelFile = purchaseService.generateExcel(purchases);
+            List<PurchaseDetails> purchases = purchaseService.getPurchasesBetweenDatesAndPump(startDate, endDate, petrolPumpId);
+            byte[] excelFile = purchaseService.generateExcel(purchases);
 
-        ByteArrayResource resource = new ByteArrayResource(excelFile);
+            ByteArrayResource resource = new ByteArrayResource(excelFile);
 
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=purchase_register.xlsx")
-                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-                .body(resource);
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=purchase_register.xlsx")
+                    .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                    .body(resource);
+        } catch (Exception e) {
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NO_PURCHASE_DATA_AVAILABLE_TO_GENERATE_THE_REPORT)){
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
     }
 
 
