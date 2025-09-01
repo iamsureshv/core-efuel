@@ -381,7 +381,7 @@ class _TransactionDetailsScreenState
                         crossAxisAlignment: CrossAxisAlignment.end,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          if (!widget.idViewOnly)
+                          if (!widget.idViewOnly && !viewSelected)
                             GestureDetector(
                               onTap: () {
                                 setState(() {

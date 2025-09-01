@@ -30,6 +30,20 @@ class ExpansesApprovalListListState
     });
   }
 
+  DateTime _parseDate(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return DateTime(1900);
+
+    try {
+      return DateFormat("dd-MM-yyyy").parse(dateStr); // backend format
+    } catch (_) {
+      try {
+        return DateFormat("dd/MM/yyyy").parse(dateStr); // fallback
+      } catch (_) {
+        return DateTime(1900);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
@@ -46,33 +60,6 @@ class ExpansesApprovalListListState
       child: creditListAsync.when(
         loading: () => Center(child: ColorLoader3()),
         error: (err, stack) => _buildErrorMessage(context, err.toString()),
-        // data: (creditList) {
-        //   final items = creditList.expenseData ?? [];
-
-        //   if (items.isEmpty) {
-        //     return _buildNoDataMessage(context);
-        //   }
-
-        //   // 🔥 Sort by date (latest first)
-        //   items.sort((a, b) {
-        //     final dateA =
-        //         DateTime.tryParse(a.expenseDate ?? '') ?? DateTime(1900);
-        //     final dateB =
-        //         DateTime.tryParse(b.expenseDate ?? '') ?? DateTime(1900);
-        //     return dateB.compareTo(dateA); // descending
-        //   });
-
-        //   return ListView.separated(
-        //     padding: EdgeInsets.all(Constant.SIZE_06),
-        //     itemCount: items.length,
-        //     separatorBuilder: (_, __) => SizedBox(height: Constant.SIZE_08),
-        //     itemBuilder: (context, index) {
-        //       final item = items[index];
-        //       return _buildCreditPaymentTile(context, item);
-        //     },
-        //   );
-        // },
-
         data: (creditList) {
           final items = creditList.expenseData ?? [];
 
@@ -80,19 +67,25 @@ class ExpansesApprovalListListState
             return _buildNoDataMessage(context);
           }
 
-          final formatter = DateFormat("dd/MM/yyyy");
+          // final formatter = DateFormat("dd/MM/yyyy");
+          final formatter = DateFormat("dd-MM-yyyy");
 
           // 🔥 Sort by parsed date (latest first)
-          items.sort((a, b) {
-            final dateA = (a.expenseDate != null && a.expenseDate!.isNotEmpty)
-                ? formatter.parse(a.expenseDate!)
-                : DateTime(1900);
-            final dateB = (b.expenseDate != null && b.expenseDate!.isNotEmpty)
-                ? formatter.parse(b.expenseDate!)
-                : DateTime(1900);
-            return dateB.compareTo(dateA); // descending order
-          });
+          // items.sort((a, b) {
+          //   final dateA = (a.expenseDate != null && a.expenseDate!.isNotEmpty)
+          //       ? formatter.parse(a.expenseDate!)
+          //       : DateTime(1900);
+          //   final dateB = (b.expenseDate != null && b.expenseDate!.isNotEmpty)
+          //       ? formatter.parse(b.expenseDate!)
+          //       : DateTime(1900);
+          //   return dateB.compareTo(dateA); // descending order
+          // });
 
+          items.sort((a, b) {
+            final dateA = _parseDate(a.expenseDate);
+            final dateB = _parseDate(b.expenseDate);
+            return dateB.compareTo(dateA); // latest first
+          });
           return ListView.separated(
             padding: EdgeInsets.all(Constant.SIZE_06),
             itemCount: items.length,
@@ -153,7 +146,7 @@ class ExpansesApprovalListListState
               Padding(
                 padding: EdgeInsets.only(top: Constant.SIZE_02),
                 child: Text(
-                  item.expenseDate!,
+                  Utils.toSlashDateFormat(item.expenseDate ?? ""),
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_SECONDARY,

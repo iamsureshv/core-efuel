@@ -235,6 +235,7 @@ class _ClosingVolumeBottomSheetState
     FocusScope.of(context).requestFocus(FocusNode());
     final notifier = ref.read(sellerMarginProvider.notifier);
     bool hasChanges = false;
+    bool allFilled = true;
 
     for (final fuelType in fuelTypes) {
       final fuelKey = fuelType.fuelType ?? '';
@@ -242,7 +243,11 @@ class _ClosingVolumeBottomSheetState
 
       for (final tank in tankNumbers) {
         final key = "$fuelKey-$tank";
-        final value = _controllers[key]?.text ?? '';
+        final value = _controllers[key]?.text.trim() ?? '';
+
+        if (value.isEmpty) {
+          allFilled = false;
+        }
 
         if (widget.isEdit && value != _initialValues[key]) {
           hasChanges = true;
@@ -251,6 +256,16 @@ class _ClosingVolumeBottomSheetState
         notifier.setFuelTypeAmount(key, value);
       }
     }
+
+    if (!allFilled) {
+      Utils.showToasts(
+        "Please fill all the closing data fields",
+        context,
+        ToastGravity.CENTER,
+      );
+      return;
+    }
+
     _submitToApi(fuelTypes);
   }
 

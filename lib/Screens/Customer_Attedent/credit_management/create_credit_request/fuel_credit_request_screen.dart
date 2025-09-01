@@ -558,7 +558,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
     driverController =
         TextEditingController(text: widget.vehicleData.driverFullName);
     vehicleController = TextEditingController(
-        text: widget.vehicleData.vehicleNumber.toUpperCase());
+        text: widget.vehicleData.vehicleNumber);
     litresController = TextEditingController(
       text: widget.vehicleData.requestedLiters?.toString() ?? '',
     );
@@ -634,7 +634,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
     final updatedModel = FuelCreditVehicleListModel(
       id: widget.vehicleData.id,
       driverFullName: driverController.text,
-      vehicleNumber: vehicleController.text.toUpperCase(),
+      vehicleNumber: vehicleController.text,
       fuelType: fuelType,
       fillType: fillType,
       petrolPumpId: widget.petrolPumpId,
