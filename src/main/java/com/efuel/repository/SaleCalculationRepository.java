@@ -87,4 +87,13 @@ public interface SaleCalculationRepository extends JpaRepository<SaleCalculation
             """, nativeQuery = true)
     List<Object[]> findOpeningBalanceForDates(@Param("petrolPumpId") Integer petrolPumpId,
                                               @Param("dates") List<LocalDate> dates);
+
+    @Query(value = "SELECT c.closing_balance FROM sales_calculations c " +
+            "WHERE c.petrolpump_id = :pumpId AND c.status = :status AND c.stored_date < :inputDate " +
+            "ORDER BY c.stored_date DESC LIMIT 1", nativeQuery = true)
+    Double findLatestClosingBalanceBeforeDate(@Param("pumpId") Integer pumpId,
+                                              @Param("inputDate") String inputDate,
+                                              @Param("status") String status);
+
+
 }

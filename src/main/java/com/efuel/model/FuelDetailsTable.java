@@ -45,6 +45,9 @@ public class FuelDetailsTable {
 	@Column(name = "updated_time")
 	private LocalDateTime updatedTime;
 
+	@Column(name = "fuel_category_id")
+	private Integer fuelCategoryId;
+
 	@PrePersist
 	protected void onCreate() {
 		this.createdTime = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();

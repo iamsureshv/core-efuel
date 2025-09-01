@@ -316,7 +316,7 @@ public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeI
                 request.setVehicles(vehicleInputs);
             }
             Customer savedCustomer = creditService.addCustomerAndVehicles(userId, request);
-            String successMessage = "Credit customer " + savedCustomer.getName() + "  and their vehicles were added successfully.";
+            String successMessage = "Credit customer " + savedCustomer.getName() + " added successfully.";
             return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, successMessage));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));

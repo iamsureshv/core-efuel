@@ -68,6 +68,7 @@ public class CreditServiceImpl implements CreditService {
     private final  NotificationDetailsRepository notificationDetailsRepository;
     private final UserNoticeMappingRepository userNoticeMappingRepository;
     private final FuelStockRepository fuelStockRepository;
+    private final FuelStockLogRepository fuelStockLogRepository;
     private final FuelDetailsTableRepository fuelDetailsTableRepository;
     private final NonFuelProductsRepository nonFuelProductsRepository;
     private final RetrieveImageHelper retrieveImageHelper;
@@ -234,7 +235,7 @@ public class CreditServiceImpl implements CreditService {
                 .orElseThrow(() -> new RuntimeException("Creator not found with ID: " + createdByUserId));
         int roleId = createdByUser.getRole().getId();
 
-        // ✅ Validate shift in memory (single query)
+        // ✅ Validate shift in memory
         if (roleId == 2 && userRepository.isUserInOngoingShift(createdByUserId, petrolPumpId) == 0) {
             throw new RuntimeException("User " + createdByUser.getFullName() + " is not in an ongoing shift.");
         }
@@ -242,16 +243,26 @@ public class CreditServiceImpl implements CreditService {
         boolean isAdmin = (roleId == 3);
         String status = isAdmin ? EfuelConstants.APPROVED : EfuelConstants.PENDING;
 
-        // ✅ Fetch all fuel stocks in one query
+        // ✅ Get all fuel types requested
         List<String> fuelTypes = requests.stream()
                 .map(r -> r.getFuelType().toUpperCase())
                 .distinct()
                 .toList();
 
+        // ✅ Fetch ACTIVE FuelStock
         Map<String, FuelStock> fuelStockMap = fuelStockRepository
-                .findByPetrolPumpIdAndFuelTypeIn(petrolPumpId, fuelTypes)
+                .findActiveStocks(petrolPumpId, fuelTypes)
                 .stream()
-                .collect(Collectors.toMap(FuelStock::getFuelType, fs -> fs, (a, b) -> a));
+                .collect(Collectors.toMap(fs -> fs.getFuelType().toUpperCase(), fs -> fs, (a, b) -> a));
+
+        Map<String, Double> latestCapacityMap = fuelStockLogRepository
+                .findLatestLogs(petrolPumpId, fuelTypes)
+                .stream()
+                .collect(Collectors.toMap(
+                        log -> log.getFuelStock().getFuelType().toUpperCase(),
+                        FuelStockLog::getCurrentStock,
+                        (a, b) -> a
+                ));
 
         // ✅ Fetch customer once
         Integer customerId = firstRequest.getCustomerId();
@@ -262,23 +273,31 @@ public class CreditServiceImpl implements CreditService {
         List<CreditDetails> creditList = new ArrayList<>();
         List<VehicleDetails> vehicleList = new ArrayList<>();
 
-        // ✅ Build all objects in memory (fast)
+        // ✅ Build all objects in memory
         for (FuelTypeCreditInput request : requests) {
             validateRequest(request, vehicleNumbers);
 
-            FuelStock fuelStock = fuelStockMap.get(request.getFuelType().toUpperCase());
-            if (fuelStock == null) {
-                throw new RuntimeException("Fuel stock not found for type: " + request.getFuelType());
+            String fuelType = request.getFuelType().toUpperCase();
+
+            // ✅ Check if active stock exists
+            if (!fuelStockMap.containsKey(fuelType)) {
+                throw new RuntimeException("Fuel stock not found for type: " + fuelType);
             }
 
-            double available = fuelStock.getCurrentStock() != null ? fuelStock.getCurrentStock() : 0.0;
-            if (request.getRequestedLiters() > available) {
-                throw new RuntimeException("Insufficient fuel stock for " + request.getFuelType());
+            // ✅ Check latest capacity
+            Double currentCapacity = latestCapacityMap.get(fuelType);
+            if (currentCapacity == null) {
+                throw new RuntimeException("No capacity information found for " + fuelType);
             }
 
+            if (request.getRequestedLiters() > currentCapacity) {
+                throw new RuntimeException("Insufficient stock for " + fuelType + ". Available: " + currentCapacity);
+            }
+
+            // ✅ Prepare VehicleDetails
             VehicleDetails vehicleDetails = new VehicleDetails();
             vehicleDetails.setAmount(request.getPrice());
-            vehicleDetails.setFuelType(FuelType.valueOf(request.getFuelType().toUpperCase()));
+            vehicleDetails.setFuelType(FuelType.valueOf(fuelType));
             vehicleDetails.setFillType(request.getFillType().toUpperCase());
             vehicleDetails.setRequestedLitres(request.getRequestedLiters());
             vehicleDetails.setApprovedLitres(request.getRequestedLiters());
@@ -287,6 +306,7 @@ public class CreditServiceImpl implements CreditService {
             vehicleDetails.setVehicleNumber(request.getVehicleNumber());
             vehicleDetails.setCustomer(customer);
 
+            // ✅ Prepare CreditDetails
             CreditDetails creditDetails = new CreditDetails();
             creditDetails.setDriverName(request.getDriverFullName());
             creditDetails.setVehicleNumber(request.getVehicleNumber());
@@ -315,11 +335,10 @@ public class CreditServiceImpl implements CreditService {
             totalAmount += request.getPrice();
         }
 
-        // ✅ Batch save (ensure JDBC batch enabled in application.properties)
+        // ✅ Save all
         vehicleRepository.saveAll(vehicleList);
         creditRepository.saveAll(creditList);
 
-        // ✅ Save credit amount
         CreditAmount creditAmount = new CreditAmount();
         creditAmount.setTotalCreditGivenAmount(totalAmount);
         creditAmount.setPetrolPumpId(petrolPumpId);
@@ -327,12 +346,12 @@ public class CreditServiceImpl implements CreditService {
         creditAmount.setStatus(status);
         creditAmountRepository.save(creditAmount);
 
-        // ✅ Send notification asynchronously after commit
         CompletableFuture.runAsync(() -> sendCreditNotification(createdByUser.getId(), petrolPumpId, CreditRequestType.FUEL));
 
         log.info("Total execution time: {} ms", (System.currentTimeMillis() - startTime));
         return EfuelConstants.FUEL_TYPE_CREDIT_SUCCESSFULL;
     }
+
 
     private void validateRequest(FuelTypeCreditInput request, Set<String> vehicleNumbers) {
         if (EfuelConstants.VEHICLE.equalsIgnoreCase(request.getFillType())) {
@@ -363,17 +382,7 @@ public class CreditServiceImpl implements CreditService {
         }
     }
 
-    /**
-     * Make notification sending asynchronous
-     */
-    @Async
-    public void sendCreditNotificationAsync(Integer userId, Integer petrolPumpId, CreditRequestType type) {
-        try {
-            sendCreditNotification(userId, petrolPumpId, type);
-        } catch (Exception e) {
-            log.error("Failed to send credit notification asynchronously", e);
-        }
-    }
+
 
 
 //    @Transactional(rollbackOn = Exception.class)
@@ -2561,7 +2570,8 @@ public class CreditServiceImpl implements CreditService {
                 "action","ADVANCE SALARY "+actionStatus,
                 "status", advanceSalary.getStatus(),
                 "requestId", String.valueOf(advanceSalary.getId()),
-                "notificationId", String.valueOf(notificationDetails.getId())
+                "notificationId", String.valueOf(notificationDetails.getId()),
+                "approvedBy", approver.getFullName()
         );
         notification.setData(dataMap);
 

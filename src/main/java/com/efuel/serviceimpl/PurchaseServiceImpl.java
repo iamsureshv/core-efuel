@@ -391,12 +391,50 @@ public class PurchaseServiceImpl implements PurchaseService {
                                 .productType(input.getProductType())
                                 .quantity(input.getUomQuantity())
                                 .price(input.getPrice())
-                                .status("ACTIVE")
+                                .status(EfuelConstants.STATUS_ACTIVE)
                                 .build();
                         stockMap.put(key, stock);
                     }
+
+                    Optional<ProductsDetails> existingProductOpt = Optional.ofNullable(productsDetailsRepository
+                            .findByPetrolPumpIdAndProductCategoryAndProductTypeAndProductName(
+                                    pump.getId(),
+                                    input.getProductCategory(),
+                                    input.getProductType(),
+                                    input.getProductName()
+                            ));
+
+                    if (existingProductOpt.isPresent()) {
+                        ProductsDetails existingProduct = existingProductOpt.get();
+
+                        double oldQuantity = Double.parseDouble(existingProduct.getQuantity());
+                        double oldPrice = existingProduct.getPrice();
+                        double newQuantity = input.getUomQuantity();
+                        double newPrice = input.getPrice();
+
+                        double updatedQuantity = oldQuantity + newQuantity;
+                        double weightedAvgPrice = ((oldQuantity * oldPrice) + (newQuantity * newPrice)) / updatedQuantity;
+
+                        existingProduct.setQuantity(String.valueOf(updatedQuantity));
+                        existingProduct.setPricePerUnit(weightedAvgPrice);
+                        existingProduct.setPrice(input.getPrice());
+
+                        productsDetailsRepository.save(existingProduct);
+                    } else {
+                        ProductsDetails newProduct = new ProductsDetails();
+                        newProduct.setPetrolPumpId(pump.getId());
+                        newProduct.setProductCategory(input.getProductCategory());
+                        newProduct.setProductType(input.getProductType());
+                        newProduct.setProductName(input.getProductName());
+                        newProduct.setQuantity(String.valueOf(input.getUomQuantity()));
+                        newProduct.setPrice(input.getPrice());
+
+                        productsDetailsRepository.save(newProduct);
+                    }
+
                     stocksToSave.add(stock);
                 }
+
                 purchaseProductRepository.saveAll(purchaseProducts);
                 nonFuelStockRepository.saveAll(stocksToSave);
             }
