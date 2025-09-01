@@ -958,6 +958,10 @@ public class ShiftServiceImpl implements ShiftService {
         List<AdvanceSalaryResponse> responses = advanceSalaryRepository
                 .findByPetrolPumpIdAndDateRange(petrolPumpId, fromDate, toDate);
 
+        if (CollectionUtils.isEmpty(responses)){
+            throw new RuntimeException(EfuelConstants.NO_ADVANCE_SALARY_RECORDS_FOUND_FOR_THE_GIVEN_DATE_RANGE);
+        }
+
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet("Advance Salary");
 

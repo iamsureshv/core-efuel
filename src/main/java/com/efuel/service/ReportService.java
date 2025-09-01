@@ -26,5 +26,5 @@ public interface ReportService {
 
     String updateCsoReport(String serialNo, CSOReportInput requestInput);
 
-    public void generateGSTExcelReport(Integer petrolPumpId, String startDate, String endDate, HttpServletResponse response) throws IOException;
+    public boolean generateGSTExcelReport(Integer petrolPumpId, String startDate, String endDate, HttpServletResponse response) throws IOException;
 }

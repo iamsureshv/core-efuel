@@ -35,6 +35,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -939,7 +940,7 @@ public class UserServiceImpl implements UserService {
 
                 userRepository.save(employee);
 
-                return Map.of(EfuelConstants.MESSAGE, "Employee has been updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+                return Map.of(EfuelConstants.MESSAGE, "Profile updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
             return Map.of(EfuelConstants.MESSAGE, "Please provide valid Employee details for updated", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
@@ -1041,63 +1042,134 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+//    @Override
+//    public byte[] getEmployeeExcel(Integer petrolPumpId, String fromDate, String toDate) {
+//        try {
+//            if (petrolPumpId == null || fromDate == null || toDate == null) {
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//
+//            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+//            LocalDateTime fromDateTime = LocalDate.parse(fromDate, formatter).atStartOfDay();
+//            LocalDateTime toDateTime = LocalDate.parse(toDate, formatter).atTime(LocalTime.MAX);
+//
+//            List<AttendanceDetailsExcelResponse> responses =
+//                    attendanceDetailsRepository.findByPetrolPumpIdAndStartDateAndToDate(petrolPumpId, fromDateTime, toDateTime);
+//
+//            if (CollectionUtils.isEmpty(responses)){
+//                throw new RuntimeException(EfuelConstants.NO_ATTENDANCE_DATA_FOUND_FOR_THE_GIVEN_DATE_REANGE);
+//            }
+//
+//            Map<String, List<AttendanceDetailsExcelResponse>> groupedByDate =
+//                    responses.stream().collect(Collectors.groupingBy(AttendanceDetailsExcelResponse::getDate));
+//
+//            try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+//                Sheet sheet = workbook.createSheet("Employee Attendance");
+//                Row headerRow = sheet.createRow(0);
+//                String[] headers = {"Date", "Status", "Start Time", "End Time", "Employee Name", "Designation"};
+//                for (int i = 0; i < headers.length; i++) {
+//                    Cell cell = headerRow.createCell(i);
+//                    cell.setCellValue(headers[i]);
+//                }
+//
+//                int rowNum = 1;
+//
+//                for (Map.Entry<String, List<AttendanceDetailsExcelResponse>> entry : groupedByDate.entrySet()) {
+//                    String date = entry.getKey();
+//                    List<AttendanceDetailsExcelResponse> list = entry.getValue();
+//
+//                    for (AttendanceDetailsExcelResponse item : list) {
+//                        Row row = sheet.createRow(rowNum++);
+//                        row.createCell(0).setCellValue(date);
+//                        row.createCell(1).setCellValue(item.getStatus());
+//                        row.createCell(2).setCellValue(item.getStartDate() != null ? item.getStartDate().toString() : "");
+//                        row.createCell(3).setCellValue(item.getEndDate() != null ? item.getEndDate().toString() : "");
+//                        row.createCell(4).setCellValue(item.getFullName());
+//                        row.createCell(5).setCellValue(item.getDesignation());
+//                    }
+//                }
+//
+//                // Autosize columns
+//                for (int i = 0; i < headers.length; i++) {
+//                    sheet.autoSizeColumn(i);
+//                }
+//
+//                workbook.write(out);
+//                return out.toByteArray();
+//
+//            } catch (IOException e) {
+//                log.error("Error writing Excel: {}", e.getMessage());
+//                throw new RuntimeException("Error generating Excel file", e);
+//            }
+//
+//        } catch (Exception e) {
+//            log.error("Error on generating employee excel report: {}", e.getMessage());
+//            throw e;
+//        }
+//    }
+
     @Override
-    public byte[] getEmployeeExcel(Integer petrolPumpId, String fromDate, String toDate) {
+    public byte[] getEmployeeExcel(Integer petrolPumpId, String fromDate, String toDate) throws IOException {
         try {
             if (petrolPumpId == null || fromDate == null || toDate == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
 
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+            LocalDateTime fromDateTime = LocalDate.parse(fromDate, formatter).atStartOfDay();
+            LocalDateTime toDateTime = LocalDate.parse(toDate, formatter).atTime(LocalTime.MAX);
+
             List<AttendanceDetailsExcelResponse> responses =
-                    attendanceDetailsRepository.findByPetrolPumpIdAndStartDateAndToDate(petrolPumpId, fromDate, toDate);
+                    attendanceDetailsRepository.findByPetrolPumpIdAndStartDateAndToDate(
+                            petrolPumpId, fromDateTime, toDateTime);
 
-            Map<String, List<AttendanceDetailsExcelResponse>> groupedByDate =
-                    responses.stream().collect(Collectors.groupingBy(AttendanceDetailsExcelResponse::getDate));
+            System.err.println(responses.size());
 
-            try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-                Sheet sheet = workbook.createSheet("Employee Attendance");
-                Row headerRow = sheet.createRow(0);
-                String[] headers = {"Date", "Status", "Start Time", "End Time", "Employee Name", "Designation"};
-                for (int i = 0; i < headers.length; i++) {
-                    Cell cell = headerRow.createCell(i);
-                    cell.setCellValue(headers[i]);
-                }
-
-                int rowNum = 1;
-
-                for (Map.Entry<String, List<AttendanceDetailsExcelResponse>> entry : groupedByDate.entrySet()) {
-                    String date = entry.getKey();
-                    List<AttendanceDetailsExcelResponse> list = entry.getValue();
-
-                    for (AttendanceDetailsExcelResponse item : list) {
-                        Row row = sheet.createRow(rowNum++);
-                        row.createCell(0).setCellValue(date);
-                        row.createCell(1).setCellValue(item.getStatus());
-                        row.createCell(2).setCellValue(item.getStartDate() != null ? item.getStartDate().toString() : "");
-                        row.createCell(3).setCellValue(item.getEndDate() != null ? item.getEndDate().toString() : "");
-                        row.createCell(4).setCellValue(item.getFullName());
-                        row.createCell(5).setCellValue(item.getDesignation());
-                    }
-                }
-
-                // Autosize columns
-                for (int i = 0; i < headers.length; i++) {
-                    sheet.autoSizeColumn(i);
-                }
-
-                workbook.write(out);
-                return out.toByteArray();
-
-            } catch (IOException e) {
-                log.error("Error writing Excel: {}", e.getMessage());
-                throw new RuntimeException("Error generating Excel file", e);
+            if (CollectionUtils.isEmpty(responses)) {
+                throw new RuntimeException(EfuelConstants.NO_ATTENDANCE_DATA_FOUND_FOR_THE_GIVEN_DATE_REANGE);
             }
+
+            Workbook workbook = new XSSFWorkbook();
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            Sheet sheet = workbook.createSheet("Employee Attendance");
+
+            // ✅ Header row
+            Row headerRow = sheet.createRow(0);
+            String[] headers = {
+                    "Date", "Status", "Start Time", "End Time", "Employee Name", "Designation"
+            };
+            for (int i = 0; i < headers.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(headers[i]);
+            }
+
+            int rowNum = 1;
+
+            // ✅ Write data directly (no grouping!)
+            for (AttendanceDetailsExcelResponse item : responses) {
+                Row row = sheet.createRow(rowNum++);
+                row.createCell(0).setCellValue(item.getDate());
+                row.createCell(1).setCellValue(item.getStatus());
+                row.createCell(2).setCellValue(item.getStartDate() != null ? item.getStartDate().toString() : "");
+                row.createCell(3).setCellValue(item.getEndDate() != null ? item.getEndDate().toString() : "");
+                row.createCell(4).setCellValue(item.getFullName());
+                row.createCell(5).setCellValue(item.getDesignation());
+            }
+
+            // ✅ Autosize columns
+            for (int i = 0; i < headers.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            workbook.write(out);
+            return out.toByteArray();
 
         } catch (Exception e) {
             log.error("Error on generating employee excel report: {}", e.getMessage());
             throw e;
         }
     }
+
 
     @Override
     public Map<String, Object> getAllAcceptedTransactionType(Integer petrolPumpId) {

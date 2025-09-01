@@ -157,6 +157,22 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
 
 
 
+    @Query(value = """
+            SELECT fsl
+            FROM FuelStockLog fsl
+            Left JOIN FETCH fsl.fuelStock fs
+            WHERE fs.petrolPumpId = :petrolPumpId
+              AND FUNCTION('to_date', fsl.createdTime, 'DD-MM-YYYY') 
+                  BETWEEN FUNCTION('to_date', :fromDate, 'DD-MM-YYYY') 
+                  AND FUNCTION('to_date', :toDate, 'DD-MM-YYYY')
+            ORDER BY fsl.createdTime ASC
+            """)
+    List<FuelStockLog> findByPetrolPumpIdAndCreatedTimeBetween(
+            @Param("petrolPumpId") Integer petrolPumpId,
+            @Param("fromDate") String fromDate,
+            @Param("toDate") String toDate
+    );
+
 
 
 

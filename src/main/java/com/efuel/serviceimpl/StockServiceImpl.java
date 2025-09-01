@@ -22,6 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -1194,6 +1195,138 @@ public class StockServiceImpl implements StockService {
         return Map.of("data", result);
     }
 
+//    @Override
+//    public ByteArrayInputStream generateFuelStockLogExcel(Integer petrolPumpId, String fromDate, String toDate) throws IOException {
+//        List<FuelStockLog> fuelStockLogs =
+//                fuelStockLogRepository.findByPetrolPumpIdAndCreatedTimeBetween(petrolPumpId, fromDate, toDate);
+//
+//        if (fuelStockLogs.isEmpty()) {
+//            throw new RuntimeException("No Fuel Stock Log data found for given petrol pump and date range.");
+//        }
+//
+//        Workbook workbook = new XSSFWorkbook();
+//        ByteArrayOutputStream out = new ByteArrayOutputStream();
+//
+//        Sheet sheet = workbook.createSheet("Fuel Stock Logs");
+//        int rowIdx = 0;
+//
+//        // Header row
+//        Row header = sheet.createRow(rowIdx++);
+//        header.createCell(0).setCellValue("Tank No");
+//        header.createCell(1).setCellValue("Opening Stock");
+//        header.createCell(2).setCellValue("Receipt");
+//        header.createCell(3).setCellValue("Closing Stock");
+//        header.createCell(4).setCellValue("Current Stock");
+//        header.createCell(5).setCellValue("Created Time");
+//
+//        // Data rows
+//        for (FuelStockLog log : fuelStockLogs) {
+//            Row row = sheet.createRow(rowIdx++);
+//            row.createCell(0).setCellValue(log.getTankNumber());
+//            row.createCell(1).setCellValue(log.getOpeningStock() != null ? log.getOpeningStock() : 0.0);
+//            row.createCell(2).setCellValue(log.getReceipt() != null ? log.getReceipt() : 0.0);
+//            row.createCell(3).setCellValue(log.getClosingStock() != null ? log.getClosingStock() : 0.0);
+//            row.createCell(4).setCellValue(log.getCurrentStock() != null ? log.getCurrentStock() : 0.0);
+//            row.createCell(5).setCellValue(log.getCreatedTime());
+//        }
+//
+//        // Auto-size columns
+//        for (int i = 0; i < 6; i++) {
+//            sheet.autoSizeColumn(i);
+//        }
+//
+//        workbook.write(out);
+//        workbook.close();
+//        return new ByteArrayInputStream(out.toByteArray());
+//    }
+
+
+    @Override
+    public ByteArrayInputStream generateFuelStockLogExcel(Integer petrolPumpId, String fromDate, String toDate) throws IOException {
+        try {
+            // ✅ Fetch fuel stock logs
+            List<FuelStockLog> fuelStockLogs =
+                    fuelStockLogRepository.findByPetrolPumpIdAndCreatedTimeBetween(petrolPumpId, fromDate, toDate);
+
+            if (CollectionUtils.isEmpty(fuelStockLogs)) {
+                throw new RuntimeException(EfuelConstants.NO_FUEL_STOCK_LOG_DATA_FOUND_FOR_THE_GIVEN_DATE_AND_PETROL_PUMP);
+            }
+
+            Workbook workbook = new XSSFWorkbook();
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+            // ✅ Create sheet
+            Sheet sheet = workbook.createSheet("Fuel Stock Logs");
+
+            int rowIdx = 0;
+
+            // ✅ Create header style
+            CellStyle headerStyle = workbook.createCellStyle();
+            Font headerFont = workbook.createFont();
+            headerFont.setBold(true);
+            headerStyle.setFont(headerFont);
+            headerStyle.setAlignment(HorizontalAlignment.CENTER);
+
+            // ✅ Header Row
+            Row headerRow = sheet.createRow(rowIdx++);
+            headerRow.createCell(0).setCellValue("Fuel Type");
+            headerRow.createCell(1).setCellValue("Tank No");
+            headerRow.createCell(2).setCellValue("Opening Volume");
+            headerRow.createCell(3).setCellValue("Receipt");
+            headerRow.createCell(4).setCellValue("Total Stock");
+            headerRow.createCell(5).setCellValue("Closing Volume");
+            headerRow.createCell(6).setCellValue("Variation");
+            headerRow.createCell(7).setCellValue("date");
+
+            for (int i = 0; i <= 7; i++) {
+                headerRow.getCell(i).setCellStyle(headerStyle);
+            }
+
+            // ✅ Populate rows with safe null handling
+            for (FuelStockLog log : fuelStockLogs) {
+                Row row = sheet.createRow(rowIdx++);
+
+                String fuelType = log.getFuelStock() != null ? log.getFuelStock().getFuelType() : "N/A";
+                Integer tankNo = log.getTankNumber() != null ? log.getTankNumber() : 0;
+
+                double openingStock = log.getOpeningStock() != null ? log.getOpeningStock() : 0.0;
+                double receipt = log.getReceipt() != null ? log.getReceipt() : 0.0;
+                double closingStock = log.getClosingStock() != null ? log.getClosingStock() : 0.0;
+                double currentStock = log.getCurrentStock() != null ? log.getCurrentStock() : 0.0;
+
+                double totalStock = currentStock + receipt;
+                double variation = closingStock - currentStock;
+
+                row.createCell(0).setCellValue(log.getCreatedTime() != null ? log.getCreatedTime() : "N/A");
+                row.createCell(1).setCellValue(fuelType);
+                row.createCell(2).setCellValue(tankNo);
+                row.createCell(3).setCellValue(openingStock);
+                row.createCell(4).setCellValue(receipt);
+                row.createCell(5).setCellValue(totalStock);
+                row.createCell(6).setCellValue(closingStock);
+                row.createCell(7).setCellValue(variation);
+
+            }
+
+            // ✅ Auto-size columns
+            for (int i = 0; i <= 7; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            workbook.write(out);
+            return new ByteArrayInputStream(out.toByteArray());
+
+        } catch (RuntimeException e) {
+            throw e;
+        }
+    }
+
+    private Double calculateVariation(FuelStockLog log) {
+        if (log.getClosingStock() == null || log.getCurrentStock() == null) {
+            return 0.0;
+        }
+        return log.getClosingStock() - log.getCurrentStock();
+    }
 
     @Override
     public List<NonFuelStock> getExpiringStocksInNext10Days() {

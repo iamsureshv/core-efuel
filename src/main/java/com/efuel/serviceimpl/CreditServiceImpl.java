@@ -3032,6 +3032,8 @@ public class CreditServiceImpl implements CreditService {
         List<CreditDetails> allCredits = creditRepository.findByPetrolPumpIdAndStatusAndCreatedDateBetween(
                 petrolPumpId, EfuelConstants.APPROVED, Timestamp.valueOf(start), Timestamp.valueOf(end));
 
+
+
         List<CreditDetails> fuelCredits = allCredits.stream()
                 .filter(c -> c.getCreditRequestType() == CreditRequestType.FUEL)
                 .toList();
@@ -3039,6 +3041,10 @@ public class CreditServiceImpl implements CreditService {
         List<CreditDetails> nonFuelCredits = allCredits.stream()
                 .filter(c -> c.getCreditRequestType() == CreditRequestType.NON_FUEL)
                 .toList();
+
+        if (CollectionUtils.isEmpty(allCredits)) {
+            throw new RuntimeException(EfuelConstants.NO_CREDIT_DATA_FOUND_FOR_THE_GIVEN_DATE_RANGE);
+        }
 
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Sheet fuelSheet = workbook.createSheet("Fuel Credit");
