@@ -284,7 +284,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         expenseDetails.setIsActive(EfuelConstants.STATUS_ACTIVE);
         expenseDetails.setTotalAmount(otherExpensesInput.getAmount());
         expenseDetails.setDescription(otherExpensesInput.getDescription());
-        expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
+        expenseDetails.setExpenseDate(otherExpensesInput.getExpenseDate());
         expenseDetails.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
         expenseDetails.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
 

@@ -31,6 +31,9 @@ public class ProductsDetails {
     @Column(name = "price")
     private Double price;
 
+    @Column(name = "price_per_unit")
+    private Double pricePerUnit;
+
     @Column(name = "petrol_pump_id")
     private Integer petrolPumpId;
 }

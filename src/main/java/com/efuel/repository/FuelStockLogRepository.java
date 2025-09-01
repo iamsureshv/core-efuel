@@ -4,6 +4,7 @@ import com.efuel.model.FuelStockLog;
 import com.efuel.response.FuelStockLogResponse;
 import com.efuel.response.FuelTypeAndTankNumberResponse;
 import com.efuel.response.StockReportResponse;
+import com.google.api.gax.rpc.ServerStream;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -95,6 +96,31 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
 
     @Query("SELECT f.id, f.tankNumber, f.fuelType FROM FuelStock f  WHERE f.petrolPumpId = :petrolPumpId AND f.status = 'ACTIVE'")
     List<Object[]> findTankNumberAndFuelTypeByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
+
+    @Query(value = "SELECT fs.fuel_type, fsl.current_stock " +
+            "FROM fuel_stock fs " +
+            "JOIN fuel_stock_log fsl ON fs.id = fsl.fuel_stock_id " +
+            "WHERE fs.petrol_pump_id = :petrolPumpId " +
+            "AND UPPER(fs.fuel_type) IN (:fuelTypes) " +
+            "AND fsl.id = (SELECT MAX(fsl2.id) FROM fuel_stock_log fsl2 WHERE fsl2.fuel_stock_id = fs.id)",
+            nativeQuery = true)
+    List<Object[]> findFuelTypeAndCurrentStock(@Param("petrolPumpId") Integer petrolPumpId,
+                                               @Param("fuelTypes") List<String> fuelTypes);
+
+    @Query(value = """
+    SELECT fsl.* 
+    FROM fuel_stock_log fsl
+    INNER JOIN (
+        SELECT fsl2.fuel_stock_id, MAX(fsl2.created_time) AS max_created_at
+        FROM fuel_stock_log fsl2
+        INNER JOIN fuel_stock fs ON fs.id = fsl2.fuel_stock_id
+        WHERE fs.petrol_pump_id = :petrolPumpId
+        AND fs.fuel_type IN (:fuelTypes)
+        GROUP BY fsl2.fuel_stock_id
+    ) latest ON fsl.fuel_stock_id = latest.fuel_stock_id AND fsl.created_time = latest.max_created_at
+""", nativeQuery = true)
+    List<FuelStockLog> findLatestLogs(@Param("petrolPumpId") Integer petrolPumpId,
+                                      @Param("fuelTypes") List<String> fuelTypes);
 
 
 //    @Query(value = """

@@ -220,10 +220,9 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
             Integer petrolPumpId, String status, Timestamp startDate, Timestamp endDate);
 
 
-
-    @Query("SELECT COUNT(c) > 0 FROM CreditDetails c JOIN c.user u " +
+    @Query("SELECT CASE WHEN EXISTS (SELECT 1 FROM CreditDetails c JOIN c.user u " +
             "WHERE c.petrolPumpId = :pumpId AND c.assignedToUserId = :userId " +
-            "AND u.role.id = 2 AND c.isApprovedRequest = true")
+            "AND u.role.id = 2 AND c.status = 'Approved') THEN true ELSE false END")
     boolean existsApprovedRequest(@Param("pumpId") Integer pumpId, @Param("userId") Integer userId);
 
 

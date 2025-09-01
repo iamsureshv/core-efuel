@@ -5,6 +5,7 @@ import com.efuel.model.FuelStockLog;
 import com.efuel.model.PetrolPump;
 import com.efuel.response.FuelStockResponse;
 import com.efuel.response.TankAndStockResponse;
+import com.google.api.gax.rpc.ServerStream;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -113,6 +114,9 @@ List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPum
     List<FuelStock> findByPetrolPumpIdAndFuelTypeIn(@Param("petrolPumpId") Integer petrolPumpId, @Param("fuelTypes") List<String> fuelTypes);
 
     List<FuelStock> findByPetrolPumpId(Integer petrolPumpId);
+
+    @Query("SELECT f FROM FuelStock f WHERE f.petrolPumpId = :petrolPumpId AND UPPER(f.fuelType) IN :fuelTypes AND f.status = 'ACTIVE'")
+    List<FuelStock> findActiveStocks(@Param("petrolPumpId") Integer petrolPumpId, @Param("fuelTypes") List<String> fuelTypes);
 
 //    Collection<Object> findByPetrolPumpIdAndFuelTypes(Integer petrolPumpId, List<String> fuelTypes);
 }
