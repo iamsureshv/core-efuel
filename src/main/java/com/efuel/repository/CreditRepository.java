@@ -3,6 +3,7 @@ package com.efuel.repository;
 import com.efuel.model.CreditDetails;
 import com.efuel.model.CreditRequestType;
 import com.efuel.model.User;
+import com.efuel.response.ApprovedResponse;
 import com.efuel.response.CreditGivenResponse;
 import com.efuel.response.FuelCreditResponse;
 import com.efuel.response.NonFuelCreditResponse;
@@ -224,6 +225,26 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
             "WHERE c.petrolPumpId = :pumpId AND c.assignedToUserId = :userId " +
             "AND u.role.id = 2 AND c.status = 'Approved') THEN true ELSE false END")
     boolean existsApprovedRequest(@Param("pumpId") Integer pumpId, @Param("userId") Integer userId);
+
+
+    @Query("""
+       SELECT new com.efuel.response.ApprovedResponse(
+           c.customer.name,
+           c.customer.id,
+           c.petrolPumpId,
+           c.approvedBy,
+           c.status,
+           c.createdDate,
+           c.approvedDate,
+           CAST(c.creditRequestType AS string)
+       )
+       FROM CreditDetails c
+       WHERE c.status = :status
+       AND (:pumpId IS NULL OR c.petrolPumpId = :pumpId)
+       ORDER BY c.approvedDate DESC
+       """)
+    List<ApprovedResponse> findApprovedResponses(@Param("status") String status,
+                                                 @Param("pumpId") Integer pumpId);
 
 
 }

@@ -1183,69 +1183,32 @@ public class CreditServiceImpl implements CreditService {
     }
 
     public List<ApprovedMonthResponse> getApprovedRequests(Integer petrolPumpId) {
-        List<CreditDetails> approvedCredits = creditRepository.findByStatus(EfuelConstants.APPROVED);
-        log.info("Fetched approved credits: " + approvedCredits.size());
+        List<ApprovedResponse> approvedCredits = creditRepository.findApprovedResponses(EfuelConstants.APPROVED, petrolPumpId);
+        log.info("Fetched approved credits: {}", approvedCredits.size());
 
-        if (petrolPumpId != null) {
-            approvedCredits = approvedCredits.stream()
-                    .filter(cd -> cd.getPetrolPumpId() != null && petrolPumpId.equals(cd.getPetrolPumpId()))
-                    .collect(Collectors.toList());
-            log.info("Records after 'petrolPumpId' filter: {}", approvedCredits.size());
-        }
+        DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MMMM-yyyy");
 
-        Map<String, Set<ApprovedResponse>> groupedByMonth = approvedCredits.stream()
-                .map(this::mapToApprovedResponse)
-                .collect(Collectors.groupingBy(
-                        this::getMonthFromApprovedDate,
-                        Collectors.toCollection(LinkedHashSet::new)
-                ));
+        Map<String, List<ApprovedResponse>> groupedByMonth = approvedCredits.stream()
+                .collect(Collectors.groupingBy(response -> {
+                    try {
+                        if (response.getApprovedDate() != null) {
+                            // Convert java.util.Date to LocalDate
+                            LocalDate date = response.getApprovedDate().toInstant()
+                                    .atZone(ZoneId.systemDefault())
+                                    .toLocalDate();
+                            return date.format(monthFormatter); // Group by month-year
+                        }
+                    } catch (Exception e) {
+                        log.error("Error formatting date: {}", response.getApprovedDate(), e);
+                    }
+                    return "Unknown";
+                }, LinkedHashMap::new, Collectors.toList()));
 
         return groupedByMonth.entrySet().stream()
-                .map(entry -> new ApprovedMonthResponse(entry.getKey(), new ArrayList<>(entry.getValue())))
+                .map(entry -> new ApprovedMonthResponse(entry.getKey(), entry.getValue()))
                 .collect(Collectors.toList());
     }
 
-
-    private ApprovedResponse mapToApprovedResponse(CreditDetails creditDetails) {
-        Customer customer = creditDetails.getCustomer();
-
-        String customerName = (customer != null) ? customer.getName() : null;
-        Integer customerId = (customer != null) ? customer.getId() : null;
-        Integer petrolPumpId = creditDetails.getPetrolPumpId();
-        String approvedBy = creditDetails.getApprovedBy();
-        String status = creditDetails.getStatus();
-        String creditRequestType = (creditDetails.getCreditRequestType() != null)
-                ? creditDetails.getCreditRequestType().name()
-                : "N/A";
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
-
-        String createdDateStr = creditDetails.getCreatedDate() != null
-                ? creditDetails.getCreatedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().format(formatter)
-                : null;
-
-        String approvedDateStr = creditDetails.getApprovedDate() != null
-                ? creditDetails.getApprovedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().format(formatter)
-                : null;
-
-        return new ApprovedResponse(
-                customerName,
-                customerId,
-                petrolPumpId,
-                approvedBy,
-                status,
-                createdDateStr,
-                approvedDateStr,
-                creditRequestType
-        );
-    }
-
-
-    private String getMonthFromApprovedDate(ApprovedResponse response) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
-        LocalDate date = LocalDate.parse(response.getApprovedDate(), formatter);
-        return date.format(DateTimeFormatter.ofPattern("MMMM-yyyy"));
-    }
 
 
     @Override

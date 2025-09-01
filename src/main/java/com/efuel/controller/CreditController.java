@@ -329,7 +329,6 @@ public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeI
 
     @GetMapping("/approved")
     public ResponseEntity<List<ApprovedMonthResponse>> getApprovedRequests(@RequestParam(required = false) Integer petrolPumpId) {
-
         List<ApprovedMonthResponse> approvedRequests = creditService.getApprovedRequests(petrolPumpId);
         return ResponseEntity.ok(approvedRequests);
     }
