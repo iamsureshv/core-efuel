@@ -101,7 +101,7 @@ class _SummaryReportBottomSheetState
             'jsonData':
                 widget.isEdit ? savedData.toUpdateJson() : savedData.toJson(),
             'url': widget.isEdit
-                ? "${NetworkUrl.editSalesCalculationUrl}?petrolPumpId=$petrolPumpId&salesCalculationId=${widget.saleId}"
+                ? "${NetworkUrl.editSalesCalculationUrl}?petrolPumpId=$petrolPumpId&salesCalculationId=${widget.saleId}&userId=$loginUserId"
                 : "${NetworkUrl.createSalesCalculationUrl}?petrolPumpId=$petrolPumpId&userId=$loginUserId",
           };
 
