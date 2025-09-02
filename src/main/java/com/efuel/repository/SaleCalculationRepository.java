@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +26,6 @@ public interface SaleCalculationRepository extends JpaRepository<SaleCalculation
             "AND s.storedDate LIKE CONCAT(:storedDate, '%')")
     Optional<SaleCalculation> findCalculation(@Param("petrolPumpId") Integer petrolPumpId,
                                               @Param("storedDate") String storedDate);
-
 
 
     @Query("SELECT sc FROM SaleCalculation sc " +
@@ -96,4 +96,12 @@ public interface SaleCalculationRepository extends JpaRepository<SaleCalculation
                                               @Param("status") String status);
 
 
+    @Query("SELECT s.closingBalance FROM SaleCalculation s " +
+            "WHERE s.petrolPumpId = :petrolPumpId " +
+            "AND s.storedDate < :storedDate " +
+            "ORDER BY s.storedDate DESC")
+    List<Double> findPreviousClosingBalance(
+            @Param("petrolPumpId") Integer petrolPumpId,
+            @Param("storedDate") String storedDate);
 }
+

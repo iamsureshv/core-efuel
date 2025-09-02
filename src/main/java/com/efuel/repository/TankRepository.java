@@ -2,6 +2,7 @@ package com.efuel.repository;
 
 import com.efuel.model.Tank;
 import com.efuel.response.TankFuelTypeResponse;
+import com.google.api.gax.rpc.ServerStream;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -22,4 +23,8 @@ public interface TankRepository extends JpaRepository<Tank, Integer> {
     @Query("Select new com.efuel.response.TankFuelTypeResponse(fs.fuelType, fs.tankNumber) FROM FuelStock fs " +
             "Where fs.petrolPumpId = :petrolPumpId AND fs.status = 'ACTIVE' ")
     List<TankFuelTypeResponse> getAllTankAndFuelType(@Param("petrolPumpId") Integer petrolPumpId);
+
+
+    @Query("SELECT t.tankNumber FROM Tank t WHERE t.petrolPumpId = :petrolPumpId")
+    List<Integer> findTankNumbersByPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 }

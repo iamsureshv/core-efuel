@@ -55,13 +55,7 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
             @Param("petrolPumpId") Integer petrolPumpId,
             @Param("date") String date);
 
-    @Query("SELECT s.openingBalance FROM SaleCalculation s " +
-            "WHERE s.petrolPumpId = :petrolPumpId " +
-            "AND s.createdTime BETWEEN :startOfDay AND :endOfDay")
-    Double findOpeningBalanceByPetrolPumpIdAndDate(
-            @Param("petrolPumpId") Integer petrolPumpId,
-            @Param("startOfDay") LocalDateTime startOfDay,
-            @Param("endOfDay") LocalDateTime endOfDay);
+
 
     @Query(value = "SELECT DISTINCT TO_CHAR(TO_DATE(fsl.created_time, 'DD-MM-YYYY HH24:MI'), 'DD-MM-YYYY') AS createdDate " +
             "FROM fuel_stock_log fsl " +
@@ -141,7 +135,8 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
     );
 
 
-
+    @Query("SELECT f FROM FuelStockLog f WHERE f.createdTime = :createdTime AND f.fuelStockId = :fuelStockId")
+    FuelStockLog findByDateAndPumpId(@Param("createdTime") String createdTime, @Param("fuelStockId") Integer fuelStockId);
 
 }
 

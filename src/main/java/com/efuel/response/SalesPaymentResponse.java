@@ -14,7 +14,7 @@ public class SalesPaymentResponse {
     private String paymentType;
     private Double carryForward;
     private Double amount;
-    private Double utrNo;
+    private String utrNo;
     private String paymentImage;
     private String paymentImageFile;
 }

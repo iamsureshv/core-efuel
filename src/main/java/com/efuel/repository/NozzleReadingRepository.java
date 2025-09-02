@@ -2,6 +2,7 @@ package com.efuel.repository;
 
 import com.efuel.model.NozzleReading;
 import com.efuel.response.FuelResponseForProfitLoss;
+import com.google.api.gax.rpc.ServerStream;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -228,5 +229,11 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
       AND nr.date LIKE CONCAT(:date, '%')
 """, nativeQuery = true)
 	List<Object[]> findFuelSalesWithFuelType(@Param("petrolPumpId") Integer petrolPumpId, @Param("date") String date);
+
+	@Query("SELECT nr FROM NozzleReading nr " +
+			"WHERE nr.date = :saleDate " +
+			"AND nr.nozzleId IN (SELECT n.id FROM Nozzle n WHERE n.dispensingUnitId = :petrolPumpId)")
+	List<NozzleReading> findByDateAndPumpId(@Param("saleDate") String saleDate,
+											@Param("petrolPumpId") Integer petrolPumpId);
 
 }

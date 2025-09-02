@@ -111,6 +111,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					dailyMap.put("salesCalculationId", sc.getId());
 					dailyMap.put("openingBalance", opening != null ? opening : 0.0);
 					dailyMap.put("closingBalance", closing != null ? closing : 0.0);
+					dailyMap.put("rejectedRemark",sc.getRemarks());
 					dailyMap.put("status", sc.getStatus());
 					dailyMap.put("user", userIdToNameMap.getOrDefault(sc.getManagerId(), "Unknown User"));
 				} else {
@@ -1019,10 +1020,11 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	public SummaryReportResponse getSummaryReport(Integer petrolPumpId, String date) {
 		SummaryReportResponse summaryReportResponse = new SummaryReportResponse();
 		LocalDate yesterday = LocalDate.now().minusDays(1);
-		LocalDateTime startOfYesterday = yesterday.atStartOfDay();
-		LocalDateTime endOfYesterday = yesterday.atTime(LocalTime.MAX);
+//		LocalDateTime startOfYesterday = yesterday.atStartOfDay();
+//		LocalDateTime endOfYesterday = yesterday.atTime(LocalTime.MAX);
 
-		Double openingBalance = fuelStockLogRepository.findOpeningBalanceByPetrolPumpIdAndDate(petrolPumpId, startOfYesterday, endOfYesterday);
+		List<Double> balances = saleCalculationRepository.findPreviousClosingBalance(petrolPumpId, date);
+		Double openingBalance = balances.isEmpty() ? 0.0 : balances.get(0);
 		summaryReportResponse.setOpeningBalance(openingBalance != null ? openingBalance : 0.0);
 
 		List<Object[]> fuelSales = nozzleReadingRepository.findFuelSalesWithFuelType(petrolPumpId, date);
@@ -1085,8 +1087,8 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		Double creditPayment = paymentRepository.getSaleApprovedPaymentsByDate(date, petrolPumpId);
 		summaryReportResponse.setCreditPaymentReceived(creditPayment != null ? Math.max(creditPayment, 0.0) : 0.0);
 
-		Double closingVolume = saleCalculationRepository.findClosingBalanceByPumpIdAndDate(petrolPumpId, date, EfuelConstants.APPROVED);
-		summaryReportResponse.setClosingBalance(closingVolume != null ? closingVolume : 0.0);
+//		Double closingVolume = saleCalculationRepository.findClosingBalanceByPumpIdAndDate(petrolPumpId, date, EfuelConstants.APPROVED);
+//		summaryReportResponse.setClosingBalance(closingVolume != null ? closingVolume : 0.0);
 
 		double totalFuelSales = fuelSaleResponses.stream()
 				.mapToDouble(res -> res.getSalesAmount() != null ? res.getSalesAmount() : 0.0)
@@ -1096,12 +1098,15 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				.mapToDouble(res -> res.getTotal() != null ? res.getTotal() : 0.0)
 				.sum();
 
-		double finalTotal = totalFuelSales + totalNonFuelSales
-				+ summaryReportResponse.getOnlinePayment()
-				+ summaryReportResponse.getCreditGiven()
-				+ summaryReportResponse.getExpenses();
+		double finalTotal = openingBalance
+				+ totalFuelSales
+				+ totalNonFuelSales
+				- Math.abs(summaryReportResponse.getCreditGiven())
+				+ summaryReportResponse.getCreditPaymentReceived()
+				- Math.abs(summaryReportResponse.getExpenses());
 
-		summaryReportResponse.setTotal(Math.max(finalTotal, 0.0));
+		summaryReportResponse.setTotal(roundToTwoDecimals(finalTotal));
+		summaryReportResponse.setClosingBalance(roundToTwoDecimals(finalTotal));
 		summaryReportResponse.setOnlinePaymentWithoutTotal(finalTotal - summaryReportResponse.getOnlinePayment());
 
 		return summaryReportResponse;
@@ -1259,24 +1264,27 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				}
 			});
 
-			salesCalculationInput.getUpiPaymentInputs().forEach(upiPayment -> {
-				Optional<SalesPayment> existingUpiPaymentOpt = salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, upiPayment.getPaymentType());
+			Optional.ofNullable(salesCalculationInput.getUpiPaymentInputs())
+					.orElse(Collections.emptyList())
+					.forEach(upiPayment -> {
+						Optional<SalesPayment> existingUpiPaymentOpt =
+								salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, upiPayment.getPaymentType());
 
-				if (existingUpiPaymentOpt.isPresent()) {
-					SalesPayment existingUpiPayment = existingUpiPaymentOpt.get();
-					existingUpiPayment.setAmount(upiPayment.getAmount());
-					existingUpiPayment.setCarryForward(upiPayment.getCarryForward());
+						if (existingUpiPaymentOpt.isPresent()) {
+							SalesPayment existingUpiPayment = existingUpiPaymentOpt.get();
+							existingUpiPayment.setAmount(upiPayment.getAmount());
+							existingUpiPayment.setCarryForward(upiPayment.getCarryForward());
 
-					if (upiPayment.getPaymentImage() != null && !upiPayment.getPaymentImage().isEmpty()) {
-						String storedImage = uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage());
-						existingUpiPayment.setPaymentImage(storedImage);
-					}
+							if (upiPayment.getPaymentImage() != null && !upiPayment.getPaymentImage().isEmpty()) {
+								String storedImage = uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage());
+								existingUpiPayment.setPaymentImage(storedImage);
+							}
 
-					salesPaymentRepository.save(existingUpiPayment);
-				} else {
-					throw new RuntimeException(EfuelConstants.NO_UPI_PAYMENT_FOUND_FOR_ID + upiPayment.getPaymentType());
-				}
-			});
+							salesPaymentRepository.save(existingUpiPayment);
+						} else {
+							throw new RuntimeException(EfuelConstants.NO_UPI_PAYMENT_FOUND_FOR_ID + upiPayment.getPaymentType());
+						}
+					});
 			SaleCalculation saleCalculation = existingCalculationOpt.get();
 			saleCalculation.setStatus(EfuelConstants.PENDING);
 			saleCalculation.setClosingBalance(salesCalculationInput.getTotalAmount());
