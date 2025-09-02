@@ -22,7 +22,6 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
   final Map<String, TextEditingController> utrControllers = {};
   final Map<String, String?> amountErrors = {};
   final Map<String, String?> utrErrors = {};
-
   @override
   void initState() {
     super.initState();
@@ -68,7 +67,7 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
           TextEditingController(text: payment.amount?.toStringAsFixed(2) ?? '');
 
       if (type == "Online Payment") {
-        utrControllers[type] = TextEditingController(text: payment.utrNo ?? '');
+        utrControllers[type] = TextEditingController(text: (payment.utrNo).toString() ?? '');
       }
 
       if (type == "ITPS") {
