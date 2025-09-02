@@ -559,9 +559,6 @@ public class CreditServiceImpl implements CreditService {
                     throw new RuntimeException("Insufficient stock for product: " + product.getProductName());
                 }
 
-                stock.setQuantity(stock.getQuantity() - product.getUomQuantity());
-                nonFuelStockRepository.save(stock);
-
                 ProductDetails productDetails = new ProductDetails();
                 productDetails.setProductCategory(product.getProductCategory());
                 productDetails.setProductName(product.getProductName());

@@ -117,7 +117,7 @@ public class PaymentServiceImpl implements PaymentService {
                 Customer customer = customerRepository.findById(paymentInput.getCreditCustomerId())
                         .orElseThrow(() -> new RuntimeException("Customer not found"));
 
-                customer.setLimitAmount(customer.getLimitAmount() - paymentInput.getAmount());
+                customer.setDueAmount(customer.getDueAmount() - paymentInput.getAmount());
                 customerRepository.save(customer);
 
                 return Map.of(EfuelConstants.MESSAGE, "Payment details submitted successfully",

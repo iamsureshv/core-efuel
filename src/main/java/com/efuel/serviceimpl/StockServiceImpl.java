@@ -1026,66 +1026,6 @@ public class StockServiceImpl implements StockService {
         return bos.toByteArray();
     }
 
-//    @Override
-//    public Map<String, Object> getMonthlyGroupedFuelStockLogs(Integer petrolPumpId) {
-//        List<FuelStockLog> logs = fuelStockLogRepository.findByPetrolPumpId(petrolPumpId);
-//
-//        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
-//        DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MMMM-yyyy");
-//        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-//
-//        List<Map<String, Object>> finalList = logs.stream()
-//                .filter(log -> log.getFuelStock() != null && log.getFuelStock().getFuelType() != null)
-//                .collect(Collectors.groupingBy(log -> {
-//                    LocalDateTime date = LocalDateTime.parse(log.getCreatedTime(), inputFormatter);
-//                    return date.format(monthFormatter);
-//                }, LinkedHashMap::new, Collectors.collectingAndThen(Collectors.toList(), logsInMonth -> {
-//
-//                    // Group by date (e.g., 05/09/2024)
-//                    Map<String, List<FuelStockLog>> dateGroup = logsInMonth.stream()
-//                            .collect(Collectors.groupingBy(log -> {
-//                                LocalDateTime date = LocalDateTime.parse(log.getCreatedTime(), inputFormatter);
-//                                return date.format(dateFormatter);
-//                            }, LinkedHashMap::new, Collectors.toList()));
-//
-//                    // Prepare list of logs for this month
-//                    List<Map<String, Object>> dateWiseList = dateGroup.entrySet().stream().map(entry -> {
-//                        String date = entry.getKey();
-//                        List<FuelStockLog> logsOnDate = entry.getValue();
-//
-//                        Map<String, Object> dateEntry = new LinkedHashMap<>();
-//                        dateEntry.put("date", date);
-//
-//                        // Group by fuel type
-//                        Map<String, List<TankStockResponse>> fuelTypeMap = logsOnDate.stream()
-//                                .collect(Collectors.groupingBy(log -> log.getFuelStock().getFuelType(),
-//                                        Collectors.mapping(log -> TankStockResponse.builder()
-//                                                .tank(log.getTankNumber())
-//                                                .currentStock(log.getCurrentStock())
-//                                                .build(), Collectors.toList())));
-//
-//                        dateEntry.putAll(fuelTypeMap);
-//                        return dateEntry;
-//                    }).collect(Collectors.toList());
-//
-//                    // Wrap into monthYear block
-//                    Map<String, Object> monthBlock = new LinkedHashMap<>();
-//                    monthBlock.put("monthYear", logsInMonth.isEmpty() ? "" :
-//                            LocalDateTime.parse(logsInMonth.get(0).getCreatedTime(), inputFormatter).format(monthFormatter));
-//                    monthBlock.put("stockLeveldata", dateWiseList);
-//                    return monthBlock;
-//                })))
-//                .values()
-//                .stream()
-//                .toList();
-//
-//        return Map.of(
-//                "status", "success",
-//                "message", "Monthly grouped fuel stock logs.",
-//                "data", finalList
-//        );
-//    }
-
     @Override
     public Map<String, Object> getMonthlyGroupedFuelStockLogs(Integer petrolPumpId) {
         List<FuelStockLog> logs = fuelStockLogRepository.findByPetrolPumpId(petrolPumpId);
@@ -1195,51 +1135,6 @@ public class StockServiceImpl implements StockService {
         return Map.of("data", result);
     }
 
-//    @Override
-//    public ByteArrayInputStream generateFuelStockLogExcel(Integer petrolPumpId, String fromDate, String toDate) throws IOException {
-//        List<FuelStockLog> fuelStockLogs =
-//                fuelStockLogRepository.findByPetrolPumpIdAndCreatedTimeBetween(petrolPumpId, fromDate, toDate);
-//
-//        if (fuelStockLogs.isEmpty()) {
-//            throw new RuntimeException("No Fuel Stock Log data found for given petrol pump and date range.");
-//        }
-//
-//        Workbook workbook = new XSSFWorkbook();
-//        ByteArrayOutputStream out = new ByteArrayOutputStream();
-//
-//        Sheet sheet = workbook.createSheet("Fuel Stock Logs");
-//        int rowIdx = 0;
-//
-//        // Header row
-//        Row header = sheet.createRow(rowIdx++);
-//        header.createCell(0).setCellValue("Tank No");
-//        header.createCell(1).setCellValue("Opening Stock");
-//        header.createCell(2).setCellValue("Receipt");
-//        header.createCell(3).setCellValue("Closing Stock");
-//        header.createCell(4).setCellValue("Current Stock");
-//        header.createCell(5).setCellValue("Created Time");
-//
-//        // Data rows
-//        for (FuelStockLog log : fuelStockLogs) {
-//            Row row = sheet.createRow(rowIdx++);
-//            row.createCell(0).setCellValue(log.getTankNumber());
-//            row.createCell(1).setCellValue(log.getOpeningStock() != null ? log.getOpeningStock() : 0.0);
-//            row.createCell(2).setCellValue(log.getReceipt() != null ? log.getReceipt() : 0.0);
-//            row.createCell(3).setCellValue(log.getClosingStock() != null ? log.getClosingStock() : 0.0);
-//            row.createCell(4).setCellValue(log.getCurrentStock() != null ? log.getCurrentStock() : 0.0);
-//            row.createCell(5).setCellValue(log.getCreatedTime());
-//        }
-//
-//        // Auto-size columns
-//        for (int i = 0; i < 6; i++) {
-//            sheet.autoSizeColumn(i);
-//        }
-//
-//        workbook.write(out);
-//        workbook.close();
-//        return new ByteArrayInputStream(out.toByteArray());
-//    }
-
 
     @Override
     public ByteArrayInputStream generateFuelStockLogExcel(Integer petrolPumpId, String fromDate, String toDate) throws IOException {
@@ -1269,14 +1164,15 @@ public class StockServiceImpl implements StockService {
 
             // ✅ Header Row
             Row headerRow = sheet.createRow(rowIdx++);
-            headerRow.createCell(0).setCellValue("Fuel Type");
-            headerRow.createCell(1).setCellValue("Tank No");
-            headerRow.createCell(2).setCellValue("Opening Volume");
-            headerRow.createCell(3).setCellValue("Receipt");
-            headerRow.createCell(4).setCellValue("Total Stock");
-            headerRow.createCell(5).setCellValue("Closing Volume");
-            headerRow.createCell(6).setCellValue("Variation");
-            headerRow.createCell(7).setCellValue("date");
+            headerRow.createCell(0).setCellValue("Date");
+            headerRow.createCell(1).setCellValue("Fuel Type");
+            headerRow.createCell(2).setCellValue("Tank No");
+            headerRow.createCell(3).setCellValue("Opening Volume");
+            headerRow.createCell(4).setCellValue("Receipt");
+            headerRow.createCell(5).setCellValue("Total Stock");
+            headerRow.createCell(6).setCellValue("Closing Volume");
+            headerRow.createCell(7).setCellValue("Variation");
+
 
             for (int i = 0; i <= 7; i++) {
                 headerRow.getCell(i).setCellStyle(headerStyle);
