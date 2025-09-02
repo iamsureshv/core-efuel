@@ -65,7 +65,7 @@ class _ClosingVolumeBottomSheetState
     });
 
     final cachedClosingResponses =
-        ref.watch(salesCalculationCacheProvider).closingResponses;
+        ref.read(salesCalculationCacheProvider).closingResponses;
 
     final AsyncValue<List<ClosingVolumeFuelTypeModel>> fuelTypes = widget.isEdit
         ? AsyncValue.data(
@@ -79,14 +79,17 @@ class _ClosingVolumeBottomSheetState
           fuelTypes.when(
             data: (fuelTypeList) {
               if (fuelTypeList.isEmpty) {
-                return Center(
-                  child: Text(
-                    "No Fuel Types Available",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_SECONDARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16,
+                return SizedBox(
+                  height: 250,
+                  child: Center(
+                    child: Text(
+                      "No Fuel Types Available",
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        FontWeight.w500,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
                     ),
                   ),
                 );
@@ -103,8 +106,30 @@ class _ClosingVolumeBottomSheetState
                   final value =
                       (volumes.length > i) ? volumes[i].toString() : '';
 
+                  // if (!_controllers.containsKey(fieldKey)) {
+                  //   // On edit, prefer cached (value) instead of provider
+                  //   final initialText = widget.isEdit
+                  //       ? value
+                  //       : ref.read(closingVolumeProvider)[fieldKey] ?? value;
+
+                  //   final controller = TextEditingController(text: initialText);
+
+                  //   controller.addListener(() {
+                  //     ref
+                  //         .read(closingVolumeProvider.notifier)
+                  //         .setValue(fieldKey, controller.text);
+                  //   });
+
+                  //   _controllers[fieldKey] = controller;
+                  //   _initialValues[fieldKey] = value;
+                  // } else {
+                  //   // 🔑 Update controller text when editing to ensure prefill
+                  //   if (widget.isEdit) {
+                  //     _controllers[fieldKey]!.text = value;
+                  //   }
+                  // }
+
                   if (!_controllers.containsKey(fieldKey)) {
-                    // On edit, prefer cached (value) instead of provider
                     final initialText = widget.isEdit
                         ? value
                         : ref.read(closingVolumeProvider)[fieldKey] ?? value;
@@ -119,10 +144,23 @@ class _ClosingVolumeBottomSheetState
 
                     _controllers[fieldKey] = controller;
                     _initialValues[fieldKey] = value;
+
+                    // 🔥 ensure provider also has this prefilled value
+                    if (initialText.isNotEmpty) {
+                      ref
+                          .read(closingVolumeProvider.notifier)
+                          .setValue(fieldKey, initialText);
+                    }
                   } else {
-                    // 🔑 Update controller text when editing to ensure prefill
                     if (widget.isEdit) {
                       _controllers[fieldKey]!.text = value;
+
+                      // 🔥 also sync updated text into provider
+                      if (value.isNotEmpty) {
+                        ref
+                            .read(closingVolumeProvider.notifier)
+                            .setValue(fieldKey, value);
+                      }
                     }
                   }
                 }
@@ -134,15 +172,18 @@ class _ClosingVolumeBottomSheetState
                 SizedBox(height: 250, child: Center(child: ColorLoader3())),
             error: (err, stack) {
               Utils.printLog("err $err");
-              return Padding(
-                padding: const EdgeInsets.all(20),
-                child: Text(
-                  "Error: $err",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_SECONDARY,
-                    FontWeight.w500,
-                    Constant.CONTAINER_SIZE_16,
+              return SizedBox(
+                height: 250,
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Text(
+                    "Error: $err",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_SECONDARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
                   ),
                 ),
               );

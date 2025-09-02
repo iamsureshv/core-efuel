@@ -315,8 +315,6 @@ class _FuelSalescalculationDetailsState
                                   nozzle.salesVolume?.toString() ?? "0.0",
                               salesAmount:
                                   nozzle.salesAmount?.toString() ?? "0.0",
-                              cumulativeVolume:
-                                  nozzle.cumulativeVolume?.toString() ?? "0.0",
                             ),
                           ],
                         ),
@@ -412,7 +410,6 @@ class _FuelSalescalculationDetailsState
     required String closingReading,
     required String salesVolume,
     required String salesAmount,
-    required String cumulativeVolume,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -426,8 +423,6 @@ class _FuelSalescalculationDetailsState
         _buildRow(context, "Sales Volume", salesVolume),
         const DividerWidget(),
         _buildRow(context, "Sales Amount", salesAmount),
-        const DividerWidget(),
-        _buildRow(context, "Cumulative Volume", cumulativeVolume),
         SizedBox(height: Constant.CONTAINER_SIZE_16)
       ],
     );

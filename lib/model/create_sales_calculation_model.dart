@@ -145,7 +145,6 @@ class NozzleReadings {
   double? closingReading;
   double? saleAmount;
   double? saleVolume;
-  double? cumulativeVolume;
   String? fuelType;
 
   NozzleReadings(
@@ -154,7 +153,6 @@ class NozzleReadings {
       this.closingReading,
       this.saleAmount,
       this.saleVolume,
-      this.cumulativeVolume,
       this.fuelType});
 
   NozzleReadings.fromJson(Map<String, dynamic> json) {
@@ -163,7 +161,6 @@ class NozzleReadings {
     closingReading = json['closingReading'];
     saleAmount = json['saleAmount'];
     saleVolume = json['saleVolume'];
-    cumulativeVolume = json['cumulativeVolume'];
     fuelType = json['fuelType'] ?? "";
   }
 
@@ -174,7 +171,6 @@ class NozzleReadings {
     data['closingReading'] = this.closingReading;
     data['saleAmount'] = this.saleAmount;
     data['saleVolume'] = this.saleVolume;
-    data['cumulativeVolume'] = this.cumulativeVolume;
     return data;
   }
 }

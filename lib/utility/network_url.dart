@@ -123,6 +123,11 @@ class NetworkUrl {
   static const String closingVolumeUrl =
       "efuel/salesCalculation/getfueltypeandtanknumber";
 
+        static const String deleteSalesCalculationUrl =
+      "efuel/salesCalculation/deleteSalesCalculation";
+
+      
+
   // ------------------- Profit & Loss -------------------
   static const String getProfitLossUrl =
       "efuel/profitloss/getprofitlossmonthyear";
