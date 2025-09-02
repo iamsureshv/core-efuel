@@ -106,8 +106,30 @@ class _ClosingVolumeBottomSheetState
                   final value =
                       (volumes.length > i) ? volumes[i].toString() : '';
 
+                  // if (!_controllers.containsKey(fieldKey)) {
+                  //   // On edit, prefer cached (value) instead of provider
+                  //   final initialText = widget.isEdit
+                  //       ? value
+                  //       : ref.read(closingVolumeProvider)[fieldKey] ?? value;
+
+                  //   final controller = TextEditingController(text: initialText);
+
+                  //   controller.addListener(() {
+                  //     ref
+                  //         .read(closingVolumeProvider.notifier)
+                  //         .setValue(fieldKey, controller.text);
+                  //   });
+
+                  //   _controllers[fieldKey] = controller;
+                  //   _initialValues[fieldKey] = value;
+                  // } else {
+                  //   // 🔑 Update controller text when editing to ensure prefill
+                  //   if (widget.isEdit) {
+                  //     _controllers[fieldKey]!.text = value;
+                  //   }
+                  // }
+
                   if (!_controllers.containsKey(fieldKey)) {
-                    // On edit, prefer cached (value) instead of provider
                     final initialText = widget.isEdit
                         ? value
                         : ref.read(closingVolumeProvider)[fieldKey] ?? value;
@@ -122,10 +144,23 @@ class _ClosingVolumeBottomSheetState
 
                     _controllers[fieldKey] = controller;
                     _initialValues[fieldKey] = value;
+
+                    // 🔥 ensure provider also has this prefilled value
+                    if (initialText.isNotEmpty) {
+                      ref
+                          .read(closingVolumeProvider.notifier)
+                          .setValue(fieldKey, initialText);
+                    }
                   } else {
-                    // 🔑 Update controller text when editing to ensure prefill
                     if (widget.isEdit) {
                       _controllers[fieldKey]!.text = value;
+
+                      // 🔥 also sync updated text into provider
+                      if (value.isNotEmpty) {
+                        ref
+                            .read(closingVolumeProvider.notifier)
+                            .setValue(fieldKey, value);
+                      }
                     }
                   }
                 }

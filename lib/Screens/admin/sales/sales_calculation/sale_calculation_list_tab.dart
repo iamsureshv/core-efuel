@@ -263,8 +263,7 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
   void _navigateToSaleScreen(BuildContext context, Map<String, dynamic> sale) {
     ref.invalidate(getNonFuelSaleProvider);
     ref.invalidate(salesCalculationProvider);
-//     if(isNotSubmitted)
-// {}
+
     ref.read(editnonfuelsaleCal.notifier).state = false;
     Utils.printLog("sale['closingBalance']: ${sale['closingBalance']}");
     final isNotSubmitted = sale['status'] == "Not Submitted";
@@ -286,7 +285,23 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
       ref.read(editnonfuelsaleCal.notifier).state = true;
     } else {
       ref.read(editnonfuelsaleCal.notifier).state = false;
+
       ref.invalidate(getFuelSaleDetailsProvider);
+
+      if (sale['status'] == "Not Submitted") {
+        // showModalBottomSheet(
+        //   context: context,
+        //   isScrollControlled: true,
+        //   shape: RoundedRectangleBorder(
+        //     borderRadius: BorderRadius.vertical(
+        //         top: Radius.circular(Constant.CONTAINER_SIZE_20)),
+        //   ),
+        //   backgroundColor: Constant.WHITE_SECONDARY,
+        //   builder: (context) {
+        //     return ViewRejectedCreditBottomSheet(shiftList: item);
+        //   },
+        // );
+      }
     }
 
     NavUtil.navigateToPushScreen(context, screen);

@@ -169,8 +169,8 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                     ...List.generate(nozzles.length, (index) {
                       final item = nozzles[index];
                       debugPrint("Parsed nozzle: ${item.nozzleId}, "
-           "cumulative: ${item.toJson()}, "
-           "saleVolume: ${item.saleVolume}");
+                          "cumulative: ${item.toJson()}, "
+                          "saleVolume: ${item.saleVolume}");
                       return Column(
                         children: [
                           _buildNozzleSection(
@@ -183,9 +183,6 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                                 item.saleAmount?.toStringAsFixed(2) ?? "-",
                             dispensingUnit: selectedDU,
                             pricePerLiter: 0.0,
-                            // cumulativeVolume:
-                            //     item.cumulativeVolume?.toStringAsFixed(2) ??
-                            //         "-",
                           ),
                           if (index < nozzles.length - 1) const Divider(),
                           const SizedBox(height: 20),
@@ -247,7 +244,6 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
     required String saleAmount,
     required String dispensingUnit,
     required double pricePerLiter,
-    // required String cumulativeVolume,
   }) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _buildRowsKeyValue(context, "Nozzle", nozzle),
@@ -258,7 +254,6 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
       const DividerWidget(),
       _buildRowsKeyValue(context, "Calculated Sales Volume", saleVolume),
       const DividerWidget(),
-       
       _buildRowsKeyValue(context, "Total Sales Amount", saleAmount),
     ]);
   }

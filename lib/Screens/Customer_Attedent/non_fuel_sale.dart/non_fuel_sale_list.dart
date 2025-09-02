@@ -40,18 +40,25 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
 
     final asyncValue = ref.watch(getNonFuelSaleListProvider(params));
 
-    return Scaffold(
-      appBar: _buildAppBar(),
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        child: Column(
-          children: [
-            _buildMonthSelector(),
-            Expanded(child: _buildSaleListBody(asyncValue)),
-          ],
+    return WillPopScope(
+      onWillPop: () async {
+        NavUtil.navigateToWithReplacement(
+            context, const CustomerAttendentDashboardScreen());
+        return false;
+      },
+      child: Scaffold(
+        appBar: _buildAppBar(),
+        body: Container(
+          color: Constant.WHITE_SECONDARY,
+          child: Column(
+            children: [
+              _buildMonthSelector(),
+              Expanded(child: _buildSaleListBody(asyncValue)),
+            ],
+          ),
         ),
+        floatingActionButton: _buildFAB(),
       ),
-      floatingActionButton: _buildFAB(),
     );
   }
 
