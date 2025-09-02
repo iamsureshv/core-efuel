@@ -14,7 +14,7 @@ public class ProfileResponse {
     private Integer userId;
     private String fullName;
     private String mobileNo;
-    private String companyEmail;
+    private String email;
     private String role;
     private String base64Image;
     private String NotificationType;

@@ -699,7 +699,7 @@ public class UserServiceImpl implements UserService {
             profileResponse.setUserId(user.getId());
             profileResponse.setFullName(user.getFullName());
             profileResponse.setMobileNo(user.getMobile());
-            profileResponse.setCompanyEmail(petrolPump.getCompanyEmail());
+            profileResponse.setEmail(user.getEmailId());
             profileResponse.setRole(user.getRole().getRoleName().toString());
             profileResponse.setBase64Image(user.getProfilePicture() != null ? retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture()) : null);
             profileResponse.setNotificationType(petrolPump.getNotificationType());
