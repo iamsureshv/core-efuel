@@ -48,9 +48,12 @@ class _SummaryReportBottomSheetState
     Utils.showCustomDialogueBox(
       // ignore: use_build_context_synchronously
       context: context,
-      title: "Confirm Submission?",
-      message:
-          "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
+      title: widget.isEdit
+          ? StringsUtil.CONFIRM_UPDATE_HEADER
+          : StringsUtil.CONFIRM_SUBMISSION,
+      message: widget.isEdit
+          ? StringsUtil.UPDATE_SUBMISSION_MSG
+          : StringsUtil.CONFIRM_SUBMISSION_MSG,
       onConfirm: () async {
         final savedData = ref.read(salesCalculationProvider);
 
@@ -62,38 +65,36 @@ class _SummaryReportBottomSheetState
         }
 
         try {
+          final hasPermission = await Utils.requestStoragePermission();
 
+          if (!hasPermission) {
+            Utils.printLog("Storage permission denied");
+            return;
+          }
 
-             // final hasPermission = await Utils.requestStoragePermission();
+          final Directory downloadsDir =
+              Directory('/storage/emulated/0/Download');
 
-          // if (!hasPermission) {
-          //   Utils.printLog("Storage permission denied");
-          //   return;
-          // }
+          if (!downloadsDir.existsSync()) {
+            downloadsDir.createSync(recursive: true);
+          }
 
-          // final Directory downloadsDir =
-          //     Directory('/storage/emulated/0/Download');
+          final filePath =
+              '${downloadsDir.path}/sales_data_${DateTime.now().millisecondsSinceEpoch}.txt';
+          final file = File(filePath);
+          final jsonString =
+              const JsonEncoder.withIndent('  ').convert(savedData.toJson());
+          await file.writeAsString(jsonString);
 
-          // if (!downloadsDir.existsSync()) {
-          //   downloadsDir.createSync(recursive: true);
-          // }
+          Utils.printLog("Android file saved at: $filePath");
+          Utils.showToasts(
+            "File downloaded successfully",
+            // ignore: use_build_context_synchronously
+            context,
+            ToastGravity.CENTER,
+          );
 
-          // final filePath =
-          //     '${downloadsDir.path}/sales_data_${DateTime.now().millisecondsSinceEpoch}.txt';
-          // final file = File(filePath);
-          // final jsonString =
-          //     const JsonEncoder.withIndent('  ').convert(savedData.toJson());
-          // await file.writeAsString(jsonString);
-
-          // Utils.printLog("Android file saved at: $filePath");
-          // Utils.showToasts(
-          //   "File downloaded successfully",
-          //   // ignore: use_build_context_synchronously
-          //   context,
-          //   ToastGravity.CENTER,
-          // );
-
-          // Utils.printLog('Saved file to: $filePath');
+          Utils.printLog('Saved file to: $filePath');
           setState(() => _isLoading = true);
 
           final params = {
@@ -117,8 +118,11 @@ class _SummaryReportBottomSheetState
           final hasMessage = responseData.message?.isNotEmpty == true;
 
           if (hasError) {
-            // ignore: use_build_context_synchronously
-            Utils.showToasts(responseData.error??"", context, ToastGravity.CENTER);
+            Utils.showToasts(
+                responseData.error ?? "",
+                // ignore: use_build_context_synchronously
+                context,
+                ToastGravity.CENTER);
           } else if (hasMessage) {
             ref.invalidate(getDensityListProvider);
             // Show success and navigate
@@ -127,21 +131,9 @@ class _SummaryReportBottomSheetState
                 // ignore: use_build_context_synchronously
                 context,
                 ToastGravity.CENTER);
-             // ignore: use_build_context_synchronously
+            // ignore: use_build_context_synchronously
             NavUtil.navigateToPushScreen(context, const SalesListTabScreen());
           }
-
-          // final message = responseData.message?.isNotEmpty == true
-          //     ? responseData.message
-          //     : responseData.error;
-
-          // Utils.showToasts(message!, context, ToastGravity.CENTER);
-
-          // if (message != null && message.isNotEmpty) {
-          //   ref.invalidate(getDensityListProvider);
-          //   // ignore: use_build_context_synchronously
-          //   NavUtil.navigateToPushScreen(context, const SalesListTabScreen());
-          // }
         } catch (e) {
           Utils.printLog('Error during submission: $e');
         } finally {
@@ -180,7 +172,6 @@ class _SummaryReportBottomSheetState
       }
     }
 
-    // ✅ If no products found, return empty widget (skip label and section)
     if (productWidgets.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -188,7 +179,7 @@ class _SummaryReportBottomSheetState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 10),
+        SizedBox(height: Constant.SIZE_10),
         Text(
           "Non-Fuel Sales",
           style: AppStyles.customTextStyle(
@@ -198,7 +189,7 @@ class _SummaryReportBottomSheetState
             Constant.CONTAINER_SIZE_16,
           ),
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: Constant.SIZE_06),
         ...List.generate(productWidgets.length, (index) {
           return Column(
             children: [
@@ -208,7 +199,7 @@ class _SummaryReportBottomSheetState
             ],
           );
         }),
-        const SizedBox(height: 10),
+        SizedBox(height: Constant.SIZE_10),
       ],
     );
   }
@@ -237,6 +228,8 @@ class _SummaryReportBottomSheetState
     Text("Credit Received: $totalReceived");
     Text("Advance Salary: $totalAdvance");
 
+    
+
     final totalDgFuel = ref.watch(totalDgFuelAmountProvider);
     final otherexpense = ref.watch(totalExpenseAmountProvider);
     final advanceSalaryExpense = ref.watch(totalAdvanceSalaryExpenseProvider);
@@ -245,7 +238,7 @@ class _SummaryReportBottomSheetState
     final carryForward = ref.watch(totalCarryForwardAmountProvider);
     final grandaTotalPayment = totalPayment + carryForward;
 
-    final GrandtotalExpanse = totalDgFuel + otherexpense + advanceSalaryExpense;
+    final grandtotalExpanse = totalDgFuel + otherexpense + advanceSalaryExpense;
 
     final totalfuelSales = fuelSales.fold<double>(
       0.0,
@@ -258,9 +251,10 @@ class _SummaryReportBottomSheetState
                 0.0, (sum, product) => sum + (product.total ?? 0.0)) ??
         0.0;
     final totalSale =
-        (totalfuelSales + totalNonFuelSales + totalReceived + openingBalance) - (totalGiven + GrandtotalExpanse);
+        (totalfuelSales + totalNonFuelSales + totalReceived + openingBalance) -
+            (totalGiven + grandtotalExpanse);
 
-    Utils.printLog(" totalExpanse : $GrandtotalExpanse");
+    Utils.printLog(" totalExpanse : $grandtotalExpanse");
     Utils.printLog(" totalReceived : $totalReceived");
     Utils.printLog(" carryForward : $carryForward");
     Utils.printLog(" advanceSalaryExpense : $advanceSalaryExpense");
@@ -270,7 +264,7 @@ class _SummaryReportBottomSheetState
     return Stack(
       children: [
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: 0,
@@ -282,25 +276,24 @@ class _SummaryReportBottomSheetState
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const DragIndicatorWidget(),
-                  const SizedBox(height: 12),
+                  SizedBox(height: Constant.CONTAINER_SIZE_12),
                   Text(
                     widget.header,
                     style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_PRIMARY,
-                        FontWeight.w600,
+                        Constant.FONT_WEIGHT_600,
                         Constant.CONTAINER_SIZE_20),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: Constant.CONTAINER_SIZE_16),
                   SingleChildScrollView(
-                    // padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildKeyValueRow(
                             'Opening Balance', formatAmount(openingBalance),
                             isHighlighted: true),
-                        const SizedBox(height: 10),
+                        SizedBox(height: Constant.SIZE_10),
 
                         // Fuel Sales
                         Text("Fuel Sales",
@@ -309,7 +302,7 @@ class _SummaryReportBottomSheetState
                                 Constant.BLACK_PRIMARY,
                                 Constant.FONT_WEIGHT_500,
                                 Constant.CONTAINER_SIZE_16)),
-                        const SizedBox(height: 6),
+                        SizedBox(height: Constant.SIZE_06),
 
                         ...List.generate(fuelSales.length, (index) {
                           final fuel = fuelSales[index];
@@ -320,51 +313,37 @@ class _SummaryReportBottomSheetState
                                 formatAmount(fuel.salesAmount),
                               ),
                               if (index < fuelSales.length - 1)
-                                const Divider(
-                                  thickness: 0.5,
-                                ),
+                                const Divider(thickness: 0.5),
                             ],
                           );
                         }),
-
-                        const SizedBox(height: 10),
+                        SizedBox(height: Constant.SIZE_10),
                         buildProductDetails(nonfuelSaleDetails),
-
-                        const SizedBox(height: 10),
-
+                        SizedBox(height: Constant.SIZE_10),
                         _buildKeyValueRow('Credit Payment Received',
                             formatAmount(totalReceived),
                             isHighlighted: true),
-                        const SizedBox(height: 10),
+                        SizedBox(height: Constant.SIZE_10),
                         _buildKeyValueRow(
                             'Credit Given', '-${formatAmount(totalGiven)}',
                             isHighlighted: true),
-                        const SizedBox(height: 10),
+                        SizedBox(height: Constant.SIZE_10),
 
                         _buildKeyValueRow(
-                            'Expenses', '-${formatAmount(GrandtotalExpanse)}',
+                            'Expenses', '-${formatAmount(grandtotalExpanse)}',
                             isHighlighted: true),
-                        const SizedBox(height: 10),
+                        SizedBox(height: Constant.SIZE_10),
 
-                        // _buildKeyValueRow('Online Total (Without Payment)',
-                        //     formatAmount(data.onlinePaymentWithoutTotal)),
                         _buildKeyValueRow(
                             'Total Sales', formatAmount(totalSale),
                             isHighlighted: true),
 
-                        // const Divider(),
-                        const SizedBox(height: 10),
+                        SizedBox(height: Constant.SIZE_10),
 
                         _buildKeyValueRow('Total Online Payment / Cash in Hand',
                             formatAmount(grandaTotalPayment),
                             isHighlighted: true),
-                        // const Divider(),
-                        const SizedBox(height: 10),
-
-                        // _buildKeyValueRow(
-                        //     'Total sale (-) Total Online Payment / Cash in Hand',
-                        //     formatAmount(totalSale - grandaTotalPayment),
-                        //     isHighlighted: true),
+                        SizedBox(height: Constant.SIZE_10),
 
                         Padding(
                           padding:
@@ -398,7 +377,11 @@ class _SummaryReportBottomSheetState
                                   ),
                                 ),
                               ),
-                              const Text(":", style: TextStyle(fontSize: 14)),
+                              Text(
+                                ":",
+                                style: TextStyle(
+                                    fontSize: Constant.CONTAINER_SIZE_14),
+                              ),
                               Expanded(
                                 child: Align(
                                   alignment: Alignment.centerRight,
@@ -407,9 +390,9 @@ class _SummaryReportBottomSheetState
                                     children: [
                                       SvgPicture.asset(
                                           ImageAndSvgUtils.RUPEE_SVG,
-                                          width: 12,
-                                          height: 12),
-                                      const SizedBox(width: 4),
+                                          width: Constant.CONTAINER_SIZE_12,
+                                          height: Constant.CONTAINER_SIZE_12),
+                                      SizedBox(width: Constant.SIZE_04),
                                       Text(
                                         formatAmount(
                                             totalSale - grandaTotalPayment),
@@ -430,18 +413,18 @@ class _SummaryReportBottomSheetState
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: Constant.CONTAINER_SIZE_20),
                   SizedBox(
                     width: double.infinity,
                     height: Constant.CONTAINER_SIZE_48,
                     child: ElevatedButton(
                       style: AppStyles.alertBoxButtonStyle(),
                       onPressed: submitData,
-                      child: Text('Submit',
+                      child: Text(widget.isEdit ? 'Update' : 'Submit',
                           style: AppStyles.customTextStyle(
                               context,
                               Constant.WHITE_PRIMARY,
-                              FontWeight.w500,
+                              Constant.FONT_WEIGHT_500,
                               Constant.CONTAINER_SIZE_16)),
                     ),
                   ),
@@ -488,17 +471,17 @@ class _SummaryReportBottomSheetState
               ),
             ),
           ),
-          const Text(":", style: TextStyle(fontSize: 14)),
+          Text(":", style: TextStyle(fontSize: Constant.CONTAINER_SIZE_14)),
           Expanded(
-            // flex: 5,
             child: Align(
               alignment: Alignment.centerRight,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG,
-                      width: 12, height: 12),
-                  const SizedBox(width: 4),
+                      width: Constant.CONTAINER_SIZE_12,
+                      height: Constant.CONTAINER_SIZE_12),
+                  SizedBox(width: Constant.SIZE_04),
                   Text(
                     value,
                     style: AppStyles.customTextStyle(

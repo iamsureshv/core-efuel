@@ -65,7 +65,7 @@ class _ClosingVolumeBottomSheetState
     });
 
     final cachedClosingResponses =
-        ref.watch(salesCalculationCacheProvider).closingResponses;
+        ref.read(salesCalculationCacheProvider).closingResponses;
 
     final AsyncValue<List<ClosingVolumeFuelTypeModel>> fuelTypes = widget.isEdit
         ? AsyncValue.data(
@@ -79,14 +79,17 @@ class _ClosingVolumeBottomSheetState
           fuelTypes.when(
             data: (fuelTypeList) {
               if (fuelTypeList.isEmpty) {
-                return Center(
-                  child: Text(
-                    "No Fuel Types Available",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_SECONDARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16,
+                return SizedBox(
+                  height: 250,
+                  child: Center(
+                    child: Text(
+                      "No Fuel Types Available",
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        FontWeight.w500,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
                     ),
                   ),
                 );
@@ -134,15 +137,18 @@ class _ClosingVolumeBottomSheetState
                 SizedBox(height: 250, child: Center(child: ColorLoader3())),
             error: (err, stack) {
               Utils.printLog("err $err");
-              return Padding(
-                padding: const EdgeInsets.all(20),
-                child: Text(
-                  "Error: $err",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_SECONDARY,
-                    FontWeight.w500,
-                    Constant.CONTAINER_SIZE_16,
+              return SizedBox(
+                height: 250,
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Text(
+                    "Error: $err",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_SECONDARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
                   ),
                 ),
               );

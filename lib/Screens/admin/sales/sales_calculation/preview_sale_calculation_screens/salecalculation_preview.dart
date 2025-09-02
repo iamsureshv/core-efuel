@@ -96,6 +96,8 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
       setState(() {
         totalAmount = (totalSale -grandaTotalPayment).toStringAsFixed(2) ;
       });
+       ref.read(salesCalculationProvider.notifier).setOpeningBalance(
+                double.tryParse(widget.openingBalance) ?? 0.0);
 
       ref
           .read(salesCalculationProvider.notifier)
