@@ -112,6 +112,16 @@ public class ShiftServiceImpl implements ShiftService {
 //            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You have already completed a shift during this time.");
 //        }
 
+        // ✅ Check if employee is on leave during this shift start
+        boolean onLeave = leaveRepository.existsActiveLeaveDuringShift(
+                user,
+                shiftRequest.getShiftStart()
+        );
+
+        if (onLeave) {
+            throw new RuntimeException("Employee is on leave during this time. Shift cannot be started.");
+        }
+
         Shift shift = new Shift();
         shift.setShiftStartTime(shiftRequest.getShiftStart().withSecond(0).withNano(0));
         shift.setShiftEndTime(null);

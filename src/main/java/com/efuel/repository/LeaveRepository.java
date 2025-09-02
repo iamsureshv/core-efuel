@@ -1,6 +1,7 @@
 package com.efuel.repository;
 
 import com.efuel.model.Leaves;
+import com.efuel.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -34,4 +35,12 @@ public interface LeaveRepository extends JpaRepository<Leaves, Integer> {
     List<Leaves> findByStatusAndPetrolPumpId(String status, Integer petrolPumpId);
 
     List<Leaves> findByUserIdAndStartTimeBetween(Integer userId, LocalDateTime localDateTime, LocalDateTime localDateTime1);
+
+    @Query("SELECT CASE WHEN COUNT(l) > 0 THEN TRUE ELSE FALSE END " +
+            "FROM Leaves l " +
+            "WHERE l.user = :user " +
+            "AND l.active = true " +
+            "AND :shiftStart BETWEEN l.startTime AND l.endTime")
+    boolean existsActiveLeaveDuringShift(@Param("user") User user,
+                                         @Param("shiftStart") LocalDateTime shiftStart);
 }

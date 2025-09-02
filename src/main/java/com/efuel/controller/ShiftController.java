@@ -57,16 +57,16 @@ public class ShiftController {
                 response = shiftService.endShift(shiftRequest, shiftSelfie);
             }
 
-            return ResponseEntity.ok(Collections.singletonMap("message", response));
+            return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, response));
         } catch (ResponseStatusException ex) {
             return ResponseEntity.status(ex.getStatusCode())
-                    .body(Collections.singletonMap("error", ex.getReason()));
+                    .body(Collections.singletonMap(EfuelConstants.MESSAGE, ex.getReason()));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.PRECONDITION_FAILED)
-                    .body(Collections.singletonMap("error", "Failed to process action: " + e.getMessage()));
+                    .body(Collections.singletonMap(EfuelConstants.MESSAGE, "Failed to process action: " + e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Collections.singletonMap("error", "An unexpected error occurred: " + e.getMessage()));
+                    .body(Collections.singletonMap(EfuelConstants.MESSAGE,  e.getMessage()));
         }
     }
 

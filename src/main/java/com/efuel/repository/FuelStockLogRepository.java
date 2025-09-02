@@ -123,39 +123,6 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
                                       @Param("fuelTypes") List<String> fuelTypes);
 
 
-//    @Query(value = """
-//    SELECT
-//        fs.fuel_type AS fuelType,
-//        COALESCE((
-//            SELECT fsl.current_stock
-//            FROM fuel_stock_log fsl
-//            WHERE fsl.fuel_stock_id = fs.id
-//              AND TO_DATE(fsl.created_time, 'DD-MM-YYYY') = TO_DATE(:startDate, 'DD/MM/YYYY')
-//            ORDER BY TO_DATE(fsl.created_time, 'DD-MM-YYYY') ASC
-//            LIMIT 1
-//        ), 0) AS openingStock,
-//        COALESCE((
-//            SELECT SUM(fsl.receipt)
-//            FROM fuel_stock_log fsl
-//            WHERE fsl.fuel_stock_id = fs.id
-//              AND TO_DATE(fsl.created_time, 'DD-MM-YYYY') BETWEEN TO_DATE(:startDate, 'DD/MM/YYYY') AND TO_DATE(:endDate, 'DD/MM/YYYY')
-//        ), 0) AS receipt,
-//        COALESCE((
-//            SELECT SUM(nr.sale_volume)
-//            FROM nozzle_reading nr
-//            WHERE nr.sales_calculation_id IS NOT NULL
-//              AND nr.date IS NOT NULL
-//              AND TO_DATE(nr.date, 'DD/MM/YYYY') BETWEEN TO_DATE(:startDate, 'DD/MM/YYYY') AND TO_DATE(:endDate, 'DD/MM/YYYY')
-//        ), 0) AS saleStock
-//    FROM fuel_stock fs
-//    WHERE fs.petrol_pump_id = :petrolPumpId
-//""", nativeQuery = true)
-//    List<Object[]> findStockReportByPetrolPumpIdAndDateRange(
-//            @Param("petrolPumpId") Integer petrolPumpId,
-//            @Param("startDate") String startDate,
-//            @Param("endDate") String endDate);
-
-
 
     @Query(value = """
             SELECT fsl

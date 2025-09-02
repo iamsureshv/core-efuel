@@ -8,6 +8,7 @@ import com.efuel.repository.*;
 import com.efuel.response.SaleDateWithUserResponse;
 import com.efuel.response.SalesData;
 import com.efuel.service.SaleService;
+import com.efuel.util.EfuelUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -194,7 +195,7 @@ public class SaleServiceImpl implements SaleService {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
 
-            LocalDateTime now = LocalDateTime.now();
+            LocalDateTime now = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
             LocalDateTime startOfToday = now.toLocalDate().atStartOfDay();
             LocalDateTime startOfWeek = now.with(DayOfWeek.MONDAY).toLocalDate().atStartOfDay();
             LocalDateTime startOfMonth = now.withDayOfMonth(1).toLocalDate().atStartOfDay();
