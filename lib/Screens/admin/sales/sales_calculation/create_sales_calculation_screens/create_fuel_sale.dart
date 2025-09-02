@@ -45,22 +45,30 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   int petrolPumpId = 0;
   bool isDataLoaded = false;
 
-  @override
-  void initState() {
-    super.initState();
+ @override
+void initState() {
+  super.initState();
 
-    fetchLoginUserDetails();
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    Future.microtask(() {
+      fetchLoginUserDetails();
 
-    if (widget.isEdit) {
-      final cachedData = ref.read(salesCalculationCacheProvider);
-      subTabs.addAll(cachedData.unitTabs);
+      if (widget.isEdit) {
+        final cachedData = ref.read(salesCalculationCacheProvider);
+        subTabs.addAll(cachedData.unitTabs);
 
-      if (subTabs.isNotEmpty) {
-        _subTabController = TabController(length: subTabs.length, vsync: this);
-        isDataLoaded = true;
+        if (subTabs.isNotEmpty) {
+          _subTabController = TabController(length: subTabs.length, vsync: this);
+          isDataLoaded = true;
+
+          setState(() {});
+        }
       }
-    }
-  }
+    });
+  });
+}
+
+
 
   @override
   void dispose() {
@@ -133,7 +141,8 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
       color: Constant.WHITE_SECONDARY,
       child: dispensingUnitList.when(
         data: (response) {
-          if (!isDataLoaded && response.data != null) {
+
+          if (!isDataLoaded && response.data != null && !widget.isEdit) {
             subTabs.addAll(response.data!);
             _subTabController =
                 TabController(length: subTabs.length, vsync: this);
@@ -742,13 +751,12 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                 .updateFuelSaleRequests(updatedList);
           } else {
             final updatedList = [...existingList, fuelRequest];
-            ref.read(salesCalculationProvider.notifier).setOpeningBalance(
-                double.tryParse(widget.openingBalance) ?? 0.0);
-            final updatedFuelSale = ref
+            // ref.read(salesCalculationProvider.notifier).setOpeningBalance(
+            //     double.tryParse(widget.openingBalance) ?? 0.0);
+              ref
                 .read(salesCalculationProvider.notifier)
                 .updateFuelSaleRequests(updatedList);
           }
-          print("✅ Step 3: Stored FuelSaleRequests for unit=$dispensingUnit ");
 
           // Total Sale Calculation
           double totalSaleAmount = 0.0;
@@ -758,7 +766,6 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
             }
           }
           ref.read(totalSaleAmountProvider.notifier).state = totalSaleAmount;
-          print("✅ Step 4: TotalSaleAmount=$totalSaleAmount");
 
           // ✅ Step 5: Group Responses by Nozzle
 // ✅ Step 5: Group Responses by Nozzle
@@ -803,16 +810,11 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           ref.read(fuelSaleResponsesProvider.notifier).state =
               updatedGroupedList;
 
-          print(
-              "✅ Step 5: Grouped Responses Count=${updatedGroupedList.length}");
-          for (var response in updatedGroupedList) {
-            print(
-                "📌 FuelType=${response.fuelType}, Qty=${response.quantity}, SalesAmount=${response.salesAmount}");
-          }
+          
         }
 
-        ref.read(openingBalanceProvider.notifier).state =
-            double.tryParse(widget.openingBalance) ?? 0.0;
+        // ref.read(openingBalanceProvider.notifier).state =
+        //     double.tryParse(widget.openingBalance) ?? 0.0;
 
         // SET OCR VALUE AND TRIGGER CALCULATION ON FIRST BUILD
         if (!isOcrValueSet) {

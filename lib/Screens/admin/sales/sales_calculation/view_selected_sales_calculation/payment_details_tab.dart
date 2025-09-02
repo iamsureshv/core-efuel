@@ -136,7 +136,7 @@ class PaymentDetailsState extends ConsumerState<PaymentDetailsScreen> {
               _buildInfoRow("Carry Forward", payment.carryForward.toString(),
                   isCurrency: true),
             if (payment.paymentImageFile != null)
-              _buildFileAttachment(
+       if(payment.paymentType!="Cash")       _buildFileAttachment(
                   payment.paymentImageFile ?? '', payment.paymentImage ?? ''),
           ],
         ),
