@@ -150,6 +150,14 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                                     "&petrolPumpId=$petrolPumpId";
                                 break;
 
+                              case "stockVeriation":
+                                baseUrl =
+                                    "${NetworkUrl.downloadStockVariationUrl}"
+                                    "?fromDate=$startDate"
+                                    "&toDate=$endDate"
+                                    "&petrolPumpId=$petrolPumpId";
+                                break;
+
                               case "employeeAttendance":
                                 baseUrl =
                                     "${NetworkUrl.downloadEmployeeAttendanceUrl}"

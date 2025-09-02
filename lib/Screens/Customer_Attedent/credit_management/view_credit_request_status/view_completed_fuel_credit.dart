@@ -156,10 +156,10 @@ class ViewCompletedCreditFuelState
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            _formatDate(data.first.createdDate ?? "")
-                                .split(' ')
-                                .first,
-                            // Utils.toSlashDateFormat(data.first.createdDate??""),
+                            // _formatDate(data.first.createdDate ?? "")
+                            //     .split(' ')
+                            //     .first,
+                            Utils.toSlashDateFormat(data.first.createdDate??""),
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_SECONDARY,

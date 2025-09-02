@@ -100,7 +100,7 @@ class _SalesDetailsScreenState extends ConsumerState<SalesDetailsScreen> {
     return Align(
       alignment: Alignment.centerLeft,
       child: Text(
-        widget.date,
+        Utils.toSlashDateFormat(widget.date),
         style: AppStyles.customTextStyle(
           context,
           Constant.BLACK_PRIMARY,
@@ -144,10 +144,8 @@ class _SalesDetailsScreenState extends ConsumerState<SalesDetailsScreen> {
                 decoration: BoxDecoration(
                   color:
                       isSelected ? Constant.BLACK_PRIMARY : Colors.transparent,
-                  borderRadius:
-                      BorderRadius.circular(Constant.SIZE_10),
-                  border:
-                      Border.all(color: Constant.GREYISH_BLUE, width: 0.5),
+                  borderRadius: BorderRadius.circular(Constant.SIZE_10),
+                  border: Border.all(color: Constant.GREYISH_BLUE, width: 0.5),
                 ),
                 child: Center(
                   child: Text(

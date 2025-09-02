@@ -180,8 +180,8 @@ class _StockCard extends StatelessWidget {
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
-                FontWeight.w600,
-                Constant.CONTAINER_SIZE_16,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_18,
               ),
             ),
             const SizedBox(width: 12),
@@ -217,7 +217,7 @@ class _StockCard extends StatelessWidget {
     groupedTanks.forEach((fuelType, tanks) {
       final Color fuelColor = _getColorByFuelType(fuelType);
 
-      Widget fuelWidget; 
+      Widget fuelWidget;
 
       if (tanks.length > 1) {
         fuelWidget = _AutoVerticalScrollList(
@@ -227,21 +227,37 @@ class _StockCard extends StatelessWidget {
         );
       } else {
         final tank = tanks.first;
-        fuelWidget = Text(
-          "${(tank.currentStock ?? 0).toStringAsFixed(2)} $fuelType",
-          style: TextStyle(
-            color: fuelColor,
-            fontWeight: FontWeight.w600,
-            fontSize: 14,
-          ),
+        fuelWidget = Row(
+          children: [
+            Text(
+              (tank.currentStock ?? 0).toStringAsFixed(2),
+              style: TextStyle(
+                color: fuelColor,
+                fontWeight: Constant.FONT_WEIGHT_400,
+                fontSize: Constant.CONTAINER_SIZE_14,
+              ),
+            ),
+            SizedBox(width: Constant.SIZE_02),
+            Text(
+              "T${tank.tank}",
+              style: TextStyle(
+                color: Constant.BLACK_PRIMARY,
+                fontWeight: Constant.FONT_WEIGHT_400,
+                fontSize: Constant.CONTAINER_SIZE_10,
+              ),
+            ),
+          ],
         );
       }
 
       widgets.add(fuelWidget);
-      widgets.add(Text(
-        "|",
-        style:
-            TextStyle(color: Colors.grey.shade400, fontWeight: FontWeight.w500),
+      widgets.add(Padding(
+        padding: const EdgeInsets.only(right: 6.0),
+        child: Text(
+          "|",
+          style: TextStyle(
+              color: Colors.grey.shade400, fontWeight: FontWeight.w500),
+        ),
       ));
     });
 
@@ -430,19 +446,31 @@ class _AutoVerticalScrollListState extends State<_AutoVerticalScrollList> {
         controller: _scrollController,
         physics: const NeverScrollableScrollPhysics(),
         scrollDirection: Axis.vertical,
-        
         itemCount: widget.tanks.length,
         itemBuilder: (context, index) {
           final tank = widget.tanks[index];
           return Padding(
             padding: const EdgeInsets.only(bottom: 00),
-            child: Text(
-              "${(tank.currentStock ?? 0).toStringAsFixed(2)} ${widget.fuelType}",
-              style: TextStyle(
-                color: widget.fuelColor,
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-              ),
+            child: Row(
+              children: [
+                Text(
+                  (tank.currentStock ?? 0).toStringAsFixed(2),
+                  style: TextStyle(
+                    color: widget.fuelColor,
+                    fontWeight: Constant.FONT_WEIGHT_400,
+                    fontSize: 14,
+                  ),
+                ),
+                SizedBox(width: Constant.SIZE_02),
+                Text(
+                  "T${tank.tank}",
+                  style: TextStyle(
+                    color: Constant.BLACK_PRIMARY,
+                    fontWeight: Constant.FONT_WEIGHT_400,
+                    fontSize: Constant.CONTAINER_SIZE_10,
+                  ),
+                ),
+              ],
             ),
           );
         },

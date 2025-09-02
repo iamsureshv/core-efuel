@@ -86,9 +86,11 @@ class NetworkUrl {
   static const String addDsrUrl = "efuel/stock/submitdsr";
   static const String updateDsrUrl = "efuel/stock/updatedsr";
   static const String downloadDsrUrl = "efuel/stock/downloaddsr";
-
   static const String getStockVariationUrl =
       "efuel/stock/getstockvariationdetails";
+  static const String downloadStockVariationUrl =
+      "efuel/stock/exportstocklogexcel";     
+      
 
   // ------------------- Fuel Prices & Settings -------------------
   static const String fuelPriceDetailsUrl = "efuel/user/fuelpricedetails";

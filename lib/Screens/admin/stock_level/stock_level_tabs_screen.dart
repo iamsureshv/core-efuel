@@ -43,6 +43,24 @@ class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
         ),
         title: "Stock Levels",
         backgroundColor: Constant.WHITE_SECONDARY,
+        actions: [
+          if (selectedTab == StockTab.stockVariation)
+            IconButton(
+              icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
+              onPressed: () {
+                showModalBottomSheet(
+                  context: context,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(Constant.CONTAINER_SIZE_24)),
+                  ),
+                  isScrollControlled: true,
+                  builder: (context) =>
+                      const DateRangeBottomSheet(screenFrom: "stockVeriation"),
+                );
+              },
+            ),
+        ],
       ),
       body: SafeArea(
         child: Column(

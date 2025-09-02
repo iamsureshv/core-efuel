@@ -68,7 +68,8 @@ class CreditPendingApprovedFuelState
       'creditReqType': "FUEL"
     });
 
-    final creditDetials = ref.watch(getApprovalFuelCreditDetailsProvider(params));
+    final creditDetials =
+        ref.watch(getApprovalFuelCreditDetailsProvider(params));
     return WillPopScope(
       onWillPop: () async {
         NavUtil.onBackPressed(context);
@@ -222,7 +223,7 @@ class CreditPendingApprovedFuelState
                     padding: const EdgeInsets.all(8.0),
                     child: Column(children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric( horizontal:    8.0),
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
@@ -236,8 +237,9 @@ class CreditPendingApprovedFuelState
                           ),
                         ),
                       ),
-                          Padding(
-                           padding: const EdgeInsets.symmetric( horizontal:    8.0 , vertical: 4),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8.0, vertical: 4),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
@@ -252,11 +254,13 @@ class CreditPendingApprovedFuelState
                         ),
                       ),
                       Padding(
-                          padding: const EdgeInsets.symmetric( horizontal:    8.0),
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            _formatDate(data.first.createdDate??"").split(' ').first,
+                            Utils.toSlashDateFormat(
+                                data.first.createdDate ?? ""),
+                            // _formatDate(data.first.createdDate??"").split(' ').first,
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_SECONDARY,
@@ -346,10 +350,7 @@ class CreditPendingApprovedFuelState
                                           ? "Full Tank"
                                           : item.requestedLitres.toString(),
                                     ),
-
-
-
-                                     const Padding(
+                                    const Padding(
                                       padding:
                                           EdgeInsets.symmetric(horizontal: 8.0),
                                       child: Divider(),

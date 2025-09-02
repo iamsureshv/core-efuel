@@ -74,7 +74,7 @@ class _ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
         sortedRequests.sort((a, b) {
           final dateA = DateFormat("dd-MM-yyyy HH:mm").parse(a.approvedDate);
           final dateB = DateFormat("dd-MM-yyyy HH:mm").parse(b.approvedDate);
-          return dateB.compareTo(dateA); // descending
+          return dateB.compareTo(dateA);
         });
 
         return Column(
