@@ -280,7 +280,8 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
             ...(monthData.purchaseList ?? []).map((request) => RequestCard(
                   creditId: request.purchaseId ?? 0,
                   name: request.vendorName ?? "Unknown Customer",
-                  date: request.invoiceDate ?? "Unknown Date",
+                  date: Utils.toSlashDateFormat(request.invoiceDate ?? "") ??
+                      "Unknown Date",
                   category: request.purchaseReqType == "Non-fuel"
                       ? "Non-fuel"
                       : "Fuel",
