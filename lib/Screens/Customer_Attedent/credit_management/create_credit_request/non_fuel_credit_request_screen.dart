@@ -177,9 +177,9 @@ class _NonFuelCreditRequestScreenState
       productList.fold(0.0, (sum, item) => sum + (item.price ?? 0.0));
 
   void _submitData() {
-    if (driverController.text.isEmpty || vehicleController.text.isEmpty) {
-      Utils.showToasts("Driver and Vehicle details are required", context,
-          ToastGravity.CENTER);
+    if (driverController.text.isEmpty) {
+      Utils.showToasts(
+          "Recepient name are required", context, ToastGravity.CENTER);
       return;
     }
 
@@ -223,16 +223,17 @@ class _NonFuelCreditRequestScreenState
     );
 
     NavUtil.navigateToPushScreen(
-        context,
-        PreviewNonFuelCreditScreen(
-          isEdit: widget.isEdit,
-          userName: widget.customerName,
-          customerId: widget.customerID,
-          vehicleDetails: data,
-          lubricants: data.products,
-          total: double.tryParse(_calculateTotalAmount().toStringAsFixed(2)) ??
-              0.0,
-        ));
+      context,
+      PreviewNonFuelCreditScreen(
+        isEdit: widget.isEdit,
+        userName: widget.customerName,
+        customerId: widget.customerID,
+        vehicleDetails: data,
+        lubricants: data.products,
+        total:
+            double.tryParse(_calculateTotalAmount().toStringAsFixed(2)) ?? 0.0,
+      ),
+    );
   }
 
   @override
@@ -278,7 +279,7 @@ class _NonFuelCreditRequestScreenState
       );
 
   Widget _buildBody() => Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -306,7 +307,7 @@ class _NonFuelCreditRequestScreenState
           children: [
             Expanded(
               child: CommonTextFieldWidget(
-                header: "Driver Full Name*",
+                header: "Recepient Name*",
                 placeholder: StringsUtil.ENTER_TEXT,
                 errorText: null,
                 controller: driverController,
@@ -315,7 +316,7 @@ class _NonFuelCreditRequestScreenState
             const SizedBox(width: 10),
             Expanded(
               child: CommonTextFieldWidget(
-                header: "Vehicle Number*",
+                header: "Vehicle Number",
                 placeholder: "Enter Number",
                 errorText: null,
                 controller: vehicleController,
@@ -781,7 +782,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
   String? productCreditId;
 
   Timer? _debounce;
- 
+
   // @override
   // void initState() {
   //   super.initState();
