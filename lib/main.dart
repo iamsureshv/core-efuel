@@ -85,7 +85,7 @@ Future<void> backgroundMessageHandler(RemoteMessage message) async {
 }
 
 Future<void> handleNotification(String action) async {
-  final normalized = action.trim().toLowerCase();
+  final normalized = action.trim();
 
   switch (normalized) {
     // === Existing routes ===
