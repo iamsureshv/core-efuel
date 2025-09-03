@@ -63,8 +63,8 @@ class _CreatetProfitAndLossScreenState
 
     final isFormValid = formNotifier.validateForm(
       customerNameNumber: dealerMarginController.text,
-      companyName: _totalMiscellaneousController.text,
-      phoneNumber: _expenseControllers["Licenses Fee"]!.text,
+      companyName: " ",
+      phoneNumber: " ",
     );
 
     if (!isFormValid) {
