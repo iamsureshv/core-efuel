@@ -39,6 +39,7 @@ class DensityEntry {
   final double? openingBalance;
   final double? closingBalance;
   final String? status;
+  final String? rejectedRemark;
 
   DensityEntry(
       {this.salesCalculationId,
@@ -46,7 +47,8 @@ class DensityEntry {
       this.user,
       this.openingBalance,
       this.closingBalance,
-      this.status});
+      this.status,
+      this.rejectedRemark});
 
   factory DensityEntry.fromJson(Map<String, dynamic> json) {
     return DensityEntry(
@@ -56,6 +58,7 @@ class DensityEntry {
       openingBalance: json['openingBalance'],
       closingBalance: json['closingBalance'],
       status: json["status"],
+      rejectedRemark: json["rejectedRemark"],
     );
   }
 
@@ -66,5 +69,6 @@ class DensityEntry {
         "openingBalance": openingBalance,
         "closingBalance": closingBalance,
         "status": status,
+        "rejectedRemark": rejectedRemark
       };
 }

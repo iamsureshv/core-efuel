@@ -6,7 +6,7 @@ class ViewRejectedSalesCalculationBottomSheet extends ConsumerStatefulWidget {
     required this.shiftList,
   });
 
-  final GetCreditListModel shiftList;
+  final String shiftList;
   @override
   ViewRejectedSalesCalculationBottomSheetState createState() =>
       ViewRejectedSalesCalculationBottomSheetState();
@@ -32,72 +32,47 @@ class ViewRejectedSalesCalculationBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    var params = jsonEncode({
-      'customerId': widget.shiftList.customerId,
-      'creditIds': widget.shiftList.creditIds,
-      'partUrl': NetworkUrl.rejectedCreditUrl,
-    });
-
-    Utils.printLog("Params : $params");
-    final shiftListAsync = ref.watch(viewRejectedCredittProvider(params));
-
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        shiftListAsync.when(
-          data: (data) {
-            return Container(
-              padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                color: Colors.white,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 50,
-                        height: 5,
-                        decoration: BoxDecoration(
-                          color: Colors.grey,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Text("Remarks",
-                        style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            Constant.FONT_WEIGHT_600,
-                            Constant.CONTAINER_SIZE_20)),
-                    const SizedBox(height: 10),
-                    Text(data.creditRemarks ?? "",
-                        style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            Constant.FONT_WEIGHT_400,
-                            Constant.CONTAINER_SIZE_16)),
-                    SizedBox(height: Constant.SIZE_10),
-                  ],
-                ),
-              ),
-            );
-          },
-          loading: () => Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom,
-            ),
-            child: SizedBox(height: 330, child: Center(child: ColorLoader3())),
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: const BoxDecoration(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            color: Colors.white,
           ),
-          error: (err, stack) => Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 50,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: Colors.grey,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text("Remarks",
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_600,
+                        Constant.CONTAINER_SIZE_20)),
+                const SizedBox(height: 10),
+                Text(widget.shiftList ?? "",
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_16)),
+                SizedBox(height: Constant.SIZE_10),
+              ],
             ),
-            child: SizedBox(height: 330, child: Center(child: Text("$err"))),
           ),
         ),
         Positioned(

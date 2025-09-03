@@ -79,115 +79,15 @@ class _ClosingVolumeBottomSheetState
           fuelTypes.when(
             data: (fuelTypeList) {
               if (fuelTypeList.isEmpty) {
-                return SizedBox(
-                  height: 250,
-                  child: Center(
-                    child: Text(
-                      "No Fuel Types Available",
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_SECONDARY,
-                        FontWeight.w500,
-                        Constant.CONTAINER_SIZE_16,
-                      ),
-                    ),
-                  ),
-                );
+                return const _NoFuelTypesWidget();
               }
 
-              // Populate controllers
-              for (final fuelType in fuelTypeList) {
-                final fuelKey = fuelType.fuelType ?? '';
-                final tankNumbers = fuelType.tankNumbers ?? [];
-                final volumes = fuelType.closingVolume ?? [];
-
-                for (int i = 0; i < tankNumbers.length; i++) {
-                  final fieldKey = "$fuelKey-${tankNumbers[i]}";
-                  final value =
-                      (volumes.length > i) ? volumes[i].toString() : '';
-
-                  // if (!_controllers.containsKey(fieldKey)) {
-                  //   // On edit, prefer cached (value) instead of provider
-                  //   final initialText = widget.isEdit
-                  //       ? value
-                  //       : ref.read(closingVolumeProvider)[fieldKey] ?? value;
-
-                  //   final controller = TextEditingController(text: initialText);
-
-                  //   controller.addListener(() {
-                  //     ref
-                  //         .read(closingVolumeProvider.notifier)
-                  //         .setValue(fieldKey, controller.text);
-                  //   });
-
-                  //   _controllers[fieldKey] = controller;
-                  //   _initialValues[fieldKey] = value;
-                  // } else {
-                  //   // 🔑 Update controller text when editing to ensure prefill
-                  //   if (widget.isEdit) {
-                  //     _controllers[fieldKey]!.text = value;
-                  //   }
-                  // }
-
-                  if (!_controllers.containsKey(fieldKey)) {
-                    final initialText = widget.isEdit
-                        ? value
-                        : ref.read(closingVolumeProvider)[fieldKey] ?? value;
-
-                    final controller = TextEditingController(text: initialText);
-
-                    controller.addListener(() {
-                      ref
-                          .read(closingVolumeProvider.notifier)
-                          .setValue(fieldKey, controller.text);
-                    });
-
-                    _controllers[fieldKey] = controller;
-                    _initialValues[fieldKey] = value;
-
-                    // 🔥 ensure provider also has this prefilled value
-                    if (initialText.isNotEmpty) {
-                      ref
-                          .read(closingVolumeProvider.notifier)
-                          .setValue(fieldKey, initialText);
-                    }
-                  } else {
-                    if (widget.isEdit) {
-                      _controllers[fieldKey]!.text = value;
-
-                      // 🔥 also sync updated text into provider
-                      if (value.isNotEmpty) {
-                        ref
-                            .read(closingVolumeProvider.notifier)
-                            .setValue(fieldKey, value);
-                      }
-                    }
-                  }
-                }
-              }
-
+              _initializeControllers(fuelTypeList);
               return _buildForm(context, fuelTypeList);
             },
             loading: () =>
                 SizedBox(height: 250, child: Center(child: ColorLoader3())),
-            error: (err, stack) {
-              Utils.printLog("err $err");
-              return SizedBox(
-                height: 250,
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Text(
-                    "Error: $err",
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_SECONDARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16,
-                    ),
-                  ),
-                ),
-              );
-            },
+            error: (err, _) => _ErrorWidget(err.toString()),
           ),
           if (_isLoading)
             SizedBox(
@@ -197,6 +97,67 @@ class _ClosingVolumeBottomSheetState
         ],
       ),
     );
+  }
+
+  /// ✅ Controller + provider sync setup (fixed to restore latest values)
+  void _initializeControllers(List<ClosingVolumeFuelTypeModel> fuelTypeList) {
+    final currentProviderValues = ref.read(closingVolumeProvider);
+
+    for (final fuelType in fuelTypeList) {
+      final fuelKey = fuelType.fuelType ?? '';
+      final tankNumbers = fuelType.tankNumbers ?? [];
+      final volumes = fuelType.closingVolume ?? [];
+
+      for (int i = 0; i < tankNumbers.length; i++) {
+        final fieldKey = "$fuelKey-${tankNumbers[i]}";
+
+        // ✅ Prefer latest provider value, else API value
+        final valueFromProvider = currentProviderValues[fieldKey];
+        final apiValue = (volumes.length > i) ? volumes[i].toString() : '';
+        final effectiveValue = valueFromProvider ?? apiValue;
+
+        if (!_controllers.containsKey(fieldKey)) {
+          final controller = TextEditingController(text: effectiveValue);
+
+          controller.addListener(() {
+            ref
+                .read(closingVolumeProvider.notifier)
+                .setValue(fieldKey, controller.text);
+          });
+
+          _controllers[fieldKey] = controller;
+          _initialValues[fieldKey] = apiValue;
+
+          // ✅ Sync back into provider if non-empty
+          if (effectiveValue.isNotEmpty) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              ref
+                  .read(closingVolumeProvider.notifier)
+                  .setValue(fieldKey, effectiveValue);
+            });
+          }
+        } else {
+          // ✅ If controller exists, update its text only if it differs
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            final controller = _controllers[fieldKey]!;
+            if (controller.text != effectiveValue) {
+              controller.value = controller.value.copyWith(
+                text: effectiveValue,
+                selection:
+                    TextSelection.collapsed(offset: effectiveValue.length),
+                composing: TextRange.empty,
+              );
+            }
+
+            if (effectiveValue.isNotEmpty) {
+              ref
+                  .read(closingVolumeProvider.notifier)
+                  .setValue(fieldKey, effectiveValue);
+            }
+          });
+        }
+      }
+    }
   }
 
   Widget _buildForm(
@@ -211,38 +172,9 @@ class _ClosingVolumeBottomSheetState
               style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
                   FontWeight.w600, Constant.CONTAINER_SIZE_20)),
           SizedBox(height: Constant.CONTAINER_SIZE_16),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: fuelTypes.expand((fuelType) {
-              final fuelKey = fuelType.fuelType ?? '';
-              final tankNumbers = fuelType.tankNumbers ?? [];
-
-              return tankNumbers.map((tankNo) {
-                final fieldKey = '$fuelKey-$tankNo';
-                return SizedBox(
-                  width: (MediaQuery.of(context).size.width - 32 - 12) / 2,
-                  child: Consumer(builder: (context, ref, _) {
-                    final error = ref
-                        .watch(sellerMarginProvider)
-                        .fuelTypeErrors[fuelType];
-                    return CommonTextFieldWidget(
-                      header: "$fuelKey T$tankNo",
-                      placeholder: "Enter Volume",
-                      errorText: error,
-                      controller: _controllers[fieldKey]!,
-                      onChanged: (value) {
-                        ref
-                            .read(sellerMarginProvider.notifier)
-                            .setFuelTypeAmount(fieldKey, value);
-                      },
-                      isDecimalEnable: true,
-                      isLastField: false,
-                    );
-                  }),
-                );
-              });
-            }).toList(),
+          _FuelTypeFields(
+            fuelTypes: fuelTypes,
+            controllers: _controllers,
           ),
           SizedBox(height: Constant.CONTAINER_SIZE_16),
           _buildSubmitButton(fuelTypes),
@@ -273,7 +205,7 @@ class _ClosingVolumeBottomSheetState
   }
 
   void _handleSubmit(List<ClosingVolumeFuelTypeModel> fuelTypes) {
-    FocusScope.of(context).requestFocus(FocusNode());
+    FocusScope.of(context).unfocus();
     final notifier = ref.read(sellerMarginProvider.notifier);
     bool hasChanges = false;
     bool allFilled = true;
@@ -307,6 +239,15 @@ class _ClosingVolumeBottomSheetState
       return;
     }
 
+    if (widget.isEdit && !hasChanges) {
+      Utils.showToasts(
+        "No changes detected",
+        context,
+        ToastGravity.CENTER,
+      );
+      return;
+    }
+
     _submitToApi(fuelTypes);
   }
 
@@ -325,11 +266,6 @@ class _ClosingVolumeBottomSheetState
         fuelStockIds.length,
       ].reduce((a, b) => a < b ? a : b);
 
-      if (tankNumbers.length != fuelStockIds.length) {
-        Utils.printLog(
-            '⚠️ Mismatch: $fuelKey has ${tankNumbers.length} tanks and ${fuelStockIds.length} stockIds');
-      }
-
       for (int i = 0; i < safeLength; i++) {
         final tank = tankNumbers[i];
         final fuelStockId = fuelStockIds[i];
@@ -340,19 +276,20 @@ class _ClosingVolumeBottomSheetState
         final closingVol = closingVolDouble?.round();
 
         if (closingVol != null) {
-          if (mergedInputs.containsKey(fuelKey)) {
-            final existing = mergedInputs[fuelKey]!;
-            existing.tankNumbers?.add(tank);
-            existing.fuelStockIds?.add(fuelStockId);
-            existing.closingVolume?.add(closingVol);
-          } else {
-            mergedInputs[fuelKey] = ClosingVolumeInputs(
+          mergedInputs.putIfAbsent(
+            fuelKey,
+            () => ClosingVolumeInputs(
               fuelType: fuelKey,
-              tankNumbers: [tank],
-              fuelStockIds: [fuelStockId],
-              closingVolume: [closingVol],
-            );
-          }
+              tankNumbers: [],
+              fuelStockIds: [],
+              closingVolume: [],
+            ),
+          );
+
+          final existing = mergedInputs[fuelKey]!;
+          existing.tankNumbers?.add(tank);
+          existing.fuelStockIds?.add(fuelStockId);
+          existing.closingVolume?.add(closingVol);
         }
       }
     }
@@ -372,6 +309,97 @@ class _ClosingVolumeBottomSheetState
         saleId: widget.saleId,
         saleDate: widget.saleDate,
         openingBalance: widget.openingBalance,
+      ),
+    );
+  }
+}
+
+class _FuelTypeFields extends ConsumerWidget {
+  final List<ClosingVolumeFuelTypeModel> fuelTypes;
+  final Map<String, TextEditingController> controllers;
+
+  const _FuelTypeFields({
+    required this.fuelTypes,
+    required this.controllers,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: fuelTypes.expand((fuelType) {
+        final fuelKey = fuelType.fuelType ?? '';
+        final tankNumbers = fuelType.tankNumbers ?? [];
+
+        return tankNumbers.map((tankNo) {
+          final fieldKey = '$fuelKey-$tankNo';
+          final error =
+              ref.watch(sellerMarginProvider).fuelTypeErrors[fuelType];
+
+          return SizedBox(
+            width: (MediaQuery.of(context).size.width - 32 - 12) / 2,
+            child: CommonTextFieldWidget(
+              header: "$fuelKey T$tankNo",
+              placeholder: "Enter Volume",
+              errorText: error,
+              controller: controllers[fieldKey]!,
+              onChanged: (value) {
+                ref
+                    .read(sellerMarginProvider.notifier)
+                    .setFuelTypeAmount(fieldKey, value);
+              },
+              isDecimalEnable: true,
+              isLastField: false,
+            ),
+          );
+        });
+      }).toList(),
+    );
+  }
+}
+
+class _NoFuelTypesWidget extends StatelessWidget {
+  const _NoFuelTypesWidget();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 250,
+      child: Center(
+        child: Text(
+          "No Fuel Types Available",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_SECONDARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_16,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorWidget extends StatelessWidget {
+  final String error;
+  const _ErrorWidget(this.error);
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 250,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Text(
+          "Error: $error",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_SECONDARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_16,
+          ),
+        ),
       ),
     );
   }

@@ -461,14 +461,38 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  Utils.toSlashDateFormat(shift.startDate!),
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_16,
-                  ),
+                Row(
+                  children: [
+                    Text(
+                      Utils.toSlashDateFormat(shift.startDate!),
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
+                    ),
+                    if (shift.status! == "Leave") ...[
+                      Text(
+                        " - ",
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_500,
+                          Constant.CONTAINER_SIZE_16,
+                        ),
+                      ),
+                      Text(
+                        Utils.toSlashDateFormat(shift.endDate!),
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_500,
+                          Constant.CONTAINER_SIZE_16,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 if (shift.status == "Pending")
                   Text(

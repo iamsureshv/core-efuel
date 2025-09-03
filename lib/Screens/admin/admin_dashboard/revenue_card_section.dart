@@ -1,4 +1,3 @@
-
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/widgets/dotted_horizontal_line.dart';
 
@@ -57,7 +56,8 @@ class RevenueCard extends ConsumerWidget {
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly, // distribute nicely
+            mainAxisAlignment:
+                MainAxisAlignment.spaceEvenly, // distribute nicely
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -93,6 +93,7 @@ class RevenueCard extends ConsumerWidget {
                             Constant.FONT_WEIGHT_600,
                             screenWidth * 0.045,
                           ),
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
@@ -124,6 +125,7 @@ class RevenueCard extends ConsumerWidget {
                             Constant.FONT_WEIGHT_600,
                             screenWidth * 0.045,
                           ),
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
@@ -163,6 +165,7 @@ class RevenueCard extends ConsumerWidget {
                         Constant.FONT_WEIGHT_600,
                         screenWidth * 0.04,
                       ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
@@ -176,7 +179,6 @@ class RevenueCard extends ConsumerWidget {
     );
   }
 }
-
 
 // import 'package:efuelsoft/common/app_imports.dart';
 // import 'package:efuelsoft/widgets/dotted_horizontal_line.dart';
