@@ -282,4 +282,5 @@ public class EfuelConstants {
 	public static final String Customer_Attendant = "Customer Attendant";
 	public static final String TRANSACTION_TYPE_NOT_FOUND_FOR_THIS_ID = "Transaction type not found for this id: ";
 	public static final String ADMIN_APPROVAL_NOT_FOUND_FOR_THIS_ID = "Admin approval not found for this id: ";
+    public static String Leave_Request_Submitted = "Leave Request Submitted";
 }
