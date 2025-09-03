@@ -65,6 +65,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
             setState(() {});
           }
         }
+        ref.invalidate(nozzleIdsProvider);
       });
     });
   }
@@ -146,36 +147,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     final dispensingUnitList = ref.watch(getdispensingUnitList(tabParams));
     final data = dispensingUnitList?.value?.data;
 
-// final allNozzleIdsProvider = Provider<List<int>>((ref) {
-//   final model = ref.watch(salesCalculationProvider);
 
-//   Utils.printLog("🧪 salesCalculationProvider model: $model");
-
-//   final requests = model.fuelSaleRequests ?? [];
-//   Utils.printLog("🧪 fuelSaleRequests count: ${requests.length}");
-
-//   final nozzleIds = <int>[];
-
-//   for (var request in requests) {
-
-//     final readings = request.nozzleReadings ?? [];
-//     Utils.printLog("🔍 Unit ${request.dispensingUnit} has ${readings.length} readings");
-
-//     for (var reading in readings) {
-//        Utils.printLog("nozlesssss  ::: $reading");
-//       if (reading.nozzleId != null) {
-//         Utils.printLog("✅ Found nozzleId: ${reading.nozzleId}");
-//         nozzleIds.add(reading.nozzleId!);
-//       }
-//     }
-//   }
-
-//   Utils.printLog("✅ Final Nozzle IDs: $nozzleIds");
-//   return nozzleIds;
-// });
-
-// final allNozzleIds = ref.read(allNozzleIdsProvider);
-// Utils.printLog("✅ All Nozzle IDs: $allNozzleIds");
 
     return Container(
       color: Constant.WHITE_SECONDARY,
@@ -186,6 +158,20 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
             _subTabController =
                 TabController(length: subTabs.length, vsync: this);
             isDataLoaded = true;
+
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+      final existingUnits = ref.read(dispensingUnitsProvider);
+      final updatedUnits = [...existingUnits];
+
+      for (var unit in response.data!) {
+        if (!updatedUnits.contains(unit)) {
+          updatedUnits.add(unit);
+        }
+      }
+
+      ref.read(dispensingUnitsProvider.notifier).state = updatedUnits;
+      Utils.printLog("📦 Stored Dispensing Units: $updatedUnits");
+    });
           }
 
           return _buildAPIBasedUI(context);
@@ -234,17 +220,22 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                     final data = response.data ?? [];
                     List<int>? nozzleList;
 
+                    final existingNozzleIds = ref.read(nozzleIdsProvider);
+                    final updatedNozzleIds = [...existingNozzleIds];
+
                     for (var item in data) {
-                      if (item.nozzleId != null) {
+                      if (item.nozzleId != null &&
+                          !updatedNozzleIds.contains(item.nozzleId)) {
                         Utils.printLog(" item.nozzleId  ::: ${item.nozzleId}");
-                        nozzleIds.add(item.nozzleId!);
+                        updatedNozzleIds.add(item.nozzleId!);
                       }
                     }
+
                     if (data.isNotEmpty) {
                       WidgetsBinding.instance.addPostFrameCallback((_) {
-                        Utils.printLog("nozzleList :::${nozzleIds}");
+                        Utils.printLog("nozzleList :::${updatedNozzleIds}");
                         ref.read(nozzleIdsProvider.notifier).state =
-                            nozzleIds ?? [];
+                            updatedNozzleIds;
                       });
                     }
 
@@ -252,9 +243,9 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         if (mounted) {
                           setState(() {
-                            Utils.printLog("nozzleList :::${nozzleList}");
-                            ref.read(nozzleIdsProvider.notifier).state =
-                                nozzleList ?? [];
+                            // Utils.printLog("nozzleList :::${nozzleList}");
+                            // ref.read(nozzleIdsProvider.notifier).state =
+                            //     nozzleList ?? [];
                             isNozzle = false;
                           });
                         }

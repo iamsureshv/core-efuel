@@ -679,7 +679,9 @@ final viewShiftListProvider =
 final getApprovedFuelCreditDetailsProvider =
     FutureProvider.family<List<ViewFuelCreditApprovedModel>, String>(
         (ref, params) async {
+           print("📦 Provider received params: $params");
   final networkConnected = ref.watch(networkProvider);
+
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -701,7 +703,12 @@ final getApprovedFuelCreditDetailsProvider =
 
       return responseData;
     } catch (e) {
-      throw e.toString();
+      // throw e.toString();
+      // if (!response.isSuccessful) {
+  throw Exception('API Error: ${e.toString()} ');
+// }
+
+      
     }
   } else {
     throw Exception(StringsUtil.NO_CONNECTION_TEXT);
@@ -4595,4 +4602,5 @@ final itpscarryForward = StateProvider<String>((ref) => "");
 final nozzleIdMapProvider = StateProvider<Map<String, List<int>>>((ref) => {});
 
 final nozzleIdsProvider = StateProvider<List<int>>((ref) => []);
+final dispensingUnitsProvider = StateProvider<List<String>>((ref) => []);
 

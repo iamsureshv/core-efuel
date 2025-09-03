@@ -23,6 +23,7 @@ class ApiCallPresentor {
      } else {
       try {
         final jsonBody = responseBody;
+        Utils.printLog("Response Body $jsonBody");
         return jsonBody;
       } catch (_) {
         final message = Utils.handleStatusCode(response.statusCode);

@@ -138,7 +138,7 @@ class ViewApprovedCreditFuelState
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            Utils.toSlashDateFormat(data.first.createdBy ?? ""),
+                            data.first.createdBy ?? "",
                             // widget.approveddate
                             // _formatDate(data.first.createdBy ?? ""),
                             style: AppStyles.customTextStyle(
@@ -155,9 +155,8 @@ class ViewApprovedCreditFuelState
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            _formatDate(data.first.createdDate ?? "")
-                                .split(' ')
-                                .first,
+                            Utils.toSlashDateFormat(data.first.createdDate ?? "")
+                                ,
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_SECONDARY,
