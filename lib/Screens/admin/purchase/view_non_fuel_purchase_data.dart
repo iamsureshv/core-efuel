@@ -164,7 +164,7 @@ class NonFuelPurchasePreviewScreen extends ConsumerWidget {
                           const DividerWidget(),
                           _buildKeyValueRow(
                               context,
-                              'Schema Discount',
+                              'Scheme Discount',
                               fuelData.nonFuelData?.schemaDiscount
                                       ?.toStringAsFixed(2) ??
                                   '0.00',
