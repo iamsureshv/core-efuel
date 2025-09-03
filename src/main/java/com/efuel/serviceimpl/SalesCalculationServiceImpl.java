@@ -1449,6 +1449,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
         }
     }
 
+    @Override
 	public List<FuelTypeGroupedResponse> getFuelTyoeAndTankNumbersByPetrolPumpId(Integer petrolPumpId) {
 		List<Object[]> results = fuelStockLogRepository.findTankNumberAndFuelTypeByPetrolPumpId(petrolPumpId);
 
