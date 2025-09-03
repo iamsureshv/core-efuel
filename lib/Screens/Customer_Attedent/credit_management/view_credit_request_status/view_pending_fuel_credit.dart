@@ -356,9 +356,8 @@ class CreditPendingApprovedFuelState
                                       child: Divider(),
                                     ),
                                     buildRowsKeyValue(
-                                      "Amount",
-                                      item.price.toString(),
-                                    ),
+                                        "Amount", item.price.toString(),
+                                        isIcon: true),
                                   ],
                                 ),
                               ),
@@ -438,7 +437,7 @@ class CreditPendingApprovedFuelState
     );
   }
 
-  Widget buildRowsKeyValue(String label, dynamic value) {
+  Widget buildRowsKeyValue(String label, dynamic value, {bool isIcon = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
       child: Row(
@@ -456,12 +455,23 @@ class CreditPendingApprovedFuelState
           Expanded(
             child: Align(
               alignment: Alignment.topRight,
-              child: Text(value.toString(),
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16)),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  (isIcon)
+                      ? SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG)
+                      : SizedBox(),
+                  SizedBox(
+                    width: 04,
+                  ),
+                  Text(value.toString(),
+                      style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          FontWeight.w500,
+                          Constant.CONTAINER_SIZE_16)),
+                ],
+              ),
             ),
           ),
         ],

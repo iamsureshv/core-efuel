@@ -159,7 +159,8 @@ class ViewCompletedCreditFuelState
                             // _formatDate(data.first.createdDate ?? "")
                             //     .split(' ')
                             //     .first,
-                            Utils.toSlashDateFormat(data.first.createdDate??""),
+                            Utils.toSlashDateFormat(
+                                data.first.createdDate ?? ""),
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_SECONDARY,
@@ -194,17 +195,27 @@ class ViewCompletedCreditFuelState
                             Expanded(
                               child: Align(
                                 alignment: Alignment.centerRight,
-                                child: Text(
-                                  data.first.vehicleDetails!
-                                      .map((e) => e.price)
-                                      .reduce((a, b) => a! + b!)
-                                      .toString(),
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_600,
-                                    Constant.CONTAINER_SIZE_24,
-                                  ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    SvgPicture.asset(
+                                        ImageAndSvgUtils.RUPEE_SVG),
+                                    SizedBox(
+                                      width: 04,
+                                    ),
+                                    Text(
+                                      data.first.vehicleDetails!
+                                          .map((e) => e.price)
+                                          .reduce((a, b) => a! + b!)
+                                          .toString(),
+                                      style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        Constant.FONT_WEIGHT_600,
+                                        Constant.CONTAINER_SIZE_24,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
@@ -264,7 +275,8 @@ class ViewCompletedCreditFuelState
                                         item.requestedLitres.toString()),
                                     const DividerWidget(),
                                     buildRowsKeyValue(
-                                        "Amount", item.price.toString()),
+                                        "Amount", item.price.toString(),
+                                        isIcon: true),
                                     if (widget.status == "Completed")
                                       const DividerWidget(),
                                     if (widget.status == "Completed")
@@ -324,7 +336,7 @@ class ViewCompletedCreditFuelState
     );
   }
 
-  Widget buildRowsKeyValue(String label, dynamic value) {
+  Widget buildRowsKeyValue(String label, dynamic value, {bool isIcon = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
       child: Row(
@@ -342,12 +354,23 @@ class ViewCompletedCreditFuelState
           Expanded(
             child: Align(
               alignment: Alignment.topRight,
-              child: Text(value.toString(),
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16)),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  (isIcon)
+                      ? SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG)
+                      : SizedBox(),
+                  SizedBox(
+                    width: 04,
+                  ),
+                  Text(value.toString(),
+                      style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          FontWeight.w500,
+                          Constant.CONTAINER_SIZE_16)),
+                ],
+              ),
             ),
           ),
         ],
