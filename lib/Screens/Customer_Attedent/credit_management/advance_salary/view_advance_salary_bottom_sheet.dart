@@ -83,8 +83,9 @@ class _ViewPendingAdvanceSalaryBottomSheetState
           _buildLabelValue("Date of Request",
               Utils.toSlashDateFormat(widget.data.requestedDate ?? "")),
           _buildDivider(),
-          _buildLabelValue("Requested Amount",
-              widget.data.requestedAmount?.toString() ?? ""),
+          _buildLabelValue(
+              "Requested Amount", widget.data.requestedAmount?.toString() ?? "",
+              isIcon: true),
           _buildDivider(),
           if (widget.data.approvedAmount != null) ...[
             _buildLabelValue("Approved Amount",
@@ -122,7 +123,7 @@ class _ViewPendingAdvanceSalaryBottomSheetState
     );
   }
 
-  Widget _buildLabelValue(String label, String value) {
+  Widget _buildLabelValue(String label, String value, {bool isIcon = false}) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: Constant.SIZE_05),
       child: Row(
@@ -137,12 +138,29 @@ class _ViewPendingAdvanceSalaryBottomSheetState
           Expanded(
             child: Align(
               alignment: Alignment.centerRight,
-              child: Text(value,
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      Constant.FONT_WEIGHT_500,
-                      Constant.CONTAINER_SIZE_16)),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  (isIcon)
+                      ? SvgPicture.asset(
+                          ImageAndSvgUtils.RUPEE_SVG,
+                          width: Constant.CONTAINER_SIZE_12,
+                          height: Constant.CONTAINER_SIZE_12,
+                        )
+                      : Container(),
+                  (isIcon)
+                      ? SizedBox(
+                          width: 04,
+                        )
+                      : Container(),
+                  Text(value,
+                      style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_500,
+                          Constant.CONTAINER_SIZE_16)),
+                ],
+              ),
             ),
           ),
         ],

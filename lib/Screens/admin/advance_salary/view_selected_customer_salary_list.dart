@@ -211,7 +211,8 @@ class _ViewSelecteUserSalaryScreenState
                                 ),
                                 if (item.requestedDate != null)
                                   Text(
-                                    item.requestedDate!,
+                                    Utils.toSlashDateFormat(
+                                        item.requestedDate ?? ""),
                                     style: AppStyles.customTextStyle(
                                       context,
                                       Constant.BLACK_SECONDARY,
@@ -233,14 +234,27 @@ class _ViewSelecteUserSalaryScreenState
                             ),
                           ),
                           if (item.requestedAmount != null)
-                            Text(
-                              item.requestedAmount.toString(),
-                              style: AppStyles.customTextStyle(
-                                context,
-                                Constant.BLACK_SECONDARY,
-                                Constant.FONT_WEIGHT_500,
-                                Constant.CONTAINER_SIZE_14,
-                              ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                SvgPicture.asset(
+                                  ImageAndSvgUtils.RUPEE_SVG,
+                                  width: 12,
+                                  height: 12,
+                                ),
+                                SizedBox(
+                                  width: 04,
+                                ),
+                                Text(
+                                  item.requestedAmount.toString(),
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_SECONDARY,
+                                    Constant.FONT_WEIGHT_500,
+                                    Constant.CONTAINER_SIZE_14,
+                                  ),
+                                ),
+                              ],
                             ),
                           SizedBox(width: Constant.CONTAINER_SIZE_20),
                           SvgPicture.asset(
