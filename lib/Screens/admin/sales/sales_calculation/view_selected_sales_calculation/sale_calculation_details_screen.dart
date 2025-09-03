@@ -242,15 +242,7 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
                     SizedBox(width: Constant.CONTAINER_SIZE_10),
                     Expanded(
                       child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Constant.GREEN_PRIMARY,
-                          minimumSize:
-                              Size(double.infinity, Constant.CONTAINER_SIZE_50),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                                Constant.CONTAINER_SIZE_10),
-                          ),
-                        ),
+                        style: AppStyles.alertBoxButtonStyle(),
                         onPressed: _isLoading ? null : _approvePayment,
                         child: Text(
                           StringsUtil.APPROVED_TEXT,

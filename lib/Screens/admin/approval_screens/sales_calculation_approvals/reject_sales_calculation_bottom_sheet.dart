@@ -1,5 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
 
 class RejectSalesCalculationBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -169,13 +168,7 @@ class _RejectSalesCalculationBottomSheetState
                       onConfirm: () => _handleRejection(context),
                     );
                   },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Constant.RED_PRIMARY,
-              minimumSize: Size(double.infinity, Constant.CONTAINER_SIZE_50),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.SIZE_10),
-              ),
-            ),
+            style: AppStyles.alertDeleteBoxButtonStyle(),
             child: Text(
               StringsUtil.REJECT,
               style: AppStyles.customTextStyle(
