@@ -147,8 +147,6 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     final dispensingUnitList = ref.watch(getdispensingUnitList(tabParams));
     final data = dispensingUnitList?.value?.data;
 
-
-
     return Container(
       color: Constant.WHITE_SECONDARY,
       child: dispensingUnitList.when(
@@ -159,19 +157,19 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                 TabController(length: subTabs.length, vsync: this);
             isDataLoaded = true;
 
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-      final existingUnits = ref.read(dispensingUnitsProvider);
-      final updatedUnits = [...existingUnits];
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              final existingUnits = ref.read(dispensingUnitsProvider);
+              final updatedUnits = [...existingUnits];
 
-      for (var unit in response.data!) {
-        if (!updatedUnits.contains(unit)) {
-          updatedUnits.add(unit);
-        }
-      }
+              for (var unit in response.data!) {
+                if (!updatedUnits.contains(unit)) {
+                  updatedUnits.add(unit);
+                }
+              }
 
-      ref.read(dispensingUnitsProvider.notifier).state = updatedUnits;
-      Utils.printLog("📦 Stored Dispensing Units: $updatedUnits");
-    });
+              ref.read(dispensingUnitsProvider.notifier).state = updatedUnits;
+              Utils.printLog("📦 Stored Dispensing Units: $updatedUnits");
+            });
           }
 
           return _buildAPIBasedUI(context);
@@ -1371,17 +1369,14 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
               // Header Row
               Row(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    child: Text(
-                      // 'Instructions',
-                      StringsUtil.INSTRACTION,
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        FontWeight.w600,
-                        20,
-                      ),
+                  Text(
+                    // 'Instructions',
+                    StringsUtil.INSTRACTION,
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      FontWeight.w600,
+                      Constant.CONTAINER_SIZE_20,
                     ),
                   ),
                 ],
