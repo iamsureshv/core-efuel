@@ -472,7 +472,9 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
                         Constant.CONTAINER_SIZE_16,
                       ),
                     ),
-                    if (shift.status! == "Leave") ...[
+                    if (shift.status! == "Leave" &&
+                        Utils.toSlashDateFormat(shift.startDate!) !=
+                            Utils.toSlashDateFormat(shift.endDate!)) ...[
                       Text(
                         " - ",
                         style: AppStyles.customTextStyle(
