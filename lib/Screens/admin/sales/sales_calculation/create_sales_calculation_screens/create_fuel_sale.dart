@@ -66,6 +66,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           }
         }
         ref.invalidate(nozzleIdsProvider);
+        ref.invalidate(dispensingUnitsProvider);
       });
     });
   }
