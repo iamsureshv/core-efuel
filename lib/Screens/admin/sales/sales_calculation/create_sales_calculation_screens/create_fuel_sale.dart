@@ -45,30 +45,29 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   int petrolPumpId = 0;
   bool isDataLoaded = false;
 
- @override
-void initState() {
-  super.initState();
+  @override
+  void initState() {
+    super.initState();
 
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    Future.microtask(() {
-      fetchLoginUserDetails();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.microtask(() {
+        fetchLoginUserDetails();
 
-      if (widget.isEdit) {
-        final cachedData = ref.read(salesCalculationCacheProvider);
-        subTabs.addAll(cachedData.unitTabs);
+        if (widget.isEdit) {
+          final cachedData = ref.read(salesCalculationCacheProvider);
+          subTabs.addAll(cachedData.unitTabs);
 
-        if (subTabs.isNotEmpty) {
-          _subTabController = TabController(length: subTabs.length, vsync: this);
-          isDataLoaded = true;
+          if (subTabs.isNotEmpty) {
+            _subTabController =
+                TabController(length: subTabs.length, vsync: this);
+            isDataLoaded = true;
 
-          setState(() {});
+            setState(() {});
+          }
         }
-      }
+      });
     });
-  });
-}
-
-
+  }
 
   @override
   void dispose() {
@@ -115,6 +114,15 @@ void initState() {
   List<Map<String, String>> parsedResults = [];
 
   bool _isInitialized = false;
+  List<String> getNozzleIdsForUnit(String unitId) {
+    // Example static mapping, replace with your actual logic
+    final nozzleMap = {
+      "Unit1": ["N1", "N2"],
+      "Unit2": ["N3", "N4"],
+    };
+
+    return nozzleMap[unitId] ?? [];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -136,12 +144,43 @@ void initState() {
     });
 
     final dispensingUnitList = ref.watch(getdispensingUnitList(tabParams));
+    final data = dispensingUnitList?.value?.data;
+
+// final allNozzleIdsProvider = Provider<List<int>>((ref) {
+//   final model = ref.watch(salesCalculationProvider);
+
+//   Utils.printLog("🧪 salesCalculationProvider model: $model");
+
+//   final requests = model.fuelSaleRequests ?? [];
+//   Utils.printLog("🧪 fuelSaleRequests count: ${requests.length}");
+
+//   final nozzleIds = <int>[];
+
+//   for (var request in requests) {
+
+//     final readings = request.nozzleReadings ?? [];
+//     Utils.printLog("🔍 Unit ${request.dispensingUnit} has ${readings.length} readings");
+
+//     for (var reading in readings) {
+//        Utils.printLog("nozlesssss  ::: $reading");
+//       if (reading.nozzleId != null) {
+//         Utils.printLog("✅ Found nozzleId: ${reading.nozzleId}");
+//         nozzleIds.add(reading.nozzleId!);
+//       }
+//     }
+//   }
+
+//   Utils.printLog("✅ Final Nozzle IDs: $nozzleIds");
+//   return nozzleIds;
+// });
+
+// final allNozzleIds = ref.read(allNozzleIdsProvider);
+// Utils.printLog("✅ All Nozzle IDs: $allNozzleIds");
 
     return Container(
       color: Constant.WHITE_SECONDARY,
       child: dispensingUnitList.when(
         data: (response) {
-
           if (!isDataLoaded && response.data != null && !widget.isEdit) {
             subTabs.addAll(response.data!);
             _subTabController =
@@ -191,12 +230,31 @@ void initState() {
 
                 return dispensingUnitListDetails.when(
                   data: (response) {
+                    final nozzleIds = <int>[];
                     final data = response.data ?? [];
+                    List<int>? nozzleList;
+
+                    for (var item in data) {
+                      if (item.nozzleId != null) {
+                        Utils.printLog(" item.nozzleId  ::: ${item.nozzleId}");
+                        nozzleIds.add(item.nozzleId!);
+                      }
+                    }
+                    if (data.isNotEmpty) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        Utils.printLog("nozzleList :::${nozzleIds}");
+                        ref.read(nozzleIdsProvider.notifier).state =
+                            nozzleIds ?? [];
+                      });
+                    }
 
                     if (data.isEmpty) {
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         if (mounted) {
                           setState(() {
+                            Utils.printLog("nozzleList :::${nozzleList}");
+                            ref.read(nozzleIdsProvider.notifier).state =
+                                nozzleList ?? [];
                             isNozzle = false;
                           });
                         }
@@ -753,7 +811,7 @@ void initState() {
             final updatedList = [...existingList, fuelRequest];
             // ref.read(salesCalculationProvider.notifier).setOpeningBalance(
             //     double.tryParse(widget.openingBalance) ?? 0.0);
-              ref
+            ref
                 .read(salesCalculationProvider.notifier)
                 .updateFuelSaleRequests(updatedList);
           }
@@ -809,8 +867,6 @@ void initState() {
 
           ref.read(fuelSaleResponsesProvider.notifier).state =
               updatedGroupedList;
-
-          
         }
 
         // ref.read(openingBalanceProvider.notifier).state =

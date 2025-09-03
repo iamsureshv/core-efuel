@@ -320,7 +320,16 @@ class _SalesCalculationPageState
   Future<bool> _validateDispensingUnitData(BuildContext context) async {
     final provider = ref.read(salesCalculationProvider);
     final fuelSaleRequests = provider.fuelSaleRequests ?? [];
-
+    final expectedNozzleIds = ref.watch(nozzleIdsProvider);
+    if (expectedNozzleIds.isEmpty) {
+      Utils.printLog("⚠️ No nozzle IDs found in expected list!");
+    } else {
+      Utils.printLog("📋 List of expected nozzle IDs:");
+      for (var id in expectedNozzleIds) {
+        Utils.printLog("   🔸 Nozzle ID: $id");
+      }
+    }
+    final nozzleIds = <int>{};
     Utils.printLog(
         "🔍 Validation Start: Found ${fuelSaleRequests.length} fuelSaleRequests");
 
@@ -380,6 +389,23 @@ class _SalesCalculationPageState
           return false;
         }
       }
+
+      for (var reading in readings) {
+        if (reading.nozzleId != null) {
+          nozzleIds.add(reading.nozzleId!);
+          if (nozzleIds.length == expectedNozzleIds.length &&
+              nozzleIds.containsAll(expectedNozzleIds)) {
+            // The sets match
+          } else {
+            // They don't match, handle errorF
+            final missing = expectedNozzleIds.toSet().difference(nozzleIds);
+            final extra = nozzleIds.difference(expectedNozzleIds.toSet());
+            Utils.printLog("Missing nozzle IDs: $missing");
+            Utils.printLog("Extra nozzle IDs: $extra");
+            return false;
+          }
+        }
+      }
     }
 
     if (fuelSaleRequests.isEmpty) {
@@ -396,6 +422,136 @@ class _SalesCalculationPageState
         "✅ Validation Success: All dispensing units have Date, Time, Image, and Readings");
     return true;
   }
+
+
+
+//   Future<bool> _validateDispensingUnitData(BuildContext context) async {
+//   final provider = ref.read(salesCalculationProvider);
+//   final fuelSaleRequests = provider.fuelSaleRequests ?? [];
+//   final expectedNozzleIds = ref.watch(nozzleIdsProvider);
+
+//   if (expectedNozzleIds.isEmpty) {
+//     Utils.printLog("⚠️ No nozzle IDs found in expected list!");
+//   } else {
+//     Utils.printLog("📋 List of expected nozzle IDs:");
+//     for (var id in expectedNozzleIds) {
+//       Utils.printLog("   🔸 Nozzle ID: $id");
+//     }
+//   }
+
+//   // ✅ Check for empty fuel sale requests early
+//   if (fuelSaleRequests.isEmpty) {
+//     Utils.printLog("❌ No fuel sale requests available");
+//     Utils.showToasts(
+//       "Please enter fuel sale details first.",
+//       context,
+//       ToastGravity.CENTER,
+//     );
+//     return false;
+//   }
+
+//   final nozzleIds = <int>{};
+//   Utils.printLog(
+//       "🔍 Validation Start: Found ${fuelSaleRequests.length} fuelSaleRequests");
+
+//   for (var request in fuelSaleRequests) {
+//     final unit = request.dispensingUnit;
+//     final hasImage =
+//         request.receiptCopy != null && request.receiptCopy!.isNotEmpty;
+//     final hasDate = request.date != null && request.date!.isNotEmpty;
+//     final hasTime = request.time != null && request.time!.isNotEmpty;
+//     final readings = request.nozzleReadings;
+
+//     Utils.printLog("📌 Validating unit: $unit");
+//     Utils.printLog("   - Date: ${request.date}");
+//     Utils.printLog("   - Time: ${request.time}");
+//     Utils.printLog("   - HasImage: $hasImage");
+//     Utils.printLog("   - Readings: ${readings?.length ?? 0}");
+
+//     if (!hasImage) {
+//       Utils.printLog(
+//           "❌ Validation failed: Missing Receipt Image for unit $unit");
+//       Utils.showToasts(
+//         "Please upload receipt image for unit $unit",
+//         context,
+//         ToastGravity.CENTER,
+//       );
+//       return false;
+//     }
+
+//     if (!hasDate) {
+//       Utils.printLog("❌ Validation failed: Missing Date for unit $unit");
+//       Utils.showToasts(
+//         "Please select a date for unit $unit",
+//         context,
+//         ToastGravity.CENTER,
+//       );
+//       return false;
+//     }
+
+//     if (!hasTime) {
+//       Utils.printLog("❌ Validation failed: Missing Time for unit $unit");
+//       Utils.showToasts(
+//         "Please select a time for unit $unit",
+//         context,
+//         ToastGravity.CENTER,
+//       );
+//       return false;
+//     }
+
+//     if (readings == null || readings.isEmpty) {
+//       Utils.printLog(
+//           "❌ Validation failed: No nozzle readings for unit $unit");
+//       Utils.showToasts(
+//         "Please enter nozzle readings for unit $unit",
+//         context,
+//         ToastGravity.CENTER,
+//       );
+//       return false;
+//     }
+
+//     for (var reading in readings) {
+//       if (reading.closingReading == null || reading.closingReading == 0.0) {
+//         Utils.printLog(
+//             "❌ Validation failed: Invalid closing reading for nozzle ${reading.nozzleId} in unit $unit");
+//         Utils.showToasts(
+//           "Please enter valid closing reading for nozzle ${reading.nozzleId} in unit $unit",
+//           context,
+//           ToastGravity.CENTER,
+//         );
+//         return false;
+//       }
+//     }
+
+//     for (var reading in readings) {
+//       if (reading.nozzleId != null) {
+//         nozzleIds.add(reading.nozzleId!);
+//       }
+//     }
+//   }
+
+//   // ✅ Check nozzle ID mismatch only once, after all units are validated
+//   if (nozzleIds.length != expectedNozzleIds.length ||
+//       !nozzleIds.containsAll(expectedNozzleIds)) {
+//     final missing = expectedNozzleIds.toSet().difference(nozzleIds);
+//     final extra = nozzleIds.difference(expectedNozzleIds.toSet());
+//     Utils.printLog("❌ Nozzle ID mismatch:");
+//     Utils.printLog("Missing nozzle IDs: $missing");
+//     Utils.printLog("Extra nozzle IDs: $extra");
+
+//     Utils.showToasts(
+//       "Nozzle ID mismatch! Please check readings.",
+//       context,
+//       ToastGravity.CENTER,
+//     );
+//     return false;
+//   }
+
+//   Utils.printLog(
+//       "✅ Validation Success: All dispensing units have Date, Time, Image, and Readings");
+//   return true;
+// }
+
 
   bool validatePaymentData(BuildContext context) {
     final payments = ref.read(salesCalculationProvider).salePaymentInputs ?? [];
@@ -427,7 +583,7 @@ class _SalesCalculationPageState
       }
 
       final imageRequired =
-          (carryForward > 0 || amount > 0 )&& paymentType != "Cash";
+          (carryForward > 0 || amount > 0) && paymentType != "Cash";
       if (imageRequired && !hasImage) {
         Utils.showToasts(
           "Please attach image for $paymentType.",

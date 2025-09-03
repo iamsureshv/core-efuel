@@ -4591,3 +4591,8 @@ class ApiException implements Exception {
 }
 
 final itpscarryForward = StateProvider<String>((ref) => "");
+// providers/nozzle_ids_provider.dart
+final nozzleIdMapProvider = StateProvider<Map<String, List<int>>>((ref) => {});
+
+final nozzleIdsProvider = StateProvider<List<int>>((ref) => []);
+
