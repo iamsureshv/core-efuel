@@ -1336,8 +1336,8 @@ public class CreditServiceImpl implements CreditService {
              *
              * **/
 
-//            CreditDetails credit = creditRepository.findById(saveCreditDetails.getId()).orElseThrow(() -> new ResourceNotFoundException("Credit not found after save for ID: " + saveCreditDetails.getId()));
-//            String creditType = credit.getCreditRequestType().toString();
+            CreditDetails credit = creditRepository.findById(saveCreditDetails.getId()).orElseThrow(() -> new ResourceNotFoundException("Credit not found after save for ID: " + saveCreditDetails.getId()));
+            String creditType = credit.getCreditRequestType().toString();
 //
 //            if (creditType.equalsIgnoreCase(EfuelConstants.FUEL)){
 //                VehicleDetails vehicleDetails = vehicleRepository.findById(credit.getVehicleDetails().getId()).orElseThrow(()-> new ResourceNotFoundException("Vehicle not found for ID: " + credit.getVehicleDetails().getId()));
@@ -1364,26 +1364,26 @@ public class CreditServiceImpl implements CreditService {
 //                    }
 //                }
 //            }
-//            if (creditType.equalsIgnoreCase("NON_FUEL")){
-//                ProductDetails productDetails = productRepository.findById(credit.getProductDetails().getId()).orElseThrow(()-> new ResourceNotFoundException("Product not found for ID: " + credit.getProductDetails().getId()));
-//                Optional<NonFuelStock> nonFuelStocks = nonFuelStockRepository.findByProductCategoryAndProductTypeAndProductNameAndPetrolPumpId(
-//                        productDetails.getProductCategory(),
-//                        productDetails.getProductType(),
-//                        productDetails.getProductName(),
-//                        credit.getPetrolPumpId()
-//                );
-//                if (nonFuelStocks.isEmpty()) {
-//                    throw new ResourceNotFoundException("Non-Fuel stock not found for product: " + productDetails.getProductName() + " at petrolPumpId: " + credit.getPetrolPumpId());
-//                }
-//                NonFuelStock nonFuelStock = nonFuelStocks.get();
-//                if (creditCompleteInput.getGivenQuantity() != null) {
-//                    if (nonFuelStock.getQuantity() < creditCompleteInput.getGivenQuantity()) {
-//                        throw new IllegalArgumentException("Insufficient stock for product: " + productDetails.getProductName() + ". Current stock: " + nonFuelStock.getQuantity() + ", Requested: " + creditCompleteInput.getGivenQuantity());
-//                    }
-//                    nonFuelStock.setQuantity(nonFuelStock.getQuantity() - creditCompleteInput.getGivenQuantity());
-//                    nonFuelStockRepository.save(nonFuelStock);
-//                }
-//            }
+            if (creditType.equalsIgnoreCase("NON_FUEL")){
+                ProductDetails productDetails = productRepository.findById(credit.getProductDetails().getId()).orElseThrow(()-> new ResourceNotFoundException("Product not found for ID: " + credit.getProductDetails().getId()));
+                Optional<NonFuelStock> nonFuelStocks = nonFuelStockRepository.findByProductCategoryAndProductTypeAndProductNameAndPetrolPumpId(
+                        productDetails.getProductCategory(),
+                        productDetails.getProductType(),
+                        productDetails.getProductName(),
+                        credit.getPetrolPumpId()
+                );
+                if (nonFuelStocks.isEmpty()) {
+                    throw new ResourceNotFoundException("Non-Fuel stock not found for product: " + productDetails.getProductName() + " at petrolPumpId: " + credit.getPetrolPumpId());
+                }
+                NonFuelStock nonFuelStock = nonFuelStocks.get();
+                if (creditCompleteInput.getGivenQuantity() != null) {
+                    if (nonFuelStock.getQuantity() < creditCompleteInput.getGivenQuantity()) {
+                        throw new IllegalArgumentException("Insufficient stock for product: " + productDetails.getProductName() + ". Current stock: " + nonFuelStock.getQuantity() + ", Requested: " + creditCompleteInput.getGivenQuantity());
+                    }
+                    nonFuelStock.setQuantity(nonFuelStock.getQuantity() - creditCompleteInput.getGivenQuantity());
+                    nonFuelStockRepository.save(nonFuelStock);
+                }
+            }
 
 
         }
@@ -2224,7 +2224,6 @@ public class CreditServiceImpl implements CreditService {
             System.out.println("AdvanceSalary saved successfully!");
         } catch (Exception e) {
             System.err.println("Error occurred while saving AdvanceSalary: " + e.getMessage());
-            e.printStackTrace();
             throw new RuntimeException("An error occurred while saving the advance salary request.");
         }
     }
