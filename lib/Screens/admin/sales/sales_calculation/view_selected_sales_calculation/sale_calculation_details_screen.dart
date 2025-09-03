@@ -168,7 +168,7 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
               controller: _mainTabController,
               children: [
                 FuelSalescalculationDetails(saleDate: widget.saleDate),
-                CreateNonFuelDetails(saleDate: widget.saleDate),
+                CreateNonFuelDetails(saleDate: widget.saleDate , screenName: "Details",),
                 CreditDetailsTab(saleDate: widget.saleDate),
                 FuelAndExpenseScreen(saleDate: widget.saleDate),
                 PaymentDetailsScreen(saleDate: widget.saleDate),
