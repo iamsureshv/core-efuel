@@ -24,8 +24,7 @@ class ViewCompletedCreditFuel extends ConsumerStatefulWidget {
 
 class ViewCompletedCreditFuelState
     extends ConsumerState<ViewCompletedCreditFuel> {
-  bool _isLoading = false;
-
+   late final String _params;
   String? selectedVehicle;
   String _formatDate(String date) {
     try {
@@ -45,17 +44,33 @@ class ViewCompletedCreditFuelState
     }
   }
 
+
+  @override
+void initState() {
+  super.initState();
+
+  _params = jsonEncode({
+    'id': widget.id.toString(),
+    'creditIds': widget.creditIds,
+    'createdDate': _formatApiDate(widget.date),
+    'partUrl': "efuel/credit/fuelcreditapproveddetails?",
+    'creditReqType': "FUEL"
+  });
+}
+
   @override
   Widget build(BuildContext context) {
-    var params = jsonEncode({
-      'id': widget.id.toString(),
-      'creditIds': widget.creditIds,
-      'createdDate': _formatApiDate(widget.date),
-      'partUrl': "efuel/credit/fuelcreditapproveddetails?",
-      'creditReqType': "FUEL"
-    });
+    // var params = jsonEncode({
+    //   'id': widget.id.toString(),
+    //   'creditIds': widget.creditIds,
+    //   'createdDate': _formatApiDate(widget.date),
+    //   'partUrl': "efuel/credit/fuelcreditapproveddetails?",
+    //   'creditReqType': "FUEL"
+    // });
     final creditDetials =
-        ref.watch(getApprovedFuelCreditDetailsProvider(params));
+        ref.watch(getApprovedFuelCreditDetailsProvider(_params));
+        Utils.printLog("creditDetials ::::  $creditDetials");
+        Utils.printLog("creditDetials state: ${creditDetials.runtimeType}");
     return WillPopScope(
       onWillPop: () async {
         NavUtil.onBackPressed(context);
@@ -328,8 +343,7 @@ class ViewCompletedCreditFuelState
                   ),
                 )),
               ),
-              if (_isLoading) SizedBox(child: ColorLoader3())
-            ],
+             ],
           ),
         ),
       ),

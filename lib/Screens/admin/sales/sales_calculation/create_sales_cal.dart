@@ -317,240 +317,258 @@ class _SalesCalculationPageState
     );
   }
 
-  Future<bool> _validateDispensingUnitData(BuildContext context) async {
-    final provider = ref.read(salesCalculationProvider);
-    final fuelSaleRequests = provider.fuelSaleRequests ?? [];
-    final expectedNozzleIds = ref.watch(nozzleIdsProvider);
-    if (expectedNozzleIds.isEmpty) {
-      Utils.printLog("⚠️ No nozzle IDs found in expected list!");
-    } else {
-      Utils.printLog("📋 List of expected nozzle IDs:");
-      for (var id in expectedNozzleIds) {
-        Utils.printLog("   🔸 Nozzle ID: $id");
-      }
+//   Future<bool> _validateDispensingUnitData(BuildContext context) async {
+//     final provider = ref.read(salesCalculationProvider);
+//     final fuelSaleRequests = provider.fuelSaleRequests ?? [];
+//     final expectedNozzleIds = ref.watch(nozzleIdsProvider);
+//     final expectedDispensingIds = ref.watch(dispensingUnitsProvider);
+//     final Set<String> dispensingUnits = {};
+//     // List<int> nozzleIds = [];
+//  final nozzleIds = <int>{};
+
+    
+//     if (expectedNozzleIds.isEmpty) {
+//       Utils.printLog("⚠️ No nozzle IDs found in expected list!");
+//     } else {
+//       Utils.printLog("📋 List of expected nozzle IDs:");
+//       for (var id in expectedNozzleIds) {
+//         Utils.printLog("   🔸 Nozzle ID: $id");
+//       }
+//     }
+   
+//     Utils.printLog(
+//         "🔍 Validation Start: Found ${fuelSaleRequests.length} fuelSaleRequests");
+
+//     for (var request in fuelSaleRequests) {
+//       final unit = request.dispensingUnit;
+//       final hasImage =
+//           request.receiptCopy != null && request.receiptCopy!.isNotEmpty;
+//       final hasDate = request.date != null && request.date!.isNotEmpty;
+//       final hasTime = request.time != null && request.time!.isNotEmpty;
+//       final readings = request.nozzleReadings;
+
+
+
+//   if (unit != null && unit.isNotEmpty) {
+
+//     Utils.printLog("unit :::::::::::::::::::::::::::::::::::: $unit");
+//     dispensingUnits.add(unit);
+//   }
+
+//       Utils.printLog("📌 Validating unit: $unit");
+//       Utils.printLog("   - Date: ${request.date}");
+//       Utils.printLog("   - Time: ${request.time}");
+//       Utils.printLog("   - HasImage: $hasImage");
+//       Utils.printLog("   - Readings: ${readings?.length ?? 0}");
+
+//       if (!hasImage) {
+//         Utils.printLog(
+//             "❌ Validation failed: Missing Receipt Image for unit $unit");
+//         Utils.showToasts("Please upload receipt image for unit $unit", context,
+//             ToastGravity.CENTER);
+//         return false;
+//       }
+
+//       if (!hasDate) {
+//         Utils.printLog("❌ Validation failed: Missing Date for unit $unit");
+//         Utils.showToasts("Please select a date for unit $unit", context,
+//             ToastGravity.CENTER);
+//         return false;
+//       }
+
+//       if (!hasTime) {
+//         Utils.printLog("❌ Validation failed: Missing Time for unit $unit");
+//         Utils.showToasts("Please select a time for unit $unit", context,
+//             ToastGravity.CENTER);
+//         return false;
+//       }
+
+//       if (readings == null || readings.isEmpty) {
+//         Utils.printLog(
+//             "❌ Validation failed: No nozzle readings for unit $unit");
+//         Utils.showToasts("Please enter nozzle readings for unit $unit", context,
+//             ToastGravity.CENTER);
+//         return false;
+//       }
+
+//       for (var reading in readings) {
+//         if (reading.closingReading == null || reading.closingReading == 0.0) {
+//           Utils.printLog(
+//               "❌ Validation failed: Invalid closing reading for nozzle ${reading.nozzleId} in unit $unit");
+//           Utils.showToasts(
+//             "Please enter valid closing reading for nozzle ${reading.nozzleId} in unit $unit",
+//             context,
+//             ToastGravity.CENTER,
+//           );
+//           return false;
+//         }
+//          if (reading.nozzleId != null && !nozzleIds.contains(reading.nozzleId)) {
+//       nozzleIds.add(reading.nozzleId!);
+//     }
+
+//       }
+
+
+//        if(dispensingUnits.length==expectedDispensingIds.length &&   dispensingUnits.containsAll(expectedDispensingIds)){
+//     if (nozzleIds.length == expectedNozzleIds.length &&
+//               nozzleIds.containsAll(expectedNozzleIds)) {
+
+//                 return true;
+//             // The sets match
+//           } else {
+//              Utils.printLog("nozzleIds :::: $nozzleIds    expectedNozzleIds::: $expectedNozzleIds");
+//             // They don't match, handle errorF
+//             Utils.showToasts("Please fill all nozzle data", context, ToastGravity.CENTER);
+//             return false;
+          
+//           }
+//       }else{
+//         Utils.printLog("dispensingUnits :::: $dispensingUnits    expectedDispensingIds::: $expectedDispensingIds");
+//           Utils.showToasts("Please fill all dispensing data", context, ToastGravity.CENTER);
+// return false;
+//       }
+
+     
+
+
+    
+
+          
+//     }
+
+//     if (fuelSaleRequests.isEmpty) {
+//       Utils.printLog("❌ No fuel sale requests available");
+//       Utils.showToasts(
+//         "Please enter fuel sale details first.",
+//         context,
+//         ToastGravity.CENTER,
+//       );
+//       return false;
+//     }
+
+//     Utils.printLog(
+//         "✅ Validation Success: All dispensing units have Date, Time, Image, and Readings");
+//     return true;
+//   }
+Future<bool> _validateDispensingUnitData(BuildContext context) async {
+  final provider = ref.read(salesCalculationProvider);
+  final fuelSaleRequests = provider.fuelSaleRequests ?? [];
+
+  final expectedNozzleIds = ref.watch(nozzleIdsProvider);
+  final expectedDispensingIds = ref.watch(dispensingUnitsProvider);
+
+  final Set<String> dispensingUnits = {};
+  final Set<int> nozzleIds = {};
+
+  Utils.printLog("🔍 Starting validation for ${fuelSaleRequests.length} fuelSaleRequests");
+  Utils.printLog("🔍 expectedNozzleIds${expectedNozzleIds.length} ");
+
+  if (fuelSaleRequests.isEmpty) {
+    Utils.printLog("❌ No fuel sale requests available");
+    Utils.showToasts(
+      "Please enter fuel sale details first.",
+      context,
+      ToastGravity.CENTER,
+    );
+    return false;
+  }
+
+  if (expectedNozzleIds.isEmpty) {
+    Utils.printLog("⚠️ No nozzle IDs found in expected list!");
+  } else {
+    Utils.printLog("📋 Expected nozzle IDs:");
+    for (var id in expectedNozzleIds) {
+      Utils.printLog("   🔸 Nozzle ID: $id");
     }
-    final nozzleIds = <int>{};
-    Utils.printLog(
-        "🔍 Validation Start: Found ${fuelSaleRequests.length} fuelSaleRequests");
+  }
 
-    for (var request in fuelSaleRequests) {
-      final unit = request.dispensingUnit;
-      final hasImage =
-          request.receiptCopy != null && request.receiptCopy!.isNotEmpty;
-      final hasDate = request.date != null && request.date!.isNotEmpty;
-      final hasTime = request.time != null && request.time!.isNotEmpty;
-      final readings = request.nozzleReadings;
+  for (var request in fuelSaleRequests) {
+    final unit = request.dispensingUnit;
+    final hasImage = request.receiptCopy?.isNotEmpty ?? false;
+    final hasDate = request.date?.isNotEmpty ?? false;
+    final hasTime = request.time?.isNotEmpty ?? false;
+    final readings = request.nozzleReadings;
 
-      Utils.printLog("📌 Validating unit: $unit");
-      Utils.printLog("   - Date: ${request.date}");
-      Utils.printLog("   - Time: ${request.time}");
-      Utils.printLog("   - HasImage: $hasImage");
-      Utils.printLog("   - Readings: ${readings?.length ?? 0}");
+    Utils.printLog("📌 Validating unit: $unit");
+    Utils.printLog("   - Date: ${request.date}");
+    Utils.printLog("   - Time: ${request.time}");
+    Utils.printLog("   - HasImage: $hasImage");
+    Utils.printLog("   - Readings: ${readings?.length ?? 0}");
 
-      if (!hasImage) {
-        Utils.printLog(
-            "❌ Validation failed: Missing Receipt Image for unit $unit");
-        Utils.showToasts("Please upload receipt image for unit $unit", context,
-            ToastGravity.CENTER);
-        return false;
-      }
-
-      if (!hasDate) {
-        Utils.printLog("❌ Validation failed: Missing Date for unit $unit");
-        Utils.showToasts("Please select a date for unit $unit", context,
-            ToastGravity.CENTER);
-        return false;
-      }
-
-      if (!hasTime) {
-        Utils.printLog("❌ Validation failed: Missing Time for unit $unit");
-        Utils.showToasts("Please select a time for unit $unit", context,
-            ToastGravity.CENTER);
-        return false;
-      }
-
-      if (readings == null || readings.isEmpty) {
-        Utils.printLog(
-            "❌ Validation failed: No nozzle readings for unit $unit");
-        Utils.showToasts("Please enter nozzle readings for unit $unit", context,
-            ToastGravity.CENTER);
-        return false;
-      }
-
-      for (var reading in readings) {
-        if (reading.closingReading == null || reading.closingReading == 0.0) {
-          Utils.printLog(
-              "❌ Validation failed: Invalid closing reading for nozzle ${reading.nozzleId} in unit $unit");
-          Utils.showToasts(
-            "Please enter valid closing reading for nozzle ${reading.nozzleId} in unit $unit",
-            context,
-            ToastGravity.CENTER,
-          );
-          return false;
-        }
-      }
-
-      for (var reading in readings) {
-        if (reading.nozzleId != null) {
-          nozzleIds.add(reading.nozzleId!);
-          if (nozzleIds.length == expectedNozzleIds.length &&
-              nozzleIds.containsAll(expectedNozzleIds)) {
-            // The sets match
-          } else {
-            // They don't match, handle errorF
-            final missing = expectedNozzleIds.toSet().difference(nozzleIds);
-            final extra = nozzleIds.difference(expectedNozzleIds.toSet());
-            Utils.printLog("Missing nozzle IDs: $missing");
-            Utils.printLog("Extra nozzle IDs: $extra");
-            return false;
-          }
-        }
-      }
-    }
-
-    if (fuelSaleRequests.isEmpty) {
-      Utils.printLog("❌ No fuel sale requests available");
-      Utils.showToasts(
-        "Please enter fuel sale details first.",
-        context,
-        ToastGravity.CENTER,
-      );
+    // ✅ Validate dispensing unit fields
+    if (!hasImage) {
+      Utils.printLog("❌ Missing receipt image for unit $unit");
+      Utils.showToasts("Please upload receipt image for unit $unit", context, ToastGravity.CENTER);
       return false;
     }
 
-    Utils.printLog(
-        "✅ Validation Success: All dispensing units have Date, Time, Image, and Readings");
-    return true;
+    if (!hasDate) {
+      Utils.printLog("❌ Missing date for unit $unit");
+      Utils.showToasts("Please select a date for unit $unit", context, ToastGravity.CENTER);
+      return false;
+    }
+
+    if (!hasTime) {
+      Utils.printLog("❌ Missing time for unit $unit");
+      Utils.showToasts("Please select a time for unit $unit", context, ToastGravity.CENTER);
+      return false;
+    }
+
+    if (readings == null || readings.isEmpty) {
+      Utils.printLog("❌ No nozzle readings for unit $unit");
+      Utils.showToasts("Please enter nozzle readings for unit $unit", context, ToastGravity.CENTER);
+      return false;
+    }
+
+    // ✅ Add valid dispensing unit
+    if (unit != null && unit.isNotEmpty) {
+      dispensingUnits.add(unit);
+    }
+
+    // ✅ Validate nozzle readings
+    for (var reading in readings) {
+      if (reading.closingReading == null || reading.closingReading == 0.0) {
+        Utils.printLog("❌ Invalid closing reading for nozzle ${reading.nozzleId} in unit $unit");
+        Utils.showToasts(
+          "Please enter valid closing reading for nozzle ${reading.nozzleId} in unit $unit",
+          context,
+          ToastGravity.CENTER,
+        );
+        return false;
+      }
+
+      if (reading.nozzleId != null) {
+        nozzleIds.add(reading.nozzleId!);
+      }
+    }
   }
 
+  // ✅ Final validation after loop
+  if (dispensingUnits.length != expectedDispensingIds.length ||
+      !dispensingUnits.containsAll(expectedDispensingIds)) {
+    Utils.printLog("❌ Dispensing unit mismatch");
+    Utils.printLog("dispensingUnits :::: $dispensingUnits");
+    Utils.printLog("expectedDispensingIds ::: $expectedDispensingIds");
+    Utils.showToasts("Please fill all dispensing data", context, ToastGravity.CENTER);
+    return false;
+  }
+
+  if (nozzleIds.length != expectedNozzleIds.length ||
+      !nozzleIds.containsAll(expectedNozzleIds)) {
+    Utils.printLog("❌ Nozzle ID mismatch");
+    Utils.printLog("nozzleIds :::: $nozzleIds");
+    Utils.printLog("expectedNozzleIds ::: $expectedNozzleIds");
+    Utils.showToasts("Please fill all nozzle data", context, ToastGravity.CENTER);
+    return false;
+  }
+
+  Utils.printLog("✅ All dispensing units and nozzle readings validated successfully.");
+  return true;
+}
 
 
-//   Future<bool> _validateDispensingUnitData(BuildContext context) async {
-//   final provider = ref.read(salesCalculationProvider);
-//   final fuelSaleRequests = provider.fuelSaleRequests ?? [];
-//   final expectedNozzleIds = ref.watch(nozzleIdsProvider);
 
-//   if (expectedNozzleIds.isEmpty) {
-//     Utils.printLog("⚠️ No nozzle IDs found in expected list!");
-//   } else {
-//     Utils.printLog("📋 List of expected nozzle IDs:");
-//     for (var id in expectedNozzleIds) {
-//       Utils.printLog("   🔸 Nozzle ID: $id");
-//     }
-//   }
 
-//   // ✅ Check for empty fuel sale requests early
-//   if (fuelSaleRequests.isEmpty) {
-//     Utils.printLog("❌ No fuel sale requests available");
-//     Utils.showToasts(
-//       "Please enter fuel sale details first.",
-//       context,
-//       ToastGravity.CENTER,
-//     );
-//     return false;
-//   }
-
-//   final nozzleIds = <int>{};
-//   Utils.printLog(
-//       "🔍 Validation Start: Found ${fuelSaleRequests.length} fuelSaleRequests");
-
-//   for (var request in fuelSaleRequests) {
-//     final unit = request.dispensingUnit;
-//     final hasImage =
-//         request.receiptCopy != null && request.receiptCopy!.isNotEmpty;
-//     final hasDate = request.date != null && request.date!.isNotEmpty;
-//     final hasTime = request.time != null && request.time!.isNotEmpty;
-//     final readings = request.nozzleReadings;
-
-//     Utils.printLog("📌 Validating unit: $unit");
-//     Utils.printLog("   - Date: ${request.date}");
-//     Utils.printLog("   - Time: ${request.time}");
-//     Utils.printLog("   - HasImage: $hasImage");
-//     Utils.printLog("   - Readings: ${readings?.length ?? 0}");
-
-//     if (!hasImage) {
-//       Utils.printLog(
-//           "❌ Validation failed: Missing Receipt Image for unit $unit");
-//       Utils.showToasts(
-//         "Please upload receipt image for unit $unit",
-//         context,
-//         ToastGravity.CENTER,
-//       );
-//       return false;
-//     }
-
-//     if (!hasDate) {
-//       Utils.printLog("❌ Validation failed: Missing Date for unit $unit");
-//       Utils.showToasts(
-//         "Please select a date for unit $unit",
-//         context,
-//         ToastGravity.CENTER,
-//       );
-//       return false;
-//     }
-
-//     if (!hasTime) {
-//       Utils.printLog("❌ Validation failed: Missing Time for unit $unit");
-//       Utils.showToasts(
-//         "Please select a time for unit $unit",
-//         context,
-//         ToastGravity.CENTER,
-//       );
-//       return false;
-//     }
-
-//     if (readings == null || readings.isEmpty) {
-//       Utils.printLog(
-//           "❌ Validation failed: No nozzle readings for unit $unit");
-//       Utils.showToasts(
-//         "Please enter nozzle readings for unit $unit",
-//         context,
-//         ToastGravity.CENTER,
-//       );
-//       return false;
-//     }
-
-//     for (var reading in readings) {
-//       if (reading.closingReading == null || reading.closingReading == 0.0) {
-//         Utils.printLog(
-//             "❌ Validation failed: Invalid closing reading for nozzle ${reading.nozzleId} in unit $unit");
-//         Utils.showToasts(
-//           "Please enter valid closing reading for nozzle ${reading.nozzleId} in unit $unit",
-//           context,
-//           ToastGravity.CENTER,
-//         );
-//         return false;
-//       }
-//     }
-
-//     for (var reading in readings) {
-//       if (reading.nozzleId != null) {
-//         nozzleIds.add(reading.nozzleId!);
-//       }
-//     }
-//   }
-
-//   // ✅ Check nozzle ID mismatch only once, after all units are validated
-//   if (nozzleIds.length != expectedNozzleIds.length ||
-//       !nozzleIds.containsAll(expectedNozzleIds)) {
-//     final missing = expectedNozzleIds.toSet().difference(nozzleIds);
-//     final extra = nozzleIds.difference(expectedNozzleIds.toSet());
-//     Utils.printLog("❌ Nozzle ID mismatch:");
-//     Utils.printLog("Missing nozzle IDs: $missing");
-//     Utils.printLog("Extra nozzle IDs: $extra");
-
-//     Utils.showToasts(
-//       "Nozzle ID mismatch! Please check readings.",
-//       context,
-//       ToastGravity.CENTER,
-//     );
-//     return false;
-//   }
-
-//   Utils.printLog(
-//       "✅ Validation Success: All dispensing units have Date, Time, Image, and Readings");
-//   return true;
-// }
 
 
   bool validatePaymentData(BuildContext context) {

@@ -176,6 +176,13 @@ Future<void> handleNotification(String action) async {
       );
       break;
 
+
+  case 'salesCalculationSubmitted':
+      navigatorKey.currentState?.pushNamed(
+        '/adminapprovals',
+        arguments: ApprovalTab.salesCalculation,
+      );
+      break;
     case 'ADVANCE SALARY APPROVED':
       navigatorKey.currentState?.pushNamed(
         '/notifictions',
