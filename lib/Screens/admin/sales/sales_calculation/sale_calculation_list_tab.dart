@@ -1,4 +1,6 @@
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/view_selected_sales_calculation/rejected_sales_calculation_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/provider/closing_volume_provider.dart';
 
 class CurrentStockTab extends ConsumerStatefulWidget {
   const CurrentStockTab({super.key});
@@ -67,11 +69,13 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
   }
 
   Widget _buildMonthSelector(BuildContext context, String? selectedMonth) {
+    final isSelectAllOrEmpty = selectedMonth == null || selectedMonth == "All";
+
     return _SelectionField(
-      title: selectedMonth ?? "Select Month",
+      title: isSelectAllOrEmpty ? "Select Month" : selectedMonth!,
       items: ListUtil.monthList,
-      selectedValue: selectedMonth,
-      selectedFilter: selectedMonth != 'All',
+      selectedValue: isSelectAllOrEmpty ? null : selectedMonth,
+      selectedFilter: !isSelectAllOrEmpty,
       onItemSelected: (val) =>
           ref.read(selectedMonthProvider.notifier).state = val,
     );
@@ -106,6 +110,7 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
           "openingBalance": entry.openingBalance?.toString() ?? "0.0",
           "status": entry.status ?? "Not Submitted",
           "closingBalance": entry.closingBalance?.toString() ?? "0.0",
+          "rejectedRemark": entry.rejectedRemark ?? "",
         };
       }).toList();
     });
@@ -231,7 +236,6 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
                       Constant.CONTAINER_SIZE_14,
                     ),
                   ),
-                   
                 ],
               ),
               trailing: Row(
@@ -262,10 +266,10 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
   void _navigateToSaleScreen(BuildContext context, Map<String, dynamic> sale) {
     ref.invalidate(getNonFuelSaleProvider);
     ref.invalidate(salesCalculationProvider);
-//     if(isNotSubmitted)
-// {}
+    ref.invalidate(closingVolumeProvider);
+
     ref.read(editnonfuelsaleCal.notifier).state = false;
-Utils.printLog("sale['closingBalance']: ${sale['closingBalance']}");
+    Utils.printLog("sale['closingBalance']: ${sale['closingBalance']}");
     final isNotSubmitted = sale['status'] == "Not Submitted";
     final screen = isNotSubmitted
         ? CreateSalesCalculationPage(
@@ -285,9 +289,29 @@ Utils.printLog("sale['closingBalance']: ${sale['closingBalance']}");
       ref.read(editnonfuelsaleCal.notifier).state = true;
     } else {
       ref.read(editnonfuelsaleCal.notifier).state = false;
+
+      ref.invalidate(getFuelSaleDetailsProvider);
     }
 
-    NavUtil.navigateToPushScreen(context, screen);
+    Utils.printLog(" Rejected Remark ${sale['rejectedRemark']}");
+
+    if (sale['status'] == "Rejected") {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+              top: Radius.circular(Constant.CONTAINER_SIZE_20)),
+        ),
+        backgroundColor: Constant.WHITE_SECONDARY,
+        builder: (context) {
+          return ViewRejectedSalesCalculationBottomSheet(
+              shiftList: sale['rejectedRemark']);
+        },
+      );
+    } else {
+      NavUtil.navigateToPushScreen(context, screen);
+    }
   }
 
   Color _getStatusColor(String? status) {

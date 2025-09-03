@@ -1,4 +1,5 @@
 import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendant_dashboard/approve_indecator.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendant_dashboard/profile_dialog.dart';
 import 'package:efuelsoft/Screens/admin/admin_notification.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/boolean_approved_notifier.dart';
@@ -144,6 +145,7 @@ class _CustomerAttendentDashboardScreenState
                   selectedImage = null;
                 }),
                 _showProfileDialog(),
+                
               },
               child: CircleAvatar(
                   radius: Constant.CONTAINER_SIZE_16,
@@ -494,217 +496,39 @@ class _CustomerAttendentDashboardScreenState
     );
   }
 
-  Future<void> _showProfileDialog() async {
-    await showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => Dialog(
-        surfaceTintColor: Constant.WHITE_PRIMARY,
-        insetPadding: EdgeInsets.all(Constant.SIZE_15),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
-        ),
-        child: StatefulBuilder(
-          builder: (context, setState) {
-            Future<void> pickImage() async {
-              final picker = ImagePicker();
-              Utils.takePicture(
-                context,
-                picker,
-                (cropped) {
-                  setState(() {
-                    selectedImage = File(cropped.path);
-                  });
-                },
-              );
-            }
-
-            return Stack(
-              children: [
-                Padding(
-                  padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(
-                                Constant.CONTAINER_SIZE_12),
-                            child: selectedImage != null
-                                ? Stack(
-                                    children: [
-                                      Image.file(
-                                        selectedImage!,
-                                        height: 400,
-                                        width: double.infinity,
-                                        fit: BoxFit.cover,
-                                      ),
-                                      if (_isLoading) ...[
-                                        Positioned.fill(
-                                          child: Container(
-                                            color:
-                                                Colors.black.withOpacity(0.4),
-                                            child: const Center(
-                                              child: CircularProgressIndicator(
-                                                valueColor:
-                                                    AlwaysStoppedAnimation<
-                                                        Color>(Colors.white),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                      Positioned(
-                                        bottom: 10,
-                                        left: 0,
-                                        right: 0,
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 18.0),
-                                          child: GestureDetector(
-                                            onTap: () => pickImage(),
-                                            child: Container(
-                                              height: 35,
-                                              width:
-                                                  Constant.CONTAINER_SIZE_100,
-                                              decoration: const BoxDecoration(
-                                                color: Color(0xFFF3F3F3),
-                                                borderRadius: BorderRadius.all(
-                                                    Radius.circular(10)),
-                                              ),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                children: [
-                                                  Text(
-                                                    "Retake",
-                                                    textAlign: TextAlign.center,
-                                                    style: AppStyles
-                                                        .customTextStyle(
-                                                      context,
-                                                      Constant.RED_PRIMARY,
-                                                      FontWeight.w500,
-                                                      Constant
-                                                          .CONTAINER_SIZE_16,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                : CircleAvatar(
-                                    radius: Constant.CONTAINER_SIZE_50,
-                                    backgroundImage: profileImage,
-                                  ),
-                          ),
-                          Positioned(
-                            top: -5,
-                            right: -5,
-                            child: GestureDetector(
-                              onTap: () => pickImage(),
-                              child: Container(
-                                padding: EdgeInsets.all(Constant.SIZE_06),
-                                decoration: BoxDecoration(
-                                  color: Constant.WHITE_PRIMARY,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.1),
-                                      blurRadius: 4,
-                                      offset: const Offset(0, 2),
-                                    )
-                                  ],
-                                ),
-                                child: SvgPicture.asset(
-                                  ImageAndSvgUtils.EDIT_SVG,
-                                  height: Constant.CONTAINER_SIZE_18,
-                                  width: Constant.CONTAINER_SIZE_18,
-                                  color: Constant.GREEN_PRIMARY,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (selectedImage == null) ...[
-                        SizedBox(height: Constant.CONTAINER_SIZE_20),
-                        SizedBox(height: Constant.SIZE_08),
-                        Text(
-                          userName,
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            Constant.FONT_WEIGHT_600,
-                            Constant.CONTAINER_SIZE_20,
-                          ),
-                        ),
-                        Text(
-                          "Customer Attendant",
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_SECONDARY,
-                            Constant.FONT_WEIGHT_400,
-                            Constant.CONTAINER_SIZE_16,
-                          ),
-                        ),
-                        Text(
-                          userNumber,
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_SECONDARY,
-                            Constant.FONT_WEIGHT_400,
-                            Constant.CONTAINER_SIZE_16,
-                          ),
-                        ),
-                      ],
-                      SizedBox(height: Constant.CONTAINER_SIZE_20),
-                      selectedImage != null
-                          ? _buildUploadButton(setState)
-                          : _buildLogoutButton(),
-                    ],
-                  ),
-                ),
-                Positioned(
-                  top: Constant.SIZE_08,
-                  right: Constant.SIZE_08,
-                  child: GestureDetector(
-                    onTap: () => {
-                      setState(() => selectedImage = null),
-                      NavUtil.onBackPressed(context),
-                    },
-                    child: Container(
-                      padding: EdgeInsets.all(Constant.SIZE_05),
-                      decoration: BoxDecoration(
-                        color: Constant.WHITE_PRIMARY,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Constant.BLACK_PRIMARY,
-                            blurRadius: Constant.SIZE_05,
-                          ),
-                        ],
-                      ),
-                      child: Icon(
-                        Icons.close,
-                        size: Constant.CONTAINER_SIZE_24,
-                        color: Constant.BLACK_PRIMARY,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
+Future<void> _showProfileDialog() async {
+  final updated = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => Dialog(
+      backgroundColor: Constant.WHITE_PRIMARY,
+      surfaceTintColor: Constant.WHITE_PRIMARY,
+      insetPadding: EdgeInsets.all(Constant.SIZE_15),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Constant.SIZE_08),
+      ),
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height / 2.5,
+        child: Center(
+          child: ProfileScreen(
+            userName: userName,
+            userNumber: userNumber,
+            profileImage: profileImage,
+            loginUserId: loginUserId,
+          ),
         ),
       ),
-    );
-  }
+    ),
+  );
+ ref.invalidate(getProfileDetailsProvider); 
+    _loadProfileImage(); 
+
+  // if (updated == true) {
+  //   ref.invalidate(getProfileDetailsProvider); 
+  //   _loadProfileImage(); 
+  // }
+}
+
 
   Widget _buildUploadButton(setState) {
     return Row(
@@ -1097,33 +921,7 @@ class _CustomerAttendentDashboardScreenState
     );
   }
 
-// Custom function to build highlighted cells
-  // Widget _buildCell(DateTime day, Color color) {
-  //   return Center(
-  //     child: Container(
-  //       margin: EdgeInsets.zero,
-  //       padding: EdgeInsets.zero,
-  //       width: 50,
-  //       height: 50,
-  //       decoration: BoxDecoration(
-  //         color: color,
-  //         shape: BoxShape.rectangle,
-  //         borderRadius: BorderRadius.circular(10),
-  //       ),
-  //       child: Center(
-  //         child: Text(
-  //           '${day.day}',
-  //           style: AppStyles.customTextStyle(
-  //             context,
-  //             const Color(0xFFFFFFFF),
-  //             FontWeight.w400,
-  //             Constant.CONTAINER_SIZE_12,
-  //           ),
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
+
 
 // Custom function to build highlighted cells
   Widget _buildCell(DateTime day, Color color, [bool isToday = false]) {

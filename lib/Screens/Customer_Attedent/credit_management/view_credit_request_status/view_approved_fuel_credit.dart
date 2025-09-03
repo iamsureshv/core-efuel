@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
@@ -132,12 +133,14 @@ class ViewApprovedCreditFuelState
                         ),
                       ),
                       Padding(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 8.0, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8.0, vertical: 4),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            _formatDate(data.first.createdBy ?? ""),
+                            Utils.toSlashDateFormat(data.first.createdBy ?? ""),
+                            // widget.approveddate
+                            // _formatDate(data.first.createdBy ?? ""),
                             style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_SECONDARY,

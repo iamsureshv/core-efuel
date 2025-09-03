@@ -1,5 +1,6 @@
 import 'package:efuelsoft/Screens/admin/approval_screens/sales_calculation_approvals/reject_sales_calculation_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/provider/closing_volume_provider.dart';
 
 class SalesCalculationPage extends ConsumerStatefulWidget {
   const SalesCalculationPage(
@@ -94,10 +95,11 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
         ),
         backgroundColor: Constant.WHITE_SECONDARY,
         actions: [
-          if (widget.status == "Pending" && widget.isApproval != true)
+          // if (widget.status == "Pending" && widget.isApproval != true)
           IconButton(
               icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
               onPressed: () {
+                ref.invalidate(closingVolumeProvider);
                 return NavUtil.navigateToPushScreen(
                   context,
                   CreateSalesCalculationPage(
@@ -203,7 +205,7 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
                     color: Constant.GREEN_PRIMARY,
                   ),
                   Text(
-                    widget.closingBalance??"",
+                    widget.closingBalance ?? "",
                     style: AppStyles.customTextStyle(
                         context,
                         Constant.GREEN_PRIMARY,
@@ -240,15 +242,7 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
                     SizedBox(width: Constant.CONTAINER_SIZE_10),
                     Expanded(
                       child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Constant.GREEN_PRIMARY,
-                          minimumSize:
-                              Size(double.infinity, Constant.CONTAINER_SIZE_50),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                                Constant.CONTAINER_SIZE_10),
-                          ),
-                        ),
+                        style: AppStyles.alertBoxButtonStyle(),
                         onPressed: _isLoading ? null : _approvePayment,
                         child: Text(
                           StringsUtil.APPROVED_TEXT,
@@ -302,15 +296,37 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
           final response =
               await ref.read(postApiThroughUrlProvider(params).future);
 
-          final message = response.message?.isNotEmpty == true
+          final message = (response.message?.isNotEmpty ?? false)
               ? response.message
-              : response.error ?? StringsUtil.SOMETHING_WENT_WRONG;
+              : response.error;
 
-          // ignore: use_build_context_synchronously
-          Utils.showToasts(message!, context, ToastGravity.CENTER);
-          ref.invalidate(getSalesCalculationApprovalProvider);
-          // ignore: use_build_context_synchronously
-          NavUtil.onBackPressed(context);
+          final statusCode = response.statusCode ?? 500;
+
+          if (!mounted) return;
+
+          Utils.showToasts(
+              message ?? StringsUtil.SOMETHING_WENT_WRONG,
+              // ignore: use_build_context_synchronously
+              context,
+              ToastGravity.CENTER);
+
+          setState(() => _isLoading = false);
+
+          if (statusCode == 200) {
+            ref.invalidate(getSalesCalculationApprovalProvider);
+            // ignore: use_build_context_synchronously
+            NavUtil.onBackPressed(context);
+          }
+
+          // final message = response.message?.isNotEmpty == true
+          //     ? response.message
+          //     : response.error ?? StringsUtil.SOMETHING_WENT_WRONG;
+
+          // // ignore: use_build_context_synchronously
+          // Utils.showToasts(message!, context, ToastGravity.CENTER);
+          // ref.invalidate(getSalesCalculationApprovalProvider);
+          // // ignore: use_build_context_synchronously
+          // NavUtil.onBackPressed(context);
         } catch (e) {
           Utils.printLog('Approval error: $e');
           Utils.showToasts(

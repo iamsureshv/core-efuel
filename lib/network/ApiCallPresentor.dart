@@ -20,8 +20,7 @@ class ApiCallPresentor {
 
     if (response.statusCode == 401) {
       await Utils.sessionExpired();
-      // return null;
-    } else {
+     } else {
       try {
         final jsonBody = responseBody;
         return jsonBody;

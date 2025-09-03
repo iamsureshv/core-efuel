@@ -136,7 +136,7 @@ class PaymentDetailsState extends ConsumerState<PaymentDetailsScreen> {
               _buildInfoRow("Carry Forward", payment.carryForward.toString(),
                   isCurrency: true),
             if (payment.paymentImageFile != null)
-              _buildFileAttachment(
+       if(payment.paymentType!="Cash")       _buildFileAttachment(
                   payment.paymentImageFile ?? '', payment.paymentImage ?? ''),
           ],
         ),
@@ -197,7 +197,8 @@ class PaymentDetailsState extends ConsumerState<PaymentDetailsScreen> {
         Utils.printLog("Pased Error $error");
         return Center(
           child: Text(
-            error.toString(),
+            "No Payment Data Available",
+            // error.toString(),
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_SECONDARY,

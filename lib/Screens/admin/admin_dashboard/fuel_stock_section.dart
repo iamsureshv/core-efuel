@@ -20,8 +20,8 @@ class FuelStockSection extends ConsumerStatefulWidget {
 class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
   @override
   Widget build(BuildContext context) {
-    final screenHeight = widget.constraints.maxHeight; // 👈 use constraints
-    final screenWidth = widget.constraints.maxWidth; // 👈 use constraints
+    final screenHeight = widget.constraints.maxHeight;
+    final screenWidth = widget.constraints.maxWidth;
 
     final fontSizeHeader = screenWidth * 0.06;
     final fontSizeViewAll = screenWidth * 0.035;
@@ -143,8 +143,8 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
     );
   }
 
-  Widget _buildStockCard(BuildContext context, dynamic item, double screenWidth,
-      double screenHeight) {
+  Widget _buildStockCard(BuildContext context, FuelStockList item,
+      double screenWidth, double screenHeight) {
     return Container(
       width: screenWidth * 0.4,
       margin: EdgeInsets.only(right: screenWidth * 0.025),
@@ -184,7 +184,7 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
           ),
           SizedBox(height: screenHeight * 0.008),
           Text(
-            "${item.tankCapacity ?? 0} ${item.uom ?? ''}",
+            "${item.currentStock ?? 0} ${item.uom ?? ''}",
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,

@@ -529,7 +529,8 @@ class AdvanceSalaryListScreenState
                                     ),
                                     if (item.requestedDate != null)
                                       Text(
-                                        item.requestedDate!,
+                                        Utils.toSlashDateFormat(
+                                            item.requestedDate ?? ""),
                                         style: AppStyles.customTextStyle(
                                           context,
                                           Constant.BLACK_SECONDARY,

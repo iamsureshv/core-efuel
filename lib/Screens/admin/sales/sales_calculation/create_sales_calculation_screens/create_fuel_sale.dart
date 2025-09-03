@@ -49,17 +49,24 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   void initState() {
     super.initState();
 
-    fetchLoginUserDetails();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.microtask(() {
+        fetchLoginUserDetails();
 
-    if (widget.isEdit) {
-      final cachedData = ref.read(salesCalculationCacheProvider);
-      subTabs.addAll(cachedData.unitTabs);
+        if (widget.isEdit) {
+          final cachedData = ref.read(salesCalculationCacheProvider);
+          subTabs.addAll(cachedData.unitTabs);
 
-      if (subTabs.isNotEmpty) {
-        _subTabController = TabController(length: subTabs.length, vsync: this);
-        isDataLoaded = true;
-      }
-    }
+          if (subTabs.isNotEmpty) {
+            _subTabController =
+                TabController(length: subTabs.length, vsync: this);
+            isDataLoaded = true;
+
+            setState(() {});
+          }
+        }
+      });
+    });
   }
 
   @override
@@ -105,6 +112,889 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   int nozzleCount = 1;
   String scannedText = '';
   List<Map<String, String>> parsedResults = [];
+
+  bool _isInitialized = false;
+  List<String> getNozzleIdsForUnit(String unitId) {
+    // Example static mapping, replace with your actual logic
+    final nozzleMap = {
+      "Unit1": ["N1", "N2"],
+      "Unit2": ["N3", "N4"],
+    };
+
+    return nozzleMap[unitId] ?? [];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
+    final cachedData = ref.watch(salesCalculationCacheProvider);
+
+    if (widget.isEdit) {
+      return _buildUIFromProvider(
+        context,
+        cachedData.unitTabs,
+        cachedData.unitResponses,
+      );
+    }
+    final tabParams = jsonEncode({
+      'partUrl':
+          "efuel/salesCalculation/dispensing-units?petrolPumpId=$petrolPumpId",
+    });
+
+    final dispensingUnitList = ref.watch(getdispensingUnitList(tabParams));
+    final data = dispensingUnitList?.value?.data;
+
+// final allNozzleIdsProvider = Provider<List<int>>((ref) {
+//   final model = ref.watch(salesCalculationProvider);
+
+//   Utils.printLog("🧪 salesCalculationProvider model: $model");
+
+//   final requests = model.fuelSaleRequests ?? [];
+//   Utils.printLog("🧪 fuelSaleRequests count: ${requests.length}");
+
+//   final nozzleIds = <int>[];
+
+//   for (var request in requests) {
+
+//     final readings = request.nozzleReadings ?? [];
+//     Utils.printLog("🔍 Unit ${request.dispensingUnit} has ${readings.length} readings");
+
+//     for (var reading in readings) {
+//        Utils.printLog("nozlesssss  ::: $reading");
+//       if (reading.nozzleId != null) {
+//         Utils.printLog("✅ Found nozzleId: ${reading.nozzleId}");
+//         nozzleIds.add(reading.nozzleId!);
+//       }
+//     }
+//   }
+
+//   Utils.printLog("✅ Final Nozzle IDs: $nozzleIds");
+//   return nozzleIds;
+// });
+
+// final allNozzleIds = ref.read(allNozzleIdsProvider);
+// Utils.printLog("✅ All Nozzle IDs: $allNozzleIds");
+
+    return Container(
+      color: Constant.WHITE_SECONDARY,
+      child: dispensingUnitList.when(
+        data: (response) {
+          if (!isDataLoaded && response.data != null && !widget.isEdit) {
+            subTabs.addAll(response.data!);
+            _subTabController =
+                TabController(length: subTabs.length, vsync: this);
+            isDataLoaded = true;
+          }
+
+          return _buildAPIBasedUI(context);
+        },
+        loading: () => Center(child: ColorLoader3()),
+        error: (err, _) => Center(
+          child: Text(
+            "$err",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_SECONDARY,
+              FontWeight.w500,
+              Constant.CONTAINER_SIZE_20,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAPIBasedUI(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Constant.WHITE_SECONDARY,
+      body: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildTabBar(subTabs),
+          SizedBox(height: Constant.SIZE_05),
+          Expanded(
+            child: TabBarView(
+              controller: _subTabController,
+              children: List.generate(subTabs.length, (index) {
+                final selectedDU = subTabs[index];
+                final params = jsonEncode({
+                  'partUrl':
+                      "efuel/salesCalculation/listOfNozzles?petrolpumpId=$petrolPumpId&dispensingUnit=$selectedDU&date=${widget.saleDate}",
+                });
+
+                final dispensingUnitListDetails =
+                    ref.watch(getdispensingUnitDetail(params));
+
+                return dispensingUnitListDetails.when(
+                  data: (response) {
+                    final nozzleIds = <int>[];
+                    final data = response.data ?? [];
+                    List<int>? nozzleList;
+
+                    for (var item in data) {
+                      if (item.nozzleId != null) {
+                        Utils.printLog(" item.nozzleId  ::: ${item.nozzleId}");
+                        nozzleIds.add(item.nozzleId!);
+                      }
+                    }
+                    if (data.isNotEmpty) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        Utils.printLog("nozzleList :::${nozzleIds}");
+                        ref.read(nozzleIdsProvider.notifier).state =
+                            nozzleIds ?? [];
+                      });
+                    }
+
+                    if (data.isEmpty) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) {
+                          setState(() {
+                            Utils.printLog("nozzleList :::${nozzleList}");
+                            ref.read(nozzleIdsProvider.notifier).state =
+                                nozzleList ?? [];
+                            isNozzle = false;
+                          });
+                        }
+                      });
+
+                      return Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: SizedBox(
+                          height: Constant.CONATAINER_SIZE_400,
+                          child: Center(
+                            child: Text(
+                              "No nozzle data available.",
+                              style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_SECONDARY,
+                                FontWeight.w500,
+                                Constant.CONTAINER_SIZE_20,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+
+                    return _buildSalesVolume(data, selectedDU);
+                  },
+                  loading: () => SizedBox(
+                      height: Constant.CONATAINER_SIZE_400,
+                      child: Center(child: ColorLoader3())),
+                  error: (err, _) => Text('Error loading nozzle data: $err'),
+                );
+              }),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTabBar(List<String> tabs) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 5),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        dragStartBehavior: DragStartBehavior.start,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TabBar(
+              controller: _subTabController,
+              tabAlignment: TabAlignment.start,
+              isScrollable: true,
+              indicatorColor: Constant.GREEN_PRIMARY,
+              dividerHeight: 0,
+              indicatorWeight: 2.5,
+              labelPadding: const EdgeInsets.symmetric(horizontal: 10),
+              tabs: List.generate(subTabs.length, (index) {
+                final isSelected = _subTabController.index == index;
+                return Tab(
+                  child: Text(
+                    subTabs[index],
+                    style: AppStyles.customTextStyle(
+                      context,
+                      isSelected
+                          ? Constant.GREEN_PRIMARY
+                          : Constant.BLACK_SECONDARY,
+                      Constant.FONT_WEIGHT_500,
+                      14,
+                    ),
+                  ),
+                );
+              }),
+              onTap: (index) {
+                setState(() {
+                  _subTabController.index = index;
+                });
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUIFromProvider(BuildContext context, List<String> tabs,
+      List<sales.DispensingUnitSalesDetailResponses> unitResponses) {
+    return Scaffold(
+      backgroundColor: Constant.WHITE_SECONDARY,
+      body: Container(
+        color: Constant.WHITE_SECONDARY,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildTabBar(tabs),
+            SizedBox(height: Constant.SIZE_05),
+            Expanded(
+              child: TabBarView(
+                controller: _subTabController,
+                children: tabs.map((selectedDU) {
+                  final matchedUnit = unitResponses.firstWhere(
+                    (u) => u.dispensingUnit == selectedDU,
+                    orElse: () => sales.DispensingUnitSalesDetailResponses(),
+                  );
+
+                  final nozzleList = matchedUnit.dispensingUnitSales ?? [];
+
+                  return _buildSalesVolume(nozzleList, selectedDU);
+                }).toList(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSalesVolume(data, String selectedDU) {
+    initControllersForTab(selectedDU);
+
+    if (data.isNotEmpty) {
+      setState(() {
+        isNozzle = true;
+      });
+    }
+
+    // ✅ Only prefill once in edit mode
+    if (widget.isEdit && !isPrefilled) {
+      // 1. Prefill date and time
+      final matchedRequest =
+          ref.read(salesCalculationCacheProvider).unitResponses.firstWhere(
+                (req) => req.dispensingUnit == selectedDU,
+                orElse: () => DispensingUnitSalesDetailResponses(),
+              );
+
+      if (matchedRequest != null) {
+        _dateControllers[selectedDU]?.text = matchedRequest.date ?? '';
+        _timeControllers[selectedDU]?.text = matchedRequest.time ?? '';
+
+        // 2. Prefill receipt image
+        if (matchedRequest.receiptCopy != null &&
+            matchedRequest.receiptCopy!.isNotEmpty) {
+          final bytes = base64Decode(matchedRequest.receiptCopy!);
+          final tempFile = File('${Directory.systemTemp.path}/$selectedDU.jpg');
+          tempFile.writeAsBytesSync(bytes);
+          _receiptImages[selectedDU] = [tempFile];
+        }
+
+        if (matchedRequest.dispensingUnitSales != null) {
+          for (final r in matchedRequest.dispensingUnitSales!) {
+            readingsByUnit.putIfAbsent(selectedDU, () => []);
+            final existingIndex = readingsByUnit[selectedDU]!
+                .indexWhere((e) => e.nozzleId == r.nozzleId);
+
+            final nozzleReading = NozzleReadings(
+              nozzleId: r.nozzleId ?? 0,
+              openingReading: r.openingNozzleReading ?? 0,
+              closingReading: r.closingNozzleReading ?? 0,
+              saleVolume: r.salesVolume ?? 0,
+              saleAmount: r.salesAmount ?? 0,
+            );
+
+            if (existingIndex == -1) {
+              readingsByUnit[selectedDU]!.add(nozzleReading);
+            } else {
+              readingsByUnit[selectedDU]![existingIndex] = nozzleReading;
+            }
+          }
+        }
+      }
+
+      isPrefilled = true;
+    }
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          Container(
+            color: Constant.WHITE_SECONDARY,
+            child: Column(
+              children: [
+                Container(
+                  margin: const EdgeInsets.all(12.0),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: AppStyles.cardContainerDecoration(context),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              "Image",
+                              style: AppStyles.customTextStyle(context,
+                                  Constant.BLACK_PRIMARY, FontWeight.w600, 20),
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () {
+                              _openExcelUploadDialog();
+                            },
+                            icon: SvgPicture.asset(
+                                ImageAndSvgUtils.DESCRIPTION_SVG),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      DottedBoxCaptureButton(
+                        onPressed: () =>
+                            captureReceipt(selectedDU, data, widget.isEdit),
+                        title: 'Capture/Upload Dispensing Unit Receipt Copy',
+                        buttonText: 'Choose',
+                      ),
+                      const SizedBox(height: 10),
+                      if (_receiptImages.isNotEmpty)
+                        ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: _receiptImages[selectedDU]!.length,
+                          itemBuilder: (context, index) {
+                            final imageFile =
+                                _receiptImages[selectedDU]![index];
+
+                            return GestureDetector(
+                              onTap: () async {
+                                if (imageFile != null) {
+                                  NavUtil.navigateToPushScreen(
+                                    context,
+                                    ImagePreviewPage(
+                                      imageUrls: [imageFile],
+                                    ),
+                                  );
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                        content: Text('Image not available')),
+                                  );
+                                }
+                              },
+                              child: Container(
+                                margin: const EdgeInsets.symmetric(vertical: 6),
+                                padding: EdgeInsets.only(
+                                    left: Constant.CONTAINER_SIZE_12),
+                                decoration: BoxDecoration(
+                                  color: Constant.WHITE_SECONDARY,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  children: [
+                                    SvgPicture.asset(
+                                        ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        imageFile.path.split('/').last,
+                                        style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.BLACK_PRIMARY,
+                                          Constant.FONT_WEIGHT_400,
+                                          Constant.CONTAINER_SIZE_14,
+                                        ),
+                                      ),
+                                    ),
+                                    Utils.buildPopupMenu(
+                                      context: context,
+                                      onRemove: () {
+                                        setState(() {
+                                          _receiptImages[selectedDU]!
+                                              .removeAt(index);
+                                        });
+                                      },
+                                    )
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+
+                Container(
+                  decoration: AppStyles.cardContainerDecoration(context),
+                  margin: const EdgeInsets.all(12.0),
+                  child: Padding(
+                    padding: const EdgeInsets.all(10.0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: CommonDateFieldWidget(
+                            header: "Date*",
+                            errorText: null,
+                            controller: _dateControllers[selectedDU]!,
+                            onTaped: (value) => {
+                              _selectDateOrTime("Date", selectedDU),
+                            },
+                            isEditable: true,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: CommonDateFieldWidget(
+                            header: "Time",
+                            errorText: null,
+                            controller: _timeControllers[selectedDU]!,
+                            onTaped: (value) => {
+                              _selectDateOrTime("Time", selectedDU),
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Sales Volume Section
+                Container(
+                  decoration: AppStyles.cardContainerDecoration(context),
+                  margin: const EdgeInsets.all(12.0),
+                  child: Padding(
+                    padding: const EdgeInsets.all(10.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text("Sales Volume",
+                              style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  Constant.FONT_WEIGHT_600,
+                                  Constant.CONTAINER_SIZE_20)),
+                        ),
+                        const SizedBox(height: 10),
+                        ...List.generate(data.length, (index) {
+                          final item = data[index];
+                          final filtered = finalData['nozzles']
+                              .where((nozzle) =>
+                                  nozzle['dispensingUnit'] == selectedDU &&
+                                  nozzle['nozzleId'].toString() ==
+                                      item.nozzleId.toString())
+                              .map((n) => n['cumVolume'].toString())
+                              .toList();
+
+                          final cumVolume =
+                              filtered.isNotEmpty ? filtered.first : '';
+                          debugPrint(
+                              "🧾 Matched: DU=$selectedDU | Nozzle=${item.nozzleId} | CumVolume=$cumVolume");
+                          return Column(
+                            children: [
+                              widget.isEdit
+                                  ? _buildNozzleSection(
+                                      id: index,
+                                      nozzle: item.nozzleId?.toString() ?? "",
+                                      nozzleNumber:
+                                          item.nozzleId?.toString() ?? "",
+                                      opening: item.openingNozzleReading
+                                              ?.toString() ??
+                                          "",
+                                      dispensingUnit: selectedDU,
+                                      pricePerLiter: item.salesAmount ?? 0.0,
+                                      cumulativeVolume: cumVolume,
+                                    )
+                                  : _buildNozzleSection(
+                                      id: index,
+                                      nozzle: item.nozzleId?.toString() ?? "",
+                                      nozzleNumber:
+                                          item.nozzleNumber?.toString() ?? "",
+                                      opening:
+                                          item.closingReading?.toString() ?? "",
+                                      dispensingUnit:
+                                          item.dispensingUnitId.toString() ??
+                                              "",
+                                      pricePerLiter: item.perLiterPrice != null
+                                          ? item.perLiterPrice ?? 0.0
+                                          : 0.0,
+                                      cumulativeVolume: cumVolume,
+                                      fuelType: item.fuelTypeType ?? '',
+                                    ),
+                              const SizedBox(height: 20),
+                              if (index < data.length - 1) const Divider(),
+                            ],
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _updateFuelRequestWithDateTime(String dispensingUnit) {
+    final date = _dateControllers[dispensingUnit]?.text;
+    final time = _timeControllers[dispensingUnit]?.text;
+    final receiptCopy = _receiptImages[dispensingUnit]?.isNotEmpty == true
+        ? base64Encode(_receiptImages[dispensingUnit]!.first.readAsBytesSync())
+        : null;
+
+    final readings = readingsByUnit[dispensingUnit] ?? [];
+
+    final fuelRequest = FuelSaleRequests(
+      dispensingUnit: dispensingUnit,
+      date: date,
+      time: time,
+      receiptCopy: receiptCopy,
+      nozzleReadings: readings,
+    );
+
+    final currentState = ref.read(salesCalculationProvider);
+    final existingList = currentState.fuelSaleRequests ?? [];
+
+    final idx =
+        existingList.indexWhere((r) => r.dispensingUnit == dispensingUnit);
+    if (idx >= 0) {
+      final updatedList = [...existingList];
+      updatedList[idx] = fuelRequest;
+      ref
+          .read(salesCalculationProvider.notifier)
+          .updateFuelSaleRequests(updatedList);
+      Utils.printLog(
+          "📝 Updated request with Date=$date Time=$time for DU=$dispensingUnit");
+    } else {
+      ref
+          .read(salesCalculationProvider.notifier)
+          .updateFuelSaleRequests([...existingList, fuelRequest]);
+      Utils.printLog(
+          "📝 Created new request with Date=$date Time=$time for DU=$dispensingUnit");
+    }
+  }
+
+  Widget _buildNozzleSection({
+    required int id,
+    required String nozzle,
+    required String nozzleNumber,
+    required String opening,
+    required String dispensingUnit,
+    required double pricePerLiter,
+    required String cumulativeVolume,
+    String? fuelType,
+  }) {
+    final existingReading = readingsByUnit[dispensingUnit]?.firstWhere(
+      (r) => r.nozzleId.toString() == nozzle,
+      orElse: () => NozzleReadings(),
+    );
+
+    final openingController = TextEditingController(
+      text: opening.isNotEmpty
+          ? opening
+          : (existingReading?.openingReading?.toString() ?? ''),
+    );
+
+    final closingController = TextEditingController(
+      text: cumulativeVolume.isNotEmpty
+          ? cumulativeVolume
+          : (existingReading?.closingReading?.toString() ?? ''),
+    );
+
+    final volumeController = TextEditingController(
+      text: existingReading?.saleVolume?.toStringAsFixed(2) ?? '',
+    );
+
+    final amountController = TextEditingController(
+      text: existingReading?.saleAmount?.toStringAsFixed(2) ?? '',
+    );
+
+    bool isError = false;
+    bool isOcrValueSet = false;
+
+    return StatefulBuilder(
+      builder: (context, setState) {
+        Future<void> calculateVolumeAndAmount() async {
+          final open = double.tryParse(openingController.text) ?? 0;
+          final close = double.tryParse(closingController.text) ?? 0;
+
+          if (close < open) {
+            isError = true;
+            volumeController.text = '';
+            amountController.text = '';
+            print("❌ Error: Closing reading $close is less than Opening $open");
+            return;
+          }
+
+          isError = false;
+          final volume = close - open;
+          final amount = volume * pricePerLiter;
+          volumeController.text = volume.toStringAsFixed(2);
+          amountController.text = amount.toStringAsFixed(2);
+          print(
+              "✅ Step 1: Open=$open, Close=$close, Volume=$volume, Amount=$amount");
+
+          final reading = NozzleReadings(
+            nozzleId: int.tryParse(nozzle) ?? 0,
+            openingReading: open,
+            closingReading: close,
+            saleVolume: volume,
+            saleAmount: amount,
+            fuelType: fuelType ?? '',
+          );
+
+          readingsByUnit.putIfAbsent(dispensingUnit, () => []);
+          final idx = readingsByUnit[dispensingUnit]!
+              .indexWhere((r) => r.nozzleId == reading.nozzleId);
+          if (idx >= 0) {
+            readingsByUnit[dispensingUnit]![idx] = reading;
+          } else {
+            readingsByUnit[dispensingUnit]!.add(reading);
+          }
+          print(
+              "✅ Step 2: Updated readingsByUnit for nozzleId=${reading.nozzleId}");
+
+          String? base64String;
+          if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
+            Uint8List imageBytes =
+                await _receiptImages[dispensingUnit]!.first.readAsBytes();
+            base64String = base64Encode(imageBytes);
+          }
+
+          final String? date = _dateControllers[dispensingUnit]?.text;
+          final String? time = _timeControllers[dispensingUnit]?.text;
+
+          Utils.printLog("Date: $date, Time: $time");
+
+          final fuelRequest = FuelSaleRequests(
+            id: id,
+            dispensingUnit: dispensingUnit,
+            date: widget.saleDate,
+            time: time,
+            receiptCopy: base64String,
+            nozzleReadings: readingsByUnit[dispensingUnit] ?? [],
+          );
+
+          final currentState = ref.read(salesCalculationProvider);
+          final existingList = currentState.fuelSaleRequests ?? [];
+
+          final existingIdx = existingList.indexWhere(
+            (req) => req.dispensingUnit == dispensingUnit && req.date == date,
+          );
+
+          if (existingIdx >= 0) {
+            final updatedList = [...existingList];
+            updatedList[existingIdx] = fuelRequest;
+            ref
+                .read(salesCalculationProvider.notifier)
+                .updateFuelSaleRequests(updatedList);
+          } else {
+            final updatedList = [...existingList, fuelRequest];
+            // ref.read(salesCalculationProvider.notifier).setOpeningBalance(
+            //     double.tryParse(widget.openingBalance) ?? 0.0);
+            ref
+                .read(salesCalculationProvider.notifier)
+                .updateFuelSaleRequests(updatedList);
+          }
+
+          // Total Sale Calculation
+          double totalSaleAmount = 0.0;
+          for (final unit in readingsByUnit.values) {
+            for (final reading in unit) {
+              totalSaleAmount += reading.saleAmount ?? 0.0;
+            }
+          }
+          ref.read(totalSaleAmountProvider.notifier).state = totalSaleAmount;
+
+          // ✅ Step 5: Group Responses by Nozzle
+// ✅ Step 5: Group Responses by Nozzle
+          print("Step 5: Starting grouping...");
+
+          final grouped = <String, dynamic>{};
+
+          for (final request in existingList) {
+            for (final r in request.nozzleReadings ?? []) {
+              final nozzleId = r.nozzleId.toString();
+              final nozzleName = r.fuelType ?? "";
+              grouped.putIfAbsent(
+                nozzleId,
+                () => {
+                  'nozzleName': nozzleName,
+                  'readings': <NozzleReadings>[],
+                },
+              );
+              grouped[nozzleId]['readings'].add(r);
+            }
+          }
+
+// Convert to FuelSaleResponses list
+          final List<FuelSaleResponses> updatedGroupedList = [];
+          grouped.forEach((_, data) {
+            final readings = data['readings'] as List<NozzleReadings>;
+            double qty = 0;
+            double amount = 0;
+
+            for (var r in readings) {
+              qty += r.saleVolume ?? 0;
+              amount += r.saleAmount ?? 0;
+            }
+
+            updatedGroupedList.add(FuelSaleResponses(
+              fuelType: data['nozzleName'],
+              quantity: qty,
+              salesAmount: amount,
+            ));
+          });
+
+          ref.read(fuelSaleResponsesProvider.notifier).state =
+              updatedGroupedList;
+        }
+
+        // ref.read(openingBalanceProvider.notifier).state =
+        //     double.tryParse(widget.openingBalance) ?? 0.0;
+
+        // SET OCR VALUE AND TRIGGER CALCULATION ON FIRST BUILD
+        if (!isOcrValueSet) {
+          final matchedNozzles = finalData['nozzles'].where((nozzleData) =>
+              nozzleData['dispensingUnit'] == dispensingUnit &&
+              nozzleData['nozzleId'].toString() == nozzle.toString());
+
+          if (matchedNozzles.isNotEmpty) {
+            final rawValue = matchedNozzles.first['cumVolume'].toString();
+            if (rawValue.isNotEmpty) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                setState(() {
+                  closingController.text = rawValue;
+                  isOcrValueSet = true;
+                });
+                calculateVolumeAndAmount();
+              });
+            }
+          }
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CommonTextFieldWidget(
+              header: "Dispensing Unit SNo*",
+              placeholder: "Enter Number",
+              errorText: null,
+              controller: TextEditingController(text: dispensingUnit),
+              onChanged: (value) => {},
+              isNumberEnable: true,
+              isReadOnly: true,
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: CommonTextFieldWidget(
+                    header: "Nozzle*",
+                    placeholder: "Enter Number",
+                    errorText: null,
+                    controller: TextEditingController(text: nozzleNumber),
+                    onChanged: (value) => {},
+                    isNumberEnable: true,
+                    isReadOnly: true,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: CommonTextFieldWidget(
+                    header: "Opening Nozzle Reading",
+                    placeholder: "Enter Number",
+                    errorText: null,
+                    controller: openingController,
+                    onChanged: (value) => {},
+                    isNumberEnable: true,
+                    isReadOnly: true,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: CommonTextFieldWidget(
+                    header: "Closing Nozzle Reading*",
+                    placeholder: "Enter Number",
+                    errorText: null,
+                    controller: closingController,
+                    onChanged: (value) => {
+                      setState(() {
+                        isOcrValueSet = true;
+                        calculateVolumeAndAmount();
+                      })
+                    },
+                    isDecimalEnable: true,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: CommonTextFieldWidget(
+                    header: "Calculated sales Volume",
+                    placeholder: "Enter Number",
+                    errorText: null,
+                    controller: volumeController,
+                    onChanged: (value) => {},
+                    isNumberEnable: true,
+                    isReadOnly: true,
+                  ),
+                ),
+              ],
+            ),
+            if (isError)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  "Closing reading must be greater than opening reading",
+                  style: TextStyle(color: Colors.red.shade700, fontSize: 12),
+                ),
+              ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: CommonTextFieldWidget(
+                    header: "Sales Amount",
+                    placeholder: "Enter Number",
+                    errorText: null,
+                    controller: amountController,
+                    onChanged: (value) => {},
+                    isNumberEnable: true,
+                    isReadOnly: true,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Container()),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   Future<void> captureReceipt(
     String selectedDispenseUnit,
@@ -235,6 +1125,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           date = dateTimeMatch.group(1);
           time = dateTimeMatch.group(2);
           debugPrint("📅 Date: $date 🕒 Time: $time");
+
           _dateControllers[selectedDispenseUnit]?.text = date!;
           _timeControllers[selectedDispenseUnit]?.text = time!;
         }
@@ -473,287 +1364,6 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     return formatter.format(date);
   }
 
-  Widget _buildSalesVolume(data, String selectedDU) {
-    initControllersForTab(selectedDU);
-
-    if (data.isNotEmpty) {
-      setState(() {
-        isNozzle = true;
-      });
-    }
-
-    // ✅ Only prefill once in edit mode
-    if (widget.isEdit && !isPrefilled) {
-      // 1. Prefill date and time
-      final matchedRequest =
-          ref.read(salesCalculationCacheProvider).unitResponses.firstWhere(
-                (req) => req.dispensingUnit == selectedDU,
-                orElse: () => DispensingUnitSalesDetailResponses(),
-              );
-
-      if (matchedRequest != null) {
-        _dateControllers[selectedDU]?.text = matchedRequest.date ?? '';
-        _timeControllers[selectedDU]?.text = matchedRequest.time ?? '';
-
-        // 2. Prefill receipt image
-        if (matchedRequest.receiptCopy != null &&
-            matchedRequest.receiptCopy!.isNotEmpty) {
-          final bytes = base64Decode(matchedRequest.receiptCopy!);
-          final tempFile = File('${Directory.systemTemp.path}/$selectedDU.jpg');
-          tempFile.writeAsBytesSync(bytes);
-          _receiptImages[selectedDU] = [tempFile];
-        }
-
-        if (matchedRequest.dispensingUnitSales != null) {
-          for (final r in matchedRequest.dispensingUnitSales!) {
-            readingsByUnit.putIfAbsent(selectedDU, () => []);
-            final existingIndex = readingsByUnit[selectedDU]!
-                .indexWhere((e) => e.nozzleId == r.nozzleId);
-
-            final nozzleReading = NozzleReadings(
-              nozzleId: r.nozzleId ?? 0,
-              openingReading: r.openingNozzleReading ?? 0,
-              closingReading: r.closingNozzleReading ?? 0,
-              saleVolume: r.salesVolume ?? 0,
-              saleAmount: r.salesAmount ?? 0,
-            );
-
-            if (existingIndex == -1) {
-              readingsByUnit[selectedDU]!.add(nozzleReading);
-            } else {
-              readingsByUnit[selectedDU]![existingIndex] = nozzleReading;
-            }
-          }
-        }
-      }
-
-      isPrefilled = true;
-    }
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          Container(
-            color: Constant.WHITE_SECONDARY,
-            child: Column(
-              children: [
-                Container(
-                  margin: const EdgeInsets.all(12.0),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: AppStyles.cardContainerDecoration(context),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              "Image",
-                              style: AppStyles.customTextStyle(context,
-                                  Constant.BLACK_PRIMARY, FontWeight.w600, 20),
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () {
-                              _openExcelUploadDialog();
-                            },
-                            icon: SvgPicture.asset(
-                                ImageAndSvgUtils.DESCRIPTION_SVG),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      DottedBoxCaptureButton(
-                        onPressed: () =>
-                            captureReceipt(selectedDU, data, widget.isEdit),
-                        title: 'Capture/Upload Dispensing Unit Receipt Copy',
-                        buttonText: 'Choose',
-                      ),
-                      const SizedBox(height: 10),
-                      if (_receiptImages.isNotEmpty)
-                        ListView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: _receiptImages[selectedDU]!.length,
-                          itemBuilder: (context, index) {
-                            final imageFile =
-                                _receiptImages[selectedDU]![index];
-
-                            return GestureDetector(
-                              onTap: () async {
-                                if (imageFile != null) {
-                                  NavUtil.navigateToPushScreen(
-                                    context,
-                                    ImagePreviewPage(
-                                      imageUrls: [imageFile],
-                                    ),
-                                  );
-                                } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content: Text('Image not available')),
-                                  );
-                                }
-                              },
-                              child: Container(
-                                margin: const EdgeInsets.symmetric(vertical: 6),
-                                padding: EdgeInsets.only(
-                                    left: Constant.CONTAINER_SIZE_12),
-                                decoration: BoxDecoration(
-                                  color: Constant.WHITE_SECONDARY,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
-                                  children: [
-                                    SvgPicture.asset(
-                                        ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        imageFile.path.split('/').last,
-                                        style: AppStyles.customTextStyle(
-                                          context,
-                                          Constant.BLACK_PRIMARY,
-                                          Constant.FONT_WEIGHT_400,
-                                          Constant.CONTAINER_SIZE_14,
-                                        ),
-                                      ),
-                                    ),
-                                    Utils.buildPopupMenu(
-                                      context: context,
-                                      onRemove: () {
-                                        setState(() {
-                                          _receiptImages[selectedDU]!
-                                              .removeAt(index);
-                                        });
-                                      },
-                                    )
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                    ],
-                  ),
-                ),
-
-                Container(
-                  decoration: AppStyles.cardContainerDecoration(context),
-                  margin: const EdgeInsets.all(12.0),
-                  child: Padding(
-                    padding: const EdgeInsets.all(10.0),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: CommonDateFieldWidget(
-                            header: "Date*",
-                            errorText: null,
-                            controller: _dateControllers[selectedDU]!,
-                            onTaped: (value) => {
-                              _selectDateOrTime("Date", selectedDU),
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: CommonDateFieldWidget(
-                            header: "Time",
-                            errorText: null,
-                            controller: _timeControllers[selectedDU]!,
-                            onTaped: (value) => {
-                              _selectDateOrTime("Time", selectedDU),
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                // Sales Volume Section
-                Container(
-                  decoration: AppStyles.cardContainerDecoration(context),
-                  margin: const EdgeInsets.all(12.0),
-                  child: Padding(
-                    padding: const EdgeInsets.all(10.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text("Sales Volume",
-                              style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.BLACK_PRIMARY,
-                                  Constant.FONT_WEIGHT_600,
-                                  Constant.CONTAINER_SIZE_20)),
-                        ),
-                        const SizedBox(height: 10),
-                        ...List.generate(data.length, (index) {
-                          final item = data[index];
-                          final filtered = finalData['nozzles']
-                              .where((nozzle) =>
-                                  nozzle['dispensingUnit'] == selectedDU &&
-                                  nozzle['nozzleId'].toString() ==
-                                      item.nozzleId.toString())
-                              .map((n) => n['cumVolume'].toString())
-                              .toList();
-
-                          final cumVolume =
-                              filtered.isNotEmpty ? filtered.first : '';
-                          debugPrint(
-                              "🧾 Matched: DU=$selectedDU | Nozzle=${item.nozzleId} | CumVolume=$cumVolume");
-                          return Column(
-                            children: [
-                              widget.isEdit
-                                  ? _buildNozzleSection(
-                                      id: index,
-                                      nozzle: item.nozzleId?.toString() ?? "",
-                                      nozzleNumber:
-                                          item.nozzleId?.toString() ?? "",
-                                      opening: item.openingNozzleReading
-                                              ?.toString() ??
-                                          "",
-                                      dispensingUnit: selectedDU,
-                                      pricePerLiter: item.salesAmount ?? 0.0,
-                                      cumulativeVolume: cumVolume,
-                                      // fuelType: item.fuelType ?? '',
-                                    )
-                                  : _buildNozzleSection(
-                                      id: index,
-                                      nozzle: item.nozzleId?.toString() ?? "",
-                                      nozzleNumber:
-                                          item.nozzleNumber?.toString() ?? "",
-                                      opening:
-                                          item.closingReading?.toString() ?? "",
-                                      dispensingUnit:
-                                          item.dispensingUnitId.toString() ??
-                                              "",
-                                      pricePerLiter: item.perLiterPrice != null
-                                          ? item.perLiterPrice ?? 0.0
-                                          : 0.0,
-                                      cumulativeVolume: cumVolume,
-                                      fuelType: item.fuelTypeType ?? '',
-                                    ),
-                              const SizedBox(height: 20),
-                              if (index < data.length - 1) const Divider(),
-                            ],
-                          );
-                        }),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _openExcelUploadDialog() {
     showDialog(
       context: context,
@@ -839,6 +1449,23 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
         showTitleActions: true,
         onConfirm: (date) {
           String formattedDate = DateFormat('dd/MM/yyyy').format(date);
+
+          // 🔍 Compare with widget.selected (your sales date)
+          final String? selectedSaleDate = widget.saleDate;
+          if (selectedSaleDate != null && selectedSaleDate.isNotEmpty) {
+            // normalize both dates to dd/MM/yyyy for comparison
+            final saleDate = selectedSaleDate.trim();
+            if (formattedDate != saleDate) {
+              Utils.showToasts(
+                "Sales date and receipt date are not matched, please select correct sale date",
+                context,
+                ToastGravity.CENTER,
+              );
+              return; // 🚫 stop further processing
+            }
+          }
+
+          // ✅ If matched, proceed
           setState(() {
             _dateControllers[selectedDU]?.text = formattedDate;
           });
@@ -869,551 +1496,43 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     }
   }
 
-  void _updateFuelRequestWithDateTime(String dispensingUnit) {
-    final date = _dateControllers[dispensingUnit]?.text;
-    final time = _timeControllers[dispensingUnit]?.text;
-    final receiptCopy = _receiptImages[dispensingUnit]?.isNotEmpty == true
-        ? base64Encode(_receiptImages[dispensingUnit]!.first.readAsBytesSync())
-        : null;
-
-    final readings = readingsByUnit[dispensingUnit] ?? [];
-
-    final fuelRequest = FuelSaleRequests(
-      dispensingUnit: dispensingUnit,
-      date: date,
-      time: time,
-      receiptCopy: receiptCopy,
-      nozzleReadings: readings,
-    );
-
-    final currentState = ref.read(salesCalculationProvider);
-    final existingList = currentState.fuelSaleRequests ?? [];
-
-    final idx =
-        existingList.indexWhere((r) => r.dispensingUnit == dispensingUnit);
-    if (idx >= 0) {
-      final updatedList = [...existingList];
-      updatedList[idx] = fuelRequest;
-      ref
-          .read(salesCalculationProvider.notifier)
-          .updateFuelSaleRequests(updatedList);
-      Utils.printLog(
-          "📝 Updated request with Date=$date Time=$time for DU=$dispensingUnit");
-    } else {
-      ref
-          .read(salesCalculationProvider.notifier)
-          .updateFuelSaleRequests([...existingList, fuelRequest]);
-      Utils.printLog(
-          "📝 Created new request with Date=$date Time=$time for DU=$dispensingUnit");
-    }
-  }
-
-  Widget _buildNozzleSection({
-    required int id,
-    required String nozzle,
-    required String nozzleNumber,
-    required String opening,
+  bool validateAllNozzleReadings({
     required String dispensingUnit,
-    required double pricePerLiter,
-    required String cumulativeVolume,
-    String? fuelType,
+    required List<dynamic> apiNozzleData,
+    required bool isEdit,
   }) {
-    final existingReading = readingsByUnit[dispensingUnit]?.firstWhere(
-      (r) => r.nozzleId.toString() == nozzle,
-      orElse: () => NozzleReadings(),
-    );
+    final currentReadings = readingsByUnit[dispensingUnit] ?? [];
 
-    final openingController = TextEditingController(
-      text: opening.isNotEmpty
-          ? opening
-          : (existingReading?.openingReading?.toString() ?? ''),
-    );
+    // Extract expected nozzleIds for this DU from API
+    final expectedNozzleIds = isEdit
+        ? (apiNozzleData as sales.Data)
+            .dispensingUnitSalesDetailResponses
+            ?.where((unit) => unit.dispensingUnit == dispensingUnit)
+            .expand((unit) => unit.dispensingUnitSales ?? [])
+            .map((e) => e.nozzleId.toString())
+            .toSet()
+        : (apiNozzleData as List<dispense.Data?>)
+            .where((n) =>
+                n?.dispensingUnitId == dispensingUnit && n?.nozzleId != null)
+            .map((n) => n!.nozzleId.toString())
+            .toSet();
 
-    final closingController = TextEditingController(
-      text: cumulativeVolume.isNotEmpty
-          ? cumulativeVolume
-          : (existingReading?.closingReading?.toString() ?? ''),
-    );
+    final recordedNozzleIds = currentReadings
+        .map((r) => r.nozzleId?.toString())
+        .where((id) => id != null)
+        .toSet();
 
-    final volumeController = TextEditingController(
-      text: existingReading?.saleVolume?.toStringAsFixed(2) ?? '',
-    );
-
-    final amountController = TextEditingController(
-      text: existingReading?.saleAmount?.toStringAsFixed(2) ?? '',
-    );
-
-    bool isError = false;
-    bool isOcrValueSet = false;
-
-    return StatefulBuilder(
-      builder: (context, setState) {
-        Future<void> calculateVolumeAndAmount() async {
-          final open = double.tryParse(openingController.text) ?? 0;
-          final close = double.tryParse(closingController.text) ?? 0;
-
-          if (close < open) {
-            isError = true;
-            volumeController.text = '';
-            amountController.text = '';
-            print("❌ Error: Closing reading $close is less than Opening $open");
-            return;
-          }
-
-          isError = false;
-          final volume = close - open;
-          final amount = volume * pricePerLiter;
-          volumeController.text = volume.toStringAsFixed(2);
-          amountController.text = amount.toStringAsFixed(2);
-          print(
-              "✅ Step 1: Open=$open, Close=$close, Volume=$volume, Amount=$amount");
-
-          final reading = NozzleReadings(
-            nozzleId: int.tryParse(nozzle) ?? 0,
-            openingReading: open,
-            closingReading: close,
-            saleVolume: volume,
-            saleAmount: amount,
-            fuelType: fuelType ?? '',
-          );
-
-          readingsByUnit.putIfAbsent(dispensingUnit, () => []);
-          final idx = readingsByUnit[dispensingUnit]!
-              .indexWhere((r) => r.nozzleId == reading.nozzleId);
-          if (idx >= 0) {
-            readingsByUnit[dispensingUnit]![idx] = reading;
-          } else {
-            readingsByUnit[dispensingUnit]!.add(reading);
-          }
-          print(
-              "✅ Step 2: Updated readingsByUnit for nozzleId=${reading.nozzleId}");
-
-          String? base64String;
-          if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
-            Uint8List imageBytes =
-                await _receiptImages[dispensingUnit]!.first.readAsBytes();
-            base64String = base64Encode(imageBytes);
-          }
-
-          final String? date = _dateControllers[dispensingUnit]?.text;
-          final String? time = _timeControllers[dispensingUnit]?.text;
-
-          Utils.printLog("Date: $date, Time: $time");
-
-          final fuelRequest = FuelSaleRequests(
-            id: id,
-            dispensingUnit: dispensingUnit,
-            date: date,
-            time: time,
-            receiptCopy: base64String,
-            nozzleReadings: readingsByUnit[dispensingUnit] ?? [],
-          );
-
-          final currentState = ref.read(salesCalculationProvider);
-          final existingList = currentState.fuelSaleRequests ?? [];
-
-          final existingIdx = existingList.indexWhere(
-            (req) => req.dispensingUnit == dispensingUnit && req.date == date,
-          );
-
-          if (existingIdx >= 0) {
-            final updatedList = [...existingList];
-            updatedList[existingIdx] = fuelRequest;
-            ref
-                .read(salesCalculationProvider.notifier)
-                .updateFuelSaleRequests(updatedList);
-          } else {
-            final updatedList = [...existingList, fuelRequest];
-            ref.read(salesCalculationProvider.notifier).setOpeningBalance(
-                double.tryParse(widget.openingBalance) ?? 0.0);
-            final updatedFuelSale = ref
-                .read(salesCalculationProvider.notifier)
-                .updateFuelSaleRequests(updatedList);
-          }
-          print("✅ Step 3: Stored FuelSaleRequests for unit=$dispensingUnit ");
-
-          // Total Sale Calculation
-          double totalSaleAmount = 0.0;
-          for (final unit in readingsByUnit.values) {
-            for (final reading in unit) {
-              totalSaleAmount += reading.saleAmount ?? 0.0;
-            }
-          }
-          ref.read(totalSaleAmountProvider.notifier).state = totalSaleAmount;
-          print("✅ Step 4: TotalSaleAmount=$totalSaleAmount");
-
-          // ✅ Step 5: Group Responses by Nozzle
-// ✅ Step 5: Group Responses by Nozzle
-          print("Step 5: Starting grouping...");
-
-          final grouped = <String, dynamic>{};
-
-          for (final request in existingList) {
-            for (final r in request.nozzleReadings ?? []) {
-              final nozzleId = r.nozzleId.toString();
-              final nozzleName = r.fuelType ?? "";
-              grouped.putIfAbsent(
-                nozzleId,
-                () => {
-                  'nozzleName': nozzleName,
-                  'readings': <NozzleReadings>[],
-                },
-              );
-              grouped[nozzleId]['readings'].add(r);
-            }
-          }
-
-// Convert to FuelSaleResponses list
-          final List<FuelSaleResponses> updatedGroupedList = [];
-          grouped.forEach((_, data) {
-            final readings = data['readings'] as List<NozzleReadings>;
-            double qty = 0;
-            double amount = 0;
-
-            for (var r in readings) {
-              qty += r.saleVolume ?? 0;
-              amount += r.saleAmount ?? 0;
-            }
-
-            updatedGroupedList.add(FuelSaleResponses(
-              fuelType: data['nozzleName'],
-              quantity: qty,
-              salesAmount: amount,
-            ));
-          });
-
-          ref.read(fuelSaleResponsesProvider.notifier).state =
-              updatedGroupedList;
-
-          print(
-              "✅ Step 5: Grouped Responses Count=${updatedGroupedList.length}");
-          for (var response in updatedGroupedList) {
-            print(
-                "📌 FuelType=${response.fuelType}, Qty=${response.quantity}, SalesAmount=${response.salesAmount}");
-          }
-        }
-
-        ref.read(openingBalanceProvider.notifier).state =
-            double.tryParse(widget.openingBalance) ?? 0.0;
-
-        // SET OCR VALUE AND TRIGGER CALCULATION ON FIRST BUILD
-        if (!isOcrValueSet) {
-          final matchedNozzles = finalData['nozzles'].where((nozzleData) =>
-              nozzleData['dispensingUnit'] == dispensingUnit &&
-              nozzleData['nozzleId'].toString() == nozzle.toString());
-
-          if (matchedNozzles.isNotEmpty) {
-            final rawValue = matchedNozzles.first['cumVolume'].toString();
-            if (rawValue.isNotEmpty) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                setState(() {
-                  closingController.text = rawValue;
-                  isOcrValueSet = true;
-                });
-                calculateVolumeAndAmount();
-              });
-            }
-          }
-        }
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CommonTextFieldWidget(
-              header: "Dispensing Unit SNo*",
-              placeholder: "Enter Number",
-              errorText: null,
-              controller: TextEditingController(text: dispensingUnit),
-              onChanged: (value) => {},
-              isNumberEnable: true,
-              isReadOnly: true,
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: CommonTextFieldWidget(
-                    header: "Nozzle*",
-                    placeholder: "Enter Number",
-                    errorText: null,
-                    controller: TextEditingController(text: nozzleNumber),
-                    onChanged: (value) => {},
-                    isNumberEnable: true,
-                    isReadOnly: true,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: CommonTextFieldWidget(
-                    header: "Opening Nozzle Reading",
-                    placeholder: "Enter Number",
-                    errorText: null,
-                    controller: openingController,
-                    onChanged: (value) => {},
-                    isNumberEnable: true,
-                    isReadOnly: true,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: CommonTextFieldWidget(
-                    header: "Closing Nozzle Reading*",
-                    placeholder: "Enter Number",
-                    errorText: null,
-                    controller: closingController,
-                    onChanged: (value) => {
-                      setState(() {
-                        isOcrValueSet = true;
-                        calculateVolumeAndAmount();
-                      })
-                    },
-                    isDecimalEnable: true,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: CommonTextFieldWidget(
-                    header: "Calculated sales Volume",
-                    placeholder: "Enter Number",
-                    errorText: null,
-                    controller: volumeController,
-                    onChanged: (value) => {},
-                    isNumberEnable: true,
-                    isReadOnly: true,
-                  ),
-                ),
-              ],
-            ),
-            if (isError)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  "Closing reading must be greater than opening reading",
-                  style: TextStyle(color: Colors.red.shade700, fontSize: 12),
-                ),
-              ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: CommonTextFieldWidget(
-                    header: "Sales Amount",
-                    placeholder: "Enter Number",
-                    errorText: null,
-                    controller: amountController,
-                    onChanged: (value) => {},
-                    isNumberEnable: true,
-                    isReadOnly: true,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: Container()),
-              ],
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  bool _isInitialized = false;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+    // Validate each nozzle has proper readings
+    for (var r in currentReadings) {
+      if ((r.openingReading ?? 0) <= 0 ||
+          (r.closingReading ?? 0) <= (r.openingReading ?? 0) ||
+          (r.saleVolume ?? 0) <= 0 ||
+          (r.saleAmount ?? 0) <= 0) {
+        return false;
+      }
     }
-    final cachedData = ref.watch(salesCalculationCacheProvider);
 
-    if (widget.isEdit) {
-      return _buildUIFromProvider(
-        context,
-        cachedData.unitTabs,
-        cachedData.unitResponses,
-      );
-    }
-    final tabParams = jsonEncode({
-      'partUrl':
-          "efuel/salesCalculation/dispensing-units?petrolPumpId=$petrolPumpId",
-    });
-
-    final dispensingUnitList = ref.watch(getdispensingUnitList(tabParams));
-
-    return Container(
-      color: Constant.WHITE_SECONDARY,
-      child: dispensingUnitList.when(
-        data: (response) {
-          if (!isDataLoaded && response.data != null) {
-            subTabs.addAll(response.data!);
-            _subTabController =
-                TabController(length: subTabs.length, vsync: this);
-            isDataLoaded = true;
-          }
-
-          return _buildAPIBasedUI(context);
-        },
-        loading: () => Center(child: ColorLoader3()),
-        error: (err, _) => Center(
-          child: Text(
-            "$err",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_SECONDARY,
-              FontWeight.w500,
-              Constant.CONTAINER_SIZE_20,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAPIBasedUI(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Constant.WHITE_SECONDARY,
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildTabBar(subTabs),
-          SizedBox(height: Constant.SIZE_05),
-          Expanded(
-            child: TabBarView(
-              controller: _subTabController,
-              children: List.generate(subTabs.length, (index) {
-                final selectedDU = subTabs[index];
-                final now = DateTime.now();
-                final formattedDate = getFormattedDate(now);
-                final params = jsonEncode({
-                  'partUrl':
-                      "efuel/salesCalculation/listOfNozzles?petrolpumpId=$petrolPumpId&dispensingUnit=$selectedDU&date=$formattedDate",
-                });
-
-                final dispensingUnitListDetails =
-                    ref.watch(getdispensingUnitDetail(params));
-
-                return dispensingUnitListDetails.when(
-                  data: (response) {
-                    final data = response.data ?? [];
-
-                    if (data.isEmpty) {
-                      setState(() {
-                        isNozzle = false;
-                      });
-                      return Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: SizedBox(
-                          height: Constant.CONATAINER_SIZE_400,
-                          child: Center(
-                            child: Text(
-                              "No nozzle data available.",
-                              style: AppStyles.customTextStyle(
-                                context,
-                                Constant.BLACK_SECONDARY,
-                                FontWeight.w500,
-                                Constant.CONTAINER_SIZE_20,
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    }
-
-                    return _buildSalesVolume(data, selectedDU);
-                  },
-                  loading: () => SizedBox(
-                      height: Constant.CONATAINER_SIZE_400,
-                      child: Center(child: ColorLoader3())),
-                  error: (err, _) => Text('Error loading nozzle data: $err'),
-                );
-              }),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTabBar(List<String> tabs) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 5),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        dragStartBehavior: DragStartBehavior.start,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TabBar(
-              controller: _subTabController,
-              tabAlignment: TabAlignment.start,
-              isScrollable: true,
-              indicatorColor: Constant.GREEN_PRIMARY,
-              dividerHeight: 0,
-              indicatorWeight: 2.5,
-              labelPadding: const EdgeInsets.symmetric(horizontal: 10),
-              tabs: List.generate(subTabs.length, (index) {
-                final isSelected = _subTabController.index == index;
-                return Tab(
-                  child: Text(
-                    subTabs[index],
-                    style: AppStyles.customTextStyle(
-                      context,
-                      isSelected
-                          ? Constant.GREEN_PRIMARY
-                          : Constant.BLACK_SECONDARY,
-                      Constant.FONT_WEIGHT_500,
-                      14,
-                    ),
-                  ),
-                );
-              }),
-              onTap: (index) {
-                setState(() {
-                  _subTabController.index = index;
-                });
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildUIFromProvider(BuildContext context, List<String> tabs,
-      List<sales.DispensingUnitSalesDetailResponses> unitResponses) {
-    return Scaffold(
-      backgroundColor: Constant.WHITE_SECONDARY,
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildTabBar(tabs),
-            SizedBox(height: Constant.SIZE_05),
-            Expanded(
-              child: TabBarView(
-                controller: _subTabController,
-                children: tabs.map((selectedDU) {
-                  final matchedUnit = unitResponses.firstWhere(
-                    (u) => u.dispensingUnit == selectedDU,
-                    orElse: () => sales.DispensingUnitSalesDetailResponses(),
-                  );
-
-                  final nozzleList = matchedUnit.dispensingUnitSales ?? [];
-
-                  return _buildSalesVolume(nozzleList, selectedDU);
-                }).toList(),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    // Final validation: Are all expected nozzles added?
+    return recordedNozzleIds.containsAll(expectedNozzleIds ?? {});
   }
 }

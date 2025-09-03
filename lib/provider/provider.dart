@@ -4352,10 +4352,11 @@ final dashboardSalesAndPurchaseFuelProvider =
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
   String selectedYear = decodedParams['year'] ?? '';
+  String month = decodedParams['selectedMonth'] ?? '';
 
   int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
   String url =
-      '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&year=$selectedYear';
+      '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&year=$selectedYear&months=$month';
 
   if (networkConnected) {
     try {
@@ -4377,8 +4378,10 @@ final dashboardSalesAndPurchaseNonFuelProvider =
   String partUrl = decodedParams['partUrl'] ?? '';
   String selectedYear = decodedParams['year'] ?? '';
   int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
+  String month = decodedParams['selectedMonth'] ?? '';
+
   String url =
-      '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&year=$selectedYear';
+      '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&year=$selectedYear&months=$month';
 
   if (networkConnected) {
     try {
@@ -4588,3 +4591,8 @@ class ApiException implements Exception {
 }
 
 final itpscarryForward = StateProvider<String>((ref) => "");
+// providers/nozzle_ids_provider.dart
+final nozzleIdMapProvider = StateProvider<Map<String, List<int>>>((ref) => {});
+
+final nozzleIdsProvider = StateProvider<List<int>>((ref) => []);
+

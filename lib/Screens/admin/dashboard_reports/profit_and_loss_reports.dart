@@ -137,8 +137,6 @@ class _ProfitAndLossReportsScreenState
               ],
             ),
           ),
-
-          // Text(),
           Expanded(
             child: profitAndLossAsyncValue.when(
               data: (model) {
@@ -152,8 +150,15 @@ class _ProfitAndLossReportsScreenState
                 _selectedMonthIndex =
                     _selectedMonthIndex!.clamp(0, fullDataList.length - 1);
 
-                final months =
-                    fullDataList.map((e) => e.monthYear ?? '').toList();
+                final months = fullDataList.map((e) {
+                  final monthYear = e.monthYear ?? '';
+                  if (monthYear.contains('-')) {
+                    return monthYear.split('-')[0].substring(0, 3);
+                  }
+                  return monthYear.substring(0, 3);
+                }).toList();
+
+                Utils.printLog("Month List $months");
                 final profitLossData = fullDataList
                     .map((e) => e.profitLossData?.profitLoss)
                     .toList();
@@ -541,53 +546,35 @@ class _ProfitLossChartState extends State<_ProfitLossChart> {
                             bottomTitles: AxisTitles(
                               sideTitles: SideTitles(
                                 showTitles: true,
-                                getTitlesWidget: (value, _) {
+                                interval: 1,
+                                reservedSize:
+                                    28, // 👈 give enough space for month text
+                                getTitlesWidget: (value, meta) {
                                   final index = value.toInt();
-                                  if (index >= widget.months.length) {
+                                  if (index < 0 ||
+                                      index >= widget.months.length) {
                                     return const SizedBox.shrink();
                                   }
 
+                                  final shortMonth = widget.months[index];
                                   final isSelected =
                                       widget.selectedIndex == index;
-                                  final fullMonth =
-                                      widget.months[index]; // e.g. "July-2025"
-                                  final shortMonth = widget.months[index]
-                                      .substring(0, 3); // e.g. "Jul"
 
-                                  return Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      // Full month-year on top only if selected
-                                      if (isSelected)
-                                        Text(
-                                          fullMonth,
-                                          style: TextStyle(
-                                            fontSize:
-                                                Constant.CONTAINER_SIZE_12,
-                                            fontWeight:
-                                                Constant.FONT_WEIGHT_500,
-                                            color: Constant.BLACK_PRIMARY,
-                                          ),
-                                        )
-                                      else
-                                        const SizedBox(
-                                            height:
-                                                16), // keep space aligned for non-selected
-
-                                      // Always show short month
-                                      Text(
-                                        shortMonth,
-                                        style: TextStyle(
-                                          fontSize: Constant.CONTAINER_SIZE_12,
-                                          fontWeight: isSelected
-                                              ? Constant.FONT_WEIGHT_500
-                                              : Constant.FONT_WEIGHT_400,
-                                          color: isSelected
-                                              ? Constant.GREEN_PRIMARY
-                                              : Constant.BLACK_PRIMARY,
-                                        ),
+                                  return SideTitleWidget(
+                                    axisSide: meta.axisSide,
+                                    space: 6,
+                                    child: Text(
+                                      shortMonth,
+                                      style: TextStyle(
+                                        fontSize: Constant.CONTAINER_SIZE_12,
+                                        fontWeight: isSelected
+                                            ? Constant.FONT_WEIGHT_500
+                                            : Constant.FONT_WEIGHT_400,
+                                        color: isSelected
+                                            ? Constant.GREEN_PRIMARY
+                                            : Constant.BLACK_PRIMARY,
                                       ),
-                                    ],
+                                    ),
                                   );
                                 },
                               ),

@@ -28,20 +28,7 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
   StockTab selectedTab = StockTab.currentStock;
   bool _isLoading = false;
 
-  final List<String> months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-  ];
+
   @override
   Widget build(BuildContext context) {
     final selectedMonth = ref.watch(selectedMonthProvider);

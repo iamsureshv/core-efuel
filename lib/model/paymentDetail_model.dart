@@ -15,12 +15,12 @@ class PayMentDetailSaleCalculation {
       this.paymentImageFile});
 
   PayMentDetailSaleCalculation.fromJson(Map<String, dynamic> json) {
-    paymentType = json['paymentType'];
-    amount = json['amount'];
-    carryForward = json['carryForward'];
-    utrNo = json['utrNo'];
-    paymentImage = json['paymentImage'];
-    paymentImageFile = json['paymentImageFile'];
+    paymentType = json['paymentType']??"";
+    amount = json['amount']??0;
+    carryForward = json['carryForward']??0;
+    utrNo = json['utrNo']??"";
+    paymentImage = json['paymentImage']??"";
+    paymentImageFile = json['paymentImageFile']??"";
   }
 
   Map<String, dynamic> toJson() {

@@ -239,7 +239,7 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
     filteredList.sort((a, b) {
       final aDate = _parseMonthYear(a.month ?? '');
       final bDate = _parseMonthYear(b.month ?? '');
-      return bDate.compareTo(aDate); // Descending order
+      return bDate.compareTo(aDate);
     });
 
     if (filteredList.isEmpty) {
@@ -279,9 +279,8 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
             ),
             ...(monthData.purchaseList ?? []).map((request) => RequestCard(
                   creditId: request.purchaseId ?? 0,
-                  name: request.vendorName ?? "Unknown Customer",
-                  date: Utils.toSlashDateFormat(request.invoiceDate ?? "") ??
-                      "Unknown Date",
+                  name: request.vendorName ?? "",
+                  date: Utils.toSlashDateFormat(request.invoiceDate ?? ""),
                   category: request.purchaseReqType == "Non-fuel"
                       ? "Non-fuel"
                       : "Fuel",

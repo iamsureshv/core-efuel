@@ -7,7 +7,7 @@ class NetworkUrl {
 
   // Base URLs
   static const String BASE_URL = 'http://34.205.228.234:9091/'; // AWS
-  // static const String BASE_URL = 'http://192.168.1.34:9091/'; // Local
+  // static const String BASE_URL = 'http://10.210.225.240:9091/'; // Local
 
   // ------------------- Auth -------------------
   static const String loginUrl = "efuel/auth/login";
@@ -87,8 +87,13 @@ class NetworkUrl {
   static const String updateDsrUrl = "efuel/stock/updatedsr";
   static const String downloadDsrUrl = "efuel/stock/downloaddsr";
 
+  // ------------------- Stock Veriation -------------------
+
   static const String getStockVariationUrl =
       "efuel/stock/getstockvariationdetails";
+  static const String downloadStockVariationUrl =
+      "efuel/stock/exportstocklogexcel";     
+      
 
   // ------------------- Fuel Prices & Settings -------------------
   static const String fuelPriceDetailsUrl = "efuel/user/fuelpricedetails";
@@ -117,6 +122,11 @@ class NetworkUrl {
       "efuel/salesCalculation/editsalescalculation";
   static const String closingVolumeUrl =
       "efuel/salesCalculation/getfueltypeandtanknumber";
+
+        static const String deleteSalesCalculationUrl =
+      "efuel/salesCalculation/deleteSalesCalculation";
+
+      
 
   // ------------------- Profit & Loss -------------------
   static const String getProfitLossUrl =
@@ -276,5 +286,6 @@ class NetworkUrl {
   static const String notificaionUrl = "efuel/user/sendall";
   static const String markAsReadUrl = "efuel/user/markselectedread";
     static const String booleanApprovedRequestUrl = "efuel/user/booleanapprovedrequest";
+    static const String densitylistUrl = "efuel/densityDetails/getAllDatesForSubmittedOrnot?petrolPumpId=";
   
 }

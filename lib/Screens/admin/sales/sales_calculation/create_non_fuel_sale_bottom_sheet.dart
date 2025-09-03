@@ -19,6 +19,9 @@ class CreateNonFuelSaleBottomSheet extends ConsumerStatefulWidget {
 class _CreateNonFuelSaleBottomSheetState
     extends ConsumerState<CreateNonFuelSaleBottomSheet> {
   final TextEditingController uomController = TextEditingController();
+  // late TextEditingController amountController;
+  final TextEditingController amountController = TextEditingController();
+
   final Uuid uuid = const Uuid();
   bool _isLoading = false;
   late String id;
@@ -66,15 +69,9 @@ class _CreateNonFuelSaleBottomSheetState
     );
   }
 
-  double _calculateAmount() {
-    final qty = double.tryParse(uomController.text) ?? 0.0;
-    final price = _getMatchedFuelPrice();
-    return qty * price;
-  }
-
   void _updateProduct() {
     final qty = double.tryParse(uomController.text) ?? 0.0;
-    final total = _calculateAmount();
+    final amount = double.tryParse(amountController.text) ?? 0.0;
 
     setState(() {
       product = NonFuleSaleModel(
@@ -86,7 +83,7 @@ class _CreateNonFuelSaleBottomSheetState
         productType: productType ?? "",
         paymentType: paymentType ?? "",
         uomQty: qty,
-        total: double.parse(total.toStringAsFixed(2)),
+        total: amount,
       );
     });
   }
@@ -96,7 +93,8 @@ class _CreateNonFuelSaleBottomSheetState
         productName?.isNotEmpty == true &&
         productType?.isNotEmpty == true &&
         paymentType?.isNotEmpty == true &&
-        (product?.total ?? 0.0) > 0;
+        uomController.text.isNotEmpty == true &&
+        amountController.text.isNotEmpty == true;
   }
 
   Future<void> _submitData() async {
@@ -292,38 +290,53 @@ class _CreateNonFuelSaleBottomSheetState
         ),
         SizedBox(width: Constant.SIZE_10),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text("Amount*",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    FontWeight.w400,
-                    Constant.CONTAINER_SIZE_14,
-                  )),
-              SizedBox(height: Constant.SIZE_06),
-              Container(
-                padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey),
-                  borderRadius: BorderRadius.circular(Constant.SIZE_06),
-                  color: Colors.grey[200],
-                ),
-                child: Text(
-                  product?.total?.toStringAsFixed(2) ?? "0.00",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    FontWeight.w400,
-                    Constant.CONTAINER_SIZE_14,
-                  ),
-                ),
-              ),
-            ],
+          child: CommonTextFieldWidget(
+            header: "Amount*",
+            placeholder: "Enter Number",
+            errorText: null,
+            controller: amountController,
+            onChanged: (_) {
+              _updateProduct();
+              setState(() {});
+            },
+            isLastField: true,
+            isDecimalEnable: true,
           ),
+          // ),
         ),
+        // Expanded(
+        //   child: Column(
+        //     crossAxisAlignment: CrossAxisAlignment.start,
+        //     children: [
+        //       Text("Amount*",
+        //           style: AppStyles.customTextStyle(
+        //             context,
+        //             Constant.BLACK_PRIMARY,
+        //             FontWeight.w400,
+        //             Constant.CONTAINER_SIZE_14,
+        //           )),
+        //       SizedBox(height: Constant.SIZE_06),
+        //       Container(
+        //         padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
+        //         width: double.infinity,
+        //         decoration: BoxDecoration(
+        //           border: Border.all(color: Colors.grey),
+        //           borderRadius: BorderRadius.circular(Constant.SIZE_06),
+        //           color: Colors.grey[200],
+        //         ),
+        //         child: Text(
+        //           product?.total?.toStringAsFixed(2) ?? "0.00",
+        //           style: AppStyles.customTextStyle(
+        //             context,
+        //             Constant.BLACK_PRIMARY,
+        //             FontWeight.w400,
+        //             Constant.CONTAINER_SIZE_14,
+        //           ),
+        //         ),
+        //       ),
+        //     ],
+        //   ),
+        // ),
       ],
     );
   }
@@ -379,21 +392,6 @@ class _CreateNonFuelSaleBottomSheetState
                   context, ToastGravity.CENTER)
               : () {
                   ref.invalidate(searchQueryProvider);
-                  // showModalBottomSheet(
-                  //   context: context,
-                  //   backgroundColor: Constant.WHITE_PRIMARY,
-                  //   isScrollControlled: true,
-                  //   shape: RoundedRectangleBorder(
-                  //     borderRadius: BorderRadius.vertical(
-                  //         top: Radius.circular(Constant.CONTAINER_SIZE_16)),
-                  //   ),
-                  //   builder: (_) => CommonDropdownBottomSheet(
-                  //     selectedType: selecedType,
-                  //     title: label,
-                  //     initialSelectedValue: selectedValue,
-                  //     onSelected: onSelected,
-                  //   ),
-                  // );
 
                   Utils.showAnimatedBottomDialog(
                     context: context,

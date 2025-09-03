@@ -37,7 +37,7 @@ class _RegisteredDensityListState extends ConsumerState<RegisteredDensityList> {
     }
     final params = jsonEncode({
       'partUrl':
-          "efuel/densityDetails/getAllDatesForSubmittedOrnot?petrolPumpId=$petrolPumpId",
+          "${NetworkUrl.densitylistUrl}$petrolPumpId",
     });
 
     final densityAsync = ref.watch(getDensityListProvider(params));

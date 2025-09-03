@@ -381,7 +381,7 @@ class _TransactionDetailsScreenState
                         crossAxisAlignment: CrossAxisAlignment.end,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          if (!widget.idViewOnly)
+                          if (!widget.idViewOnly && !viewSelected)
                             GestureDetector(
                               onTap: () {
                                 setState(() {
@@ -757,7 +757,7 @@ class _TransactionDetailsScreenState
                                   ),
                                 ),
                                 Text(
-                                  createdDate,
+                                  Utils.toSlashDateFormat(createdDate),
                                   style: AppStyles.customTextStyle(
                                     context,
                                     Constant.BLACK_PRIMARY,
@@ -892,7 +892,7 @@ class _TransactionDetailsScreenState
                                   ),
                                 ),
                                 Text(
-                                  item['date'],
+                                  Utils.toSlashDateFormat(item['date']),
                                   style: AppStyles.customTextStyle(
                                     context,
                                     Constant.BLACK_PRIMARY,

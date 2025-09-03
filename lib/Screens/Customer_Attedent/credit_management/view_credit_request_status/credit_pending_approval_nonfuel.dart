@@ -188,15 +188,15 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            widget.name??"",
+                            widget.name ?? "",
                             style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_PRIMARY,
                                 Constant.FONT_WEIGHT_600,
                                 Constant.CONTAINER_SIZE_24),
                           ),
-                           Text(
-                            data.first.createdBy??"",
+                          Text(
+                            data.first.createdBy ?? "",
                             style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_SECONDARY,
@@ -204,7 +204,7 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
                                 Constant.CONTAINER_SIZE_16),
                           ),
                           Text(
-                            _formatDate(widget.date).split(' ').first,
+                            Utils.toSlashDateFormat(widget.date),
                             style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_SECONDARY,

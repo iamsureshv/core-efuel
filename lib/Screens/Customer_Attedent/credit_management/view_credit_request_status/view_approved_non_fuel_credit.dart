@@ -127,7 +127,8 @@ class CreditPendingApprovalState
                                 Constant.CONTAINER_SIZE_16),
                           ),
                           Text(
-                            _formatDate(widget.approveddate).split(' ').first,
+                            Utils.toSlashDateFormat(widget.approveddate ?? ""),
+                            // _formatDate(widget.approveddate).split(' ').first,
                             style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_SECONDARY,

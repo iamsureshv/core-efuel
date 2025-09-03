@@ -38,7 +38,6 @@ class NonFuelSalescalculationDetailsState
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
@@ -49,12 +48,15 @@ class NonFuelSalescalculationDetailsState
   Widget build(
     BuildContext context,
   ) {
-    final now = DateTime.now();
-    final formattedDate = getFormattedDate(now);
-    Utils.printLog(formattedDate);
+    String? apiDate;
+    if (widget.saleDate != null && widget.saleDate!.isNotEmpty) {
+      final parsedDate = DateFormat("dd/MM/yyyy").parse(widget.saleDate!);
+      apiDate = DateFormat("dd-MM-yyyy").format(parsedDate);
+    }
+
     var params = jsonEncode({
       'partUrl':
-          "efuel/nonfuelsale/soldallnonfuelproduct?petrolPumpId=$petrolPumpId&soldDate=$formattedDate",
+          "efuel/nonfuelsale/soldallnonfuelproduct?petrolPumpId=$petrolPumpId&soldDate=$apiDate",
     });
 
     final nonFuelSaleDetails = ref.watch(getcreateNonFueldetails(params));
@@ -120,9 +122,6 @@ class NonFuelSalescalculationDetailsState
                       (sum, item) => sum + (item.product.total ?? 0),
                     );
 
-                    // ref.read(totalNonFuelSaleAmountProvider.notifier).state =
-                    //     totalValue;
-                    // ✅ instead:
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       if (!mounted) return;
                       ref.read(totalNonFuelSaleAmountProvider.notifier).state =
@@ -133,7 +132,7 @@ class NonFuelSalescalculationDetailsState
                       context,
                       title: category.category ?? "Unknown",
                       items: items,
-                      total: totalValue, // pass as double
+                      total: totalValue,
                       ref: ref,
                     );
                   },
@@ -182,17 +181,30 @@ class NonFuelSalescalculationDetailsState
                         ),
                       );
                     },
-                    child: SvgPicture.asset("assets/svgs/edit.svg"),
+                    child: SvgPicture.asset(
+                      ImageAndSvgUtils.EDIT_SVG,
+                      height: 18,
+                    ),
                   )
               ],
             ),
             const SizedBox(height: 12),
-            ...items.map((item) => _buildItemRow(
-                item.productType,
-                item.product.productName ?? "",
-                (item.product.uomQty ?? 0).toString(),
-                context)),
-            const DividerWidget(),
+            Column(
+              children: List.generate(items.length, (index) {
+                final item = items[index];
+                return Column(
+                  children: [
+                    _buildItemRow(
+                      item.productType,
+                      item.product.productName ?? "",
+                      (item.product.uomQty ?? 0).toString(),
+                      context,
+                    ),
+                    const DividerWidget(),
+                  ],
+                );
+              }),
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

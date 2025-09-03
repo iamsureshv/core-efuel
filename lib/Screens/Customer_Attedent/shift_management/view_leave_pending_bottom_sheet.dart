@@ -114,9 +114,11 @@ class _ViewLeavePendingBottomSheetState
                 _buildInfoRow(
                     context, "Leave Type", _parseLeaveType(shift.type)),
                 const DividerWidget(),
-                _buildInfoRow(context, "From", shift.startTime ?? "-"),
+                _buildInfoRow(context, "From",
+                    Utils.toSlashDateFormat(shift.startTime ?? "-")),
                 const DividerWidget(),
-                _buildInfoRow(context, "To", shift.endTime ?? "-"),
+                _buildInfoRow(context, "To",
+                    Utils.toSlashDateFormat(shift.endTime ?? "-")),
                 const DividerWidget(),
                 const SizedBox(height: 8),
                 Text("Purpose of Leave",

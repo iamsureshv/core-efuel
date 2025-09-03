@@ -22,16 +22,21 @@ class LoginUserProfileScreenState
 
   int loginUserId = 0;
   int petrolPumpId = 0;
+  String userRole = '';
 
   fetchLoginUserDetails() async {
     final userId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final role =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
 
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      userRole = role;
+
       _isInitialized = true;
     });
   }
@@ -73,33 +78,34 @@ class LoginUserProfileScreenState
         ),
         centerTitle: true,
         actions: [
-          Padding(
-            padding: EdgeInsets.only(right: Constant.SIZE_06),
-            child: userProfileDetails.whenOrNull(
-              data: (data) {
-                if (data.userProfileResponse?.profileResponse == null) {
-                  return Container();
-                }
+          if (userRole == StringsUtil.ROLE_ADMIN)
+            Padding(
+              padding: EdgeInsets.only(right: Constant.SIZE_06),
+              child: userProfileDetails.whenOrNull(
+                data: (data) {
+                  if (data.userProfileResponse?.profileResponse == null) {
+                    return Container();
+                  }
 
-                final profileResponse =
-                    data.userProfileResponse?.profileResponse;
-                return IconButton(
-                  onPressed: () {
-                    NavUtil.navigateToPushScreen(
-                      context,
-                      SettingsScreen(
-                          notificationType:
-                              profileResponse?.notificationType ?? ""),
-                    );
-                  },
-                  icon: SvgPicture.asset(
-                    ImageAndSvgUtils.SETTING_SVG,
-                    color: Constant.WHITE_PRIMARY,
-                  ),
-                );
-              },
+                  final profileResponse =
+                      data.userProfileResponse?.profileResponse;
+                  return IconButton(
+                    onPressed: () {
+                      NavUtil.navigateToPushScreen(
+                        context,
+                        SettingsScreen(
+                            notificationType:
+                                profileResponse?.notificationType ?? ""),
+                      );
+                    },
+                    icon: SvgPicture.asset(
+                      ImageAndSvgUtils.SETTING_SVG,
+                      color: Constant.WHITE_PRIMARY,
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
         ],
       ),
       body: SafeArea(

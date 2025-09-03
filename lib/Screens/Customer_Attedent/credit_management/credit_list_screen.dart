@@ -582,10 +582,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                     status: item.status!,
                                     creditIds: item.creditIds!,
                                     name: item.customerName ?? "N/A",
-                                    createddate:
-                                        item.createdDate ?? "N/A",
-                                    approveddate:
-                                        item.approvedDate ?? "N/A",
+                                    createddate: item.createdDate ?? "N/A",
+                                    approveddate: item.approvedDate ?? "N/A",
                                     company: item.companyName ?? "N/A",
                                   ),
                                 );
@@ -622,10 +620,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                     status: item.status!,
                                     creditIds: item.creditIds!,
                                     name: item.customerName ?? "N/A",
-                                    createddate:
-                                        item.createdDate ?? "N/A",
-                                    approveddate:
-                                        item.approvedDate ?? "N/A",
+                                    createddate: item.createdDate ?? "N/A",
+                                    approveddate: item.approvedDate ?? "N/A",
                                     company: item.companyName ?? "N/A",
                                   ),
                                 );
@@ -666,7 +662,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
 
                               case "Fuel":
                                 Utils.printLog("I'm in Pending Fuel;");
-                                ref.invalidate(getApprovalFuelCreditDetailsProvider);
+                                ref.invalidate(
+                                    getApprovalFuelCreditDetailsProvider);
                                 NavUtil.navigateToPushScreen(
                                   context,
                                   CreditPendingApprovedFuel(
@@ -912,7 +909,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                   ),
                   if (item.requestedDate != null)
                     Text(
-                      item.requestedDate!,
+                      Utils.toSlashDateFormat(item.requestedDate ?? ""),
                       style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_SECONDARY,
