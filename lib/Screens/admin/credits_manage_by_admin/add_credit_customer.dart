@@ -138,6 +138,49 @@ class _AddCreditCustomerScreenState
     });
   }
 
+  bool _hasAnyFieldFilled() {
+    // Check text controllers
+    bool customerFilled = _customerNameController.text.trim().isNotEmpty;
+    bool companyFilled = _companyNameController.text.trim().isNotEmpty;
+    bool phoneFilled = _phoneNumberController.text.trim().isNotEmpty;
+    bool addressFilled = _addressController.text.trim().isNotEmpty;
+    bool dueAmountFilled = _dueAmountController.text.trim().isNotEmpty;
+    bool creditLimitFilled = _creditLimitController.text.trim().isNotEmpty;
+    bool startDateFilled = _startDateController.text.trim().isNotEmpty;
+    bool endDateFilled = _endDateController.text.trim().isNotEmpty;
+    bool interestRateFilled = _interestRateController.text.trim().isNotEmpty;
+
+    bool repaymentTypeFilled = selectedRepaymentType != null &&
+        selectedRepaymentType!.trim().isNotEmpty;
+    bool aadharSelected = aadharImage != null;
+    bool passbookSelected = bankPassbookImage != null;
+    bool identitySelected =
+        identityFile != null && identityFile!.trim().isNotEmpty;
+    bool chequeSelected = chequeFile != null && chequeFile!.trim().isNotEmpty;
+
+    bool vehicleFilled = vehicleList.any((v) =>
+        v.vehicleNumber.text.trim().isNotEmpty ||
+        v.tankCapacity.text.trim().isNotEmpty ||
+        (v.fuelType != null && v.fuelType!.trim().isNotEmpty) ||
+        (v.vehicleType != null && v.vehicleType!.trim().isNotEmpty));
+
+    return customerFilled ||
+        companyFilled ||
+        phoneFilled ||
+        addressFilled ||
+        dueAmountFilled ||
+        creditLimitFilled ||
+        startDateFilled ||
+        endDateFilled ||
+        interestRateFilled ||
+        repaymentTypeFilled ||
+        aadharSelected ||
+        passbookSelected ||
+        identitySelected ||
+        chequeSelected ||
+        vehicleFilled;
+  }
+
   String? productType;
   String? productName;
   String? productCategory;
@@ -186,7 +229,18 @@ class _AddCreditCustomerScreenState
     return Scaffold(
       appBar: CustomAppBar(
         leading: IconButton(
-          onPressed: () => NavUtil.onBackPressed(context),
+          onPressed: () async {
+            if (!widget.isEdit && _hasAnyFieldFilled()) {
+              await Utils.showCustomDialogueBox(
+                context: context,
+                title: StringsUtil.UNDO_HEADER,
+                message: StringsUtil.UNDO_MESSAGE,
+                onConfirm: () => NavUtil.onBackPressed(context),
+              );
+            } else {
+              NavUtil.onBackPressed(context);
+            }
+          },
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
         title: widget.isEdit ? "Update Credit Customer" : "Add Credit Customer",
