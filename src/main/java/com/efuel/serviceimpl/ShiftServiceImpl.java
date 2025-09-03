@@ -18,6 +18,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -548,15 +549,14 @@ public class ShiftServiceImpl implements ShiftService {
                     "notificationId", String.valueOf(notificationDetails.getId())
             ));
 
-            String result = PushNotificationService.sendNotificationToMultipleDevices(notification);
-            log.info("Push Notification sent to {}: {}", recipient.getFullName(), result);
-
             UserNoticeMapping mapping = new UserNoticeMapping();
             mapping.setReceiverId(recipient.getId());
             mapping.setSenderId(user.getId());
             mapping.setNotificationId(notificationDetails.getId());
             mapping.setIsRead(false);
             userNoticeMappingRepository.save(mapping);
+
+            String result = PushNotificationService.sendNotificationToMultipleDevices(notification);
         }
     }
 
@@ -724,7 +724,11 @@ public class ShiftServiceImpl implements ShiftService {
         // store date dd-MM-yyyy format in string in setDate()
         attendance.setDate(leave.getStartTime().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
         attendanceDetailsRepository.save(attendance);
-        sendLeaveDecisionNotification(leave, admin, approve, remarks);
+        User targetUser = leave.getUser();
+        if (targetUser == null) {
+            throw new RuntimeException("User associated with the leave not found.");
+        }
+        sendLeaveDecisionNotification(leave, targetUser, approve, remarks);
 
         log.info("Leave Status Updated: " + leave.getStatus());
     }
