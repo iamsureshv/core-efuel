@@ -1,6 +1,5 @@
 import 'package:efuelsoft/Screens/admin/sales/view_registered_sales_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
 
 class DailySalesRegisterScreen extends ConsumerStatefulWidget {
   const DailySalesRegisterScreen({super.key});
@@ -113,6 +112,20 @@ class _DailySalesRegisterScreenState
             Expanded(
               child: sales.when(
                 data: (data) {
+                  if (data.allDateWithMonth?.dateList?.isEmpty ?? true) {
+                    return Center(
+                      child: Text(
+                        "No Data Found",
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_400,
+                          Constant.CONTAINER_SIZE_20,
+                        ),
+                      ),
+                    );
+                  }
+
                   debugPrint("fuelCreditDetails data: $data");
 
                   Map<String, List<Map<String, String>>> fullList = {};
