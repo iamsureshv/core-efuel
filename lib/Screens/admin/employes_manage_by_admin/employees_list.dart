@@ -19,6 +19,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
   int loginUserId = 0;
   int petrolPumpId = 0;
   String userRole = "";
+  bool _isInitialized = false;
   @override
   void initState() {
     super.initState();
@@ -35,13 +36,18 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+
       userRole = role;
+      _isInitialized = true;
     });
     Utils.printLog(userRole);
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
 
     var params = jsonEncode({
@@ -229,7 +235,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
                 },
                 child: const Icon(Icons.add, size: 24),
               )
-            :const SizedBox.shrink(),
+            : const SizedBox.shrink(),
         bottomNavigationBar: Utils.buildBottomNavigationBar(2, ref, context),
       ),
     );

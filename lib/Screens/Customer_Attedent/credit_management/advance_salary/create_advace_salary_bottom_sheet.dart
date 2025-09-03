@@ -117,7 +117,7 @@ class _CreateAdvanceSalaryBottomSheetState
           children: [
             Expanded(
               child: CommonDateFieldWidget(
-                header: "From Date*",
+                header: "Date*",
                 controller: _fromDateController,
                 errorText: leaveState.firstFieldError,
                 onTaped: (_) => _selectDate(),
