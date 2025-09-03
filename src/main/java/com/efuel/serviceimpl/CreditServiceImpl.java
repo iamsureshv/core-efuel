@@ -1367,7 +1367,58 @@ public class CreditServiceImpl implements CreditService {
                 unchangedCreditIds.add(creditCompleteInput.getCreditId());
             }
 
-            creditRepository.save(creditDetails);
+            CreditDetails saveCreditDetails = creditRepository.save(creditDetails);
+
+            CreditDetails credit = creditRepository.findById(saveCreditDetails.getId()).orElseThrow(() -> new ResourceNotFoundException("Credit not found after save for ID: " + saveCreditDetails.getId()));
+            String creditType = credit.getCreditRequestType().toString();
+
+            if (creditType.equalsIgnoreCase(EfuelConstants.FUEL)){
+                VehicleDetails vehicleDetails = vehicleRepository.findById(credit.getVehicleDetails().getId()).orElseThrow(()-> new ResourceNotFoundException("Vehicle not found for ID: " + credit.getVehicleDetails().getId()));
+                String fuelType = vehicleDetails.getFuelType().toString();
+
+                List<FuelStock> fuelStocks = fuelStockRepository.findByPetrolPumpIdAndFuelType(credit.getPetrolPumpId(), fuelType);
+                if (fuelStocks.isEmpty()) {
+                    throw new ResourceNotFoundException("Fuel stock not found for petrolPumpId: " + credit.getPetrolPumpId() + " and fuelType: " + fuelType);
+                }
+                int count = 0;
+                for (FuelStock fuelStock : fuelStocks){
+                    if (count > 0) break;
+                    FuelStockLog fuelStockLog = fuelStockLogRepository.findByFuelStockId(fuelStock.getId()).orElse(null);
+                    if (fuelStockLog == null) {
+                        throw new ResourceNotFoundException("Fuel stock log not found for fuelStockId: " + fuelStock.getId());
+                    }
+                    if (creditCompleteInput.getGivenLitres() != null) {
+                        if (fuelStockLog.getCurrentStock() < creditCompleteInput.getGivenLitres()) {
+                            throw new IllegalArgumentException("Insufficient stock for fuelType: " + fuelType + ". Current stock: " + fuelStockLog.getCurrentStock() + ", Requested: " + creditCompleteInput.getGivenLitres());
+                        }
+                        fuelStockLog.setCurrentStock(fuelStockLog.getCurrentStock() - creditCompleteInput.getGivenLitres());
+                        fuelStockLogRepository.save(fuelStockLog);
+                        count++;
+                    }
+                }
+            }
+            if (creditType.equalsIgnoreCase("NON_FUEL")){
+                ProductDetails productDetails = productRepository.findById(credit.getProductDetails().getId()).orElseThrow(()-> new ResourceNotFoundException("Product not found for ID: " + credit.getProductDetails().getId()));
+                Optional<NonFuelStock> nonFuelStocks = nonFuelStockRepository.findByProductCategoryAndProductTypeAndProductNameAndPetrolPumpId(
+                        productDetails.getProductCategory(),
+                        productDetails.getProductType(),
+                        productDetails.getProductName(),
+                        credit.getPetrolPumpId()
+                );
+                if (nonFuelStocks.isEmpty()) {
+                    throw new ResourceNotFoundException("Non-Fuel stock not found for product: " + productDetails.getProductName() + " at petrolPumpId: " + credit.getPetrolPumpId());
+                }
+                NonFuelStock nonFuelStock = nonFuelStocks.get();
+                if (creditCompleteInput.getGivenQuantity() != null) {
+                    if (nonFuelStock.getQuantity() < creditCompleteInput.getGivenQuantity()) {
+                        throw new IllegalArgumentException("Insufficient stock for product: " + productDetails.getProductName() + ". Current stock: " + nonFuelStock.getQuantity() + ", Requested: " + creditCompleteInput.getGivenQuantity());
+                    }
+                    nonFuelStock.setQuantity(nonFuelStock.getQuantity() - creditCompleteInput.getGivenQuantity());
+                    nonFuelStockRepository.save(nonFuelStock);
+                }
+            }
+
+
         }
         StringBuilder statusMessage = new StringBuilder();
 
