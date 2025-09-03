@@ -157,11 +157,19 @@ class _SalesAndPurchaseReportsScreenState
               ),
               SizedBox(height: Constant.CONTAINER_SIZE_16),
               _buildFuelChartAndList(context, model),
+              Text(
+                selectedMonth ?? "",
+                style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16),
+              ),
+              SizedBox(height: Constant.CONTAINER_SIZE_10),
+              buildTotalQuantity(context, data),
             ],
           ),
         ),
-        SizedBox(height: Constant.CONTAINER_SIZE_16),
-        buildTotalQuantity(context, data),
         SizedBox(height: Constant.CONTAINER_SIZE_16),
         Container(
           decoration: AppStyles.cardContainerDecoration(context),
@@ -175,10 +183,10 @@ class _SalesAndPurchaseReportsScreenState
                     Expanded(
                       child: TextButton(
                         onPressed: () {
-                          int currentMonthIndex = DateTime.now().month - 1;
+                          // int currentMonthIndex = DateTime.now().month - 1;
                           setState(() {
-                            selectedMonth =
-                                ListUtil.monthList[currentMonthIndex];
+                            // selectedMonth =
+                            //     ListUtil.monthList[currentMonthIndex];
                             selectedSalesTab = SalesTab.sales;
                           });
                         },
@@ -207,10 +215,10 @@ class _SalesAndPurchaseReportsScreenState
                     Expanded(
                       child: TextButton(
                         onPressed: () {
-                          int currentMonthIndex = DateTime.now().month - 1;
+                          // int currentMonthIndex = DateTime.now().month - 1;
                           setState(() {
-                            selectedMonth =
-                                ListUtil.monthList[currentMonthIndex];
+                            // selectedMonth =
+                            //     ListUtil.monthList[currentMonthIndex];
                             selectedSalesTab = SalesTab.purchase;
                           });
                         },
@@ -253,23 +261,65 @@ class _SalesAndPurchaseReportsScreenState
     final model = _getTypedModel(data);
     List<dynamic> filteredMonthly;
 
+    print("🔍 FILTER START");
+    print("➡ selectedStockTab: $selectedStockTab");
+    print("➡ selectedFuelType: $selectedFuelType");
+    print("➡ selectedProductType: $selectedProductType");
+    print("➡ selectedMonth: $selectedMonth");
+    print("➡ selectedSalesTab: $selectedSalesTab");
+
+    String normalizeMonth(String raw) {
+      if (raw.isEmpty) return "";
+      try {
+        final parsed = DateFormat("MMMM").parse(raw); // Try full month
+        return DateFormat("MMMM").format(parsed);
+      } catch (_) {
+        try {
+          final parsed = DateFormat("MMM").parse(raw); // Try short month
+          return DateFormat("MMMM").format(parsed);
+        } catch (_) {
+          return raw; // fallback: return as is
+        }
+      }
+    }
+
+    final normalizedSelectedMonth =
+        selectedMonth != null ? normalizeMonth(selectedMonth!) : null;
+
     if (selectedStockTab == StockTab.fuel) {
       final String selectedType = selectedFuelType.trim().toLowerCase();
       filteredMonthly = data.monthlyData?.where((e) {
-            final typeMatch = selectedType.isEmpty ||
-                (e.fuelType ?? '').toLowerCase().trim() == selectedType;
-            final monthMatch =
-                selectedMonth == null || e.month == selectedMonth;
+            final fuel = (e.fuelType ?? '').toLowerCase().trim();
+            final typeMatch = selectedType.isEmpty || fuel == selectedType;
+
+            final rawMonth = (e.month ?? '').trim();
+            final normalizedMonth = normalizeMonth(rawMonth);
+
+            final monthMatch = normalizedSelectedMonth == null ||
+                normalizedMonth == normalizedSelectedMonth;
+
+            print("📊 MonthlyData(Fuel) => fuel:$fuel | rawMonth:$rawMonth "
+                "| normalized:$normalizedMonth | typeMatch:$typeMatch | monthMatch:$monthMatch");
+
             return typeMatch && monthMatch;
           }).toList() ??
           [];
     } else {
       final String selectedType = selectedProductType.trim().toLowerCase();
       filteredMonthly = data.monthlyData?.where((e) {
-            final typeMatch = selectedType.isEmpty ||
-                (e.productType ?? '').toLowerCase().trim() == selectedType;
-            final monthMatch =
-                selectedMonth == null || e.month == selectedMonth;
+            final product = (e.productType ?? '').toLowerCase().trim();
+            final typeMatch = selectedType.isEmpty || product == selectedType;
+
+            final rawMonth = (e.month ?? '').trim();
+            final normalizedMonth = normalizeMonth(rawMonth);
+
+            final monthMatch = normalizedSelectedMonth == null ||
+                normalizedMonth == normalizedSelectedMonth;
+
+            print(
+                "📊 MonthlyData(Product) => product:$product | rawMonth:$rawMonth "
+                "| normalized:$normalizedMonth | typeMatch:$typeMatch | monthMatch:$monthMatch");
+
             return typeMatch && monthMatch;
           }).toList() ??
           [];
@@ -290,6 +340,11 @@ class _SalesAndPurchaseReportsScreenState
       }
     }
 
+    print("✅ Filtered Monthly Count: ${filteredMonthly.length}");
+    print("➡ Months: $months");
+    print("➡ SalesData: $salesData");
+    print("➡ PurchaseData: $purchaseData");
+
     final filteredList = model.dailyTransactions
             ?.where((tx) {
               String fuelType = '';
@@ -301,21 +356,41 @@ class _SalesAndPurchaseReportsScreenState
                 productType = tx.productType?.toLowerCase().trim() ?? '';
               }
 
-              final type = tx.type?.toLowerCase() ?? '';
+              final type = tx.type?.toLowerCase().trim() ?? '';
 
+              // ✅ Normalize date parsing
+              DateTime? parsedDate;
+              if (tx.date != null && tx.date!.isNotEmpty) {
+                try {
+                  parsedDate = DateFormat("dd/MM/yyyy").parse(tx.date!);
+                } catch (e) {
+                  print("⚠️ Date parsing failed for: ${tx.date} | error:$e");
+                }
+              }
+
+              // ✅ Type filter
               final matchesType = selectedStockTab == StockTab.fuel
                   ? selectedFuelType.trim().isEmpty ||
                       fuelType == selectedFuelType.toLowerCase().trim()
                   : selectedProductType.trim().isEmpty ||
                       productType == selectedProductType.toLowerCase().trim();
 
-              final matchesMonth = selectedMonth == null ||
-                  (tx.date != null &&
-                      _extractMonthName(tx.date!) == selectedMonth);
+              // ✅ Month filter (normalize both sides)
+              bool matchesMonth = true;
+              if (normalizedSelectedMonth != null && parsedDate != null) {
+                final parsedMonth = DateFormat("MMMM").format(parsedDate);
+                matchesMonth = parsedMonth == normalizedSelectedMonth;
+              }
 
+              // ✅ Sales/Purchase tab filter
               final isCorrectTab = selectedSalesTab == SalesTab.sales
                   ? type.contains("sale")
-                  : type == 'purchase';
+                  : type.contains("purchase");
+
+              print("📝 Tx => date:${tx.date}, type:$type, "
+                  "fuel:$fuelType, product:$productType | "
+                  "matchesType:$matchesType, matchesMonth:$matchesMonth, "
+                  "isCorrectTab:$isCorrectTab");
 
               return isCorrectTab && matchesType && matchesMonth;
             })
@@ -328,18 +403,10 @@ class _SalesAndPurchaseReportsScreenState
             .toList() ??
         [];
 
-    return _buildTransactionList(context, filteredList);
-  }
+    print("✅ Filtered Daily Count: ${filteredList.length}");
+    print("➡ FilteredList: $filteredList");
 
-  String _extractMonthName(String dateString) {
-    try {
-      final parts = dateString.split('/');
-      if (parts.length != 3) return '';
-      final month = int.parse(parts[1]);
-      return ListUtil.monthList[month - 1];
-    } catch (_) {
-      return '';
-    }
+    return _buildTransactionList(context, filteredList);
   }
 
   Widget buildTotalQuantity(BuildContext context, dynamic data) {
@@ -352,7 +419,8 @@ class _SalesAndPurchaseReportsScreenState
             padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
             decoration: BoxDecoration(
               color: Constant.WHITE_PRIMARY,
-              border: Border.all(color: Constant.GREEN_PRIMARY),
+              border:
+                  Border.all(color: Constant.GREEN_PRIMARY.withOpacity(0.2)),
               borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
             ),
             child: Column(
@@ -403,7 +471,7 @@ class _SalesAndPurchaseReportsScreenState
             padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
             decoration: BoxDecoration(
               color: Constant.WHITE_PRIMARY,
-              border: Border.all(color: Constant.RED_PRIMARY),
+              border: Border.all(color: Constant.RED_PRIMARY.withOpacity(0.2)),
               borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
             ),
             child: Column(
@@ -628,6 +696,10 @@ class _SalesAndPurchaseReportsScreenState
     List<String> fuelTypes,
     double maxY,
   ) {
+    // Each group width (2 bars + some spacing)
+    final groupWidth = 40.0; // tweak as needed
+    final chartWidth = months.length * groupWidth;
+
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
@@ -655,122 +727,143 @@ class _SalesAndPurchaseReportsScreenState
             ),
             SizedBox(width: Constant.SIZE_10),
 
+            // ✅ Scrollable Bar Chart
             Expanded(
-              child: AspectRatio(
-                aspectRatio: 1.7,
-                child: BarChart(
-                  BarChartData(
-                    alignment: BarChartAlignment.start,
-                    groupsSpace: 20,
-                    maxY: maxY == 0 ? 10 : maxY * 1.2,
-                    barTouchData: BarTouchData(enabled: false),
-                    borderData: FlBorderData(show: false),
-                    gridData: const FlGridData(show: false),
-                    titlesData: FlTitlesData(
-                      leftTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          reservedSize: 28,
-                          getTitlesWidget: (value, _) => Text(
-                            value.toInt().toString(),
-                            style: TextStyle(fontSize: Constant.SIZE_10),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: chartWidth,
+                  height: 220,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: MonthGroupBackground(
+                            totalBars: months.length,
+                            itemsPerMonth: 4,
+                            highlightColor: Constant.GREEN_SECONDARY,
                           ),
-                          interval: maxY == 0 ? 1 : maxY / 4,
                         ),
                       ),
-                      bottomTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          reservedSize: 40, // ✅ more vertical space for 2 lines
-                          getTitlesWidget: (value, _) {
-                            final index = value.toInt();
-                            if (index >= months.length) return const SizedBox();
-
-                            final currentMonth = months[index];
-                            final fuel = fuelTypes[index];
-
-                            // find middle index for month
-                            final firstIndex = months.indexOf(currentMonth);
-                            final lastIndex = months.lastIndexOf(currentMonth);
-                            final middleIndex =
-                                ((firstIndex + lastIndex) / 2).round();
-
-                            return Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                SizedBox(height: Constant.SIZE_04),
-                                // ✅ Fuel type (always shown)
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    fuel,
-                                    // style:
-                                    style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.BLACK_PRIMARY,
-                                      Constant.FONT_WEIGHT_500,
-                                      Constant.CONTAINER_SIZE_12,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
+                      BarChart(
+                        BarChartData(
+                          alignment: BarChartAlignment.spaceAround,
+                          groupsSpace: 20,
+                          maxY: maxY == 0 ? 10 : maxY * 1.2,
+                          barTouchData: BarTouchData(enabled: false),
+                          borderData: FlBorderData(show: false),
+                          gridData: const FlGridData(show: false),
+                          titlesData: FlTitlesData(
+                            leftTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                reservedSize: 28,
+                                getTitlesWidget: (value, _) => Text(
+                                  value.toInt().toString(),
+                                  style: TextStyle(fontSize: Constant.SIZE_10),
                                 ),
-                                const SizedBox(height: 2),
-                                // ✅ Month (only in the middle index of the group)
-                                if (index == middleIndex)
-                                  FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      currentMonth.substring(0, 3),
-                                      style: AppStyles.customTextStyle(
-                                        context,
-                                        Constant.BLACK_PRIMARY,
-                                        Constant.FONT_WEIGHT_500,
-                                        Constant.CONTAINER_SIZE_16,
+                                interval: maxY == 0 ? 1 : maxY / 4,
+                              ),
+                            ),
+                            bottomTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                reservedSize: 40,
+                                getTitlesWidget: (value, _) {
+                                  final index = value.toInt();
+                                  if (index >= months.length) {
+                                    return const SizedBox();
+                                  }
+
+                                  final currentMonth = months[index];
+                                  final fuel = fuelTypes[index];
+
+                                  final firstIndex =
+                                      months.indexOf(currentMonth);
+                                  final lastIndex =
+                                      months.lastIndexOf(currentMonth);
+                                  final middleIndex =
+                                      ((firstIndex + lastIndex) / 2).round();
+
+                                  return Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox(height: Constant.SIZE_04),
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          fuel,
+                                          style: AppStyles.customTextStyle(
+                                            context,
+                                            Constant.BLACK_PRIMARY,
+                                            Constant.FONT_WEIGHT_500,
+                                            Constant.CONTAINER_SIZE_12,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
                                       ),
-                                    ),
-                                  )
-                                else
-                                  const SizedBox.shrink(),
+                                      const SizedBox(height: 2),
+                                      if (index == middleIndex)
+                                        FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Text(
+                                            currentMonth.substring(0, 3),
+                                            style: AppStyles.customTextStyle(
+                                              context,
+                                              Constant.BLACK_PRIMARY,
+                                              Constant.FONT_WEIGHT_500,
+                                              Constant.CONTAINER_SIZE_16,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  );
+                                },
+                              ),
+                            ),
+                            rightTitles: const AxisTitles(
+                              sideTitles: SideTitles(showTitles: false),
+                            ),
+                            topTitles: const AxisTitles(
+                              sideTitles: SideTitles(showTitles: false),
+                            ),
+                          ),
+                          barGroups: List.generate(months.length, (i) {
+                            final salesValue =
+                                (i < salesData.length && salesData[i] > 0)
+                                    ? salesData[i]
+                                    : 0.1;
+                            final purchaseValue =
+                                (i < purchaseData.length && purchaseData[i] > 0)
+                                    ? purchaseData[i]
+                                    : 0.1;
+
+                            final cappedSales = math.min(salesValue, maxY);
+                            final cappedPurchase =
+                                math.min(purchaseValue, maxY);
+
+                            return BarChartGroupData(
+                              x: i,
+                              barRods: [
+                                BarChartRodData(
+                                  toY: cappedSales,
+                                  color: Constant.GREEN_PRIMARY,
+                                  width: Constant.SIZE_08,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                BarChartRodData(
+                                  toY: cappedPurchase,
+                                  color: Constant.RED_PRIMARY,
+                                  width: Constant.SIZE_08,
+                                  borderRadius:
+                                      BorderRadius.circular(Constant.SIZE_04),
+                                ),
                               ],
                             );
-                          },
+                          }),
                         ),
                       ),
-                      rightTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
-                      ),
-                      topTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
-                      ),
-                    ),
-                    barGroups: List.generate(months.length, (i) {
-                      final salesValue =
-                          (i < salesData.length && salesData[i] > 0)
-                              ? salesData[i]
-                              : 0.1;
-                      final purchaseValue =
-                          (i < purchaseData.length && purchaseData[i] > 0)
-                              ? purchaseData[i]
-                              : 0.1;
-
-                      final cappedSales = math.min(salesValue, maxY);
-                      final cappedPurchase = math.min(purchaseValue, maxY);
-
-                      return BarChartGroupData(x: i, barRods: [
-                        BarChartRodData(
-                          toY: cappedSales,
-                          color: Constant.GREEN_PRIMARY,
-                          width: Constant.SIZE_08,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        BarChartRodData(
-                          toY: cappedPurchase,
-                          color: Constant.RED_PRIMARY,
-                          width: Constant.SIZE_08,
-                          borderRadius: BorderRadius.circular(Constant.SIZE_04),
-                        ),
-                      ]);
-                    }),
+                    ],
                   ),
                 ),
               ),
@@ -1008,4 +1101,44 @@ class _SalesAndPurchaseReportsScreenState
       ],
     );
   }
+}
+
+class MonthGroupBackground extends CustomPainter {
+  final int totalBars;
+  final int itemsPerMonth;
+  final Color highlightColor;
+  final double leftPadding;
+
+  MonthGroupBackground({
+    required this.totalBars,
+    this.itemsPerMonth = 4,
+    this.highlightColor = Constant.GREEN_SECONDARY,
+    this.leftPadding = 28, // should match leftTitles reservedSize
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // ✅ now barWidth is based on available width excluding left padding
+    final barWidth = (size.width - leftPadding) / totalBars;
+
+    for (int i = 0; i < totalBars; i += itemsPerMonth) {
+      final monthIndex = i ~/ itemsPerMonth;
+
+      if (monthIndex % 2 == 0) {
+        final left = leftPadding + i * barWidth; // shifted by leftPadding
+        final right = leftPadding + (i + itemsPerMonth) * barWidth;
+
+        final rect = RRect.fromRectAndRadius(
+          Rect.fromLTRB(left, 0, right, size.height),
+          const Radius.circular(12),
+        );
+
+        final paint = Paint()..color = highlightColor;
+        canvas.drawRRect(rect, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

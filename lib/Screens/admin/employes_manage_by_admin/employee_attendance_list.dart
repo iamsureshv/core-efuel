@@ -322,79 +322,82 @@ class EmployeeAttendanceListState
     return Container(
       decoration: AppStyles.listCardContainerDecoration(context),
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: ListTile(
-        dense: true,
-        contentPadding: EdgeInsets.zero,
-        title: Text(
-          name,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w500,
-            Constant.CONTAINER_SIZE_18,
+      child: Padding(
+        padding: const EdgeInsets.symmetric( horizontal:  8.0),
+        child: ListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            name,
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w500,
+              Constant.CONTAINER_SIZE_18,
+            ),
           ),
-        ),
-        subtitle: Text(
-          startDate,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_SECONDARY,
-            FontWeight.w500,
-            Constant.CONTAINER_SIZE_14,
+          subtitle: Text(
+            startDate??"",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_SECONDARY,
+              FontWeight.w500,
+              Constant.CONTAINER_SIZE_14,
+            ),
           ),
-        ),
-        onTap: () {
-          showModalBottomSheet(
-            context: context,
-            isScrollControlled: true,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(Constant.CONTAINER_SIZE_20)),
-            ),
-            backgroundColor: Constant.WHITE_SECONDARY,
-            builder: (context) {
-              return Padding(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom,
-                ),
-                child: ViewShiftBottomSheet(
-                    id: id, startDate: startDate, endDate: endDate),
-              );
-            },
-          );
-        },
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
-              decoration: BoxDecoration(
-                color: shiftStatus != 'OffShift'
-                    ? Constant.TINT_COLOR
-                    : Constant.WHITE_SECONDARY_2,
-                borderRadius: BorderRadius.circular(5),
+          onTap: () {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(Constant.CONTAINER_SIZE_20)),
               ),
-              child: Text(
-                shiftStatus,
-                style: AppStyles.customTextStyle(
-                  context,
-                  shiftStatus != 'OffShift'
-                      ? Constant.WHITE_PRIMARY
-                      : Constant.BLACK_PRIMARY,
-                  FontWeight.w400,
-                  Constant.CONTAINER_SIZE_12,
+              backgroundColor: Constant.WHITE_SECONDARY,
+              builder: (context) {
+                return Padding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.of(context).viewInsets.bottom,
+                  ),
+                  child: ViewShiftBottomSheet(
+                      id: id, startDate: startDate, endDate: endDate),
+                );
+              },
+            );
+          },
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
+                decoration: BoxDecoration(
+                  color: shiftStatus != 'OffShift'
+                      ? Constant.TINT_COLOR
+                      : Constant.WHITE_SECONDARY_2,
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                child: Text(
+                  shiftStatus,
+                  style: AppStyles.customTextStyle(
+                    context,
+                    shiftStatus != 'OffShift'
+                        ? Constant.WHITE_PRIMARY
+                        : Constant.BLACK_PRIMARY,
+                    FontWeight.w400,
+                    Constant.CONTAINER_SIZE_12,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 15),
-            SvgPicture.asset(
-              ImageAndSvgUtils.ARROW_FORWARD_IOS,
-              height: 14,
-              width: 14,
-              color: Constant.BLACK_SECONDARY,
-            ),
-            const SizedBox(width: 10),
-          ],
+              const SizedBox(width: 15),
+              SvgPicture.asset(
+                ImageAndSvgUtils.ARROW_FORWARD_IOS,
+                height: 14,
+                width: 14,
+                color: Constant.BLACK_SECONDARY,
+              ),
+              const SizedBox(width: 10),
+            ],
+          ),
         ),
       ),
     );
