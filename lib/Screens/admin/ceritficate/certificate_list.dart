@@ -1,4 +1,3 @@
-
 import 'package:efuelsoft/common/app_imports.dart';
 
 class CertificateList extends ConsumerStatefulWidget {
@@ -167,7 +166,8 @@ class _CertificateListState extends ConsumerState<CertificateList> {
                   ),
                 ),
                 subtitle: Text(
-                  cert.expireDate ?? "No Expiry Date",
+                  Utils.toSlashDateFormat(cert.expireDate ?? "") ??
+                      "No Expiry Date",
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,

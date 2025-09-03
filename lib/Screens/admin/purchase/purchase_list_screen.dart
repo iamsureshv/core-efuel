@@ -243,7 +243,7 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
     });
 
     if (filteredList.isEmpty) {
-      return Center(
+      return Center(  
         child: Text(
           "No purchase available",
           style: AppStyles.customTextStyle(

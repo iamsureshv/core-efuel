@@ -23,6 +23,7 @@ class _UpdateProfileBottomSheetState
   final _emailController = TextEditingController();
 
   File? imageFile;
+  File? oldFileImage;
   bool _isLoading = false;
 
   final ImagePicker picker = ImagePicker();
@@ -40,6 +41,7 @@ class _UpdateProfileBottomSheetState
           .then((file) {
         setState(() {
           imageFile = file;
+          oldFileImage = file;
         });
       });
     }
@@ -161,69 +163,168 @@ class _UpdateProfileBottomSheetState
     );
   }
 
+  // Widget _buildProfileImageTab() {
+  //   return SingleChildScrollView(
+  //     child: Column(
+  //       children: [
+  //         SizedBox(height: Constant.CONTAINER_SIZE_16),
+  //         ClipRRect(
+  //           borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_16),
+  //           child: imageFile != null
+  //               ? Stack(
+  //                   children: [
+  //                     Image.file(imageFile!,
+  //                         height: Constant.CONTAINER_SIZE_250,
+  //                         width: double.infinity,
+  //                         fit: BoxFit.cover),
+  //                     Positioned(
+  //                       bottom: 10,
+  //                       left: 0,
+  //                       right: 0,
+  //                       child: Padding(
+  //                         padding: const EdgeInsets.symmetric(horizontal: 18.0),
+  //                         child: GestureDetector(
+  //                           onTap: () {
+  //                             setState(() {
+  //                               imageFile = null;
+  //                             });
+  //                           },
+  //                           child: Container(
+  //                             height: 35,
+  //                             width: Constant.CONTAINER_SIZE_100,
+  //                             decoration: const BoxDecoration(
+  //                               color: Color(0xFFF3F3F3),
+  //                               borderRadius:
+  //                                   BorderRadius.all(Radius.circular(10)),
+  //                             ),
+  //                             child: Row(
+  //                               mainAxisAlignment: MainAxisAlignment.center,
+  //                               children: [
+  //                                 Text(
+  //                                   "Remove",
+  //                                   textAlign: TextAlign.center,
+  //                                   style: AppStyles.customTextStyle(
+  //                                     context,
+  //                                     Constant.BLACK_PRIMARY,
+  //                                     FontWeight.w500,
+  //                                     Constant.CONTAINER_SIZE_16,
+  //                                   ),
+  //                                 ),
+  //                               ],
+  //                             ),
+  //                           ),
+  //                         ),
+  //                       ),
+  //                     ),
+  //                   ],
+  //                 )
+  //               : Stack(
+  //                   children: [
+  //                     Image.asset(ImageAndSvgUtils.PLASEHOLDER_JPG,
+  //                         height: Constant.CONTAINER_SIZE_250,
+  //                         width: double.infinity,
+  //                         fit: BoxFit.cover),
+  //                   ],
+  //                 ),
+  //         ),
+  //         SizedBox(height: Constant.CONTAINER_SIZE_24),
+  //         SizedBox(
+  //           width: double.infinity,
+  //           height: Constant.CONTAINER_SIZE_50,
+  //           child: ElevatedButton(
+  //             style: ElevatedButton.styleFrom(
+  //               backgroundColor: Constant.GREEN_PRIMARY,
+  //               padding: EdgeInsets.symmetric(vertical: Constant.SIZE_10),
+  //               shape: RoundedRectangleBorder(
+  //                 borderRadius:
+  //                     BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+  //               ),
+  //             ),
+  //             onPressed: imageFile != null ? _submitUpdate : captureReceipt,
+  //             child: Text(
+  //               imageFile != null ? "Save" : 'Upload',
+  //               style: AppStyles.customTextStyle(
+  //                 context,
+  //                 Constant.WHITE_PRIMARY,
+  //                 Constant.FONT_WEIGHT_500,
+  //                 Constant.CONTAINER_SIZE_16,
+  //               ),
+  //             ),
+  //           ),
+  //         ),
+  //         SizedBox(height: Constant.SIZE_10),
+  //       ],
+  //     ),
+  //   );
+  // }
+
   Widget _buildProfileImageTab() {
+    final bool isUsingOldImage = imageFile?.path == oldFileImage?.path;
+    final bool hasNewImage = imageFile != null && !isUsingOldImage;
+
     return SingleChildScrollView(
       child: Column(
         children: [
           SizedBox(height: Constant.CONTAINER_SIZE_16),
           ClipRRect(
             borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_16),
-            child: imageFile != null
-                ? Stack(
-                    children: [
-                      Image.file(imageFile!,
-                          height: Constant.CONTAINER_SIZE_250,
-                          width: double.infinity,
-                          fit: BoxFit.cover),
-                      Positioned(
-                        bottom: 10,
-                        left: 0,
-                        right: 0,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 18.0),
-                          child: GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                imageFile = null;
-                              });
-                            },
-                            child: Container(
-                              height: 35,
-                              width: Constant.CONTAINER_SIZE_100,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFF3F3F3),
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(10)),
+            child: Stack(
+              children: [
+                if (imageFile != null)
+                  Image.file(
+                    imageFile!,
+                    height: Constant.CONTAINER_SIZE_350,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  )
+                else
+                  Image.asset(
+                    ImageAndSvgUtils.PLASEHOLDER_JPG,
+                    height: Constant.CONTAINER_SIZE_350,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
+                if (hasNewImage)
+                  Positioned(
+                    bottom: 10,
+                    left: 0,
+                    right: 0,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 18.0),
+                      child: GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            imageFile = null; // reset to placeholder
+                          });
+                        },
+                        child: Container(
+                          height: 35,
+                          width: Constant.CONTAINER_SIZE_100,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFF3F3F3),
+                            borderRadius: BorderRadius.all(Radius.circular(10)),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                "Remove",
+                                textAlign: TextAlign.center,
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  FontWeight.w500,
+                                  Constant.CONTAINER_SIZE_16,
+                                ),
                               ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    "Remove",
-                                    textAlign: TextAlign.center,
-                                    style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.BLACK_PRIMARY,
-                                      FontWeight.w500,
-                                      Constant.CONTAINER_SIZE_16,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                            ],
                           ),
                         ),
                       ),
-                    ],
-                  )
-                : Stack(
-                    children: [
-                      Image.asset(ImageAndSvgUtils.PLASEHOLDER_JPG,
-                          height: Constant.CONTAINER_SIZE_250,
-                          width: double.infinity,
-                          fit: BoxFit.cover),
-                    ],
+                    ),
                   ),
+              ],
+            ),
           ),
           SizedBox(height: Constant.CONTAINER_SIZE_24),
           SizedBox(
@@ -238,9 +339,9 @@ class _UpdateProfileBottomSheetState
                       BorderRadius.circular(Constant.CONTAINER_SIZE_12),
                 ),
               ),
-              onPressed: imageFile != null ? _submitUpdate : captureReceipt,
+              onPressed: hasNewImage ? _submitUpdate : captureReceipt,
               child: Text(
-                imageFile != null ? "Save" : 'Upload',
+                hasNewImage ? "Save" : "Upload",
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.WHITE_PRIMARY,

@@ -347,8 +347,10 @@ class LoginUserProfileScreenState
     if (sub == null) return {};
     return {
       "Subscription Plan": sub.subscriptionType ?? "",
-      "Subscription Start Date": sub.subscriptionStartDate ?? "",
-      "Subscription End Date": sub.subscriptionEndDate ?? "",
+      "Subscription Start Date":
+          Utils.toSlashDateFormat(sub.subscriptionStartDate ?? ""),
+      "Subscription End Date":
+          Utils.toSlashDateFormat(sub.subscriptionEndDate ?? ""),
     };
   }
 

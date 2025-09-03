@@ -151,54 +151,62 @@ class NonFuelPurchasePreviewScreen extends ConsumerWidget {
                               'Round Off',
                               fuelData.nonFuelData?.roundOff
                                       ?.toStringAsFixed(2) ??
-                                  '0.00'),
+                                  '0.00',
+                              isIcon: true),
                           const DividerWidget(),
                           _buildKeyValueRow(
                               context,
                               'Gross Amount',
                               fuelData.nonFuelData?.grossAmount
                                       ?.toStringAsFixed(2) ??
-                                  '0.00'),
+                                  '0.00',
+                              isIcon: true),
                           const DividerWidget(),
                           _buildKeyValueRow(
                               context,
-                              'Schema Discount',
+                              'Scheme Discount',
                               fuelData.nonFuelData?.schemaDiscount
                                       ?.toStringAsFixed(2) ??
-                                  '0.00'),
+                                  '0.00',
+                              isIcon: true),
                           const DividerWidget(),
                           _buildKeyValueRow(
                               context,
                               'Taxable Amount',
                               fuelData.nonFuelData?.taxableAmount
                                       ?.toStringAsFixed(2) ??
-                                  '0.00'),
+                                  '0.00',
+                              isIcon: true),
                           const DividerWidget(),
                           _buildKeyValueRow(
                               context,
                               'CGST',
                               fuelData.nonFuelData?.cgst?.toStringAsFixed(2) ??
-                                  '0.00'),
+                                  '0.00',
+                              isIcon: true),
                           const DividerWidget(),
                           _buildKeyValueRow(
                               context,
                               'SGST',
                               fuelData.nonFuelData?.sgst?.toStringAsFixed(2) ??
-                                  '0.00'),
+                                  '0.00',
+                              isIcon: true),
                           const DividerWidget(),
                           _buildKeyValueRow(
                               context,
                               'Net Total',
                               fuelData.nonFuelData?.netTotal
                                       ?.toStringAsFixed(2) ??
-                                  '0.00'),
+                                  '0.00',
+                              isIcon: true),
                           const DividerWidget(),
                           _buildKeyValueRow(
                               context,
                               'Invoice Amount',
                               fuelData.nonFuelData?.invoiceAmount
                                       ?.toStringAsFixed(2) ??
-                                  '0.00'),
+                                  '0.00',
+                              isIcon: true),
                         ],
                       ),
                     ),
@@ -236,7 +244,8 @@ class NonFuelPurchasePreviewScreen extends ConsumerWidget {
                                       context,
                                       'Price',
                                       product.price?.toStringAsFixed(2) ??
-                                          '0.00'),
+                                          '0.00',
+                                      isIcon: true),
                                   const Divider(),
                                 ],
                               );
@@ -292,7 +301,8 @@ class NonFuelPurchasePreviewScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildKeyValueRow(BuildContext context, String label, dynamic value) {
+  Widget _buildKeyValueRow(BuildContext context, String label, dynamic value,
+      {bool isIcon = false}) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: Constant.SIZE_04),
       child: Row(
@@ -315,15 +325,26 @@ class NonFuelPurchasePreviewScreen extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 Flexible(
-                  child: Text(
-                    value.toString(),
-                    textAlign: TextAlign.right,
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16,
-                    ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      (isIcon)
+                          ? SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG)
+                          : SizedBox.shrink(),
+                      SizedBox(
+                        width: 04,
+                      ),
+                      Text(
+                        value.toString(),
+                        textAlign: TextAlign.right,
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          FontWeight.w500,
+                          Constant.CONTAINER_SIZE_16,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
