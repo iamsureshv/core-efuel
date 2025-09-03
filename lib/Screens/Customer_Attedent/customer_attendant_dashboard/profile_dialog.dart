@@ -281,14 +281,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: ElevatedButton(
                     onPressed: selectedImage != null ? _handleUploadImage : _handleLogout,
                     style: AppStyles.alertBoxButtonStyle(),
-                    child: Text(
-                      selectedImage != null ? "Upload Image" : "Logout",
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.WHITE_PRIMARY,
-                        Constant.FONT_WEIGHT_400,
-                        Constant.CONTAINER_SIZE_16,
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                       Icon(Icons.logout , color: Constant.WHITE_PRIMARY,),
+                       SizedBox(width: Constant.CONTAINER_SIZE_10,),
+                    
+                        Text(
+                          selectedImage != null ? "Upload Image" : "Logout",
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.WHITE_PRIMARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_16,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
