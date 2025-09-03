@@ -681,7 +681,6 @@ public class AuthController {
         );
         Map<Integer, Integer> employeeToPumpMap = employeeMappings.stream()
                 .collect(Collectors.toMap(PetrolPumpEmployee::getEmployeeId, PetrolPumpEmployee::getPetrolPumpId));
-        Date today = new Date();
         for (DensityRegisterNotificationSetting setting : notificationSettings) {
             Integer petrolPumpId = setting.getPetrolPumpId();
             List<User> usersForPump = adminManagerUsers.stream()
@@ -696,7 +695,7 @@ public class AuthController {
 
             if (deviceTokens.isEmpty()) continue;
 
-            String body = "Please remember to fill the density register for today (" + today + ").";
+            String body = "Please remember to fill the density register for today.";
 
             NotificationDetails notification = new NotificationDetails();
             notification.setTitle("Density Register Reminder");
@@ -761,7 +760,6 @@ public class AuthController {
         );
         Map<Integer, Integer> employeeToPumpMap = employeeMappings.stream()
                 .collect(Collectors.toMap(PetrolPumpEmployee::getEmployeeId, PetrolPumpEmployee::getPetrolPumpId));
-        Date today = new Date();
         for (DensityRegisterNotificationSetting setting : notificationSettings) {
             Integer petrolPumpId = setting.getPetrolPumpId();
             List<User> usersForPump = adminManagerUsers.stream()
@@ -776,7 +774,7 @@ public class AuthController {
 
             if (deviceTokens.isEmpty()) continue;
 
-            String body = "Please remember to fill the density register for today (" + today + ").";
+            String body = "Please remember to fill the density register for today .";
 
             NotificationDetails notification = new NotificationDetails();
             notification.setTitle("Density Register Reminder");
@@ -840,7 +838,6 @@ public class AuthController {
         );
         Map<Integer, Integer> employeeToPumpMap = employeeMappings.stream()
                 .collect(Collectors.toMap(PetrolPumpEmployee::getEmployeeId, PetrolPumpEmployee::getPetrolPumpId));
-        Date today = new Date();
         for (DensityRegisterNotificationSetting setting : notificationSettings) {
             Integer petrolPumpId = setting.getPetrolPumpId();
             List<User> usersForPump = adminManagerUsers.stream()
@@ -855,7 +852,7 @@ public class AuthController {
 
             if (deviceTokens.isEmpty()) continue;
 
-            String body = "Please remember to fill the density register for today (" + today + ").";
+            String body = "Please remember to fill the density register for today.";
 
             NotificationDetails notification = new NotificationDetails();
             notification.setTitle("Density Register Reminder");

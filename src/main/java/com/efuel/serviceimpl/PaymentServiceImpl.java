@@ -63,7 +63,7 @@ public class PaymentServiceImpl implements PaymentService {
 
                 List<User> adminManagerUsers = userRepository.findAllAdminByPetrolPumpIds(Set.of(paymentInput.getPetrolPumpId()));
 
-                String body = "A new payment of amount " + paymentInput.getAmount() + " is pending approval.";
+                String body = "A new payment of amount " + paymentInput.getAmount() + " is pending for approval.";
 
                 NotificationDetails notification = new NotificationDetails();
                 notification.setTitle("Confirm Payment");
