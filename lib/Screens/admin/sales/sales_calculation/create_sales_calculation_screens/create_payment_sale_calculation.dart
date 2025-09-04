@@ -10,6 +10,7 @@ class SalesPaymentScreen extends ConsumerStatefulWidget {
 
   final bool isEdit;
   final String? saleDate;
+  
 
   @override
   ConsumerState<SalesPaymentScreen> createState() => _SalesPaymentScreenState();
