@@ -16,5 +16,6 @@ public class SalesData {
     private Integer testingQuantity;
     private Double todaysSales;
     private Double cumulativeSales;
+    private Double yesterdaysSales;
 
 }

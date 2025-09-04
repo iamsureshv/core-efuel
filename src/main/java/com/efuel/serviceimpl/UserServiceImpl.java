@@ -1363,9 +1363,9 @@ public class UserServiceImpl implements UserService {
                     customer.getDueAmount(),
                     customer.getCompanyName(),
                     customer.getIdentityProofFilename(),
-                    retrieveImageHelper.getDecryptedImageAsBase64(customer.getIdentityProofFilename()),
+                    null,
                     customer.getBlankChequeFilename(),
-                    retrieveImageHelper.getDecryptedImageAsBase64(customer.getIdentityProofFilename()),
+                    null,
                     vehicles,
                     creditTerms
             );
