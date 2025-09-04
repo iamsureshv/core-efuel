@@ -179,20 +179,17 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 											 @Param("petrolPumpId") Integer petrolPumpId,
 											 @Param("today") LocalDateTime today);
 
-	@Query(value = "SELECT u.* " +
-			"FROM users_detail u " +
-			"LEFT JOIN petrol_pump_employee pe ON pe.employee_id = u.id " +
-			"LEFT JOIN shift_details s ON s.user_id = u.id " +
-			"     AND s.shift_start_time = :todaysDate " +
-			"     AND s.status = 'Ongoing' " +
-			"     AND u.role_id <> 1 " +
-			"WHERE u.role_id IN (:targetRoleIds) " +
-			"  AND (u.role_id = 3 OR (pe.petrol_pump_id = :petrolPumpId AND s.petrol_pump_id = :petrolPumpId)) " +
-			"  AND TRIM(UPPER(u.status)) = 'ACTIVE'",
-			nativeQuery = true)
+	@Query(value = """
+    SELECT u.* 
+    FROM users_detail u
+    LEFT JOIN petrol_pump_employee pe ON pe.employee_id = u.id
+    WHERE u.role_id IN (:targetRoleIds)
+      AND pe.petrol_pump_id = :petrolPumpId
+      AND TRIM(UPPER(u.status)) = 'ACTIVE'
+    """, nativeQuery = true)
 	List<User> findByRoleIdsAndPetrolPumpId(@Param("targetRoleIds") List<Integer> targetRoleIds,
-											@Param("petrolPumpId") Integer petrolPumpId,
-											@Param("todaysDate") LocalDateTime todaysDate);
+											@Param("petrolPumpId") Integer petrolPumpId);
+
 	@Query("""
 SELECT new com.efuel.response.UserPetrolPumpIdResponse(
     u,

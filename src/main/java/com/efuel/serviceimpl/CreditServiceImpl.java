@@ -710,9 +710,7 @@ public class CreditServiceImpl implements CreditService {
                 return;
             }
 
-            LocalDateTime todaysDate = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-
-            List<User> recipients = userRepository.findByRoleIdsAndPetrolPumpId(targetRoleIds, petrolPumpId, todaysDate);
+            List<User> recipients = userRepository.findByRoleIdsAndPetrolPumpId(targetRoleIds, petrolPumpId);
             if (recipients == null || recipients.isEmpty()) {
                 log.warn("No users found with roles {} at petrol pump ID: {}", targetRoleIds, petrolPumpId);
                 return;
