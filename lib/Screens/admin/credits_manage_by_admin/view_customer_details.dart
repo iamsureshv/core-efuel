@@ -155,9 +155,11 @@ class CustomerDetailsScreen extends ConsumerWidget {
                 children: [
                   _sectionTitle(context, 'Credit Terms'),
                   const SizedBox(height: 6),
-                  _infoRow(context, 'Start Date', credit?.startDate ?? '-'),
+                  _infoRow(context, 'Start Date',
+                      Utils.toSlashDateFormat(credit?.startDate ?? "") ?? '-'),
                   const DividerWidget(),
-                  _infoRow(context, 'End Date', credit?.endDate ?? '-'),
+                  _infoRow(context, 'End Date',
+                      Utils.toSlashDateFormat(credit?.endDate ?? "") ?? '-'),
                   const DividerWidget(),
                   _infoRow(context, 'Repayment Terms',
                       credit?.repaymentTerms ?? '-'),

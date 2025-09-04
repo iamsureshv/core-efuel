@@ -187,7 +187,9 @@ class Utils {
         DateFormat('dd-MM-yyyy'),
         DateFormat('dd-MM-yyyy HH:mm'),
         DateFormat('dd-MM-yyyy HH:mm:ss'),
-        
+        DateFormat('yyyy-MM-dd'), // ✅ Added for year-month-day
+        DateFormat("yyyy-MM-dd'T'HH:mm:ss"), // ✅ Added for ISO datetime
+        DateFormat("yyyy-MM-dd HH:mm:ss"), // ✅ Added for space datetime
         DateFormat('dd/mm/yyyy')
       ];
 
