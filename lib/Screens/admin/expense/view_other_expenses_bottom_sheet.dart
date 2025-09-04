@@ -80,7 +80,9 @@ class _ViewOtherExpensesBottomSheetState
                 const DividerWidget(),
                 const SizedBox(height: 8),
                 _buildInfoRow(context,
-                    label: "Date", value: data.expenseDate ?? ""),
+                    label: "Date",
+                    value:
+                        Utils.toSlashDateFormat(data.expenseDate ?? "") ?? ""),
                 const SizedBox(height: 8),
                 const DividerWidget(),
                 const SizedBox(height: 8),
