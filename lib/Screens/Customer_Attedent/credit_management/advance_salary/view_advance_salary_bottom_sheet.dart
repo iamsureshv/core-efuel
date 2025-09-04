@@ -148,11 +148,7 @@ class _ViewPendingAdvanceSalaryBottomSheetState
                           height: Constant.CONTAINER_SIZE_12,
                         )
                       : Container(),
-                  (isIcon)
-                      ? SizedBox(
-                          width: 04,
-                        )
-                      : Container(),
+                  (isIcon) ? SizedBox(width: 04) : Container(),
                   Text(value,
                       style: AppStyles.customTextStyle(
                           context,

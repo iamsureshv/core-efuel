@@ -531,6 +531,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(
@@ -543,9 +544,6 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                             invoiceNotifier.setRoundOff(value);
                             _calculateTotalAmount();
                           },
-                          // onChanged: (value) {
-                          //   invoiceNotifier.setRoundOff;
-                          // },
                           isDecimalEnable: true,
                         ),
                       ),
@@ -1144,7 +1142,14 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                     Constant.CONTAINER_SIZE_14,
                   ),
                 ),
-                const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                SizedBox(
+                  height: Constant.SIZE_10,
+                  width: Constant.SIZE_10,
+                  child: SvgPicture.asset(
+                    ImageAndSvgUtils.ARROW_DOWN_SVG,
+                  ),
+                ),
+                // const Icon(Icons.arrow_drop_down, color: Colors.grey),
               ],
             ),
           ),

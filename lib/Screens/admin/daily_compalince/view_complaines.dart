@@ -177,7 +177,7 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.image, size: 24),
+                  SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -188,6 +188,7 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
                         Constant.FONT_WEIGHT_400,
                         Constant.CONTAINER_SIZE_14,
                       ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],

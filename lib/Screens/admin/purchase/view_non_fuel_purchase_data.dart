@@ -228,29 +228,65 @@ class NonFuelPurchasePreviewScreen extends ConsumerWidget {
                             ),
                           ))
                         : Column(
-                            children:
-                                fuelData.productDetails!.map<Widget>((product) {
+                            children: fuelData.productDetails!
+                                .asMap()
+                                .entries
+                                .map((entry) {
+                              final index = entry.key;
+                              final product = entry.value;
+
                               return Column(
                                 children: [
-                                  _buildKeyValueRow(context, 'Category',
+                                  _buildKeyValueRow(context, 'Product Category',
                                       product.productCategory ?? 'N/A'),
-                                  _buildKeyValueRow(context, 'Type',
+                                  const DividerWidget(),
+                                  _buildKeyValueRow(context, 'Product Type',
                                       product.productType ?? 'N/A'),
-                                  _buildKeyValueRow(context, 'Name',
+                                  const DividerWidget(),
+                                  _buildKeyValueRow(context, 'Product Name',
                                       product.productName ?? 'N/A'),
-                                  _buildKeyValueRow(context, 'Quantity',
+                                  const DividerWidget(),
+                                  _buildKeyValueRow(context, 'UOM/Quantity',
                                       product.uomQuantity?.toString() ?? '0'),
+                                  const DividerWidget(),
                                   _buildKeyValueRow(
-                                      context,
-                                      'Price',
-                                      product.price?.toStringAsFixed(2) ??
-                                          '0.00',
-                                      isIcon: true),
-                                  const Divider(),
+                                    context,
+                                    'Price',
+                                    product.price?.toStringAsFixed(2) ?? '0.00',
+                                    isIcon: true,
+                                  ),
+                                  // ✅ Only add divider between items, not after the last one
+                                  if (index <
+                                      fuelData.productDetails!.length - 1)
+                                    const Divider(),
                                 ],
                               );
                             }).toList(),
                           ),
+                    // : Column(
+                    //     children:
+                    //         fuelData.productDetails!.map<Widget>((product) {
+                    //       return Column(
+                    //         children: [
+                    //           _buildKeyValueRow(context, 'Category',
+                    //               product.productCategory ?? 'N/A'),
+                    //           _buildKeyValueRow(context, 'Type',
+                    //               product.productType ?? 'N/A'),
+                    //           _buildKeyValueRow(context, 'Name',
+                    //               product.productName ?? 'N/A'),
+                    //           _buildKeyValueRow(context, 'Quantity',
+                    //               product.uomQuantity?.toString() ?? '0'),
+                    //           _buildKeyValueRow(
+                    //               context,
+                    //               'Price',
+                    //               product.price?.toStringAsFixed(2) ??
+                    //                   '0.00',
+                    //               isIcon: true),
+                    //           const Divider(),
+                    //         ],
+                    //       );
+                    //     }).toList(),
+                    // ),
                   ),
                 ],
               ),

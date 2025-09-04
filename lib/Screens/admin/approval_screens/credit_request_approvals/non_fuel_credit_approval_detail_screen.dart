@@ -61,6 +61,77 @@ class NonFuelApprovedRequestFuelDetailsState
     }
   }
 
+  Widget _buildVehicleCard(String driverName, String vehicleNumber) {
+    return Container(
+      width: double.infinity,
+      decoration: AppStyles.cardContainerDecoration(context),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            _buildCardTitle('Vehicle Details'),
+            const SizedBox(height: 10),
+            _buildDetailRow('Driver Full Name', driverName),
+            const Divider(color: Color(0xFFC6C6C6), thickness: 0.5),
+            _buildDetailRow('Vehicle Number', vehicleNumber),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCardTitle(String title) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Text(
+        title,
+        style: AppStyles.customTextStyle(
+          context,
+          Constant.BLACK_PRIMARY,
+          FontWeight.w600,
+          Constant.CONTAINER_SIZE_20,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetailRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 4,
+            child: Text(
+              label,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_SECONDARY,
+                FontWeight.w400,
+                Constant.CONTAINER_SIZE_14,
+              ),
+            ),
+          ),
+          const Text(":"),
+          const SizedBox(width: 6),
+          Expanded(
+            flex: 5,
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     var params = jsonEncode({
@@ -169,6 +240,12 @@ class NonFuelApprovedRequestFuelDetailsState
                         ],
                       ),
                       SizedBox(height: Constant.SIZE_10),
+                      _buildVehicleCard(
+                        data.first.driverName ?? '',
+                        data.first.vehicleNumber ?? '',
+                      ),
+                      // _buildVehicleCard(
+                      //     data.first.driverName, data.first.vehicleNumber),
                       Expanded(
                         child: SingleChildScrollView(
                           child: Column(

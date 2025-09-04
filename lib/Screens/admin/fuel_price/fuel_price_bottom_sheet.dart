@@ -269,7 +269,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
     for (final fuel in data) {
       final fuelType = fuel.fuelType ?? '';
       final priceText = priceControllers[fuelType]?.text.trim() ?? '';
-      final remarkText = remarkControllers[fuelType]?.text.trim() ?? '';
+      // final remarkText = remarkControllers[fuelType]?.text.trim() ?? '';
 
       if (priceText.isEmpty) {
         Utils.showToasts(
@@ -283,11 +283,11 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
         return;
       }
 
-      if (remarkText.isEmpty) {
-        Utils.showToasts(
-            "Remarks are required for $fuelType", context, ToastGravity.CENTER);
-        return;
-      }
+      // if (remarkText.isEmpty) {
+      //   Utils.showToasts(
+      //       "Remarks are required for $fuelType", context, ToastGravity.CENTER);
+      //   return;
+      // }
     }
 
     Utils.showCustomDialogueBox(
