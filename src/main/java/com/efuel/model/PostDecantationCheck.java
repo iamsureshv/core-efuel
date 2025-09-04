@@ -7,11 +7,13 @@ import com.efuel.util.EfuelUtil;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 
 @Getter
 @Setter
 @Entity
 @Table(name = "post_decantation_check")
+@BatchSize(size = 1000)
 public class PostDecantationCheck {
 
 	@Id
@@ -35,10 +37,6 @@ public class PostDecantationCheck {
 
 	@Column(name = "updated_time")
 	private LocalDateTime updatedTime;
-
-	@OneToOne
-	@JoinColumn(name = "density_details_id", referencedColumnName = "id" , insertable = false, updatable = false)
-	private DensityDetails densityDetails;
 
 	@PrePersist
 	protected void onCreate() {

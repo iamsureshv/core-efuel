@@ -37,4 +37,10 @@ public interface DensityDetailsRepository extends JpaRepository<DensityDetails, 
 
     @Query("SELECT DISTINCT d.petrolPumpId FROM DensityDetails d WHERE d.storeDate = :todayDate")
     List<Integer> findAllPetrolPumpIdsByStoreDate(String todayDate);
+
+
+    @Query(value = "SELECT * FROM density_details " +
+            "WHERE to_date(store_date, 'DD/MM/YYYY') >= CURRENT_DATE - INTERVAL '6 MONTH' " +
+            "AND petrolpump_id = :petrolPumpId", nativeQuery = true)
+    List<DensityDetails> findLastSixMonthsDataByPetrolPump(@Param("petrolPumpId") Integer petrolPumpId);
 }

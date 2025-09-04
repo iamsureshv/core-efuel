@@ -148,6 +148,7 @@ public class EfuelConstants {
     public static final String NO_ATTENDANCE_DATA_FOUND_FOR_THE_GIVEN_DATE_REANGE = "No attendance data found for the given date reange.";
     public static final String NO_PURCHASE_DATA_AVAILABLE_TO_GENERATE_THE_REPORT = "No purchase data available to generate the report.";
     public static final String NO_FUEL_STOCK_LOG_DATA_FOUND_FOR_THE_GIVEN_DATE_AND_PETROL_PUMP = "No fuel stock log data found for the given date and petrol pump.";
+    public static final String ONLINE = "Online";
     public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
 	public static final String DG_FUELLING ="DG Fueling" ;
 	public static final String OTHER_EXPENSE ="Other Expense" ;
