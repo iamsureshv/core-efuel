@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:efuelsoft/Screens/admin/sales/create_dsr_notifier.dart';
 import 'package:efuelsoft/Screens/admin/sales/preview_daily_sales_register.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/create_dsr_api_model.dart';
 import 'package:efuelsoft/model/view_daily_sales_register_model.dart';
 import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
@@ -292,22 +293,19 @@ class _CreateDailySalesRegisterState
                               Constant.CONTAINER_SIZE_20),
                         ),
                         const SizedBox(height: 16),
+                        // DottedBoxCaptureButton(
+                        //   onPressed: _captureReceipt,
+                        //   title: 'Capture and upload physical Bill',
+                        //   buttonText: 'Capture Receipt',
+                        // ),
                         DottedBoxCaptureButton(selecedType: selectedTabName),
                         const SizedBox(height: 10),
                         if (selectedImage != null)
                           GestureDetector(
                             onTap: () {
-                              showDialog(
-                                context: context,
-                                builder: (context) => Dialog(
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(12),
-                                    child: Image.file(selectedImage),
-                                  ),
-                                ),
+                              NavUtil.navigateToPushScreen(
+                                context,
+                                ImagePreviewPage(imageUrls: [selectedImage]),
                               );
                             },
                             child: Container(
@@ -563,9 +561,7 @@ class _CreateDailySalesRegisterState
                 "Enter Value",
                 leftController,
                 null,
-                 onChanged: (value) {
-                  
-                },
+                onChanged: (value) {},
                 enabled: false, // Always disabled
               ),
             ),
@@ -577,7 +573,7 @@ class _CreateDailySalesRegisterState
                 "Enter Value",
                 rightController,
                 null,
-                 onChanged: (value) {
+                onChanged: (value) {
                   updateSalesForSelectedTab();
                 },
                 enabled: true,
@@ -853,8 +849,7 @@ class _CreateDailySalesRegisterState
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
                           vertical: 15, horizontal: 10),
-                      decoration:
-                          AppStyles.cardContainerDecoration(context),
+                      decoration: AppStyles.cardContainerDecoration(context),
                       child: const Center(
                           child: Text("No Meter Reading Available"))));
             }
