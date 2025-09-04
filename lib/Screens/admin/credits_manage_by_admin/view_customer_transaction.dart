@@ -905,15 +905,25 @@ class _TransactionDetailsScreenState
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  item['fullName'] ?? "",
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_400,
-                                    Constant.CONTAINER_SIZE_14,
-                                  ),
-                                ),
+                                item['status'] == "Pending"
+                                    ? Text(
+                                        "Waiting for admin approval",
+                                        style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.BLACK_PRIMARY,
+                                          Constant.FONT_WEIGHT_400,
+                                          Constant.CONTAINER_SIZE_14,
+                                        ),
+                                      )
+                                    : Text(
+                                        item['fullName'] ?? "",
+                                        style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.BLACK_PRIMARY,
+                                          Constant.FONT_WEIGHT_400,
+                                          Constant.CONTAINER_SIZE_14,
+                                        ),
+                                      ),
                                 const SizedBox(width: 10),
                                 SvgPicture.asset(
                                     ImageAndSvgUtils.ARROW_FORWARD_IOS),

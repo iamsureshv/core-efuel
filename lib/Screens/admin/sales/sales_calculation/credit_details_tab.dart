@@ -182,8 +182,7 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
                         ),
                       ),
                     ),
-                    if (index < entries.length - 1)
-                      const DividerWidget(),
+                    if (index < entries.length - 1) const DividerWidget(),
                   ],
                 );
               }),
@@ -295,7 +294,6 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
           return const Center(child: Text("No data available."));
         }
 
-        // Build lists (your existing mapping)
         final creditReceived = data.creditPaymentResponses
                 ?.map((e) => {
                       'name': e.name ?? '',
@@ -308,11 +306,9 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
                 ?.map((e) => {
                       'name': e.name ?? '',
                       'amount': e.amount ?? 0,
-                      'fuel': e.fuel?.map((f) => f.toJson()).toList() ??
-                          [], // ✅ FIXED
+                      'fuel': e.fuel?.map((f) => f.toJson()).toList() ?? [],
                       'non_fuel':
-                          e.nonFuel?.map((nf) => nf.toJson()).toList() ??
-                              [], // ✅ FIXED
+                          e.nonFuel?.map((nf) => nf.toJson()).toList() ?? [],
                     })
                 .toList() ??
             [];
@@ -350,14 +346,6 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
           ref.read(totalAdvanceSalaryProvider.notifier).state =
               totalAdvanceSalary;
         });
-
-        //  WidgetsBinding.instance.addPostFrameCallback((_) {
-        //   ref.read(totalCreditGivenProvider.notifier).state = totalCreditGiven;
-        //   ref.read(totalCreditReceivedProvider.notifier).state =
-        //       totalCreditReceived;
-        //   ref.read(totalAdvanceSalaryProvider.notifier).state =
-        //       totalAdvanceSalary;
-        // });
 
         return Padding(
           padding: const EdgeInsets.all(16.0),

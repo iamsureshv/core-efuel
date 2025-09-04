@@ -155,29 +155,29 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
           ),
         ),
       ),
-      floatingActionButton: selectedTab != StockTab.currentStock
-          ? FloatingActionButton(
-              backgroundColor: Constant.GREEN_PRIMARY,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_50),
-              ),
-              foregroundColor: Constant.WHITE_PRIMARY,
-              onPressed: () {
-                ref.invalidate(fuelTypeImageProvider);
-                selectedTab == StockTab.currentStock
-                    ? {
-                        ref.read(editnonfuelsaleCal.notifier).state = true,
-                      }
-                    : NavUtil.navigateToPushScreen(
-                        context,
-                        const CreateDailySalesRegister(
-                          isEdit: false,
-                        ),
-                      );
-              },
-              child: const Icon(Icons.add, size: 30),
-            )
-          : const SizedBox.shrink(),
+      // floatingActionButton: selectedTab != StockTab.currentStock
+      //     ? FloatingActionButton(
+      //         backgroundColor: Constant.GREEN_PRIMARY,
+      //         shape: RoundedRectangleBorder(
+      //           borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_50),
+      //         ),
+      //         foregroundColor: Constant.WHITE_PRIMARY,
+      //         onPressed: () {
+      //           ref.invalidate(fuelTypeImageProvider);
+      //           selectedTab == StockTab.currentStock
+      //               ? {
+      //                   ref.read(editnonfuelsaleCal.notifier).state = true,
+      //                 }
+      //               : NavUtil.navigateToPushScreen(
+      //                   context,
+      //                   const CreateDailySalesRegister(
+      //                     isEdit: false,
+      //                   ),
+      //                 );
+      //         },
+      //         child: const Icon(Icons.add, size: 30),
+      //       )
+      //     : const SizedBox.shrink(),
     );
   }
 }

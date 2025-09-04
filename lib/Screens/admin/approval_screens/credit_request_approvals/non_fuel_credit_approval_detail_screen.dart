@@ -95,6 +95,44 @@ class NonFuelApprovedRequestFuelDetailsState
     );
   }
 
+  Widget _buildTotalAmountCard(double totalAmount) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Constant.GREEN_SECONDARY,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+              child: Text("Total Amount:",
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_16))),
+          Text(":",
+              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                totalAmount.toString(),
+                style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_600,
+                    Constant.CONTAINER_SIZE_24),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildDetailRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
@@ -240,12 +278,12 @@ class NonFuelApprovedRequestFuelDetailsState
                         ],
                       ),
                       SizedBox(height: Constant.SIZE_10),
+                      _buildTotalAmountCard(data.first.price ?? 0.0),
+                      SizedBox(height: Constant.SIZE_10),
                       _buildVehicleCard(
                         data.first.driverName ?? '',
                         data.first.vehicleNumber ?? '',
                       ),
-                      // _buildVehicleCard(
-                      //     data.first.driverName, data.first.vehicleNumber),
                       Expanded(
                         child: SingleChildScrollView(
                           child: Column(

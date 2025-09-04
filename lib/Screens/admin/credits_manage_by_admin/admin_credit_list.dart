@@ -454,8 +454,6 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                         return GestureDetector(
                           onTap: () {
                             ref.invalidate(fuelAndNonFuelProvider);
-                            // ref.read(selectedCreditListProvider.notifier).state =
-                            // item;
 
                             switch (item.status) {
                               case "Rejected":
@@ -488,8 +486,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                         creditId: 0,
                                         status: item.status!,
                                         creditIds: item.creditIds!,
-                                        name:
-                                            item.customerName ?? "N/A",
+                                        name: item.customerName ?? "N/A",
                                         createddate: item.createdDate ?? "N/A",
                                         approveddate: item.approvedDate ?? "",
                                         company:
@@ -563,12 +560,9 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                       CreditPendingApproval(
                                         id: item.customerId ?? 0,
                                         creditId: 0,
-                                        name:
-                                            item.customerName ?? "N/A",
-                                        date:
-                                            item.createdDate ?? "N/A",
-                                        company:
-                                            item.companyName ?? "N/A",
+                                        name: item.customerName ?? "N/A",
+                                        date: item.createdDate ?? "N/A",
+                                        company: item.companyName ?? "N/A",
                                       ),
                                     );
                                     break;
@@ -582,12 +576,9 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                       CreditPendingApprovedFuel(
                                         id: item.customerId ?? 0,
                                         creditId: 0,
-                                        name:
-                                            item.customerName ?? "N/A",
-                                        date:
-                                            item.createdDate ?? "N/A",
-                                        company:
-                                            item.companyName ?? "N/A",
+                                        name: item.customerName ?? "N/A",
+                                        date: item.createdDate ?? "N/A",
+                                        company: item.companyName ?? "N/A",
                                       ),
                                     );
                                     break;
@@ -629,9 +620,20 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                           Constant.CONTAINER_SIZE_18,
                                         ),
                                       ),
-                                      if (item.companyName != null)
+                                      // if (item.createdBy != null)
+                                      //   Text(
+                                      //     item.createdBy!,
+                                      //     style: AppStyles.customTextStyle(
+                                      //       context,
+                                      //       Constant.BLACK_SECONDARY,
+                                      //       FontWeight.w500,
+                                      //       Constant.CONTAINER_SIZE_14,
+                                      //     ),
+                                      //   ),
+                                      if (item.createdDate != null)
                                         Text(
-                                          item.companyName!,
+                                          Utils.toSlashDateFormat(
+                                              item.createdDate ?? ""),
                                           style: AppStyles.customTextStyle(
                                             context,
                                             Constant.BLACK_SECONDARY,
@@ -641,7 +643,10 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                         ),
                                       if (item.status != null)
                                         Text(
-                                          item.status!,
+                                          item.status == "Pending"
+                                              ? "Customer Attendant Yet To Give"
+                                              : item.status ?? "",
+                                          // item.status!,
                                           style: AppStyles.customTextStyle(
                                             context,
                                             Utils.handleStatusColor(

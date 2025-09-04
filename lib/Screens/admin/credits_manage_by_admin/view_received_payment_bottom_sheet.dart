@@ -64,7 +64,9 @@ class _ViewReceivedPaymentBottomSheetState
                     children: [
                       Expanded(
                         child: Text(
-                          selectedTransaction?.status ?? "",
+                          selectedTransaction?.status == "Pending"
+                              ? "Waiting for admin approval"
+                              : selectedTransaction?.status ?? "",
                           style: AppStyles.customTextStyle(
                             context,
                             Constant.BLACK_SECONDARY,

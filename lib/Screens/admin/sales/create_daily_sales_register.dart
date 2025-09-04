@@ -1,41 +1,18 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:dotted_border/dotted_border.dart';
 import 'package:efuelsoft/Screens/admin/sales/create_dsr_notifier.dart';
 import 'package:efuelsoft/Screens/admin/sales/preview_daily_sales_register.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/create_dsr_api_model.dart';
 import 'package:efuelsoft/model/view_daily_sales_register_model.dart';
 import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
-import 'package:efuelsoft/provider/dropdown_notfier.dart';
-import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/provider/selectImageProvider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
 
 class CreateDailySalesRegister extends ConsumerStatefulWidget {
   const CreateDailySalesRegister(
-      {super.key, required this.isEdit, this.report});
+      {super.key, required this.isEdit, this.report, this.salesDate});
 
   final bool isEdit;
   final List<ViewDailySalesRegisterModel>? report;
+  final String? salesDate;
 
   @override
   ConsumerState<CreateDailySalesRegister> createState() =>
@@ -44,6 +21,8 @@ class CreateDailySalesRegister extends ConsumerStatefulWidget {
 
 class _CreateDailySalesRegisterState
     extends ConsumerState<CreateDailySalesRegister> {
+  int loginUserId = 0;
+  int petrolPumpId = 0;
   Map<String, Map<int, TextEditingController>> dippingControllers = {};
   Map<String, Map<int, TextEditingController>> waterdippingControllers = {};
 
@@ -128,17 +107,47 @@ class _CreateDailySalesRegisterState
 
   Map<String, List<Map<String, dynamic>>> fuelData = {};
   List<Map<String, dynamic>> formattedData = [];
+
   String _formatApiDate() {
-    final yesterday = DateTime.now().subtract(const Duration(days: 1));
-    return "${yesterday.day.toString().padLeft(2, '0')}-"
-        "${yesterday.month.toString().padLeft(2, '0')}-"
-        "${yesterday.year}";
+    Utils.printLog("Selected Date $createdDate");
+
+    try {
+      // Parse the selected date first
+      final DateTime parsedDate = DateFormat("dd/MM/yyyy").parse(createdDate);
+
+      // Subtract one day
+      final DateTime yesterday = parsedDate.subtract(const Duration(days: 1));
+
+      // Format into dd-MM-yyyy
+      return DateFormat("dd-MM-yyyy").format(yesterday);
+    } catch (e) {
+      Utils.printLog("Date parsing failed: $e");
+      return createdDate; // fallback if parsing fails
+    }
   }
+
+  // String _formatApiDate() {
+  //   Utils.printLog("Selected Date $createdDate");
+  //   final saleDate = formatApiDate(createdDate);
+
+  //   final yesterday = saleDate.subtract(const Duration(days: 1));
+  //   return "${yesterday.day.toString().padLeft(2, '0')}-"
+  //       "${yesterday.month.toString().padLeft(2, '0')}-"
+  //       "${yesterday.year}";
+  // }
+
+  // String formatApiDate(String date) {
+  //   try {
+  //     final DateTime parsedDate = DateFormat("dd/MM/yyyy").parse(date);
+  //     return DateFormat("dd-MM-yyyy").format(parsedDate);
+  //   } catch (e) {
+  //     return date;
+  //   }
+  // }
 
   String createdDate = "";
   String selectedTabName = "MS";
   int selectedTabIndex = 0;
-
   @override
   void initState() {
     super.initState();
@@ -150,7 +159,7 @@ class _CreateDailySalesRegisterState
       }
 
       setState(() {
-        createdDate = reports.first.saleDate ?? _formatApiDate();
+        createdDate = reports.first.saleDate ?? "";
       });
 
       for (final report in reports) {
@@ -166,11 +175,10 @@ class _CreateDailySalesRegisterState
           }
         }
       }
+    } else {
+      createdDate = widget.salesDate ?? "";
     }
   }
-
-  int loginUserId = 0;
-  int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
     final userId =
@@ -293,12 +301,12 @@ class _CreateDailySalesRegisterState
                               Constant.CONTAINER_SIZE_20),
                         ),
                         const SizedBox(height: 16),
-                        // DottedBoxCaptureButton(
-                        //   onPressed: _captureReceipt,
-                        //   title: 'Capture and upload physical Bill',
-                        //   buttonText: 'Capture Receipt',
-                        // ),
-                        DottedBoxCaptureButton(selecedType: selectedTabName),
+                        DottedBoxCaptureButton(
+                          onPressed: () => takePicture(selectedTabName),
+                          title:
+                              'Capture and upload physical daily sales report',
+                          buttonText: 'Capture Receipt',
+                        ),
                         const SizedBox(height: 10),
                         if (selectedImage != null)
                           GestureDetector(
@@ -367,10 +375,10 @@ class _CreateDailySalesRegisterState
 
               for (final fuel in dips) {
                 final dipEmpty =
-                    (fuel.dipDetails == null || fuel.dipDetails!.isEmpty);
+                    (fuel.dipDetails == null || fuel.dipDetails.isEmpty);
                 final stockEmpty =
-                    (fuel.stockDetails == null || fuel.stockDetails!.isEmpty);
-                final salesEmpty = (fuel.sales == null || fuel.sales!.isEmpty);
+                    (fuel.stockDetails == null || fuel.stockDetails.isEmpty);
+                final salesEmpty = (fuel.sales == null || fuel.sales.isEmpty);
                 final imageFile = images[fuel.fuelType];
 
                 final bool anyFieldFilled = !dipEmpty ||
@@ -402,9 +410,9 @@ class _CreateDailySalesRegisterState
 
                   final entry = SalesEntry(
                     fuelType: fuel.fuelType,
-                    dipDetails: fuel.dipDetails!,
-                    stockDetails: fuel.stockDetails!,
-                    sales: fuel.sales!,
+                    dipDetails: fuel.dipDetails,
+                    stockDetails: fuel.stockDetails,
+                    sales: fuel.sales,
                     dailySalesReportImage: base64Image,
                   );
 
@@ -429,7 +437,7 @@ class _CreateDailySalesRegisterState
                 PreviewDailySalesScreen(
                   salesDataList: salesEntries,
                   isEdit: widget.isEdit,
-                  createdDate: createdDate,
+                  createdDate: _formatApiDate(),
                 ),
               );
             },
@@ -562,7 +570,7 @@ class _CreateDailySalesRegisterState
                 leftController,
                 null,
                 onChanged: (value) {},
-                enabled: false, // Always disabled
+                enabled: false,
               ),
             ),
             const SizedBox(width: 8),
@@ -677,7 +685,7 @@ class _CreateDailySalesRegisterState
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.getTankUrl,
-      "yesterDayDate": widget.isEdit ? createdDate : _formatApiDate(),
+      "yesterDayDate": _formatApiDate(),
       'fuelType': selectedTabName
     });
 
@@ -800,7 +808,8 @@ class _CreateDailySalesRegisterState
       TextEditingController controller1,
       String label2,
       TextEditingController controller2,
-      dynamic validationState) {
+      dynamic validationState,
+      {bool enabled = false}) {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Row(
@@ -813,6 +822,7 @@ class _CreateDailySalesRegisterState
               controller1,
               null,
               onChanged: (value) {},
+              enabled: enabled,
             ),
           ),
           const SizedBox(width: 8),
@@ -826,6 +836,7 @@ class _CreateDailySalesRegisterState
                     controller2,
                     null,
                     onChanged: (value) {},
+                    enabled: enabled,
                   ),
           ),
         ],
@@ -837,7 +848,7 @@ class _CreateDailySalesRegisterState
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.getMeterReadingUrl,
-      "yesterDayDate": widget.isEdit ? createdDate : _formatApiDate(),
+      "yesterDayDate": _formatApiDate(),
       'fuelType': selectedTabName
     });
 
@@ -866,7 +877,6 @@ class _CreateDailySalesRegisterState
                 context,
                 "Dispensing Unit SNo*",
                 dispenserController,
-                // validationState.advanceAmountError,
                 enabled: false,
               ));
 
@@ -894,13 +904,13 @@ class _CreateDailySalesRegisterState
 
                 sections.add(
                   _buildDualFieldRow(
-                    context,
-                    "Nozzle ${nozzle1.nozzleNumber}",
-                    nozzle1Controller,
-                    nozzle2 != null ? "Nozzle ${nozzle2.nozzleNumber}" : "",
-                    nozzle2Controller,
-                    "",
-                  ),
+                      context,
+                      "Nozzle ${nozzle1.nozzleNumber}",
+                      nozzle1Controller,
+                      nozzle2 != null ? "Nozzle ${nozzle2.nozzleNumber}" : "",
+                      nozzle2Controller,
+                      "",
+                      enabled: false),
                 );
               }
               sections.add(const Divider());
@@ -1016,7 +1026,7 @@ class _CreateDailySalesRegisterState
                 leftController,
                 null,
                 onChanged: (value) {},
-                enabled: false, // Always disabled
+                enabled: false,
               ),
             ),
             const SizedBox(width: 8),
@@ -1043,7 +1053,7 @@ class _CreateDailySalesRegisterState
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.getSalesCalculationUrl,
-      "yesterDayDate": widget.isEdit ? createdDate : _formatApiDate(),
+      "yesterDayDate": _formatApiDate(),
       'fuelType': selectedTabName
     });
 
@@ -1300,71 +1310,31 @@ class _CreateDailySalesRegisterState
       ],
     );
   }
-}
 
-class DottedBoxCaptureButton extends ConsumerStatefulWidget {
-  const DottedBoxCaptureButton({super.key, required this.selecedType});
-  final String selecedType;
-  @override
-  ConsumerState<DottedBoxCaptureButton> createState() =>
-      _DottedBoxCaptureButtonState();
-}
-
-class _DottedBoxCaptureButtonState
-    extends ConsumerState<DottedBoxCaptureButton> {
-  @override
-  Widget build(BuildContext context) {
-    return DottedBorder(
-      color: Colors.grey,
-      strokeWidth: 1,
-      dashPattern: [6, 3],
-      borderType: BorderType.RRect,
-      radius: const Radius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        width: double.infinity,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          children: [
-            Text(
-              "Capture and upload physical daily sales report",
-              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_14),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  takePicture(context, widget.selecedType);
-                },
-                icon: SvgPicture.asset(ImageAndSvgUtils.CAMERA_SVG),
-                label: Text(
-                  "Capture",
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.GREEN_PRIMARY,
-                      Constant.FONT_WEIGHT_500,
-                      Constant.CONTAINER_SIZE_14),
-                ),
-                style: AppStyles.outlineButtonStyle(),
-              ),
-            )
-          ],
-        ),
-      ),
-    );
-  }
-
-  void takePicture(BuildContext context, String fuelType) {
+  Future<void> takePicture(
+    String fuelType,
+  ) async {
     final imagePicker = ImagePicker();
-    Utils.takePicture(context, imagePicker, (croppedImage) {
+
+    await Utils.takePicture(context, imagePicker, (croppedImage) {
       ref
           .read(fuelTypeImageProvider.notifier)
           .setImage(fuelType, File(croppedImage.path));
     });
   }
+
+  // Future<void> takePicture(BuildContext context, String fuelType) async {
+  //   final imagePicker = ImagePicker();
+
+  //   return; // 👈 ensures Future<void> is returned
+  // }
+
+  // void takePicture(BuildContext context, String fuelType) {
+  //   final imagePicker = ImagePicker();
+  //   Utils.takePicture(context, imagePicker, (croppedImage) {
+  //     ref
+  //         .read(fuelTypeImageProvider.notifier)
+  //         .setImage(fuelType, File(croppedImage.path));
+  //   });
+  // }
 }

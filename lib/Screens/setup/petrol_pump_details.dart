@@ -268,29 +268,59 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
       );
 
   Widget _buildLocationButton() => SizedBox(
-        width: double.infinity,
-        child: loading
-            ? ColorLoader3()
-            : ElevatedButton.icon(
-                onPressed: getLocationData,
-                icon: const Icon(Icons.location_searching_outlined,
-                    color: Constant.BLACK_PRIMARY),
-                label: Text(
-                  "Current Location",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_16,
+      width: double.infinity,
+      child: loading
+          ? ColorLoader3()
+          : GestureDetector(
+              onTap: getLocationData,
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(Constant.SIZE_08),
+                  border: Border.all(
+                    color: Constant.BLACK_SECONDARY_1,
+                    width: 1,
                   ),
+                  color: Constant.WHITE_SECONDARY_2,
+                  boxShadow: [
+                    BoxShadow(
+                      color:
+                          Constant.WHITE_PRIMARY.withOpacity(Constant.SIZE_005),
+                      blurRadius: Constant.SIZE_02,
+                    ),
+                  ],
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Constant.GREYISH_BLUE,
-                  foregroundColor: Constant.BLACK_SECONDARY_1,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(Constant.SIZE_08),
-                  ),
+                height: 48,
+                width: double.infinity,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.location_searching_outlined,
+                        color: Constant.BLACK_PRIMARY),
+                    Text(
+                      "Current Location",
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
+                    ),
+                  ],
                 ),
               ),
+            )
+
+      //  ElevatedButton.icon(
+      //     onPressed: getLocationData,
+      // icon:
+      //     label:
+      //     style: ElevatedButton.styleFrom(
+      //       // backgroundColor: Constant.WHITE_SECONDARY_2,
+      //       // foregroundColor: Constant.WHITE_SECONDARY_2,
+      //       shape: RoundedRectangleBorder(
+      //         borderRadius: BorderRadius.circular(Constant.SIZE_08),
+      //       ),
+      //     ),
+      //   ),
       );
 }

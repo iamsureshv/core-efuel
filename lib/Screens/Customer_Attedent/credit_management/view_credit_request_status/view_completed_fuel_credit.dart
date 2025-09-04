@@ -80,7 +80,7 @@ class ViewCompletedCreditFuelState
           surfaceTintColor: Constant.transparent,
           backgroundColor: Constant.WHITE_SECONDARY,
           title: Text(
-            "Credit Approved Request",
+            "Given Credit",
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,

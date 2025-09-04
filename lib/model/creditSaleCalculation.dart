@@ -100,7 +100,8 @@ class CreditResponses {
   CreditResponses.fromJson(Map<String, dynamic> json) {
     customerId = json['customerId'] ?? 0;
     name = json['name'] ?? "";
-    amount = json['amount'] ?? 0.0;
+    amount = (json['amount'] is num) ? (json['amount'] as num).toDouble() : 0.0;
+
     if (json['fuel'] != null) {
       fuel = <Fuel>[];
       json['fuel'].forEach((v) {
@@ -139,40 +140,90 @@ class Fuel {
 
   Fuel.fromJson(Map<String, dynamic> json) {
     fuelType = json['fuel_type'] ?? "";
-    quantity = json['quantity'] ?? "";
-    creditAmount = json['creditAmount'] ?? 0.0;
+    quantity =
+        (json['quantity'] is num) ? (json['quantity'] as num).toDouble() : 0.0;
+    creditAmount = (json['creditAmount'] is num)
+        ? (json['creditAmount'] as num).toDouble()
+        : 0.0;
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['fuel_type'] = this.fuelType;
-    data['quantity'] = this.quantity;
-    data['creditAmount'] = this.creditAmount;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['fuel_type'] = fuelType;
+    data['quantity'] = quantity;
+    data['creditAmount'] = creditAmount;
     return data;
   }
 }
 
+// class Fuel {
+//   String? fuelType;
+//   double? quantity;
+//   double? creditAmount;
+
+//   Fuel({this.fuelType, this.quantity, this.creditAmount});
+
+//   Fuel.fromJson(Map<String, dynamic> json) {
+//     fuelType = json['fuel_type'] ?? "";
+//     quantity = json['quantity'] ?? 0.0;
+//     creditAmount = json['creditAmount'] ?? 0.0;
+//   }
+
+//   Map<String, dynamic> toJson() {
+//     final Map<String, dynamic> data = new Map<String, dynamic>();
+//     data['fuel_type'] = this.fuelType;
+//     data['quantity'] = this.quantity;
+//     data['creditAmount'] = this.creditAmount;
+//     return data;
+//   }
+// }
+
 class NonFuel {
   String? productName;
-  String? quantity;
+  double? quantity;
   double? creditAmount;
 
   NonFuel({this.productName, this.quantity, this.creditAmount});
 
   NonFuel.fromJson(Map<String, dynamic> json) {
     productName = json['product_name'] ?? "";
-    quantity = json['quantity'] ?? "";
-    creditAmount = json['creditAmount'] ?? 0.0;
+    quantity =
+        (json['quantity'] is num) ? (json['quantity'] as num).toDouble() : 0.0;
+    creditAmount = (json['creditAmount'] is num)
+        ? (json['creditAmount'] as num).toDouble()
+        : 0.0;
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['product_name'] = this.productName;
-    data['quantity'] = this.quantity;
-    data['creditAmount'] = this.creditAmount;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['product_name'] = productName;
+    data['quantity'] = quantity;
+    data['creditAmount'] = creditAmount;
     return data;
   }
 }
+
+// class NonFuel {
+//   String? productName;
+//   double? quantity;
+//   double? creditAmount;
+
+//   NonFuel({this.productName, this.quantity, this.creditAmount});
+
+//   NonFuel.fromJson(Map<String, dynamic> json) {
+//     productName = json['product_name'] ?? "";
+//     quantity = json['quantity'] ?? 0.0;
+//     creditAmount = json['creditAmount'] ?? 0.0;
+//   }
+
+//   Map<String, dynamic> toJson() {
+//     final Map<String, dynamic> data = new Map<String, dynamic>();
+//     data['product_name'] = this.productName;
+//     data['quantity'] = this.quantity;
+//     data['creditAmount'] = this.creditAmount;
+//     return data;
+//   }
+// }
 
 class AdvanceSalaryResponses {
   int? id;

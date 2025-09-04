@@ -904,10 +904,9 @@ class ApprovedRequestDetailsState
                                                                 Constant
                                                                     .CONTAINER_SIZE_14,
                                                               ),
-
                                                               keyboardType:
                                                                   TextInputType
-                                                                      .number, // Restrict to numbers
+                                                                      .number,
                                                               decoration:
                                                                   InputDecoration(
                                                                 contentPadding:
@@ -930,8 +929,8 @@ class ApprovedRequestDetailsState
                                                                       .CONTAINER_SIZE_14,
                                                                 ),
                                                                 filled: true,
-                                                                fillColor: Constant
-                                                                    .WHITE_SECONDARY,
+                                                                fillColor: Constant.transparent,
+                                                                    // .WHITE_SECONDARY,
                                                                 border:
                                                                     OutlineInputBorder(
                                                                   borderRadius:

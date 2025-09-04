@@ -86,7 +86,9 @@ class CreditPendingApprovalState
       },
       child: Scaffold(
         appBar: CustomAppBar(
-          title: "Credit Pending Approval",
+          title: widget.status == "Completed"
+              ? "Givien Credits"
+              : "Approved Credit Details",
           backgroundColor: Constant.WHITE_SECONDARY,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios),

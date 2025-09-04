@@ -4,6 +4,7 @@ class ViewFuelCreditPendingApprovalModel {
   String? approvedBy;
   String? createdBy;
   String? createdDate;
+  double? totalAmount;
   List<PendingVehicleDetails>? vehicleDetails;
 
   ViewFuelCreditPendingApprovalModel(
@@ -12,6 +13,7 @@ class ViewFuelCreditPendingApprovalModel {
       this.approvedBy,
       this.createdBy,
       this.createdDate,
+      this.totalAmount,
       this.vehicleDetails});
 
   ViewFuelCreditPendingApprovalModel.fromJson(Map<String, dynamic> json) {
@@ -20,6 +22,8 @@ class ViewFuelCreditPendingApprovalModel {
     approvedBy = json['approvedBy'] ?? "";
     createdBy = json['createdBy'] ?? "";
     createdDate = json['createdDate'] ?? "";
+    totalAmount = json['totalAmount'] ?? 0.0;
+
     if (json['vehicleDetails'] != null) {
       vehicleDetails = <PendingVehicleDetails>[];
       json['vehicleDetails'].forEach((v) {
@@ -35,6 +39,8 @@ class ViewFuelCreditPendingApprovalModel {
     data['approvedBy'] = this.approvedBy;
     data['createdBy'] = this.createdBy;
     data['createdDate'] = this.createdDate;
+    data['totalAmount'] = this.totalAmount;
+
     if (this.vehicleDetails != null) {
       data['vehicleDetails'] =
           this.vehicleDetails!.map((v) => v.toJson()).toList();

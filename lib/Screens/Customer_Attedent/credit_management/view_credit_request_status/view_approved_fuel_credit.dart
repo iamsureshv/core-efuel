@@ -1,15 +1,4 @@
-import 'dart:convert';
-
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 class ViewApprovedCreditFuel extends ConsumerStatefulWidget {
   final String name;
@@ -78,7 +67,7 @@ class ViewApprovedCreditFuelState
           surfaceTintColor: Constant.transparent,
           backgroundColor: Constant.WHITE_SECONDARY,
           title: Text(
-            "Credit Approved Request",
+            "Approved Credit Detail",
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,

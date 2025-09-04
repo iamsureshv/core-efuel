@@ -117,6 +117,7 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
                 title: label,
                 initialSelectedValue: selectedValue,
                 onSelected: onSelected,
+                isAddShow: true,
               ),
             );
           },
@@ -255,7 +256,7 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
                 if (index > 0) const DividerWidget(),
                 Column(
                   children: [
-                    if (index > 0) SizedBox(height: Constant.SIZE_10),
+                    if (index > 0) SizedBox(height: Constant.CONTAINER_SIZE_10),
                     const SizedBox(height: 8),
                     if (index < 1)
                       Align(
@@ -275,7 +276,7 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
                       children: [
                         Expanded(
                           child: _buildSelectionField(
-                            title: "Product Catogory",
+                            title: "Product Catogory*",
                             items: availableFuelTypes,
                             selectedValue: item.selectedCategory,
                             selectedFilter:
@@ -297,7 +298,7 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: buildDropdownField(context,
-                              label: "Product Type",
+                              label: "Product Type*",
                               selectedValue: item.productType ?? "",
                               selecedType: "product_type",
                               errorText: null, onSelected: (val) {
@@ -381,8 +382,7 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
                     top: 0,
                     right: -10,
                     child: IconButton(
-                      icon:
-                          const Icon(Icons.close, color: Constant.RED_PRIMARY),
+                      icon: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG),
                       onPressed: () => notifier.removeItem(index),
                     ),
                   ),
