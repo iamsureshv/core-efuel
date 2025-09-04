@@ -211,6 +211,21 @@ public ResponseEntity<?> downloadReport(
 }
 
 
+    @GetMapping("/last-six-months-density-data")
+    public ResponseEntity<?> lastSixMonthsData(@RequestParam Integer petrolPumpId) {
+        try {
+            Map<String, List<Map<String, Object>>> data = densityService.getAllDatesWithDensityRegisteredStatus(petrolPumpId);
+            return ResponseEntity.ok(data);
+        } catch (RuntimeException e) {
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
+
+
 
 
 }

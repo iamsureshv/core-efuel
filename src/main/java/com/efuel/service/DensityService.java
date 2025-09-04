@@ -28,4 +28,6 @@ public interface DensityService {
 	public Map<String, Object> getAllTankDetails(Integer petrolPumpId);
 
 	ByteArrayInputStream generateExcelReport(Integer petrolPumpId, LocalDateTime startDate, LocalDateTime endDate) throws IOException;
+
+    Map<String, List<Map<String, Object>>> getAllDatesWithDensityRegisteredStatus(Integer petrolPumpId);
 }

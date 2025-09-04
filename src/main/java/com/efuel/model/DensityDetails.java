@@ -9,6 +9,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Table(name = "density_details")
@@ -16,6 +17,7 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@BatchSize(size = 1000)
 public class DensityDetails {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,10 +47,16 @@ public class DensityDetails {
 	@Column(name = "updated_time")
 	private LocalDateTime updatedTime;
 
-	@OneToOne(fetch = FetchType.LAZY, mappedBy = "densityDetails", cascade = CascadeType.ALL)
+    @BatchSize(size = 1000)
+    @OneToOne(fetch = FetchType.LAZY)
+//	@OneToOne(fetch = FetchType.LAZY, mappedBy = "densityDetails", cascade = CascadeType.ALL)
+    @JoinColumn(name = "id", referencedColumnName = "density_details_id" , insertable = false, updatable = false)
 	private PreDecantationDensityCheck preDecantationDensityCheck;
 
-	@OneToOne(fetch = FetchType.LAZY, mappedBy = "densityDetails", cascade = CascadeType.ALL)
+    @BatchSize(size = 1000)
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id", referencedColumnName = "density_details_id" , insertable = false, updatable = false)
+//    @OneToOne(fetch = FetchType.LAZY, mappedBy = "densityDetails", cascade = CascadeType.ALL)
 	private PostDecantationCheck postDecantationCheck;
 
 	@PrePersist
