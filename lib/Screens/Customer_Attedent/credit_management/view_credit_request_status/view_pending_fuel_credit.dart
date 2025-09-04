@@ -459,7 +459,11 @@ class CreditPendingApprovedFuelState
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   (isIcon)
-                      ? SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG)
+                      ? SvgPicture.asset(
+                          ImageAndSvgUtils.RUPEE_SVG,
+                          width: Constant.CONTAINER_SIZE_12,
+                          height: Constant.CONTAINER_SIZE_12,
+                        )
                       : SizedBox(),
                   SizedBox(
                     width: 04,

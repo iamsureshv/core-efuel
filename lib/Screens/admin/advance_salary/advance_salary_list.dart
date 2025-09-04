@@ -552,14 +552,27 @@ class AdvanceSalaryListScreenState
                                 ),
                               ),
                               if (item.requestedAmount != null)
-                                Text(
-                                  item.requestedAmount.toString(),
-                                  style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_SECONDARY,
-                                    Constant.FONT_WEIGHT_500,
-                                    Constant.CONTAINER_SIZE_14,
-                                  ),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    SvgPicture.asset(
+                                      ImageAndSvgUtils.RUPEE_SVG,
+                                      width: Constant.CONTAINER_SIZE_12,
+                                      height: Constant.CONTAINER_SIZE_12,
+                                    ),
+                                    SizedBox(
+                                      width: 04,
+                                    ),
+                                    Text(
+                                      item.requestedAmount.toString(),
+                                      style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_SECONDARY,
+                                        Constant.FONT_WEIGHT_500,
+                                        Constant.CONTAINER_SIZE_14,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               SizedBox(width: Constant.CONTAINER_SIZE_20),
                               Icon(

@@ -166,12 +166,12 @@ class _ViewDGFuellingBottomSheetState
       children: [
         _buildRow("Volume", litresController.text),
         const DividerWidget(),
-        _buildRow("Total Amount", baseValueController.text),
+        _buildRow("Total Amount", baseValueController.text, showIcon: true),
       ],
     );
   }
 
-  Widget _buildRow(String label, dynamic value) {
+  Widget _buildRow(String label, dynamic value, {bool showIcon = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
       child: Row(
@@ -189,12 +189,29 @@ class _ViewDGFuellingBottomSheetState
           Expanded(
             child: Align(
               alignment: Alignment.topRight,
-              child: Text(value.toString(),
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16)),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  (showIcon)
+                      ? SvgPicture.asset(
+                          ImageAndSvgUtils.RUPEE_SVG,
+                          width: Constant.CONTAINER_SIZE_12,
+                          height: Constant.CONTAINER_SIZE_12,
+                        )
+                      : Container(),
+                  (showIcon)
+                      ? SizedBox(
+                          width: Constant.SIZE_04,
+                        )
+                      : Container(),
+                  Text(value.toString(),
+                      style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          FontWeight.w500,
+                          Constant.CONTAINER_SIZE_16)),
+                ],
+              ),
             ),
           ),
         ],
