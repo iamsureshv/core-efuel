@@ -70,6 +70,11 @@ class _SalesCalculationPageState
 
     return WillPopScope(
       onWillPop: () async {
+        if (_mainTabController.index > 0) {
+          _mainTabController.animateTo(_mainTabController.index - 1);
+          return false;
+        }
+
         Utils.showCustomDialogueBox(
           context: context,
           title: StringsUtil.UNDO_HEADER,
@@ -81,11 +86,7 @@ class _SalesCalculationPageState
           },
         );
 
-        if (_mainTabController.index > 0) {
-          _mainTabController.animateTo(_mainTabController.index - 1);
-          return false;
-        }
-        return true;
+        return false;
       },
       child: Scaffold(
         backgroundColor: Constant.WHITE_SECONDARY,
@@ -94,16 +95,22 @@ class _SalesCalculationPageState
               ? "Edit Sales Calculation"
               : "Create Sales Calculation",
           leading: IconButton(
-            onPressed: () => Utils.showCustomDialogueBox(
-              context: context,
-              title: StringsUtil.UNDO_HEADER,
-              message: StringsUtil.UNDO_MESSAGE,
-              onConfirm: () {
-                Future.delayed(const Duration(milliseconds: 50), () {
-                  NavUtil.onBackPressed(context);
-                });
-              },
-            ),
+            onPressed: () {
+              if (_mainTabController.index > 0) {
+                _mainTabController.animateTo(_mainTabController.index - 1);
+              } else {
+                Utils.showCustomDialogueBox(
+                  context: context,
+                  title: StringsUtil.UNDO_HEADER,
+                  message: StringsUtil.UNDO_MESSAGE,
+                  onConfirm: () {
+                    Future.delayed(const Duration(milliseconds: 50), () {
+                      NavUtil.onBackPressed(context);
+                    });
+                  },
+                );
+              }
+            },
             icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
           ),
           backgroundColor: Constant.WHITE_SECONDARY,
