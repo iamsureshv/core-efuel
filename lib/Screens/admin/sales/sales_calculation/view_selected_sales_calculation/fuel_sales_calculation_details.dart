@@ -370,7 +370,8 @@ class _FuelSalescalculationDetailsState
     );
   }
 
-  Widget _buildRow(BuildContext context, String label, String value) {
+  Widget _buildRow(BuildContext context, String label, String value,
+      {bool showIcon = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
       child: Row(
@@ -389,13 +390,30 @@ class _FuelSalescalculationDetailsState
           Expanded(
             child: Align(
               alignment: Alignment.topRight,
-              child: Text(value,
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    FontWeight.w500,
-                    Constant.CONTAINER_SIZE_16,
-                  )),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  (showIcon)
+                      ? SvgPicture.asset(
+                          ImageAndSvgUtils.RUPEE_SVG,
+                          width: Constant.CONTAINER_SIZE_12,
+                          height: Constant.CONTAINER_SIZE_12,
+                        )
+                      : Container(),
+                  (showIcon)
+                      ? SizedBox(
+                          width: Constant.SIZE_04,
+                        )
+                      : Container(),
+                  Text(value,
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        FontWeight.w500,
+                        Constant.CONTAINER_SIZE_16,
+                      )),
+                ],
+              ),
             ),
           ),
         ],
@@ -422,7 +440,7 @@ class _FuelSalescalculationDetailsState
         const DividerWidget(),
         _buildRow(context, "Sales Volume", salesVolume),
         const DividerWidget(),
-        _buildRow(context, "Sales Amount", salesAmount),
+        _buildRow(context, "Sales Amount", salesAmount, showIcon: true),
         SizedBox(height: Constant.CONTAINER_SIZE_16)
       ],
     );

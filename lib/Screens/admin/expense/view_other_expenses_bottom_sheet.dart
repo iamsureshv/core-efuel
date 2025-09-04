@@ -73,7 +73,9 @@ class _ViewOtherExpensesBottomSheetState
                 _buildHeader(context, data),
                 const SizedBox(height: 20),
                 _buildInfoRow(context,
-                    label: "Money", value: data.amount.toString()),
+                    label: "Money",
+                    value: data.amount.toString(),
+                    showIcon: true),
                 const SizedBox(height: 8),
                 const DividerWidget(),
                 const SizedBox(height: 8),
@@ -83,7 +85,7 @@ class _ViewOtherExpensesBottomSheetState
                 const DividerWidget(),
                 const SizedBox(height: 8),
                 _buildDescriptionSection(context, data.description ?? ""),
-                if (data.billImage != null ) ...[
+                if (data.billImage != null) ...[
                   const DividerWidget(),
                   const SizedBox(height: 24),
                   _buildImagePreview(context, data),
@@ -137,7 +139,7 @@ class _ViewOtherExpensesBottomSheetState
   }
 
   Widget _buildInfoRow(BuildContext context,
-      {required String label, required String value}) {
+      {required String label, required String value, bool showIcon = false}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -156,14 +158,31 @@ class _ViewOtherExpensesBottomSheetState
         Expanded(
           child: Align(
             alignment: Alignment.topRight,
-            child: Text(
-              value.toString(),
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                FontWeight.w500,
-                Constant.CONTAINER_SIZE_16,
-              ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                (showIcon)
+                    ? SvgPicture.asset(
+                        ImageAndSvgUtils.RUPEE_SVG,
+                        width: Constant.CONTAINER_SIZE_12,
+                        height: Constant.CONTAINER_SIZE_12,
+                      )
+                    : Container(),
+                (showIcon)
+                    ? SizedBox(
+                        width: Constant.SIZE_04,
+                      )
+                    : Container(),
+                Text(
+                  value.toString(),
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

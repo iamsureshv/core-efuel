@@ -352,6 +352,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                if ((item.companyName ?? '').isEmpty)
+                                  SizedBox(height: Constant.SIZE_08),
                                 Text(
                                   item.customerName!,
                                   style: AppStyles.customTextStyle(
@@ -361,7 +363,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                     Constant.CONTAINER_SIZE_18,
                                   ),
                                 ),
-                                if (item.companyName != null)
+                                if ((item.companyName ?? '').isNotEmpty)
                                   Text(
                                     item.companyName!,
                                     style: AppStyles.customTextStyle(
@@ -371,6 +373,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                       Constant.CONTAINER_SIZE_14,
                                     ),
                                   ),
+                                if ((item.companyName ?? '').isEmpty)
+                                  SizedBox(height: Constant.SIZE_08),
                               ],
                             ),
                           ),
@@ -712,7 +716,18 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                       Constant.CONTAINER_SIZE_18,
                                     ),
                                   ),
-                                  if (item.companyName != null)
+                                  // if (item.companyName != null &&
+                                  //     item.companyName!.isNotEmpty)
+                                  //   Text(
+                                  //     item.companyName!,
+                                  //     style: AppStyles.customTextStyle(
+                                  //       context,
+                                  //       Constant.BLACK_SECONDARY,
+                                  //       FontWeight.w500,
+                                  //       Constant.CONTAINER_SIZE_14,
+                                  //     ),
+                                  //   ),
+                                  if ((item.companyName ?? '').isNotEmpty)
                                     Text(
                                       item.companyName!,
                                       style: AppStyles.customTextStyle(
@@ -722,6 +737,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                         Constant.CONTAINER_SIZE_14,
                                       ),
                                     ),
+
                                   if (item.status != null)
                                     Text(
                                       item.status!,

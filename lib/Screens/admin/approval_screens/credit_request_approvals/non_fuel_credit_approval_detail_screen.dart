@@ -71,9 +71,9 @@ class NonFuelApprovedRequestFuelDetailsState
           children: [
             _buildCardTitle('Vehicle Details'),
             const SizedBox(height: 10),
-            _buildDetailRow('Driver Full Name', driverName),
+            _buildDetailRow('Driver Full Name', driverName ?? "-"),
             const Divider(color: Color(0xFFC6C6C6), thickness: 0.5),
-            _buildDetailRow('Vehicle Number', vehicleNumber),
+            _buildDetailRow('Vehicle Number', vehicleNumber ?? "-"),
           ],
         ),
       ),
@@ -347,6 +347,9 @@ class NonFuelApprovedRequestFuelDetailsState
                                               isDecimalEnable: true,
                                             ),
                                           ),
+                                          SizedBox(
+                                              height:
+                                                  Constant.CONTAINER_SIZE_16),
                                         ],
                                       ),
                                     ),

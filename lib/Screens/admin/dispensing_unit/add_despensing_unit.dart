@@ -1,6 +1,7 @@
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_notifier.dart';
 import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provider.dart';
+import 'package:collection/collection.dart';
 
 class DispensingUnitFormScreen extends ConsumerStatefulWidget {
   const DispensingUnitFormScreen(
@@ -22,6 +23,7 @@ class _DispensingUnitFormScreenState
     extends ConsumerState<DispensingUnitFormScreen> {
   final TextEditingController serialNumberController = TextEditingController();
   final List<NozzleInput> nozzleInputs = [NozzleInput(), NozzleInput()];
+  late Map<String, dynamic> _initialData;
 
   bool _isLoading = false;
   int? unitId = 0;
@@ -42,6 +44,43 @@ class _DispensingUnitFormScreenState
     Future.microtask(() {
       ref.read(dropdownProvider.notifier).fetchDropdownData(petrolPumpId);
     });
+  }
+
+  bool hasUnsavedChanges() {
+    final receiptImage = ref.watch(selectedImageProvider);
+    if (serialNumberController.text.trim().isNotEmpty) {
+      return true;
+    }
+
+    if (receiptImage != null) {
+      return true;
+    }
+
+    for (var nozzle in nozzleInputs) {
+      if (nozzle.nozzleNumberController.text.trim().isNotEmpty ||
+          (nozzle.fuelType?.trim().isNotEmpty ?? false) ||
+          nozzle.nozzleId != null) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  void onBackPressed(BuildContext context) {
+    if (hasUnsavedChanges()) {
+      Utils.showCustomDialogueBox(
+        context: context,
+        title: StringsUtil.UNDO_HEADER,
+        message: StringsUtil.UNDO_MESSAGE,
+        onConfirm: () {
+          ref.invalidate(selectedImageProvider);
+          NavUtil.onBackPressed(context);
+        },
+      );
+    } else {
+      NavUtil.onBackPressed(context);
+    }
   }
 
   Future<void> _fetchLoginUserDetails() async {
@@ -81,6 +120,70 @@ class _DispensingUnitFormScreenState
           ),
         );
       }
+
+      _initialData = _captureCurrentData();
+    }
+  }
+
+  Map<String, dynamic> _captureCurrentData() {
+    return {
+      'serialNumber': serialNumberController.text.trim(),
+      'receiptImagePath': receiptImage?.path ?? '',
+      'nozzles': nozzleInputs.map((n) => n.toMap(isEdit: true)).toList(),
+    };
+  }
+
+  Map<String, dynamic> _getChangedFields() {
+    final current = _captureCurrentData();
+    final changes = <String, dynamic>{};
+
+    // Check serial number
+    if (current['serialNumber'] != _initialData['serialNumber']) {
+      changes['serialNumber'] = {
+        'old': _initialData['serialNumber'],
+        'new': current['serialNumber']
+      };
+    }
+
+    final List oldNozzles = _initialData['nozzles'];
+    final List newNozzles = current['nozzles'];
+    const deepEq = DeepCollectionEquality();
+
+    for (int i = 0; i < newNozzles.length; i++) {
+      if (i >= oldNozzles.length ||
+          !deepEq.equals(newNozzles[i], oldNozzles[i])) {
+        changes['nozzle_${i + 1}'] = {
+          'old': i < oldNozzles.length ? oldNozzles[i] : null,
+          'new': newNozzles[i]
+        };
+      }
+    }
+
+    return changes;
+  }
+
+  bool _haseditUnsavedChanges() {
+    final changes = _getChangedFields();
+    if (changes.isNotEmpty) {
+      debugPrint("Unsaved changes detected: $changes");
+      return true;
+    }
+    return false;
+  }
+
+  void _onEditBackPressed(BuildContext context) {
+    if (_haseditUnsavedChanges()) {
+      Utils.showCustomDialogueBox(
+        context: context,
+        title: StringsUtil.UNDO_HEADER,
+        message: StringsUtil.UNDO_MESSAGE,
+        onConfirm: () {
+          Future.delayed(const Duration(milliseconds: 50),
+              () => NavUtil.onBackPressed(context));
+        },
+      );
+    } else {
+      NavUtil.onBackPressed(context);
     }
   }
 
@@ -231,8 +334,11 @@ class _DispensingUnitFormScreenState
         leading: IconButton(
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
           onPressed: () {
-            ref.invalidate(selectedImageProvider);
-            NavUtil.onBackPressed(context);
+            if (!widget.isEdit) {
+              onBackPressed(context);
+            } else {
+              _onEditBackPressed(context);
+            }
           },
         ),
         backgroundColor: Constant.WHITE_SECONDARY,

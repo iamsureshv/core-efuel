@@ -24,7 +24,7 @@ class ViewCompletedCreditFuel extends ConsumerStatefulWidget {
 
 class ViewCompletedCreditFuelState
     extends ConsumerState<ViewCompletedCreditFuel> {
-   late final String _params;
+  late final String _params;
   String? selectedVehicle;
   String _formatDate(String date) {
     try {
@@ -44,19 +44,18 @@ class ViewCompletedCreditFuelState
     }
   }
 
-
   @override
-void initState() {
-  super.initState();
+  void initState() {
+    super.initState();
 
-  _params = jsonEncode({
-    'id': widget.id.toString(),
-    'creditIds': widget.creditIds,
-    'createdDate': _formatApiDate(widget.date),
-    'partUrl': "efuel/credit/fuelcreditapproveddetails?",
-    'creditReqType': "FUEL"
-  });
-}
+    _params = jsonEncode({
+      'id': widget.id.toString(),
+      'creditIds': widget.creditIds,
+      'createdDate': _formatApiDate(widget.date),
+      'partUrl': "efuel/credit/fuelcreditapproveddetails?",
+      'creditReqType': "FUEL"
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,8 +68,8 @@ void initState() {
     // });
     final creditDetials =
         ref.watch(getApprovedFuelCreditDetailsProvider(_params));
-        Utils.printLog("creditDetials ::::  $creditDetials");
-        Utils.printLog("creditDetials state: ${creditDetials.runtimeType}");
+    Utils.printLog("creditDetials ::::  $creditDetials");
+    Utils.printLog("creditDetials state: ${creditDetials.runtimeType}");
     return WillPopScope(
       onWillPop: () async {
         NavUtil.onBackPressed(context);
@@ -343,7 +342,7 @@ void initState() {
                   ),
                 )),
               ),
-             ],
+            ],
           ),
         ),
       ),
@@ -372,7 +371,11 @@ void initState() {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   (isIcon)
-                      ? SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG)
+                      ? SvgPicture.asset(
+                          ImageAndSvgUtils.RUPEE_SVG,
+                          width: Constant.CONTAINER_SIZE_12,
+                          height: Constant.CONTAINER_SIZE_12,
+                        )
                       : SizedBox(),
                   SizedBox(
                     width: 04,
