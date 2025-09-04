@@ -35,6 +35,7 @@ class AdvanceSalaryList {
   int? petrolPumpId;
   double? requestedAmount;
   double? approvedAmount;
+  
   String? requestedDate;
   String? purpose;
   String? status;
