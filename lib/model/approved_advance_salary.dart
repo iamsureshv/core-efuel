@@ -34,6 +34,7 @@ class ApprovedAdvanceSalaryList {
   int? userId;
   int? petrolPumpId;
   double? requestedAmount;
+  double? approvedAmount;
   String? requestedDate;
   String? purpose;
   String? status;
@@ -45,6 +46,7 @@ class ApprovedAdvanceSalaryList {
       this.userId,
       this.petrolPumpId,
       this.requestedAmount,
+      this.approvedAmount,
       this.requestedDate,
       this.purpose,
       this.status,
@@ -56,6 +58,7 @@ class ApprovedAdvanceSalaryList {
     userId = json['userId'] ?? 0;
     petrolPumpId = json['petrolPumpId'] ?? 0;
     requestedAmount = json['requestedAmount'] ?? 0.0;
+    approvedAmount = json['approvedAmount'] ?? 0.0;
     requestedDate = json['requestedDate'] ?? "";
     purpose = json['purpose'] ?? "";
     status = json['status'] ?? "";
@@ -69,6 +72,7 @@ class ApprovedAdvanceSalaryList {
     data['userId'] = this.userId;
     data['petrolPumpId'] = this.petrolPumpId;
     data['requestedAmount'] = this.requestedAmount;
+    data['approvedAmount'] = this.approvedAmount;
     data['requestedDate'] = this.requestedDate;
     data['purpose'] = this.purpose;
     data['status'] = this.status;
