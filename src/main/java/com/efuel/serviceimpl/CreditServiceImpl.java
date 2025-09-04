@@ -1048,15 +1048,16 @@ public class CreditServiceImpl implements CreditService {
             responseMap.put(EfuelConstants.CUSTOMER_NAME, sample.getCustomer().getName());
             responseMap.put(EfuelConstants.CUSTOMER_ID, sample.getCustomer().getId());
             responseMap.put(EfuelConstants.CREATED_BY, sample.getCreatedBy());
-            responseMap.put(EfuelConstants.PETROL_PUMP_ID,sample.getPetrolPumpId());
+            responseMap.put(EfuelConstants.PETROL_PUMP_ID, sample.getPetrolPumpId());
             responseMap.put(EfuelConstants.CREATED_BY_EMAILID, sample.getUser().getEmailId());
-
 
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
             LocalDateTime createdDate = sample.getCreatedDate().toInstant()
                     .atZone(ZoneId.systemDefault())
                     .toLocalDateTime();
             responseMap.put(EfuelConstants.CREATED_DATE, createdDate.format(formatter));
+
+            double totalAmount = 0.0;
 
             if (requestedType == CreditRequestType.FUEL) {
                 List<Map<String, Object>> vehicleDetailsList = creditDetailsList.stream()
@@ -1067,7 +1068,7 @@ public class CreditServiceImpl implements CreditService {
                             vehicleDetailMap.put(EfuelConstants.FUEL_TYPE, cd.getVehicleDetails().getFuelType());
                             vehicleDetailMap.put(EfuelConstants.FILL_TYPE, cd.getVehicleDetails().getFillType());
                             vehicleDetailMap.put(EfuelConstants.CREDIT_ID, cd.getId());
-                            vehicleDetailMap.put(EfuelConstants.PETROL_PUMP_ID,cd.getVehicleDetails().getPetrolPumpId());
+                            vehicleDetailMap.put(EfuelConstants.PETROL_PUMP_ID, cd.getVehicleDetails().getPetrolPumpId());
                             vehicleDetailMap.put(EfuelConstants.PRICE, cd.getVehicleDetails().getAmount());
                             vehicleDetailMap.put(EfuelConstants.REQUESTED_LITRES, cd.getVehicleDetails().getRequestedLitres());
 
@@ -1085,6 +1086,13 @@ public class CreditServiceImpl implements CreditService {
                 if (!vehicleDetailsList.isEmpty()) {
                     responseMap.put(EfuelConstants.VEHICLE_DETAILS, vehicleDetailsList);
                 }
+
+                // ✅ calculate total fuel amount outside map
+                totalAmount = creditDetailsList.stream()
+                        .filter(cd -> CreditRequestType.FUEL.equals(cd.getCreditRequestType()))
+                        .mapToDouble(cd -> cd.getVehicleDetails().getAmount() != null ? cd.getVehicleDetails().getAmount() : 0.0)
+                        .sum();
+
             } else if (requestedType == CreditRequestType.NON_FUEL) {
                 responseMap.put(EfuelConstants.DRIVER_NAME, sample.getDriverName());
                 responseMap.put(EfuelConstants.VEHICLE_NUMBER, sample.getVehicleNumber());
@@ -1097,9 +1105,9 @@ public class CreditServiceImpl implements CreditService {
                             productMap.put(EfuelConstants.PRODUCTNAME, cd.getProductDetails().getProductName());
                             productMap.put(EfuelConstants.PRODUCTTYPE, cd.getProductDetails().getProductType());
                             productMap.put(EfuelConstants.PRICE, cd.getProductDetails().getPrice());
-                            productMap.put(EfuelConstants.PETROL_PUMP_ID,cd.getProductDetails().getPetrolPumpId());
-                            productMap.put(EfuelConstants.PRODUCT_ID,cd.getProductDetails().getId());
-                            productMap.put(EfuelConstants.CREDIT_ID,cd.getId());
+                            productMap.put(EfuelConstants.PETROL_PUMP_ID, cd.getProductDetails().getPetrolPumpId());
+                            productMap.put(EfuelConstants.PRODUCT_ID, cd.getProductDetails().getId());
+                            productMap.put(EfuelConstants.CREDIT_ID, cd.getId());
                             productMap.put(EfuelConstants.REQUESTED_QUANTITY, cd.getProductDetails().getUomQuantity());
                             return productMap;
                         })
@@ -1108,12 +1116,19 @@ public class CreditServiceImpl implements CreditService {
                 if (!productList.isEmpty()) {
                     responseMap.put(EfuelConstants.PRODUCT_DETAILS, productList);
                 }
+
+                // ✅ calculate total non-fuel amount outside map
+                totalAmount = creditDetailsList.stream()
+                        .filter(cd -> CreditRequestType.NON_FUEL.equals(cd.getCreditRequestType()))
+                        .mapToDouble(cd -> cd.getProductDetails().getPrice() != null ? cd.getProductDetails().getPrice() : 0.0)
+                        .sum();
             }
+
+            responseMap.put("totalAmount", totalAmount);
         }
 
         return responseMap;
     }
-
 
     @Override
     @Transactional(rollbackOn = Exception.class)

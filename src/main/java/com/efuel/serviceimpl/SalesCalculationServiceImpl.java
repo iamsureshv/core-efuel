@@ -1176,8 +1176,26 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		Double expenses = expenseRepository.findTotalByPetrolPumpIdAndExpenseDate(petrolPumpId, date);
 		summaryReportResponse.setExpenses(expenses != null ? -Math.abs(expenses) : 0.0);
 
-		Double creditPayment = paymentRepository.getSaleApprovedPaymentsByDate(date, petrolPumpId);
-		summaryReportResponse.setCreditPaymentReceived(creditPayment != null ? Math.max(creditPayment, 0.0) : 0.0);
+		List<Object[]> payments = paymentRepository.getSaleApprovedPaymentsByDate(date, petrolPumpId);
+
+		double totalPayments = 0.0;
+		double onlinePayments = 0.0;
+
+		if (payments != null) {
+			for (Object[] row : payments) {
+				String paymentType = (String) row[0];
+				Double amount = row[1] != null ? ((Number) row[1]).doubleValue() : 0.0;
+
+				totalPayments += amount;
+
+				if (EfuelConstants.ONLINE_PAYMENT.equalsIgnoreCase(paymentType)) {
+					onlinePayments += amount;
+				}
+			}
+		}
+
+		double netPayments = totalPayments - onlinePayments;
+		summaryReportResponse.setCreditPaymentReceived(roundToTwoDecimals(netPayments));
 
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 		LocalDate localDate = LocalDate.parse(date, formatter);
