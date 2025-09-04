@@ -784,7 +784,8 @@ public class StockServiceImpl implements StockService {
                             s.getTankNumber(),
                             s.getTestingQuantity(),
                             s.getTodaysSales(),
-                            s.getCumulativeSales()
+                            s.getCumulativeSales(),
+                            s.getYesterdaySales()
                     ))
                     .collect(Collectors.toList());
             fuelType.setSalesList(salesList);
