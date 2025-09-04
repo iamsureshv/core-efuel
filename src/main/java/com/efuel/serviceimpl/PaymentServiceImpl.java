@@ -44,7 +44,7 @@ public class PaymentServiceImpl implements PaymentService {
             int roleId = paymentInput.getRoleId();
             log.info("Role ID received: {}", roleId);
 
-            if (roleId == 1 && paymentInput.getPaymentType().equalsIgnoreCase(EfuelConstants.ONLINE)) {
+            if (roleId == 1 && paymentInput.getPaymentType().equalsIgnoreCase(EfuelConstants.ONLINE_PAYMENT)) {
                 Payment payment = Payment.builder()
                         .paymentType(paymentInput.getPaymentType())
                         .date(paymentInput.getDate())
@@ -61,7 +61,7 @@ public class PaymentServiceImpl implements PaymentService {
 
                 // push notification to admin for approval can be added here
 
-                List<User> adminManagerUsers = userRepository.findAllAdminByPetrolPumpIds(Set.of(paymentInput.getPetrolPumpId()));
+                List<User> adminManagerUsers = userRepository.findAllAdminManagerByPetrolPumpIds(Set.of(paymentInput.getPetrolPumpId()));
 
                 String body = "A new payment of amount " + paymentInput.getAmount() + " is pending for approval.";
 
@@ -100,7 +100,7 @@ public class PaymentServiceImpl implements PaymentService {
                 return Map.of(EfuelConstants.MESSAGE, "Payment details submitted successfully.",
                         EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
-            else if (roleId == 1 && !paymentInput.getPaymentType().equalsIgnoreCase(EfuelConstants.ONLINE)){
+            else if (roleId == 1 && !paymentInput.getPaymentType().equalsIgnoreCase(EfuelConstants.ONLINE_PAYMENT)){
                 Payment payment = Payment.builder()
                         .paymentType(paymentInput.getPaymentType())
                         .date(paymentInput.getDate())
@@ -226,7 +226,7 @@ public class PaymentServiceImpl implements PaymentService {
                                 .distinct()
                                 .toList();
 
-                        String body = "Payment of amount " + savePayment.getAmount() + "Of customer"+ customer.getName()+ " has been approved.";
+                        String body = "Payment of amount " + savePayment.getAmount() + "Of customer "+ customer.getName()+ " has been approved.";
 
                         NotificationDetails notification = new NotificationDetails();
                         notification.setTitle("Confirm Payment Approved");
@@ -282,7 +282,7 @@ public class PaymentServiceImpl implements PaymentService {
                                 .distinct()
                                 .toList();
 
-                        String body = "Payment of amount " + savePayment.getAmount() + "Of customer"+ customer.getName()+" has been rejected.";
+                        String body = "Payment of amount " + savePayment.getAmount() + "Of customer "+ customer.getName()+" has been rejected.";
 
                         NotificationDetails notification = new NotificationDetails();
                         notification.setTitle("Confirm Payment Rejected");

@@ -15,4 +15,8 @@ public interface PetrolPumpRepository extends JpaRepository<PetrolPump, Integer>
 	List<String> findExistingPumpEmails(@Param("emails") List<String> emails);
 
   	String findPetrolPumpNameById(Integer petrolPumpId);
+
+	@Query("SELECT p.id FROM PetrolPump p WHERE p.id = :petrolPumpId")
+	List<Integer> findPumpNumbersByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
+
 }

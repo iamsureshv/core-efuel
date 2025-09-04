@@ -34,7 +34,7 @@ public class SalesPayment {
     private Double carryForward;
 
     @Column(name = "utr_no")
-    private  Double utrNo;
+    private  String utrNo;
 
     @Column(name = "transaction_number")
     private String transactionNumber;

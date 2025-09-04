@@ -68,7 +68,7 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
 
                 // Reduce stock
                 stock.setQuantity(stock.getQuantity() - nonFuelSaleInput.getUomQty());
-                nonFuelStockRepository.save(stock); // Update stock
+                nonFuelStockRepository.save(stock);
 
                 // Create sale entry
                 NonFuelSale nonFuelSale = NonFuelSale.builder()
@@ -81,7 +81,7 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
                         .petrolPumpId(nonFuelSaleInput.getPetrolPumpId())
                         .status(EfuelConstants.APPROVED)
                         .userId(nonFuelSaleInput.getUserId())
-                        .soldDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
+                        .soldDate(nonFuelSaleInput.getSoldDate())
                         .build();
 
                 nonFuelSaleList.add(nonFuelSale);

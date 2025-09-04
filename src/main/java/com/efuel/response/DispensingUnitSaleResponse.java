@@ -12,5 +12,4 @@ public class DispensingUnitSaleResponse {
     private Double closingNozzleReading;
     private Double salesVolume;
     private Double salesAmount;
-    private Double cumulativeVolume;
 }

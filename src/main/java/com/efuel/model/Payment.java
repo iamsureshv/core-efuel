@@ -33,7 +33,6 @@ public class Payment {
     @Column(name = "remark")
     private String remark;
 
-
     @Column(name = "status")
     private String status;
 

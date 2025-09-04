@@ -315,11 +315,12 @@ public class StockController {
     }
 
     @GetMapping("/downloaddsr")
-    public ResponseEntity<ByteArrayResource> downloadDSRAndSalesCalculation(
+    public ResponseEntity<?> downloadDSRAndSalesCalculation(
             @RequestParam("startDate") String startDateStr,
             @RequestParam("endDate") String endDateStr,
             @RequestParam("petrolPumpId") Integer petrolPumpId
     ) throws IOException {
+
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
         LocalDate startDate = LocalDate.parse(startDateStr.trim(), formatter);
         LocalDate endDate = LocalDate.parse(endDateStr.trim(), formatter);
@@ -327,9 +328,26 @@ public class StockController {
         List<Sale> sales = stockService.getSalesBetweenDates(startDate, endDate, petrolPumpId);
         List<LocalDate> dateList = startDate.datesUntil(endDate.plusDays(1)).collect(Collectors.toList());
 
-        byte[] dsrBytes = stockService.generateDSRExcel(sales);
+        // Check if there is data to generate
+        boolean hasSalesData = !sales.isEmpty();
+        boolean hasDates = !dateList.isEmpty();
+
+        if (!hasSalesData && !hasDates) {
+            return ResponseEntity.badRequest()
+                    .body(Collections.singletonMap("message", "No data found for the given date range."));
+        }
+
+        // Generate Excel files
+        byte[] dsrBytes = stockService.generateDSRExcel(sales, petrolPumpId);
         byte[] salesCalcBytes = stockService.generateSalesCalculationExcel(dateList, petrolPumpId);
 
+        // Check if generated files are empty
+        if ((dsrBytes == null || dsrBytes.length == 0) && (salesCalcBytes == null || salesCalcBytes.length == 0)) {
+            return ResponseEntity.badRequest()
+                    .body(Collections.singletonMap("message", "No data found to generate Excel files."));
+        }
+
+        // Create ZIP
         ByteArrayOutputStream zipOutputStream = new ByteArrayOutputStream();
         try (ZipOutputStream zos = new ZipOutputStream(zipOutputStream)) {
             ZipEntry dsrEntry = new ZipEntry("dsr.xlsx");

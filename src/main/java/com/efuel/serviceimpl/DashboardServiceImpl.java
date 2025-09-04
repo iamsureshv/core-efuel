@@ -767,6 +767,204 @@ public class DashboardServiceImpl implements DashboardService {
         }
     }
 
+//    @Override
+//    public FuelSalesAndPurchaseResponse getFuelSalesAndPurchase(
+//            Integer petrolPumpId, String fuelTypeFilter, String monthFilter, String yearFilter) {
+//
+//        LocalDateTime yearAgo = LocalDateTime.now().minusMonths(12);
+//        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+//        String yearAgoStr = yearAgo.format(formatter);
+//        log.info("Year ago date string: {}", yearAgoStr);
+//
+//        Double totalLitres = purchaseRepository.getTotalFuelPurchaseLitresInLastSixMonths(petrolPumpId, yearAgo);
+//        log.info("Total litres purchased: {}", totalLitres);
+//
+//        if (totalLitres == null) totalLitres = 0.0;
+//
+//        List<Object[]> fuelSales = nozzleReadingRepository.getFuelSalesAmountAndNozzleId(petrolPumpId, yearAgoStr);
+//        log.info("Fetched {} fuel sales records", fuelSales.size());
+//
+//        AtomicReference<Double> totalFuelQty = new AtomicReference<>(0.0);
+//
+//        List<FuelSaleResponse> fuelSaleResponses = fuelSales.stream()
+//                .map(row -> {
+//                    Double saleAmount = (Double) row[0];
+//                    Integer nozzleId = (Integer) row[1];
+//
+//                    return nozzleRepository.findById(nozzleId)
+//                            .map(nozzle -> {
+//                                String fuelType = nozzle.getFuelType();
+//                                if (fuelTypeFilter != null && !fuelType.equalsIgnoreCase(fuelTypeFilter)) {
+//                                    return null;
+//                                }
+//
+//                                List<String> priceList = fuelDetailsTableRepository.findLatestPriceByFuelType(fuelType, petrolPumpId);
+//                                String priceStr = (priceList != null && !priceList.isEmpty()) ? priceList.get(0) : null;
+//                                Double fuelPrice = (priceStr != null) ? Double.parseDouble(priceStr) : null;
+//
+//                                if (fuelPrice == null || fuelPrice <= 0) return null;
+//
+//                                double quantity = saleAmount / fuelPrice;
+//                                totalFuelQty.updateAndGet(v -> v + quantity);
+//
+//                                return new FuelSaleResponse(fuelType, saleAmount, quantity);
+//                            })
+//                            .orElse(null);
+//                })
+//                .filter(Objects::nonNull)
+//                .distinct()
+//                .toList();
+//
+//        Double totalSaleKl = roundToThreeDecimalPlaces(totalFuelQty.get() / 1000);
+//        Double totalPurchaseKl = roundToThreeDecimalPlaces(totalLitres / 1000);
+//
+//        return new FuelSalesAndPurchaseResponse(
+//                totalSaleKl,
+//                totalPurchaseKl,
+//                prepareMonthlyData(petrolPumpId, fuelTypeFilter, monthFilter, yearFilter),
+//                prepareDailyTransactions(petrolPumpId, fuelTypeFilter, yearFilter)
+//        );
+//    }
+//    private List<MonthWiseSalesAndPurchaseResponse> prepareMonthlyData(
+//            Integer petrolPumpId, String fuelTypeFilter, String monthFilter, String yearFilter) {
+//
+//        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("MMMM");
+//
+//        List<Object[]> salesData = nozzleReadingRepository.getMonthWiseSalesGroupedByFuelType(petrolPumpId);
+//        List<Object[]> purchaseData = purchaseRepository.getMonthWiseFuelPurchase(petrolPumpId);
+//
+//        Map<String, Double> salesMap = salesData.stream()
+//                .filter(data -> fuelTypeFilter == null || fuelTypeFilter.equalsIgnoreCase((String) data[1]))
+//                .collect(Collectors.toMap(
+//                        data -> data[0] + "|" + ((String) data[1]).toUpperCase(),
+//                        data -> data[2] != null ? ((Double) data[2]) / 1000 : 0.0,
+//                        Double::sum
+//                ));
+//
+//        Map<String, Double> purchaseMap = purchaseData.stream()
+//                .filter(data -> data.length > 1)
+//                .filter(data -> fuelTypeFilter == null || fuelTypeFilter.equalsIgnoreCase((String) data[1]))
+//                .collect(Collectors.toMap(
+//                        data -> data[0] + "|" + ((String) data[1]).toUpperCase(),
+//                        data -> (data.length > 2 && data[2] != null && data[2] instanceof Double) ? ((Double) data[2]) / 1000 : 0.0,
+//                        Double::sum
+//                ));
+//
+//        Set<String> allKeys = new TreeSet<>();
+//        allKeys.addAll(salesMap.keySet());
+//        allKeys.addAll(purchaseMap.keySet());
+//
+//        List<MonthWiseSalesAndPurchaseResponse> monthlyResponses = new ArrayList<>();
+//
+//        for (String key : allKeys) {
+//            String[] parts = key.split("\\|");
+//            String monthStr = parts[0];
+//            String fuelType = parts[1];
+//
+//            YearMonth yearMonth = YearMonth.parse(monthStr, DateTimeFormatter.ofPattern("yyyy-MM"));
+//            if (yearFilter != null && !yearFilter.isBlank() && !String.valueOf(yearMonth.getYear()).equals(yearFilter)) continue;
+//            if (monthFilter != null && !monthStr.startsWith(monthFilter)) continue;
+//
+//            String formattedMonth = yearMonth.format(outputFormatter);
+//            Double salesKl = salesMap.getOrDefault(key, 0.0);
+//            Double purchaseKl = purchaseMap.getOrDefault(key, 0.0);
+//
+//            monthlyResponses.add(new MonthWiseSalesAndPurchaseResponse(
+//                    formattedMonth,
+//                    fuelType,
+//                    roundToThreeDecimalPlaces(salesKl),
+//                    roundToThreeDecimalPlaces(purchaseKl)
+//            ));
+//        }
+//        return monthlyResponses;
+//    }
+//
+//
+//    private List<DayWiseSalesAndPurchaseResponse> prepareDailyTransactions(
+//            Integer petrolPumpId, String fuelTypeFilter, String yearFilter) {
+//
+//        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+//
+//        List<Object[]> salesRecords = nozzleReadingRepository.getAllDailySalesAmountAndNozzleIdWithDate(petrolPumpId);
+//        List<PurchaseDetails> purchases = purchaseRepository.findAllByPetrolPumpIdAndTypeWithFuel(petrolPumpId, "Fuel");
+//
+//        Map<String, Double> salesMap = new HashMap<>();
+//        Map<String, Double> purchaseMap = new HashMap<>();
+//        for (Object[] record : salesRecords) {
+////            java.sql.Date sqlDateObj = (java.sql.Date) record[0];
+////            LocalDate saleDate = sqlDateObj.toLocalDate();
+//            java.util.Date utilDate = (java.util.Date) record[0];
+//            Instant instant = Instant.ofEpochMilli(utilDate.getTime());
+//            LocalDate saleDate = instant.atZone(ZoneId.systemDefault()).toLocalDate();
+//
+//            if (yearFilter != null && !yearFilter.isBlank() && !String.valueOf(saleDate.getYear()).equals(yearFilter)) continue;
+//            String formattedDate = saleDate.format(outputFormatter);
+//
+//            Integer nozzleId = (Integer) record[1];
+//            Double saleAmount = (Double) record[2];
+//
+//            Nozzle nozzle = nozzleRepository.findById(nozzleId).orElse(null);
+//            if (nozzle == null) continue;
+//
+//            String fuelType = nozzle.getFuelType().toUpperCase();
+//            if (fuelTypeFilter != null && !fuelType.equalsIgnoreCase(fuelTypeFilter)) continue;
+//
+//            List<String> priceList = fuelDetailsTableRepository.findLatestPriceByFuelType(fuelType, petrolPumpId);
+//            Double fuelPrice = (priceList != null && !priceList.isEmpty()) ? Double.parseDouble(priceList.get(0)) : null;
+//
+//            Double quantityKl = (fuelPrice != null && fuelPrice > 0) ? saleAmount / fuelPrice / 1000 : 0;
+//            String key = formattedDate + "|" + fuelType;
+//
+//            salesMap.merge(key, quantityKl, Double::sum);
+//        }
+//        for (PurchaseDetails purchase : purchases) {
+//            LocalDate purchaseDate = purchase.getCreatedTime().toLocalDate();
+//            if (yearFilter != null && !yearFilter.isBlank() && !String.valueOf(purchaseDate.getYear()).equals(yearFilter)) continue;
+//            String formattedDate = purchaseDate.format(outputFormatter);
+//
+//            for (PurchaseFuelType fuel : purchase.getFuelDetails()) {
+//                String fuelType = fuel.getFuelType().toUpperCase();
+//                if (fuelTypeFilter != null && !fuelType.equalsIgnoreCase(fuelTypeFilter)) continue;
+//
+//                Double quantityKl = (fuel.getLitres() != null) ? fuel.getLitres() / 1000.0 : 0;
+//                String key = formattedDate + "|" + fuelType;
+//
+//                purchaseMap.merge(key, quantityKl, Double::sum);
+//            }
+//        }
+//
+//        Set<String> allKeys = new TreeSet<>();
+//        allKeys.addAll(salesMap.keySet());
+//        allKeys.addAll(purchaseMap.keySet());
+//
+//        List<DayWiseSalesAndPurchaseResponse> allTransactions = new ArrayList<>();
+//
+//        for (String key : allKeys) {
+//            String[] parts = key.split("\\|");
+//            String dateStr = parts[0];
+//            String fuelType = parts[1];
+//
+//            Double salesQty = salesMap.getOrDefault(key, 0.0);
+//            Double purchaseQty = purchaseMap.getOrDefault(key, 0.0);
+//
+//            if (salesQty > 0) {
+//                allTransactions.add(new DayWiseSalesAndPurchaseResponse(
+//                        dateStr, fuelType, "Sale", roundToThreeDecimalPlaces(salesQty)
+//                ));
+//            }
+//            if (purchaseQty > 0) {
+//                allTransactions.add(new DayWiseSalesAndPurchaseResponse(
+//                        dateStr, fuelType, "Purchase", roundToThreeDecimalPlaces(purchaseQty)
+//                ));
+//            }
+//        }
+//
+//        allTransactions.sort(Comparator.comparing(t -> LocalDate.parse(t.getDate(), outputFormatter)));
+//        return allTransactions;
+//    }
+//
+//
+
     @Override
     public FuelSalesAndPurchaseResponse getFuelSalesAndPurchase(
             Integer petrolPumpId, String fuelTypeFilter, String monthFilter, String yearFilter) {
@@ -776,40 +974,47 @@ public class DashboardServiceImpl implements DashboardService {
         String yearAgoStr = yearAgo.format(formatter);
         log.info("Year ago date string: {}", yearAgoStr);
 
+        // ✅ 1. Fetch purchase total in one query
         Double totalLitres = purchaseRepository.getTotalFuelPurchaseLitresInLastSixMonths(petrolPumpId, yearAgo);
-        log.info("Total litres purchased: {}", totalLitres);
-
         if (totalLitres == null) totalLitres = 0.0;
 
+        // ✅ 2. Fetch sales records in one query
         List<Object[]> fuelSales = nozzleReadingRepository.getFuelSalesAmountAndNozzleId(petrolPumpId, yearAgoStr);
         log.info("Fetched {} fuel sales records", fuelSales.size());
 
-        AtomicReference<Double> totalFuelQty = new AtomicReference<>(0.0);
+        // ✅ 3. Preload nozzles for this pump in one query
+        Map<Integer, String> nozzleFuelMap = nozzleRepository.findByPetrolPumpId(petrolPumpId).stream()
+                .collect(Collectors.toMap(Nozzle::getId, Nozzle::getFuelType));
 
+        Map<String, Double> fuelPriceMap = fuelDetailsTableRepository.findLatestPriceByFuelType(petrolPumpId).stream()
+                .collect(Collectors.toMap(
+                        f -> f.getFuelType().toUpperCase(),
+                        FuelDetailsTable::getPrice,
+                        (oldV, newV) -> newV
+                ));
+
+
+        // ✅ 5. Process sales data in memory without extra queries
+        AtomicReference<Double> totalFuelQty = new AtomicReference<>(0.0);
         List<FuelSaleResponse> fuelSaleResponses = fuelSales.stream()
                 .map(row -> {
                     Double saleAmount = (Double) row[0];
                     Integer nozzleId = (Integer) row[1];
 
-                    return nozzleRepository.findById(nozzleId)
-                            .map(nozzle -> {
-                                String fuelType = nozzle.getFuelType();
-                                if (fuelTypeFilter != null && !fuelType.equalsIgnoreCase(fuelTypeFilter)) {
-                                    return null;
-                                }
+                    String fuelType = nozzleFuelMap.get(nozzleId);
+                    if (fuelType == null) return null;
 
-                                List<String> priceList = fuelDetailsTableRepository.findLatestPriceByFuelType(fuelType, petrolPumpId);
-                                String priceStr = (priceList != null && !priceList.isEmpty()) ? priceList.get(0) : null;
-                                Double fuelPrice = (priceStr != null) ? Double.parseDouble(priceStr) : null;
+                    if (fuelTypeFilter != null && !fuelType.equalsIgnoreCase(fuelTypeFilter)) {
+                        return null;
+                    }
 
-                                if (fuelPrice == null || fuelPrice <= 0) return null;
+                    Double fuelPrice = fuelPriceMap.get(fuelType.toUpperCase());
+                    if (fuelPrice == null || fuelPrice <= 0) return null;
 
-                                double quantity = saleAmount / fuelPrice;
-                                totalFuelQty.updateAndGet(v -> v + quantity);
+                    double quantity = saleAmount / fuelPrice;
+                    totalFuelQty.updateAndGet(v -> v + quantity);
 
-                                return new FuelSaleResponse(fuelType, saleAmount, quantity);
-                            })
-                            .orElse(null);
+                    return new FuelSaleResponse(fuelType, saleAmount, quantity);
                 })
                 .filter(Objects::nonNull)
                 .distinct()
@@ -825,101 +1030,159 @@ public class DashboardServiceImpl implements DashboardService {
                 prepareDailyTransactions(petrolPumpId, fuelTypeFilter, yearFilter)
         );
     }
+
+    /**
+     * Optimized monthly data preparation
+     */
     private List<MonthWiseSalesAndPurchaseResponse> prepareMonthlyData(
             Integer petrolPumpId, String fuelTypeFilter, String monthFilter, String yearFilter) {
 
-        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("MMMM");
+        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("MMMM yyyy");
+        DateTimeFormatter ymFormatter = DateTimeFormatter.ofPattern("yyyy-MM");
+
+        // ✅ fetch all fuel types dynamically
+        List<String> allFuelTypes = fuelDetailsTableRepository.findFuelTypesByPetrolPumpId(petrolPumpId)
+                .stream()
+                .map(String::toUpperCase)
+                .distinct()
+                .toList();
 
         List<Object[]> salesData = nozzleReadingRepository.getMonthWiseSalesGroupedByFuelType(petrolPumpId);
         List<Object[]> purchaseData = purchaseRepository.getMonthWiseFuelPurchase(petrolPumpId);
 
-        Map<String, Double> salesMap = salesData.stream()
-                .filter(data -> fuelTypeFilter == null || fuelTypeFilter.equalsIgnoreCase((String) data[1]))
-                .collect(Collectors.toMap(
-                        data -> data[0] + "|" + ((String) data[1]).toUpperCase(),
-                        data -> data[2] != null ? ((Double) data[2]) / 1000 : 0.0,
-                        Double::sum
-                ));
+        Map<String, Double> salesMap = new HashMap<>();
+        Map<String, Double> purchaseMap = new HashMap<>();
+        Set<String> allMonths = new HashSet<>();
 
-        Map<String, Double> purchaseMap = purchaseData.stream()
-                .filter(data -> data.length > 1)
-                .filter(data -> fuelTypeFilter == null || fuelTypeFilter.equalsIgnoreCase((String) data[1]))
-                .collect(Collectors.toMap(
-                        data -> data[0] + "|" + ((String) data[1]).toUpperCase(),
-                        data -> (data.length > 2 && data[2] != null && data[2] instanceof Double) ? ((Double) data[2]) / 1000 : 0.0,
-                        Double::sum
-                ));
+        // build sales map
+        for (Object[] data : salesData) {
+            String fuelType = ((String) data[1]).toUpperCase();
+            if (fuelTypeFilter == null || fuelTypeFilter.equalsIgnoreCase(fuelType)) {
+                String month = (String) data[0];
+                String key = month + "|" + fuelType;
+                double value = data[2] != null ? ((Double) data[2]) / 1000 : 0.0;
+                salesMap.merge(key, value, Double::sum);
+                allMonths.add(month);
+            }
+        }
 
-        Set<String> allKeys = new TreeSet<>();
-        allKeys.addAll(salesMap.keySet());
-        allKeys.addAll(purchaseMap.keySet());
+        // build purchase map
+        for (Object[] data : purchaseData) {
+            if (data.length > 1) {
+                String fuelType = ((String) data[1]).toUpperCase();
+                if (fuelTypeFilter == null || fuelTypeFilter.equalsIgnoreCase(fuelType)) {
+                    String month = (String) data[0];
+                    String key = month + "|" + fuelType;
+                    double value = (data.length > 2 && data[2] != null && data[2] instanceof Double)
+                            ? ((Double) data[2]) / 1000 : 0.0;
+                    purchaseMap.merge(key, value, Double::sum);
+                    allMonths.add(month);
+                }
+            }
+        }
 
         List<MonthWiseSalesAndPurchaseResponse> monthlyResponses = new ArrayList<>();
 
-        for (String key : allKeys) {
-            String[] parts = key.split("\\|");
-            String monthStr = parts[0];
-            String fuelType = parts[1];
+        for (String monthStr : allMonths) {
+            YearMonth yearMonth = YearMonth.parse(monthStr, ymFormatter);
 
-            YearMonth yearMonth = YearMonth.parse(monthStr, DateTimeFormatter.ofPattern("yyyy-MM"));
-            if (yearFilter != null && !yearFilter.isBlank() && !String.valueOf(yearMonth.getYear()).equals(yearFilter)) continue;
-            if (monthFilter != null && !monthStr.startsWith(monthFilter)) continue;
+            if (yearFilter != null && !yearFilter.isBlank() && !String.valueOf(yearMonth.getYear()).equals(yearFilter)) {
+                continue;
+            }
+            if (monthFilter != null && !monthStr.endsWith("-" + String.format("%02d", Month.valueOf(monthFilter.toUpperCase()).getValue()))) {
+                continue;
+            }
 
             String formattedMonth = yearMonth.format(outputFormatter);
-            Double salesKl = salesMap.getOrDefault(key, 0.0);
-            Double purchaseKl = purchaseMap.getOrDefault(key, 0.0);
 
+            double totalSales = 0.0;
+            double totalPurchase = 0.0;
+
+            // ✅ add individual fuel type records
+            for (String fuelType : allFuelTypes) {
+                String key = monthStr + "|" + fuelType;
+
+                double salesKl = salesMap.getOrDefault(key, 0.0);
+                double purchaseKl = purchaseMap.getOrDefault(key, 0.0);
+
+                totalSales += salesKl;
+                totalPurchase += purchaseKl;
+
+                monthlyResponses.add(new MonthWiseSalesAndPurchaseResponse(
+                        formattedMonth,
+                        fuelType,
+                        roundToThreeDecimalPlaces(salesKl),
+                        roundToThreeDecimalPlaces(purchaseKl)
+                ));
+            }
+
+            // ✅ add total row (all fuels combined)
             monthlyResponses.add(new MonthWiseSalesAndPurchaseResponse(
                     formattedMonth,
-                    fuelType,
-                    roundToThreeDecimalPlaces(salesKl),
-                    roundToThreeDecimalPlaces(purchaseKl)
+                    "All",
+                    roundToThreeDecimalPlaces(totalSales),
+                    roundToThreeDecimalPlaces(totalPurchase)
             ));
         }
+
         return monthlyResponses;
     }
 
-
+    /**
+     * Optimized daily transactions
+     */
     private List<DayWiseSalesAndPurchaseResponse> prepareDailyTransactions(
             Integer petrolPumpId, String fuelTypeFilter, String yearFilter) {
 
         DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        // ✅ preload nozzles and prices once
+        Map<Integer, String> nozzleFuelMap = nozzleRepository.findByPetrolPumpId(petrolPumpId).stream()
+                .collect(Collectors.toMap(Nozzle::getId, Nozzle::getFuelType));
+
+        Map<String, Double> fuelPriceMap = fuelDetailsTableRepository.findLatestPriceByFuelType(petrolPumpId).stream()
+                .collect(Collectors.toMap(
+                        f -> f.getFuelType().toUpperCase(),
+                        FuelDetailsTable::getPrice,
+                        (oldV, newV) -> newV
+                ));
 
         List<Object[]> salesRecords = nozzleReadingRepository.getAllDailySalesAmountAndNozzleIdWithDate(petrolPumpId);
         List<PurchaseDetails> purchases = purchaseRepository.findAllByPetrolPumpIdAndTypeWithFuel(petrolPumpId, "Fuel");
 
         Map<String, Double> salesMap = new HashMap<>();
         Map<String, Double> purchaseMap = new HashMap<>();
+
         for (Object[] record : salesRecords) {
-//            java.sql.Date sqlDateObj = (java.sql.Date) record[0];
-//            LocalDate saleDate = sqlDateObj.toLocalDate();
             java.util.Date utilDate = (java.util.Date) record[0];
             Instant instant = Instant.ofEpochMilli(utilDate.getTime());
             LocalDate saleDate = instant.atZone(ZoneId.systemDefault()).toLocalDate();
 
-            if (yearFilter != null && !yearFilter.isBlank() && !String.valueOf(saleDate.getYear()).equals(yearFilter)) continue;
+            if (yearFilter != null && !yearFilter.isBlank() && !String.valueOf(saleDate.getYear()).equals(yearFilter))
+                continue;
+
             String formattedDate = saleDate.format(outputFormatter);
 
             Integer nozzleId = (Integer) record[1];
             Double saleAmount = (Double) record[2];
 
-            Nozzle nozzle = nozzleRepository.findById(nozzleId).orElse(null);
-            if (nozzle == null) continue;
+            String fuelType = nozzleFuelMap.get(nozzleId);
+            if (fuelType == null) continue;
 
-            String fuelType = nozzle.getFuelType().toUpperCase();
             if (fuelTypeFilter != null && !fuelType.equalsIgnoreCase(fuelTypeFilter)) continue;
 
-            List<String> priceList = fuelDetailsTableRepository.findLatestPriceByFuelType(fuelType, petrolPumpId);
-            Double fuelPrice = (priceList != null && !priceList.isEmpty()) ? Double.parseDouble(priceList.get(0)) : null;
-
+            Double fuelPrice = fuelPriceMap.get(fuelType.toUpperCase());
             Double quantityKl = (fuelPrice != null && fuelPrice > 0) ? saleAmount / fuelPrice / 1000 : 0;
-            String key = formattedDate + "|" + fuelType;
 
+            String key = formattedDate + "|" + fuelType;
             salesMap.merge(key, quantityKl, Double::sum);
         }
+
         for (PurchaseDetails purchase : purchases) {
             LocalDate purchaseDate = purchase.getCreatedTime().toLocalDate();
-            if (yearFilter != null && !yearFilter.isBlank() && !String.valueOf(purchaseDate.getYear()).equals(yearFilter)) continue;
+            if (yearFilter != null && !yearFilter.isBlank() && !String.valueOf(purchaseDate.getYear()).equals(yearFilter))
+                continue;
+
             String formattedDate = purchaseDate.format(outputFormatter);
 
             for (PurchaseFuelType fuel : purchase.getFuelDetails()) {
@@ -962,8 +1225,6 @@ public class DashboardServiceImpl implements DashboardService {
         allTransactions.sort(Comparator.comparing(t -> LocalDate.parse(t.getDate(), outputFormatter)));
         return allTransactions;
     }
-
-
 
 
 }

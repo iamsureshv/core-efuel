@@ -32,6 +32,9 @@ public class AdvanceSalary {
 	@Column(name = "petrol_pump_id")
 	private Integer petrolPumpId;
 
+	@Column(name = "approved_amount")
+	private Double approvedAmount;
+
 	@Column(name = "requested_amount", nullable = true)
 	private Double requestedAmount;
 

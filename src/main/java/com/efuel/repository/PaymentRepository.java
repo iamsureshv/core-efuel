@@ -22,11 +22,13 @@ public interface PaymentRepository extends JpaRepository<Payment, Integer> {
             "WHERE p.status = 'Approved' AND p.date = :date AND p.petrolPumpId = :petrolPumpId")
     List<CreditPaymentResponse> getApprovedPaymentsByDate(@Param("date") String date, @Param("petrolPumpId") Integer petrolPumpId);
 
-    @Query("SELECT SUM(p.amount) " +
+    @Query("SELECT p.paymentType, SUM(p.amount) " +
             "FROM Payment p " +
             "JOIN Customer c ON p.creditCustomerId = c.id " +
-            "WHERE p.status = 'Approved' AND p.date = :date AND p.petrolPumpId = :petrolPumpId")
-    Double getSaleApprovedPaymentsByDate(@Param("date") String date, @Param("petrolPumpId") Integer petrolPumpId);
+            "WHERE p.status = 'Approved' AND p.date = :date AND p.petrolPumpId = :petrolPumpId " +
+            "GROUP BY p.paymentType")
+    List<Object[]> getSaleApprovedPaymentsByDate(@Param("date") String date,
+                                                 @Param("petrolPumpId") Integer petrolPumpId);
 
 //    Optional<Payment> findBySalesCalculationIdAndPaymentType(Integer salesCalculationId, String paymentType);
 

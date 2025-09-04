@@ -78,10 +78,57 @@ public class AuthController {
 
 
 
+//	@PostMapping("/login")
+//	public ResponseEntity<?> login(@RequestBody AuthRequest request) {
+//		try {
+//			// Validate input
+//			if (!isValidLoginRequest(request)) {
+//				return ResponseEntity.badRequest()
+//						.body(Collections.singletonMap("message", "Email/Mobile and Password must not be empty."));
+//			}
+//
+//			String emailOrMobile = normalizeEmailIfNeeded(request.getEmailOrMobile());
+//
+//			// Single DB fetch for both user and petrol pump details
+//			UserPetrolPumpIdResponse userPumpResp = userRepository
+//					.findByEmailIdOrMobileWithPetrolPumpId(emailOrMobile)
+//					.orElse(null);
+//
+//			if (userPumpResp == null) {
+//				return ResponseEntity.status(HttpStatus.NOT_FOUND)
+//						.body(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.USER_NOT_FOUND));
+//			}
+//
+//			User user = userPumpResp.getUser();
+//
+//			// Authenticate once
+//			authenticationManager.authenticate(
+//					new UsernamePasswordAuthenticationToken(emailOrMobile, request.getPassword())
+//			);
+//
+//
+//
+//			// Check and handle deviceId conflict
+//			ResponseEntity<?> deviceConflictResponse = handleDeviceConflict(request.getDeviceId(), user);
+//			if (deviceConflictResponse != null) {
+//				return deviceConflictResponse;
+//			}
+//
+//			return ResponseEntity.ok(buildAuthResponse(user, userPumpResp, emailOrMobile));
+//
+//		} catch (BadCredentialsException ex) {
+//			return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+//					.body(Collections.singletonMap(EfuelConstants.MESSAGE, "Incorrect password."));
+//		} catch (Exception ex) {
+//			ex.printStackTrace();
+//			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//					.body(Collections.singletonMap(EfuelConstants.MESSAGE, "Login failed " ));
+//		}
+//	}
+
 	@PostMapping("/login")
 	public ResponseEntity<?> login(@RequestBody AuthRequest request) {
 		try {
-			// Validate input
 			if (!isValidLoginRequest(request)) {
 				return ResponseEntity.badRequest()
 						.body(Collections.singletonMap("message", "Email/Mobile and Password must not be empty."));
@@ -89,7 +136,6 @@ public class AuthController {
 
 			String emailOrMobile = normalizeEmailIfNeeded(request.getEmailOrMobile());
 
-			// Single DB fetch for both user and petrol pump details
 			UserPetrolPumpIdResponse userPumpResp = userRepository
 					.findByEmailIdOrMobileWithPetrolPumpId(emailOrMobile)
 					.orElse(null);
@@ -101,18 +147,20 @@ public class AuthController {
 
 			User user = userPumpResp.getUser();
 
-			// Authenticate once
 			authenticationManager.authenticate(
 					new UsernamePasswordAuthenticationToken(emailOrMobile, request.getPassword())
 			);
 
-
-
-			// Check and handle deviceId conflict
+			// ✅ Check for device conflict (for all users including admin)
 			ResponseEntity<?> deviceConflictResponse = handleDeviceConflict(request.getDeviceId(), user);
 			if (deviceConflictResponse != null) {
 				return deviceConflictResponse;
 			}
+
+			// ✅ Mark current user as logged in with this device
+			user.setIsLogin(true);
+			user.setDeviceId(request.getDeviceId());
+			userRepository.save(user);
 
 			return ResponseEntity.ok(buildAuthResponse(user, userPumpResp, emailOrMobile));
 
@@ -122,9 +170,10 @@ public class AuthController {
 		} catch (Exception ex) {
 			ex.printStackTrace();
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-					.body(Collections.singletonMap(EfuelConstants.MESSAGE, "Login failed " ));
+					.body(Collections.singletonMap(EfuelConstants.MESSAGE, "Login failed "));
 		}
 	}
+
 
 	private boolean isValidLoginRequest(AuthRequest request) {
 		return request.getEmailOrMobile() != null && !request.getEmailOrMobile().trim().isEmpty()
@@ -139,20 +188,24 @@ public class AuthController {
 	}
 
 	private ResponseEntity<?> handleDeviceConflict(String requestDeviceId, User user) {
-		if (requestDeviceId != null && user.getDeviceId() != null && !requestDeviceId.equals(user.getDeviceId())) {
+		if (Boolean.TRUE.equals(user.getIsLogin()) &&
+				user.getDeviceId() != null &&
+				requestDeviceId != null &&
+				!requestDeviceId.equals(user.getDeviceId())) {
+
 			AuthResponse response = new AuthResponse();
 			response.setToken(null);
 			response.setUserId(user.getId());
-			response.setMessage("User already logged in on another device. Do you want to continue logging in here?");
-			response.setEmail(null);
-			response.setName(null);
+			response.setMessage("User already logged in on another device.");
+			response.setEmail(user.getEmailId());
+			response.setName(user.getFullName());
 			response.setPetrolpumpId(null);
 			response.setProfilePicture(null);
 			response.setSubscriptionEndDate(null);
-			response.setRole(null);
-			response.setIsSubscribed(null);
-			response.setIsFirstTimeLogin(null);
-			response.setMobileNumber(null);
+			response.setRole(user.getRole() != null ? user.getRole().getRoleName().name() : null);
+			response.setIsSubscribed(user.getIsSubscribed());
+			response.setIsFirstTimeLogin(user.getFirstTimeLogin());
+			response.setMobileNumber(user.getMobile());
 			response.setAlreadyLoggedInDeviceId(user.getDeviceId());
 			response.setAnotherDeviceLoggedIn(true);
 
@@ -160,6 +213,8 @@ public class AuthController {
 		}
 		return null;
 	}
+
+
 
 	private AuthResponse buildAuthResponse(User user, UserPetrolPumpIdResponse userPumpResp, String username) throws Exception {
 		UserDetails userDetails = userDetailsService.loadUserByUsername(username);

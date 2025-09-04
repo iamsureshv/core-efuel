@@ -19,9 +19,12 @@ public class ApprovedResponse {
 	private Integer petrolPumpId;
 	private String approvedBy;
 	private String status;
+
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
-	private String createdDate;
+	private Date createdDate;
+
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
-	private String approvedDate;
+	private Date approvedDate;
+
 	private String creditRequestType;
 }
