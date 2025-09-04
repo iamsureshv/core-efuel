@@ -44,7 +44,7 @@ public class PaymentServiceImpl implements PaymentService {
             int roleId = paymentInput.getRoleId();
             log.info("Role ID received: {}", roleId);
 
-            if (roleId == 1) {
+            if (roleId == 1 && paymentInput.getPaymentType().equalsIgnoreCase(EfuelConstants.ONLINE)) {
                 Payment payment = Payment.builder()
                         .paymentType(paymentInput.getPaymentType())
                         .date(paymentInput.getDate())
@@ -99,7 +99,26 @@ public class PaymentServiceImpl implements PaymentService {
 
                 return Map.of(EfuelConstants.MESSAGE, "Payment details submitted successfully.",
                         EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-            } else if (roleId == 3) {
+            }
+            else if (roleId == 1 && !paymentInput.getPaymentType().equalsIgnoreCase(EfuelConstants.ONLINE)){
+                Payment payment = Payment.builder()
+                        .paymentType(paymentInput.getPaymentType())
+                        .date(paymentInput.getDate())
+                        .amount(paymentInput.getAmount())
+                        .transactionNumber(paymentInput.getTransactionNumber())
+                        .remark(paymentInput.getRemark())
+                        .status(EfuelConstants.APPROVED)
+                        .creditCustomerId(paymentInput.getCreditCustomerId())
+                        .petrolPumpId(paymentInput.getPetrolPumpId())
+                        .userId(paymentInput.getUserId())
+                        .build();
+
+                paymentRepository.save(payment);
+
+                return Map.of(EfuelConstants.MESSAGE, "Payment details submitted successfully.",
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            else if (roleId == 3) {
                 Payment payment = Payment.builder()
                         .paymentType(paymentInput.getPaymentType())
                         .date(paymentInput.getDate())

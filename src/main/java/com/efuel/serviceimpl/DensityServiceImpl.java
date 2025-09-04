@@ -774,4 +774,76 @@ public Map<String, List<Map<String, String>>> getLastSixMonthsReport(Integer pet
 		}
 	}
 
+    @Override
+    public Map<String, List<Map<String, Object>>> getAllDatesWithDensityRegisteredStatus(Integer petrolPumpId) {
+        try {
+            if (petrolPumpId == null) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            // Fetch density details for last 6 months
+            List<DensityDetails> allDensityDetails =
+                    densityDetailsRepository.findLastSixMonthsDataByPetrolPump(petrolPumpId);
+
+            // Map userId to full name
+            Map<Integer, String> userIdToNameMap = userRepository.findByPetrolPumpId(petrolPumpId).stream()
+                    .collect(Collectors.toMap(User::getId, User::getFullName));
+
+            DateTimeFormatter storeDateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy"); // stored format
+            DateTimeFormatter responseFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");  // response format
+
+            LocalDate today = LocalDate.now();
+            Map<String, List<Map<String, Object>>> report = new LinkedHashMap<>();
+
+            for (int i = 0; i < 6; i++) {
+                YearMonth yearMonth = YearMonth.from(today.minusMonths(i));
+                String monthName = yearMonth.getMonth().toString() + " " + yearMonth.getYear();
+
+                List<Map<String, Object>> dailyStatus = new ArrayList<>();
+                int lastDay = (i == 0) ? today.getDayOfMonth() : yearMonth.lengthOfMonth();
+
+                for (int day = lastDay; day >= 1; day--) {
+                    LocalDate date = yearMonth.atDay(day);
+                    String responseDateStr = date.format(responseFormatter);
+
+                    Optional<DensityDetails> match = allDensityDetails.stream()
+                            .filter(d -> {
+                                if (d.getStoreDate() == null) return false;
+                                try {
+                                    LocalDate stored = LocalDate.parse(d.getStoreDate(), storeDateFormatter);
+                                    return stored.equals(date);
+                                } catch (Exception e) {
+                                    return false;
+                                }
+                            })
+                            .findFirst();
+
+                    Map<String, Object> dailyMap = new HashMap<>();
+                    dailyMap.put("date", responseDateStr);
+
+                    if (match.isPresent()) {
+                        DensityDetails dd = match.get();
+//                        dailyMap.put("densityId", dd.getId());
+                        dailyMap.put("remark", dd.getRemark() != null ? dd.getRemark() : "");
+                        dailyMap.put("status", "Submitted");
+//                        dailyMap.put("user", userIdToNameMap.getOrDefault(dd.getUserId(), "Unknown User"));
+                    } else {
+                        dailyMap.put("status", "Not Submitted");
+                        dailyMap.put("user", "N/A");
+                    }
+
+                    dailyStatus.add(dailyMap);
+                }
+
+                report.put(monthName, dailyStatus);
+            }
+
+            return report;
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
 }
