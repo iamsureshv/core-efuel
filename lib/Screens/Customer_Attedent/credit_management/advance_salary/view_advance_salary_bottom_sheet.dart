@@ -88,8 +88,9 @@ class _ViewPendingAdvanceSalaryBottomSheetState
               isIcon: true),
           _buildDivider(),
           if (widget.data.approvedAmount != null) ...[
-            _buildLabelValue("Approved Amount",
-                widget.data.approvedAmount?.toString() ?? ""),
+            _buildLabelValue(
+                "Approved Amount", widget.data.approvedAmount?.toString() ?? "",
+                isIcon: true),
             _buildDivider(),
           ],
           Text("Purpose",

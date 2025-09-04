@@ -293,6 +293,7 @@ class _ViewSelecteUserSalaryScreenState
       purpose: approved.purpose,
       requestedDate: approved.requestedDate,
       requestedAmount: approved.requestedAmount,
+      approvedAmount: approved.approvedAmount,
       status: approved.status,
       // map other fields accordingly
     );

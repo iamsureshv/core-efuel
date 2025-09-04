@@ -240,36 +240,41 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    "Total \nAmount",
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_500,
-                        Constant.CONTAINER_SIZE_16),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.all(5.0),
-                    child: Text(":"),
-                  ),
-                  SvgPicture.asset(
-                    "assets/svgs/rupee.svg",
-                    height: 18,
-                    width: 18,
-                    color: Constant.GREEN_PRIMARY,
-                  ),
-                  Text(
-                    totalAmount,
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.GREEN_PRIMARY,
-                        Constant.FONT_WEIGHT_600,
-                        Constant.CONTAINER_SIZE_24),
-                  ),
-                ],
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      "Total \nAmount",
+                      style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_500,
+                          Constant.CONTAINER_SIZE_16),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.all(5.0),
+                      child: Text(":"),
+                    ),
+                    SvgPicture.asset(
+                      "assets/svgs/rupee.svg",
+                      height: 18,
+                      width: 18,
+                      color: Constant.GREEN_PRIMARY,
+                    ),
+                    Expanded(
+                      child: Text(
+                        totalAmount,
+                        style: AppStyles.customTextStyle(
+                            context,
+                            Constant.GREEN_PRIMARY,
+                            Constant.FONT_WEIGHT_600,
+                            Constant.CONTAINER_SIZE_24),
+                            overflow:TextOverflow.ellipsis ,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               ElevatedButton(
                 onPressed: () {

@@ -80,6 +80,9 @@ class NetworkUrl {
   static const String allFuelStockUrl = "efuel/stock/getallstock";
   static const String allNonFuelStockUrl = "efuel/stock/getallnonfuelstock";
 
+  // -------------------Daily Sales Register -------------------
+  static const String getAllDsrListUrl =
+      "efuel/densityDetails/last-six-months-density-data";
   static const String viewDsrUrl = "efuel/stock/getdsr";
   static const String getTankUrl = "efuel/stock/getalltankandfuelstock";
   static const String getMeterReadingUrl = "efuel/stock/getallmeterreading";
@@ -92,8 +95,7 @@ class NetworkUrl {
   static const String getStockVariationUrl =
       "efuel/stock/getstockvariationdetails";
   static const String downloadStockVariationUrl =
-      "efuel/stock/exportstocklogexcel";     
-      
+      "efuel/stock/exportstocklogexcel";
 
   // ------------------- Fuel Prices & Settings -------------------
   static const String fuelPriceDetailsUrl = "efuel/user/fuelpricedetails";
@@ -123,10 +125,8 @@ class NetworkUrl {
   static const String closingVolumeUrl =
       "efuel/salesCalculation/getfueltypeandtanknumber";
 
-        static const String deleteSalesCalculationUrl =
+  static const String deleteSalesCalculationUrl =
       "efuel/salesCalculation/deleteSalesCalculation";
-
-      
 
   // ------------------- Profit & Loss -------------------
   static const String getProfitLossUrl =
@@ -285,7 +285,8 @@ class NetworkUrl {
   // ------------------- Notifications -------------------
   static const String notificaionUrl = "efuel/user/sendall";
   static const String markAsReadUrl = "efuel/user/markselectedread";
-    static const String booleanApprovedRequestUrl = "efuel/user/booleanapprovedrequest";
-    static const String densitylistUrl = "efuel/densityDetails/getAllDatesForSubmittedOrnot?petrolPumpId=";
-  
+  static const String booleanApprovedRequestUrl =
+      "efuel/user/booleanapprovedrequest";
+  static const String densitylistUrl =
+      "efuel/densityDetails/getAllDatesForSubmittedOrnot?petrolPumpId=";
 }

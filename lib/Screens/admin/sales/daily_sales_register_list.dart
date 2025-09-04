@@ -33,9 +33,11 @@ class _DailySalesRegisterScreenState
 
   @override
   Widget build(BuildContext context) {
+    
     var params = jsonEncode({
       'id': petrolPumpId,
-      'partUrl': "efuel/sales/getallsalesbydate",
+      'partUrl': NetworkUrl.getAllDsrListUrl
+      // "efuel/sales/getallsalesbydate",
     });
 
     final selectedMonth = ref.watch(selectedMonthProvider);
