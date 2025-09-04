@@ -191,6 +191,29 @@ public class PurchaseServiceImpl implements PurchaseService {
 //    }
 
 
+    private String resolveFolderPath(String folderName) {
+        return switch (folderName.toLowerCase()) {
+            case "pictures" -> uploadPath;
+            default -> throw new IllegalArgumentException("Invalid folder name: " + folderName);
+        };
+    }
+
+    public Resource fetchImage(String folderName, String fileName) {
+        if (folderName == null || folderName.isBlank() || fileName == null || fileName.isBlank()) {
+            throw new IllegalArgumentException("Folder name and file name must be provided.");
+        }
+
+        String folderPath = resolveFolderPath(folderName);
+
+        File file = new File(folderPath, fileName);
+        if (!file.exists()) {
+            throw new RuntimeException("File not found: " + file.getAbsolutePath());
+        }
+
+        return new FileSystemResource(file);
+    }
+
+
 
     private String getContentType(String fileName) {
         String lower = fileName.toLowerCase();
