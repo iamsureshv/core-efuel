@@ -220,4 +220,9 @@ ORDER BY sd.subscriptionEndDate DESC
 			"JOIN PetrolPumpEmployee ppe ON u.id = ppe.employeeId " +
 			"WHERE ppe.petrolPumpId = :petrolPumpId AND u.role.id = 1")
 	List<AttendantListResponse> findManagersByPumpId(Integer petrolPumpId);
-}
+
+	@Query("SELECT u FROM User u WHERE u.deviceId = :deviceId AND u.isLogin = true")
+	List<User> findByDeviceId(@Param("deviceId") String deviceId);
+
+	@Query("SELECT u FROM User u WHERE (u.emailId = :username OR u.mobile = :username)")
+	Optional<User> findByEmailIdOrMobile(@Param("username") String username);}

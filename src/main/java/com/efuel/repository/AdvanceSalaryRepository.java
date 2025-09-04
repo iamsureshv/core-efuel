@@ -56,4 +56,14 @@ public interface AdvanceSalaryRepository extends JpaRepository<AdvanceSalary,Int
     List<AdvanceSalary> findByPetrolPumpIdAndStatusPending(Integer petrolPumpId);
 
     List<AdvanceSalary> findByUserIdAndPetrolPumpIdAndStatus(Integer userId, Integer petrolPumpId, String status);
+
+    @Query("SELECT COALESCE(SUM(a.requestedAmount), 0) " +
+            "FROM AdvanceSalary a " +
+            "WHERE CAST(a.date AS date) = :date " +
+            "AND a.petrolPumpId = :petrolPumpId")
+    Double findTotalByDateAndPetrolPumpId(@Param("date") java.sql.Date date,
+                                          @Param("petrolPumpId") Integer petrolPumpId);
+
+
+
 }

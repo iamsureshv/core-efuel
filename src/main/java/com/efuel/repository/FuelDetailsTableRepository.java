@@ -31,6 +31,20 @@ public interface FuelDetailsTableRepository  extends JpaRepository<FuelDetailsTa
             @Param("petrolPumpId") Integer petrolPumpId
     );
 
+    @Query("""
+    SELECT f 
+    FROM FuelDetailsTable f
+    WHERE f.petrolPumpId = :petrolPumpId 
+    AND f.createdTime = (
+        SELECT MAX(f2.createdTime) 
+        FROM FuelDetailsTable f2 
+        WHERE f2.petrolPumpId = :petrolPumpId 
+        AND f2.fuelType = f.fuelType
+    )
+""")
+    List<FuelDetailsTable> findLatestPriceByFuelType(@Param("petrolPumpId") Integer petrolPumpId);
+
+
 //    FuelDetailsTable findByFuelTypeAndPetrolPumpId(String fuelType, Integer petrolPumpId);
 
     @Query("Select f from FuelDetailsTable f where f.fuelType = :fuelType AND f.petrolPumpId = :petrolPumpId")
@@ -68,5 +82,12 @@ public interface FuelDetailsTableRepository  extends JpaRepository<FuelDetailsTa
             "FROM FuelDetailsTable f WHERE f.petrolPumpId = :petrolPumpId")
     List<FuelPriceResponse> findFuelTypesAndPricesByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
-//    List<FuelDetailsTable> findByPetrolPumpId(Integer petrolPumpId);
+
+    @Query("SELECT DISTINCT f.fuelType FROM FuelDetailsTable f WHERE f.petrolPumpId = :petrolPumpId")
+    List<String> findFuelTypesByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
+
+    @Query("SELECT f FROM FuelDetailsTable f " +
+            "WHERE f.petrolPumpId = :petrolPumpId " +
+            "ORDER BY f.createdTime DESC LIMIT 1")
+    FuelDetailsTable findLatestByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);//    List<FuelDetailsTable> findByPetrolPumpId(Integer petrolPumpId);
 }

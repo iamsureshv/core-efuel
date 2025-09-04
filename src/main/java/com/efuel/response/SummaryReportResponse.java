@@ -16,6 +16,7 @@ public class SummaryReportResponse {
     private Double creditPaymentReceived;
     private Double creditGiven;
     private Double Expenses;
+    private Double AdvanceSalary;
     private Double total;
     private Double onlinePayment;
     private Double onlinePaymentWithoutTotal;

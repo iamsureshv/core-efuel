@@ -103,5 +103,16 @@ public interface SaleCalculationRepository extends JpaRepository<SaleCalculation
     List<Double> findPreviousClosingBalance(
             @Param("petrolPumpId") Integer petrolPumpId,
             @Param("storedDate") String storedDate);
+
+    @Query(value = """
+    SELECT sc.closingBalance 
+    FROM SaleCalculation sc
+    WHERE sc.petrolPumpId = :petrolPumpId
+      AND sc.storedDate LIKE CONCAT(:dateStr, '%')
+""")
+    Double findClosingBalanceByDate(@Param("petrolPumpId") Integer petrolPumpId,
+                                    @Param("dateStr") String dateStr);
+
+
 }
 

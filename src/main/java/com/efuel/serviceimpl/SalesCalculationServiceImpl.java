@@ -61,13 +61,89 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	@Value("${shift.upload.path}")
 	private String uploadPath;
 
+//	@Override
+//	public Map<String, List<Map<String, Object>>> getLastSixMonthsSalesReport(Integer petrolpumpId) {
+//		List<SaleCalculation> allSales = saleCalculationRepository.findLastSixMonthsDataByPetrolPump(petrolpumpId);
+//
+//		Map<Integer, String> userIdToNameMap = userRepository.findByPetrolPumpId(petrolpumpId).stream()
+//				.collect(Collectors.toMap(User::getId, User::getFullName));
+//
+//		DateTimeFormatter dateOnlyFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+//		DateTimeFormatter responseFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+//
+//		LocalDate today = LocalDate.now();
+//		LocalDate yesterday = today.minusDays(1);
+//
+//		// ✅ Fetch yesterday’s closing balance directly
+//		String yesterdayStr = yesterday.format(dateOnlyFormatter);
+//		Double yesterdayClosingBalance = saleCalculationRepository
+//				.findClosingBalanceOfYesterday(petrolpumpId, yesterdayStr);
+//
+//		Map<String, List<Map<String, Object>>> report = new LinkedHashMap<>();
+//		Double lastClosingBalance = null; // carry forward
+//
+//		for (int i = 0; i < 12; i++) {
+//			YearMonth yearMonth = YearMonth.from(today.minusMonths(i));
+//			String monthName = yearMonth.getMonth().toString() + " " + yearMonth.getYear();
+//
+//			List<Map<String, Object>> dailyStatus = new ArrayList<>();
+//			int lastDay = (i == 0) ? today.getDayOfMonth() : yearMonth.lengthOfMonth();
+//
+//			for (int day = lastDay; day >= 1; day--) {
+//				LocalDate date = yearMonth.atDay(day);
+//				String responseDateStr = date.format(responseFormatter);
+//
+//				Optional<SaleCalculation> match = allSales.stream()
+//						.filter(s -> {
+//							if (s.getStoredDate() == null) return false;
+//							try {
+//								LocalDate stored = LocalDate.parse(s.getStoredDate().substring(0, 10), dateOnlyFormatter);
+//								return stored.equals(date);
+//							} catch (Exception e) {
+//								return false;
+//							}
+//						})
+//						.findFirst();
+//
+//				Map<String, Object> dailyMap = new HashMap<>();
+//				dailyMap.put("date", responseDateStr);
+//
+//				if (match.isPresent()) {
+//					SaleCalculation sc = match.get();
+//					Double opening = sc.getOpeningBalance();
+//					Double closing = sc.getClosingBalance();
+//
+//					dailyMap.put("salesCalculationId", sc.getId());
+//					dailyMap.put("openingBalance", opening != null ? opening : (lastClosingBalance != null ? lastClosingBalance : 0.0));
+//					dailyMap.put("closingBalance", closing != null ? closing : 0.0);
+//					dailyMap.put("rejectedRemark", sc.getRemarks());
+//					dailyMap.put("status", sc.getStatus());
+//					dailyMap.put("user", userIdToNameMap.getOrDefault(sc.getManagerId(), "Unknown User"));
+//
+//					lastClosingBalance = closing;
+//				} else {
+//					// ✅ Special case for today
+//					if (date.equals(today)) {
+//						dailyMap.put("openingBalance", yesterdayClosingBalance != null ? yesterdayClosingBalance : 0.0);
+//					} else {
+//						dailyMap.put("openingBalance", lastClosingBalance != null ? lastClosingBalance : 0.0);
+//					}
+//					dailyMap.put("status", "Not Submitted");
+//					dailyMap.put("user", "N/A");
+//				}
+//
+//				dailyStatus.add(dailyMap);
+//			}
+//
+//			report.put(monthName, dailyStatus);
+//		}
+//
+//		return report;
+//	}
+
 	@Override
 	public Map<String, List<Map<String, Object>>> getLastSixMonthsSalesReport(Integer petrolpumpId) {
 		List<SaleCalculation> allSales = saleCalculationRepository.findLastSixMonthsDataByPetrolPump(petrolpumpId);
-
-//		// Map managerId to full name
-//		Map<Integer, String> userIdToNameMap = userRepository.findAll().stream()
-//				.collect(Collectors.toMap(User::getId, User::getFullName));
 
 		Map<Integer, String> userIdToNameMap = userRepository.findByPetrolPumpId(petrolpumpId).stream()
 				.collect(Collectors.toMap(User::getId, User::getFullName));
@@ -76,7 +152,15 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		DateTimeFormatter responseFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
 		LocalDate today = LocalDate.now();
+		LocalDate yesterday = today.minusDays(1);
+
+		// ✅ get yesterday closing balance
+		String yesterdayStr = yesterday.format(dateOnlyFormatter);
+		Double yesterdayClosingBalance = saleCalculationRepository
+				.findClosingBalanceByDate(petrolpumpId, yesterdayStr);
+
 		Map<String, List<Map<String, Object>>> report = new LinkedHashMap<>();
+		Double lastClosingBalance = null;
 
 		for (int i = 0; i < 12; i++) {
 			YearMonth yearMonth = YearMonth.from(today.minusMonths(i));
@@ -108,14 +192,22 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					SaleCalculation sc = match.get();
 					Double opening = sc.getOpeningBalance();
 					Double closing = sc.getClosingBalance();
+
 					dailyMap.put("salesCalculationId", sc.getId());
-					dailyMap.put("openingBalance", opening != null ? opening : 0.0);
+					dailyMap.put("openingBalance", opening != null ? opening : (lastClosingBalance != null ? lastClosingBalance : 0.0));
 					dailyMap.put("closingBalance", closing != null ? closing : 0.0);
-					dailyMap.put("rejectedRemark",sc.getRemarks());
+					dailyMap.put("rejectedRemark", sc.getRemarks());
 					dailyMap.put("status", sc.getStatus());
 					dailyMap.put("user", userIdToNameMap.getOrDefault(sc.getManagerId(), "Unknown User"));
+
+					lastClosingBalance = closing;
 				} else {
-					dailyMap.put("openingBalance", 0.0);
+					// ✅ special case for today
+					if (date.equals(today)) {
+						dailyMap.put("openingBalance", yesterdayClosingBalance != null ? yesterdayClosingBalance : 0.0);
+					} else {
+						dailyMap.put("openingBalance", lastClosingBalance != null ? lastClosingBalance : 0.0);
+					}
 					dailyMap.put("status", "Not Submitted");
 					dailyMap.put("user", "N/A");
 				}
@@ -535,7 +627,8 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				notification.setData(Map.of(
 						"type", "SALES_SUBMITTED",
 						"status", "PENDING",
-						"notificationId", String.valueOf(notificationDetails.getId())
+						"notificationId", String.valueOf(notificationDetails.getId()),
+						"action","salesCalculationSubmitted"
 				));
 
 				String result = PushNotificationService.sendNotificationToMultipleDevices(notification);
@@ -708,7 +801,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				sale.setClosingNozzleReading((Double) obj[2]);
 				sale.setSalesVolume(formatDouble((Double) obj[3]));
 				sale.setSalesAmount(formatDouble((Double) obj[4]));
-//				sale.setCumulativeVolume(formatDouble((Double) obj[5]));
 				saleResponses.add(sale);
 			}
 
@@ -1086,6 +1178,17 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 		Double creditPayment = paymentRepository.getSaleApprovedPaymentsByDate(date, petrolPumpId);
 		summaryReportResponse.setCreditPaymentReceived(creditPayment != null ? Math.max(creditPayment, 0.0) : 0.0);
+
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+		LocalDate localDate = LocalDate.parse(date, formatter);
+
+// Convert to java.sql.Date for repository
+		java.sql.Date sqlDate = java.sql.Date.valueOf(localDate);
+
+		Double advanceSalary = advanceSalaryRepository.findTotalByDateAndPetrolPumpId(sqlDate, petrolPumpId);
+		summaryReportResponse.setAdvanceSalary(advanceSalary);
+
+
 
 //		Double closingVolume = saleCalculationRepository.findClosingBalanceByPumpIdAndDate(petrolPumpId, date, EfuelConstants.APPROVED);
 //		summaryReportResponse.setClosingBalance(closingVolume != null ? closingVolume : 0.0);

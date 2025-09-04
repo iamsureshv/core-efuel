@@ -149,6 +149,7 @@ public class EfuelConstants {
     public static final String NO_PURCHASE_DATA_AVAILABLE_TO_GENERATE_THE_REPORT = "No purchase data available to generate the report.";
     public static final String NO_FUEL_STOCK_LOG_DATA_FOUND_FOR_THE_GIVEN_DATE_AND_PETROL_PUMP = "No fuel stock log data found for the given date and petrol pump.";
     public static final String ONLINE = "Online";
+    public static final String APPROVED_AMOUNT ="approvedAmount" ;
     public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
 	public static final String DG_FUELLING ="DG Fueling" ;
 	public static final String OTHER_EXPENSE ="Other Expense" ;
@@ -283,5 +284,4 @@ public class EfuelConstants {
 	public static final String Customer_Attendant = "Customer Attendant";
 	public static final String TRANSACTION_TYPE_NOT_FOUND_FOR_THIS_ID = "Transaction type not found for this id: ";
 	public static final String ADMIN_APPROVAL_NOT_FOUND_FOR_THIS_ID = "Admin approval not found for this id: ";
-    public static String Leave_Request_Submitted = "Leave Request Submitted";
 }

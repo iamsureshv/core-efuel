@@ -58,6 +58,9 @@ public class User {
 	@Column(name = "gender")
 	private String gender;
 
+	@Column(name = "is_login")
+	private Boolean isLogin;
+
 	@Column(name = "first_time_login")
 	private Boolean firstTimeLogin;
 

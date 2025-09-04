@@ -1,6 +1,7 @@
 package com.efuel.repository;
 
 import com.efuel.model.Nozzle;
+import com.google.api.gax.rpc.ServerStream;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -43,5 +44,6 @@ public interface NozzleRepository extends JpaRepository<Nozzle, Integer> {
     List<Nozzle> findByDispensingUnitId(Integer id);
 
 
-
+    @Query("SELECT n FROM Nozzle n WHERE n.dispensingUnit.petrolPumpId = :petrolPumpId")
+    List<Nozzle> findByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 }

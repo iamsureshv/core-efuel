@@ -698,11 +698,11 @@ public class CreditServiceImpl implements CreditService {
             int senderRoleId = senderUser.getRole().getId();
             List<Integer> targetRoleIds = new ArrayList<>();
 
-            if (senderRoleId == 1) {
+            if (senderRoleId == 2) {
                 // Cashier/Attendant → Manager + Admin
-                targetRoleIds.add(2);
+                targetRoleIds.add(1);
                 targetRoleIds.add(3);
-            } else if (senderRoleId == 2) {
+            } else if (senderRoleId == 1) {
                 // Manager → Admin only
                 targetRoleIds.add(3);
             } else {
@@ -1506,24 +1506,31 @@ public class CreditServiceImpl implements CreditService {
 
     @Override
     public List<CreditCompletedDetailResponse> fetchApprovedFuelCreditDetails(Integer customerId, List<Integer> creditIds) throws Exception {
+        // Fetch all credit details in one query
         List<CreditDetails> creditDetailsList = creditRepository.findByCustomerIdAndCreditRequestType(customerId, CreditRequestType.FUEL);
 
         if (creditDetailsList.isEmpty()) {
             throw new ResourceNotFoundException("Fuel credit details not found for customerId: " + customerId);
         }
 
+        // Cache user names for assigned user IDs to avoid multiple DB calls
+        Map<Integer, String> assignedUserCache = new HashMap<>();
+
+        // Response map grouped by customer name
         Map<String, CreditCompletedDetailResponse> responseMap = new HashMap<>();
 
         for (CreditDetails creditDetails : creditDetailsList) {
+            // Skip if not completed or not in creditIds
             if (!"Completed".equals(creditDetails.getStatus()) || (creditIds != null && !creditIds.contains(creditDetails.getId()))) {
                 continue;
             }
 
-            CreditCompletedDetailResponse response = responseMap.get(creditDetails.getCustomer().getName());
+            String customerName = creditDetails.getCustomer().getName();
+            CreditCompletedDetailResponse response = responseMap.get(customerName);
 
             if (response == null) {
                 response = new CreditCompletedDetailResponse();
-                response.setCustomerName(creditDetails.getCustomer().getName());
+                response.setCustomerName(customerName);
                 response.setCreatedBy(creditDetails.getCreatedBy());
                 response.setCreatedDate(creditDetails.getCreatedDate());
                 response.setCompletedDate(creditDetails.getCompletedDate());
@@ -1531,20 +1538,25 @@ public class CreditServiceImpl implements CreditService {
                 response.setApprovedDate(creditDetails.getApprovedDate());
                 response.setAssignedToUserId(creditDetails.getAssignedToUserId());
 
+                // ✅ Optimize user lookup with cache
                 if (creditDetails.getAssignedToUserId() != null) {
-                    String assignedUserName = userRepository.findById(creditDetails.getAssignedToUserId())
-                            .map(User::getFullName)
-                            .orElse("Unknown");
+                    Integer assignedId = creditDetails.getAssignedToUserId();
+                    String assignedUserName = assignedUserCache.computeIfAbsent(
+                            assignedId,
+                            id -> userRepository.findById(id).map(User::getFullName).orElse("Unknown")
+                    );
                     response.setAssignedToUserName(assignedUserName);
                 }
 
+                // ✅ Decrypt images only when needed
                 response.setDriverPhoto(
-                        creditDetails.getDriverPhoto() != null ?
-                                retrieveImageHelper.getDecryptedImageAsBase64(creditDetails.getDriverPhoto()) : null);
+                        creditDetails.getDriverPhoto()
+                );
                 response.setReceiptPhoto(
-                        creditDetails.getReceiptPhoto() != null ?
-                                retrieveImageHelper.getDecryptedImageAsBase64(creditDetails.getReceiptPhoto()) :null);
+                        creditDetails.getReceiptPhoto()
+                );
 
+                // Add vehicle details
                 List<VehicleDetailResponse> vehicleDetailsList = new ArrayList<>();
                 VehicleDetails vehicleDetails = creditDetails.getVehicleDetails();
                 if (vehicleDetails != null) {
@@ -1552,19 +1564,20 @@ public class CreditServiceImpl implements CreditService {
                     vehicleDetailsList.add(vehicleDetail);
                 }
                 response.setVehicleDetails(vehicleDetailsList);
-                responseMap.put(creditDetails.getCustomer().getName(), response);
+
+                responseMap.put(customerName, response);
             } else {
+                // Add extra vehicle details if multiple exist
                 VehicleDetails vehicleDetails = creditDetails.getVehicleDetails();
                 if (vehicleDetails != null) {
                     VehicleDetailResponse vehicleDetail = createVehicleDetailResponse(creditDetails, vehicleDetails);
                     response.getVehicleDetails().add(vehicleDetail);
-
                 }
             }
         }
+
         return new ArrayList<>(responseMap.values());
     }
-
 
 
     @Override
@@ -2245,10 +2258,6 @@ public class CreditServiceImpl implements CreditService {
             log.warn("No Admin users found. Notification not sent.");
             return;
         }
-
-        // Format the date & time like: 27/11/2024 | 10:23 am
-        String formattedDateTime = requestedDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy | hh:mm a"));
-
         NotificationDetails notificationDetails = new NotificationDetails();
         notificationDetails.setTitle("Advance Salary Request");
         notificationDetails.setSubject("Advance salary requested by " + sender.getFullName() + " for: " + purpose);
@@ -2264,10 +2273,9 @@ public class CreditServiceImpl implements CreditService {
         String formattedAmount = "₹" + df.format(requestedAmount);
 
         String messageBody = String.format(
-                "%s\nHe has requested an advance salary of %s. Please review and take appropriate action.\n%s",
+                "%s\nHe has requested an advance salary of %s. Please review and take appropriate action.",
                 sender.getFullName(),
-                formattedAmount,
-                formattedDateTime
+                formattedAmount
         );
 
         notification.setBody(messageBody);
@@ -2523,6 +2531,7 @@ public class CreditServiceImpl implements CreditService {
         Map<String, Object> salaryDetails = new LinkedHashMap<>();
         salaryDetails.put(EfuelConstants.REQUESTED_BY, advanceSalary.getUser().getFullName());
         salaryDetails.put(EfuelConstants.REQUESTED_AMOUNT, advanceSalary.getRequestedAmount());
+        salaryDetails.put(EfuelConstants.APPROVED_AMOUNT,advanceSalary.getApprovedAmount());
         salaryDetails.put(EfuelConstants.PURPOSE, advanceSalary.getPurpose());
         salaryDetails.put(EfuelConstants.PETROL_PUMP_ID,advanceSalary.getPetrolPumpId());
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
@@ -2551,7 +2560,7 @@ public class CreditServiceImpl implements CreditService {
                 throw new IllegalArgumentException("Invalid approved amount. Approved amount must be greater than 0.");
             }
             advanceSalary.setStatus(EfuelConstants.APPROVED);
-            advanceSalary.setRequestedAmount(approvedAmount);
+            advanceSalary.setApprovedAmount(approvedAmount);
         }
         else {
             advanceSalary.setStatus(EfuelConstants.REJECTED);
@@ -2598,6 +2607,7 @@ public class CreditServiceImpl implements CreditService {
         Map<String, String> dataMap = Map.of(
                 "action","ADVANCE SALARY "+actionStatus,
                 "status", advanceSalary.getStatus(),
+                "approvedAmount",String.valueOf(advanceSalary.getApprovedAmount()),
                 "requestId", String.valueOf(advanceSalary.getId()),
                 "notificationId", String.valueOf(notificationDetails.getId()),
                 "approvedBy", approver.getFullName()
@@ -2840,6 +2850,7 @@ public class CreditServiceImpl implements CreditService {
                 advanceSalary.getUser().getId(),
                 advanceSalary.getPetrolPumpId(),
                 advanceSalary.getRequestedAmount(),
+                advanceSalary.getApprovedAmount(),
                 advanceSalary.getDate(),
                 advanceSalary.getPurpose(),
                 advanceSalary.getStatus(),

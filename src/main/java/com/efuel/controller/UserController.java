@@ -986,6 +986,12 @@ public class UserController {
                 String username = authentication.getName();
                 log.info("Attempting logout for user: {}", username);
                 // No DB update, just clear context
+
+                User user = userRepository.findByEmailIdOrMobile(username).orElse(null);
+                if (user != null) {
+                    user.setIsLogin(false); // Mark inactive
+                    userRepository.save(user);
+                }
             } else {
                 log.warn("Authentication is null or not authenticated");
             }

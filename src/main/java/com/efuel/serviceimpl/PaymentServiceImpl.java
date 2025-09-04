@@ -226,7 +226,7 @@ public class PaymentServiceImpl implements PaymentService {
                                 .distinct()
                                 .toList();
 
-                        String body = "Payment of amount " + savePayment.getAmount() + "Of customer"+ customer.getName()+ " has been approved.";
+                        String body = "Payment of amount " + savePayment.getAmount() + "Of customer "+ customer.getName()+ " has been approved.";
 
                         NotificationDetails notification = new NotificationDetails();
                         notification.setTitle("Confirm Payment Approved");
@@ -282,7 +282,7 @@ public class PaymentServiceImpl implements PaymentService {
                                 .distinct()
                                 .toList();
 
-                        String body = "Payment of amount " + savePayment.getAmount() + "Of customer"+ customer.getName()+" has been rejected.";
+                        String body = "Payment of amount " + savePayment.getAmount() + "Of customer "+ customer.getName()+" has been rejected.";
 
                         NotificationDetails notification = new NotificationDetails();
                         notification.setTitle("Confirm Payment Rejected");
