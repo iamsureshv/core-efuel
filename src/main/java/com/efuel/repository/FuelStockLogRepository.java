@@ -68,6 +68,7 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
             "JOIN fuel_stock fs ON fs.id = fsl.fuel_stock_id " +
             "WHERE fs.petrol_pump_id = :petrolPumpId " +
             "AND fs.fuel_type = :fuelType " +
+            "AND fs.status = 'ACTIVE' " +
             "AND TO_DATE(fsl.created_time, 'DD-MM-YYYY HH24:MI') " +
             "BETWEEN TO_DATE(:startDate, 'DD-MM-YYYY') AND TO_DATE(:endDate, 'DD-MM-YYYY') " +
             "ORDER BY createdDate DESC",
