@@ -560,9 +560,7 @@ class AdvanceSalaryListScreenState
                                       width: Constant.CONTAINER_SIZE_12,
                                       height: Constant.CONTAINER_SIZE_12,
                                     ),
-                                    SizedBox(
-                                      width: 04,
-                                    ),
+                                    SizedBox(width: 04),
                                     Text(
                                       item.requestedAmount.toString(),
                                       style: AppStyles.customTextStyle(

@@ -131,10 +131,12 @@ class ViewAdvanceSalaryApprovalBottomSheetState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
-                FontWeight.w600,
+                highlight == true
+                    ? Constant.FONT_WEIGHT_600
+                    : Constant.FONT_WEIGHT_500,
                 highlight == true
                     ? Constant.CONTAINER_SIZE_28
-                    : Constant.CONTAINER_SIZE_20,
+                    : Constant.CONTAINER_SIZE_16,
               ),
             ),
           ],
