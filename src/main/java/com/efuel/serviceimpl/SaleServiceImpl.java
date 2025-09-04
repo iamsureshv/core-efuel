@@ -54,6 +54,7 @@ public class SaleServiceImpl implements SaleService {
                 data.setTestingQuantity((Integer) row[1]);
                 data.setTodaysSales(row[2] != null ? ((Number) row[2]).doubleValue() : null);
                 data.setCumulativeSales(row[3] != null ? ((Number) row[3]).doubleValue() : null);
+                data.setYesterdaysSales(row[4] != null ? ((Number) row[4]).doubleValue() : null);
                 return data;
             }).toList();
 
