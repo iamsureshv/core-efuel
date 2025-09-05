@@ -122,12 +122,26 @@ class _SalesCalculationPageState
                     ? IconButton(
                         icon: SvgPicture.asset("assets/svgs/add_plus.svg"),
                         onPressed: () {
+                          String formattedDate = "";
+                          try {
+                            Utils.printLog(" widget.saleDate   :: ${widget.saleDate}");
+                            DateTime parsedDate =
+                                DateTime.parse(widget.saleDate ?? "");
+                            formattedDate = DateFormat("dd-MM-yyyy HH:mm")
+                                .format(parsedDate);
+                          } catch (e) {
+                            Utils.printLog(
+                                "❌ Error parsing sale['date']: ${widget.saleDate}, error: $e");
+                            formattedDate = ""; // fallback
+                          }
+
                           Utils.showAnimatedBottomDialog(
                             context: context,
                             header: "Add Non-fuel Sale",
-                            child: const CreateNonFuelSaleBottomSheet(
+                            child: CreateNonFuelSaleBottomSheet(
                               header: "Add Non-fuel Sale",
                               isEdit: false,
+                              saleDate: widget.saleDate,
                             ),
                           );
                         },
@@ -227,33 +241,6 @@ class _SalesCalculationPageState
                 ),
               ),
               SizedBox(height: Constant.SIZE_05),
-              // Expanded(
-              //   child: TabBarView(
-              //     controller: _mainTabController,
-              //     physics: const NeverScrollableScrollPhysics(),
-              //     children: [
-              //       CreateFuelsaleData(
-              //         saleDate: widget.saleDate,
-              //         isEdit: widget.isEdit,
-              //         openingBalance: widget.openingBalance,
-              //       ),
-              //       CreateNonFuelDetails(
-              //         saleDate: widget.saleDate,
-              //         screenName: "Create",
-              //       ),
-              //       CreditDetailsTab(
-              //         saleDate: widget.saleDate,
-              //       ),
-              //       FuelAndExpenseScreen(
-              //         saleDate: widget.saleDate,
-              //       ),
-              //       SalesPaymentScreen(
-              //         isEdit: widget.isEdit,
-              //         saleDate: widget.saleDate,
-              //       ),
-              //     ],
-              //   ),
-              // ),
 
               Expanded(
                 child: IndexedStack(

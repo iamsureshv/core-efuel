@@ -4,11 +4,13 @@ import 'package:efuelsoft/model/non_fuel_sale_model.dart';
 class CreateNonFuelSaleBottomSheet extends ConsumerStatefulWidget {
   final String header;
   final bool isEdit;
+   final String? saleDate;
 
   const CreateNonFuelSaleBottomSheet({
     super.key,
     required this.header,
     required this.isEdit,
+    required this.saleDate
   });
 
   @override
@@ -72,7 +74,27 @@ class _CreateNonFuelSaleBottomSheetState
   void _updateProduct() {
     final qty = double.tryParse(uomController.text) ?? 0.0;
     final amount = double.tryParse(amountController.text) ?? 0.0;
+String formattedDate = "";
+try {
+  // Parse the input string (dd/MM/yyyy)
+  DateTime parsedDate = DateFormat("dd/MM/yyyy").parse(widget. saleDate ?? "");
 
+  // Set default time to midnight (00:00), or keep it as-is
+  DateTime withTime = DateTime(
+    parsedDate.year,
+    parsedDate.month,
+    parsedDate.day,
+    0, // hour
+    0, // minute
+  );
+
+  // Format it to dd-MM-yyyy HH:mm
+  formattedDate = DateFormat("dd-MM-yyyy HH:mm").format(withTime);
+  Utils.printLog( " formattedDate  ::::: $formattedDate");
+} catch (e) {
+  Utils.printLog("❌ Failed to parse date: ${widget. saleDate }, error: $e");
+  formattedDate = ""; // fallback
+}
     setState(() {
       product = NonFuleSaleModel(
         id: id,
@@ -84,6 +106,7 @@ class _CreateNonFuelSaleBottomSheetState
         paymentType: paymentType ?? "",
         uomQty: qty,
         total: amount,
+        soldDate:formattedDate??""
       );
     });
   }

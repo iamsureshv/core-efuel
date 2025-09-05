@@ -682,6 +682,7 @@ class Utils {
     required BuildContext context,
     required String header,
     required Widget child,
+    
     String fuelType = '',
     bool dismissible = true,
   }) {

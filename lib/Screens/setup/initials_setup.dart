@@ -161,7 +161,8 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
     }
 
     if (!isValid) {
-      Utils.showToast("Please complete all required steps before submitting.");
+     
+      Utils.showToasts("Please complete all required steps before submitting.", context, ToastGravity.CENTER);
     }
 
     setState(() {});
@@ -348,8 +349,7 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
 
                                   if (!isValid) {
                                     setState(() {});
-                                    Utils.showToast(
-                                        "Please complete previous steps before proceeding");
+                                     Utils.showToasts("Please complete previous steps before proceeding", context, ToastGravity.CENTER);
                                     return;
                                   }
 
