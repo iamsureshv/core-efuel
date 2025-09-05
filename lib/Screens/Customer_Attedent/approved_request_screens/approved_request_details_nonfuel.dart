@@ -470,6 +470,9 @@ class ApprovedRequestDetailsState
                                                                             Constant.CONTAINER_SIZE_12)),
                                                               ),
                                                               child: Row(
+                                                                mainAxisAlignment:
+                                                                    MainAxisAlignment
+                                                                        .center,
                                                                 children: [
                                                                   SvgPicture.asset(
                                                                       ImageAndSvgUtils
@@ -501,6 +504,7 @@ class ApprovedRequestDetailsState
                                         ),
                                       ),
                                     ),
+                                    SizedBox(width: 10,),
                                     Expanded(
                                       child: SizedBox(
                                         height: Constant.CONTAINER_SIZE_200,
@@ -658,6 +662,9 @@ class ApprovedRequestDetailsState
                                                                             Constant.CONTAINER_SIZE_12)),
                                                               ),
                                                               child: Row(
+                                                                mainAxisAlignment:
+                                                                    MainAxisAlignment
+                                                                        .center,
                                                                 children: [
                                                                   SvgPicture.asset(
                                                                       ImageAndSvgUtils
@@ -929,8 +936,8 @@ class ApprovedRequestDetailsState
                                                                       .CONTAINER_SIZE_14,
                                                                 ),
                                                                 filled: true,
-                                                                fillColor: Constant.transparent,
-                                                                    // .WHITE_SECONDARY,
+                                                                fillColor: Constant
+                                                                    .transparent,
                                                                 border:
                                                                     OutlineInputBorder(
                                                                   borderRadius:
@@ -1137,15 +1144,6 @@ class ApprovedRequestDetailsState
                                   ),
                                 ],
                               );
-
-                              // return Text(
-                              //   'Total Amount: ₹${totalAmount.toStringAsFixed(2)}',
-                              //   style: AppStyles.customTextStyle(
-                              //       context,
-                              //       Constant.BLACK_PRIMARY,
-                              //       Constant.FONT_WEIGHT_500,
-                              //       Constant.CONTAINER_SIZE_16),
-                              // );
                             },
                             loading: () => Container(),
                             error: (err, stack) => Text(

@@ -579,14 +579,14 @@ class _ProductFormState extends ConsumerState<ProductForm> {
   }
 
   void _updateProductDebounced() {
-    final newQuantity = double.tryParse(uomController.text) ?? 0.0;
+    final newQuantity = double.tryParse(uomController.text);
     final newProduct = NonFuelProduct(
       creditId: productCreditId,
       productCategory: productCategory ?? '',
       productName: productName ?? '',
       productType: productType ?? '',
       uomQuantity: newQuantity,
-      price: _calculateAmount(newQuantity),
+      price: _calculateAmount(newQuantity ?? 0.0),
     );
 
     if (widget.product != newProduct) {
@@ -672,6 +672,9 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                       controller: uomController,
                       isDecimalEnable: true,
                       onChanged: _onQuantityChanged,
+                      isReadOnly: !(productCategory?.isNotEmpty == true &&
+                          productType?.isNotEmpty == true &&
+                          productName?.isNotEmpty == true),
                     ),
                   ),
                 ],

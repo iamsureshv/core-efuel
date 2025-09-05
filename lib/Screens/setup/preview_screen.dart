@@ -84,7 +84,7 @@ class InitialSetupPreviewState
                   const DividerWidget(),
                   infoTile(context, "Zip Code", pumpDetails.zipCode),
                 ]),
-                buildSectionCard("2. Fuel Types Available", [
+                buildSectionCard("2. Fuel Types", [
                   Text(
                     "What types of fuel do you  sell at this station?",
                     style: AppStyles.customTextStyle(
@@ -93,8 +93,10 @@ class InitialSetupPreviewState
                         Constant.FONT_WEIGHT_400,
                         Constant.CONTAINER_SIZE_14),
                   ),
-                  ...fuelState.selectedFuelItems.map((item) => SizedBox(
+                  const SizedBox(height: 5),
+                  ...fuelState.selectedFuelItems.map((item) => Container(
                       width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
                         item,
                         style: AppStyles.customTextStyle(
@@ -116,8 +118,10 @@ class InitialSetupPreviewState
                         Constant.FONT_WEIGHT_400,
                         Constant.CONTAINER_SIZE_14),
                   ),
-                  ...fuelState.selectedNonFuelItems.map((item) => SizedBox(
+                  const SizedBox(height: 5),
+                  ...fuelState.selectedNonFuelItems.map((item) => Container(
                       width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
                         item,
                         style: AppStyles.customTextStyle(

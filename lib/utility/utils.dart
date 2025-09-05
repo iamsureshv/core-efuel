@@ -1351,6 +1351,9 @@ class Utils {
         return dropdownData.upiPayment;
       case 'brand':
         return dropdownData.brand;
+      case 'creditPaymentType':
+        return dropdownData.creditUpiPayment;
+
       default:
         return [];
     }
