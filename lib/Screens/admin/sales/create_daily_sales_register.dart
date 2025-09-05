@@ -112,38 +112,15 @@ class _CreateDailySalesRegisterState
     Utils.printLog("Selected Date $createdDate");
 
     try {
-      // Parse the selected date first
       final DateTime parsedDate = DateFormat("dd/MM/yyyy").parse(createdDate);
-
-      // Subtract one day
       final DateTime yesterday = parsedDate.subtract(const Duration(days: 1));
 
-      // Format into dd-MM-yyyy
       return DateFormat("dd-MM-yyyy").format(yesterday);
     } catch (e) {
       Utils.printLog("Date parsing failed: $e");
-      return createdDate; // fallback if parsing fails
+      return createdDate;
     }
   }
-
-  // String _formatApiDate() {
-  //   Utils.printLog("Selected Date $createdDate");
-  //   final saleDate = formatApiDate(createdDate);
-
-  //   final yesterday = saleDate.subtract(const Duration(days: 1));
-  //   return "${yesterday.day.toString().padLeft(2, '0')}-"
-  //       "${yesterday.month.toString().padLeft(2, '0')}-"
-  //       "${yesterday.year}";
-  // }
-
-  // String formatApiDate(String date) {
-  //   try {
-  //     final DateTime parsedDate = DateFormat("dd/MM/yyyy").parse(date);
-  //     return DateFormat("dd-MM-yyyy").format(parsedDate);
-  //   } catch (e) {
-  //     return date;
-  //   }
-  // }
 
   String createdDate = "";
   String selectedTabName = "MS";
@@ -185,8 +162,6 @@ class _CreateDailySalesRegisterState
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
-    // Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
@@ -967,7 +942,6 @@ class _CreateDailySalesRegisterState
                 leftController,
                 null,
                 onChanged: (value) {
-                  // onChanged: (value) {
                   final input = double.tryParse(value) ?? 0.0;
                   final todaySale =
                       double.tryParse(rightController.text) ?? 0.0;
@@ -1040,7 +1014,7 @@ class _CreateDailySalesRegisterState
                 onChanged: (value) {
                   updateSalesForSelectedTab();
                 },
-                enabled: false, // Always disabled
+                enabled: false,
               ),
             ),
           ],
@@ -1180,7 +1154,6 @@ class _CreateDailySalesRegisterState
     bool isSelected = selectedTabIndex == index;
     return GestureDetector(
       onTap: () {
-        // ref.invalidate(fuelTypeImageProvider);
         ref.invalidate(getTankAndStockProvider);
         ref.invalidate(getMeterReadingProvider);
         ref.invalidate(getDailySalesProvider);
@@ -1322,19 +1295,4 @@ class _CreateDailySalesRegisterState
           .setImage(fuelType, File(croppedImage.path));
     });
   }
-
-  // Future<void> takePicture(BuildContext context, String fuelType) async {
-  //   final imagePicker = ImagePicker();
-
-  //   return; // 👈 ensures Future<void> is returned
-  // }
-
-  // void takePicture(BuildContext context, String fuelType) {
-  //   final imagePicker = ImagePicker();
-  //   Utils.takePicture(context, imagePicker, (croppedImage) {
-  //     ref
-  //         .read(fuelTypeImageProvider.notifier)
-  //         .setImage(fuelType, File(croppedImage.path));
-  //   });
-  // }
 }

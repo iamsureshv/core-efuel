@@ -35,7 +35,6 @@ class _SalesAndPurchaseReportsScreenState
     super.initState();
     fetchLoginUserDetails();
 
-    // Add "All" option + set default as current month
     int currentMonthIndex = DateTime.now().month - 1;
     selectedMonth = ListUtil.monthList[currentMonthIndex];
   }
@@ -59,7 +58,7 @@ class _SalesAndPurchaseReportsScreenState
     return jsonEncode({
       'year': selectedYear,
       'petrolPumpId': petrolPumpId,
-      'selectedMonth': selectedMonth == "All" ? " " : selectedMonth,
+      'selectedMonth': selectedMonth == "All" ? "" : selectedMonth,
       'partUrl': tab == StockTab.fuel
           ? NetworkUrl.dboardSalesAndPurchaseFuelUrl
           : NetworkUrl.dboardSalesAndPurchaseNonFuelUrl,
@@ -215,10 +214,7 @@ class _SalesAndPurchaseReportsScreenState
                     Expanded(
                       child: TextButton(
                         onPressed: () {
-                          // int currentMonthIndex = DateTime.now().month - 1;
                           setState(() {
-                            // selectedMonth =
-                            //     ListUtil.monthList[currentMonthIndex];
                             selectedSalesTab = SalesTab.purchase;
                           });
                         },
@@ -653,14 +649,22 @@ class _SalesAndPurchaseReportsScreenState
     final fuelTypes = <String>[];
 
     for (var entry in filteredMonthly) {
-      months.add(entry.month ?? '');
+      final month = entry.month ?? '';
+
       if (selectedStockTab == StockTab.fuel) {
-        // 🚛 Fuel: use salesKl / purchaseKl
-        fuelTypes.add(entry.fuelType ?? '');
+        final fuel = (entry.fuelType ?? '').trim();
+        if (fuel.toLowerCase() == 'all') continue;
+
+        months.add(month);
+        fuelTypes.add(fuel);
         salesData.add(entry.salesKl ?? 0.0);
         purchaseData.add(entry.purchaseKl ?? 0.0);
       } else {
-        fuelTypes.add(entry.productType ?? '');
+        final product = (entry.productType ?? '').trim();
+        if (product.toLowerCase() == 'all') continue;
+
+        months.add(month);
+        fuelTypes.add(product);
         salesData.add(entry.salesQuantity ?? 0.0);
         purchaseData.add(entry.purchaseQuantity ?? 0.0);
       }
@@ -696,8 +700,7 @@ class _SalesAndPurchaseReportsScreenState
     List<String> fuelTypes,
     double maxY,
   ) {
-    // Each group width (2 bars + some spacing)
-    final groupWidth = 40.0; // tweak as needed
+    const groupWidth = 40.0;
     final chartWidth = months.length * groupWidth;
 
     return Column(
@@ -708,7 +711,6 @@ class _SalesAndPurchaseReportsScreenState
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Rotated Y-axis label
             Container(
               height: Constant.CONTAINER_SIZE_200,
               alignment: Alignment.center,
@@ -726,8 +728,6 @@ class _SalesAndPurchaseReportsScreenState
               ),
             ),
             SizedBox(width: Constant.SIZE_10),
-
-            // ✅ Scrollable Bar Chart
             Expanded(
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -776,14 +776,14 @@ class _SalesAndPurchaseReportsScreenState
                                   }
 
                                   final currentMonth = months[index];
-                                  final fuel = fuelTypes[index];
+                                  final label = fuelTypes[index];
 
-                                  final firstIndex =
-                                      months.indexOf(currentMonth);
-                                  final lastIndex =
-                                      months.lastIndexOf(currentMonth);
+                                  final itemsPerMonth =
+                                      selectedStockTab == StockTab.fuel ? 4 : 1;
+                                  final monthIndex = index ~/ itemsPerMonth;
                                   final middleIndex =
-                                      ((firstIndex + lastIndex) / 2).round();
+                                      (monthIndex * itemsPerMonth) +
+                                          (itemsPerMonth ~/ 2);
 
                                   return Column(
                                     mainAxisSize: MainAxisSize.min,
@@ -792,7 +792,7 @@ class _SalesAndPurchaseReportsScreenState
                                       FittedBox(
                                         fit: BoxFit.scaleDown,
                                         child: Text(
-                                          fuel,
+                                          label,
                                           style: AppStyles.customTextStyle(
                                             context,
                                             Constant.BLACK_PRIMARY,
@@ -1002,7 +1002,7 @@ class _SalesAndPurchaseReportsScreenState
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  selectedValue.isEmpty ? "Select" : selectedValue,
+                  selectedValue.isEmpty ? "All" : selectedValue,
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,

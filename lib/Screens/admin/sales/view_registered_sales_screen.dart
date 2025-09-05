@@ -1,5 +1,6 @@
 import 'package:efuelsoft/Screens/admin/sales/create_daily_sales_register.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/provider/selectImageProvider.dart';
 
 class ViewDailySalesRegister extends ConsumerStatefulWidget {
   const ViewDailySalesRegister({super.key, required this.salesDate});
@@ -15,7 +16,7 @@ class _ViewDailySalesRegisterState
     extends ConsumerState<ViewDailySalesRegister> {
   String _formatDate(String date) {
     try {
-      final DateTime parsedDate = DateFormat("dd-MM-yyyy HH:mm").parse(date);
+      final DateTime parsedDate = DateFormat("dd/MM/yyyy").parse(date);
       return DateFormat("dd-MM-yyyy").format(parsedDate);
     } catch (e) {
       return date;
@@ -80,10 +81,7 @@ class _ViewDailySalesRegisterState
           IconButton(
             icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
             onPressed: () {
-              // ref.invalidate(fuelTypeImageProvider);
-              // ref.invalidate(getTankAndStockProvider);
-              // ref.invalidate(getMeterReadingProvider);
-              // ref.invalidate(getDailySalesProvider);
+           
 
               nonFuelSaleDetailsAsync.whenOrNull(data: (data) {
                 if (data.isNotEmpty) {
@@ -156,7 +154,7 @@ class _ViewDailySalesRegisterState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                formatDateOnly(item['saleDate'] ?? ''),
+                Utils.toSlashDateFormat(item['saleDate'] ?? ''),
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,
@@ -268,14 +266,14 @@ class _ViewDailySalesRegisterState
   Widget _buildDipList(List dipLists, BuildContext context) {
     return _buildCardSection(
       context: context,
-      title: "Dip List",
+      title: "Dip Details",
       children: dipLists.map<Widget>((dip) {
         return Column(
           children: [
             _buildKeyValueRow("Dip", dip['dip'].toString(), context),
-            DividerWidget(),
+            const DividerWidget(),
             _buildKeyValueRow("Water Dip", dip['waterDip'].toString(), context),
-            DividerWidget(),
+            const DividerWidget(),
           ],
         );
       }).toList(),
@@ -285,18 +283,18 @@ class _ViewDailySalesRegisterState
   Widget _buildSalesList(List salesList, BuildContext context) {
     return _buildCardSection(
       context: context,
-      title: "Sales List",
+      title: "Sales Details",
       children: salesList.map<Widget>((sale) {
         return Column(
           children: [
             _buildKeyValueRow("Testing Quantity",
                 sale['testingQuantity'].toString(), context),
-            DividerWidget(),
+            const DividerWidget(),
             _buildKeyValueRow("Sales", sale['todaysSales'].toString(), context),
-            DividerWidget(),
+            const DividerWidget(),
             _buildKeyValueRow("Cumulative Sales",
                 sale['cumulativeSales'].toString(), context),
-            DividerWidget(),
+            const DividerWidget(),
           ],
         );
       }).toList(),
@@ -306,7 +304,7 @@ class _ViewDailySalesRegisterState
   Widget _buildMeterList(List meterList, BuildContext context) {
     return _buildCardSection(
       context: context,
-      title: "Meter List",
+      title: "Meter Details",
       children: meterList.map<Widget>((meter) {
         final dispensingUnitSNo = meter['dispensingUnitSNo'] ?? 'N/A';
         final nozzles = meter['nozzles'] as List<dynamic>? ?? [];
@@ -316,7 +314,7 @@ class _ViewDailySalesRegisterState
           children: [
             _buildKeyValueRow(
                 "Dispensing Unit SNo", dispensingUnitSNo.toString(), context),
-            DividerWidget(),
+            const DividerWidget(),
             ListView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -339,19 +337,19 @@ class _ViewDailySalesRegisterState
                     children: [
                       _buildKeyValueRow(
                           "Nozzle", nozzleNumber.toString(), context),
-                      DividerWidget(),
+                      const DividerWidget(),
                       _buildKeyValueRow(
                           "Fuel Type", fuelType.toString(), context),
-                      DividerWidget(),
+                      const DividerWidget(),
                       _buildKeyValueRow("Opening Reading",
                           openingReading.toString(), context),
-                      DividerWidget(),
+                      const DividerWidget(),
                       _buildKeyValueRow("Closing Reading",
                           closingReading.toString(), context),
-                      DividerWidget(),
+                      const DividerWidget(),
                       _buildKeyValueRow(
                           "Sale Volume", saleVolume.toString(), context),
-                      DividerWidget(),
+                      const DividerWidget(),
                       _buildKeyValueRow(
                           "Sale Amount", saleAmount.toString(), context),
                     ],
@@ -369,18 +367,22 @@ class _ViewDailySalesRegisterState
   Widget _buildStockList(List salesList, BuildContext context) {
     return _buildCardSection(
       context: context,
-      title: "Stock List",
+      title: "Stock Details",
       children: salesList.map<Widget>((sale) {
         return Column(
           children: [
+            SizedBox(height: Constant.SIZE_05),
+            _buildKeyValueRow("Tank ${sale['tankNumber']}", "", context,
+                isHighlight: true),
+            SizedBox(height: Constant.SIZE_05),
             _buildKeyValueRow(
                 "Opening Stock", sale['openingStock'].toString(), context),
-            DividerWidget(),
+            const DividerWidget(),
             _buildKeyValueRow("Receipt", sale['receipt'].toString(), context),
-            DividerWidget(),
+            const DividerWidget(),
             _buildKeyValueRow(
                 "Total Stock", sale['totalStock'].toString(), context),
-            DividerWidget(),
+            const DividerWidget(),
           ],
         );
       }).toList(),
@@ -415,7 +417,8 @@ class _ViewDailySalesRegisterState
     );
   }
 
-  Widget _buildKeyValueRow(String key, String value, BuildContext context) {
+  Widget _buildKeyValueRow(String key, String value, BuildContext context,
+      {isHighlight = false}) {
     return Row(
       children: [
         Expanded(
@@ -424,8 +427,10 @@ class _ViewDailySalesRegisterState
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_SECONDARY,
-              FontWeight.w400,
-              Constant.CONTAINER_SIZE_14,
+              isHighlight ? FontWeight.w600 : FontWeight.w400,
+              isHighlight
+                  ? Constant.CONTAINER_SIZE_18
+                  : Constant.CONTAINER_SIZE_14,
             ),
           ),
         ),
