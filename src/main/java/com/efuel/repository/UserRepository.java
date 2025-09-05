@@ -5,13 +5,10 @@ import com.efuel.response.AttendantListResponse;
 import com.efuel.response.EmployeeResponse;
 import com.efuel.response.UserPetrolPumpIdResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -57,7 +54,6 @@ public interface UserRepository extends JpaRepository<User, Integer> {
         u.dateOfJoining,
         null,
         CASE 
-            WHEN u.role.id = 1 THEN 'OffShift'
             WHEN s.status = 'Ongoing' THEN 'InShift'
             WHEN s.id IS NOT NULL THEN 'OffShift'
             ELSE 'OffShift'
@@ -69,8 +65,17 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     )
     FROM User u
     JOIN PetrolPumpEmployee pe ON pe.employeeId = u.id
-    LEFT JOIN Shift s ON s.user.id = u.id AND s.shiftDate = :todayDate AND s.petrolPumpId = :petrolPumpId
-    WHERE pe.petrolPumpId = :petrolPumpId AND TRIM(UPPER(u.status)) = 'ACTIVE' AND u.role.id IN (1, 2)
+    LEFT JOIN Shift s 
+      ON s.id = (
+         SELECT MAX(s2.id)
+         FROM Shift s2
+         WHERE s2.user.id = u.id
+           AND s2.shiftDate = :todayDate
+           AND s2.petrolPumpId = :petrolPumpId
+      )
+    WHERE pe.petrolPumpId = :petrolPumpId 
+      AND TRIM(UPPER(u.status)) = 'ACTIVE' 
+      AND u.role.id IN (1, 2)
 """)
 	List<EmployeeResponse> getAllEmployeeByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId, @Param("todayDate") String todayDate);
 
@@ -222,4 +227,17 @@ ORDER BY sd.subscriptionEndDate DESC
 	List<User> findByDeviceId(@Param("deviceId") String deviceId);
 
 	@Query("SELECT u FROM User u WHERE (u.emailId = :username OR u.mobile = :username)")
-	Optional<User> findByEmailIdOrMobile(@Param("username") String username);}
+	Optional<User> findByEmailIdOrMobile(@Param("username") String username);
+
+	@Query("SELECT u FROM User u " +
+			"WHERE u.id IN (" +
+			"  SELECT p.employeeId FROM PetrolPumpEmployee p " +
+			"  WHERE p.petrolPumpId = :petrolPumpId" +
+			") " +
+			"AND u.role.id = 1 " +
+			"AND u.status = 'ACTIVE' " +
+			"ORDER BY u.fullName ASC")
+	List<User> findManagersByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
+
+	boolean existsByMobile(String phone);
+}

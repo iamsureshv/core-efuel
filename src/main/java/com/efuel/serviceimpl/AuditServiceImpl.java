@@ -73,7 +73,7 @@ public class AuditServiceImpl implements AuditService {
                     .petrolPumpId(auditInput.getPetrolPumpId())
                     .build();
             customAuditTypeNameRepository.save(newCustomAuditReportType);
-            return Map.of(EfuelConstants.MESSAGE, "Audit report name added successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            return Map.of(EfuelConstants.MESSAGE, "Audit report name added successfully.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on adding audit report name: {}", e.getMessage());
             throw e;
