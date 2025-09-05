@@ -42,7 +42,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	private final NonFuelSaleRepository nonFuelSaleRepository;
 	private final ExpenseRepository expenseRepository;
 	private final AdvanceSalaryRepository advanceSalaryRepository;
-//	private final FuelDetailsRepository fuelDetailsRepository;
 	private final FuelSaleRepository fuelSaleRepository;
 	private final SaleCalculationRepository saleCalculationRepository;
 	private final FuelDetailsTableRepository fuelDetailsTableRepository;
@@ -862,26 +861,26 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			response.setCarryForward(payment.getCarryForward());
 			response.setAmount(payment.getAmount());
 			response.setPaymentImageFile(payment.getPaymentImage());
-
-			try {
-				String filePath = uploadPath + File.separator + payment.getPaymentImage();
-				Path path = Paths.get(filePath);
-
-				if (!Files.exists(path)) {
-					System.err.println(EfuelConstants.FILE_NOT_FOUND+ path.toAbsolutePath());
-					response.setPaymentImage(null);
-				} else {
-					byte[] imageBytes = Files.readAllBytes(path);
-					String base64Image = Base64.getEncoder().encodeToString(imageBytes);
-					response.setPaymentImage(base64Image);
-				}
-
-
-			} catch (IOException e) {
-				System.err.println(EfuelConstants.ERROR_READING_PAYMENT_IMAGE_FILE + e.getMessage());
-				e.printStackTrace();
-				response.setPaymentImage(null);
-			}
+            response.setPaymentImage(null);
+//			try {
+//				String filePath = uploadPath + File.separator + payment.getPaymentImage();
+//				Path path = Paths.get(filePath);
+//
+//				if (!Files.exists(path)) {
+//					System.err.println(EfuelConstants.FILE_NOT_FOUND+ path.toAbsolutePath());
+//					response.setPaymentImage(null);
+//				} else {
+//					byte[] imageBytes = Files.readAllBytes(path);
+//					String base64Image = Base64.getEncoder().encodeToString(imageBytes);
+//					response.setPaymentImage(base64Image);
+//				}
+//
+//
+//			} catch (IOException e) {
+//				System.err.println(EfuelConstants.ERROR_READING_PAYMENT_IMAGE_FILE + e.getMessage());
+//				e.printStackTrace();
+//				response.setPaymentImage(null);
+//			}
 
 			return response;
 		}).collect(Collectors.toList());

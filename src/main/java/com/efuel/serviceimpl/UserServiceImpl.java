@@ -947,10 +947,10 @@ public class UserServiceImpl implements UserService {
             }
             User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
             EmployeeResponse employeeResponse = EmployeeResponse.builder()
-                    .panResponse(new PanResponse(user.getPanCardNo(), user.getPanCardDoc(), retrieveImageHelper.getDecryptedImageAsBase64(user.getPanCardDoc())))
-                    .aadharResponse(new AadharResponse(user.getAadharCardNo(), user.getAadharCardDoc(), retrieveImageHelper.getDecryptedImageAsBase64(user.getAadharCardDoc())))
-                    .policeVerificationResponse(new PoliceVerificationResponse(user.getPoliceVerificationDoc(), retrieveImageHelper.getDecryptedImageAsBase64(user.getPoliceVerificationDoc())))
-                    .bankPassbookResponse(new BankPassbookResponse(user.getBankPassbook(), retrieveImageHelper.getDecryptedImageAsBase64(user.getBankPassbook())))
+                    .panResponse(new PanResponse(user.getPanCardNo(), user.getPanCardDoc(), null))
+                    .aadharResponse(new AadharResponse(user.getAadharCardNo(), user.getAadharCardDoc(), null))
+                    .policeVerificationResponse(new PoliceVerificationResponse(user.getPoliceVerificationDoc(), null))
+                    .bankPassbookResponse(new BankPassbookResponse(user.getBankPassbook(), null))
                     .build();
             return Map.of(EfuelConstants.MESSAGE, "employee document response", "employee_doc_list", employeeResponse, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
