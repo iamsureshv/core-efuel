@@ -1037,7 +1037,7 @@ public class DashboardServiceImpl implements DashboardService {
     private List<MonthWiseSalesAndPurchaseResponse> prepareMonthlyData(
             Integer petrolPumpId, String fuelTypeFilter, String monthFilter, String yearFilter) {
 
-        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("MMMM yyyy");
+        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("MMMM");
         DateTimeFormatter ymFormatter = DateTimeFormatter.ofPattern("yyyy-MM");
 
         // ✅ fetch all fuel types dynamically

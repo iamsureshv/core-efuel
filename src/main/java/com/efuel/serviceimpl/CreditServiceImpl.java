@@ -716,9 +716,17 @@ public class CreditServiceImpl implements CreditService {
                 return;
             }
 
+            String roleName = String.valueOf(senderUser.getRole().getRoleName()); // assuming Role entity has getName()
+
+            String body = String.format(
+                    "A %s has initiated a %s credit. Approval required.",
+                    roleName, creditRequestType.name()
+            );
+
+
             String title = "New Credit Request - " + creditRequestType.name();
-            String body = String.format("User %s has initiated a %s credit. Approval required.",
-                    senderUser.getFullName(), creditRequestType.name(), petrolPumpId);
+//            String body = String.format("User %s has initiated a %s credit. Approval required.",
+//                    senderUser.getFullName(), creditRequestType.name(), petrolPumpId);
 
             NotificationDetails notificationDetails = new NotificationDetails();
             notificationDetails.setTitle(title);
