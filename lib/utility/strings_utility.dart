@@ -56,6 +56,7 @@ class StringsUtil {
   static const NO = "No ";
   static const YES = 'Yes';
   static const SAVE = 'Save';
+  static const SAVECHANGES = 'Save Changes';
   static const DELETE = 'Delete';
   static const LOGOUT = "Log Out!";
   static const LOG_OUT_TEXT = "Do you want to log out?";

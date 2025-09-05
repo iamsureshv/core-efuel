@@ -255,6 +255,7 @@ class _CustomerAttendentDashboardScreenState
                                       DateTime.tryParse(status.date ?? '');
                                   if (parsedDate != null) {
                                     if (status.status == "Present") {
+                                      Utils.printLog("Present Day ::: ${status.date??""}  ");
                                       presentDays.add(parsedDate);
                                     } else if (status.status == "Leave") {
                                       if (parsedDate.isAfter(DateTime.now())) {
@@ -722,6 +723,8 @@ Future<void> _showProfileDialog() async {
     );
   }
 
+
+
   Widget _buildLegend(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
@@ -905,8 +908,10 @@ Future<void> _showProfileDialog() async {
       ),
       calendarBuilders: CalendarBuilders(
         defaultBuilder: (context, day, focusedDay) {
+           Utils.printLog("present color :: $day");
           // Show colors only for Present, Leave, Approved Leave days
           if (presentDays.any((d) => isSameDay(d, day))) {
+            Utils.printLog("present color :: $day");
             return _buildCell(day, Constant.PRESENT_ATTEDANCE);
           } else if (leaveDays.any((d) => isSameDay(d, day))) {
             return _buildCell(day, Constant.LEAVE_ATTEDANCE);

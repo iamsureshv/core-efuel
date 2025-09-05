@@ -126,12 +126,14 @@ class _CommonDropdownBottomSheetState
     );
   }
 
+
+
   Widget _buildHeader(BuildContext context) {
     return Row(
       children: [
         Expanded(
           child: Text(
-            widget.title,
+            widget.title.replaceAll('*', '').trim(),
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
@@ -260,7 +262,7 @@ class _CommonDropdownBottomSheetState
               context: context,
               header: "",
               child: AddProductTypeAndNameBottomSheet(
-                header: "Update Custom ${widget.title}",
+                header: "Edit Custom ${widget.title}",
                 isEdit: true,
                 selectedValue: item,
                 selectedType: widget.selectedType,

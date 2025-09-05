@@ -100,7 +100,7 @@ class _AddProductTypeAndNameBottomSheetState
     return Column(
       children: [
         CommonTextFieldWidget(
-          header: "Enter ${widget.header}",
+          header: "",
           placeholder: StringsUtil.ENTER_TEXT,
           errorText: null,
           controller: _passwordController,
@@ -128,7 +128,7 @@ class _AddProductTypeAndNameBottomSheetState
         ),
         onPressed: _onSubmit,
         child: Text(
-          widget.isEdit ? StringsUtil.UPDATE_TEXT : StringsUtil.SUBMIT_TEXT,
+          widget.isEdit ? StringsUtil.SAVECHANGES : StringsUtil.SUBMIT_TEXT,
           style: AppStyles.customTextStyle(
             context,
             Constant.WHITE_PRIMARY,
@@ -159,8 +159,8 @@ class _AddProductTypeAndNameBottomSheetState
       context: context,
       title: widget.isEdit ? "Confirm Updation" : "Confirm Addition",
       message: widget.isEdit
-          ? "Are you sure you want to update this ${widget.header}?"
-          : "Are you sure you want to add this ${widget.header}?",
+          ? "Are you sure you want to update this${widget.header.replaceAll('Edit', '')}?"
+          : "Are you sure you want to add this${widget.header.replaceAll('Add', '')}?",
       onConfirm: () async {
         setState(() => _isLoading = true);
         final networkConnected =
@@ -179,7 +179,7 @@ class _AddProductTypeAndNameBottomSheetState
               ref.read(dropdownProvider.notifier).addItem(type, newValue);
               if (mounted) {
                 Utils.showToasts(
-                  "New ${widget.header} successfully added.",
+                  "${widget.header.replaceAll('Add', '').replaceAll("*", '').replaceAll("Custom", '')} successfully added.",
                   context,
                   ToastGravity.CENTER,
                 );
@@ -196,6 +196,13 @@ class _AddProductTypeAndNameBottomSheetState
               }
             }
           } else {
+            // final response = await ref.read(
+            //   updatePutApiProvider({
+            //     'jsonData': _getJson(),
+            //     'url': NetworkUrl.updateDropDownUrl,
+            //   }).future,
+            // );
+
             final response = await ref.read(
               updatePutApiProvider({
                 'jsonData': _getJson(),
@@ -203,9 +210,13 @@ class _AddProductTypeAndNameBottomSheetState
               }).future,
             );
 
-            final message = response.message?.isNotEmpty == true
+            final message = (response.message?.isNotEmpty ?? false)
                 ? response.message
                 : response.error;
+
+            final statusCode = response.statusCode ?? 500;
+
+            if (!mounted) return;
 
             final type = widget.selectedType?.trim();
             if (type != null && type.isNotEmpty) {
@@ -214,18 +225,42 @@ class _AddProductTypeAndNameBottomSheetState
                   .read(dropdownProvider.notifier)
                   .updateItem(type, widget.selectedValue!, newValue);
 
-              if (mounted && message != null && message.isNotEmpty) {
-                if (message.trim() ==
-                    "Old value is currently in use and cannot be renamed.") {
-                  Utils.showToasts(
-                      "Updated Successfully", context, ToastGravity.CENTER);
-                  NavUtil.onBackPressed(context);
-                } else {
-                  Utils.showToasts(message, context, ToastGravity.CENTER);
-                  NavUtil.onBackPressed(context);
-                }
+              if (statusCode == 200) {
+                Utils.showToasts(
+                  message ?? "Updated successfully",
+                  context,
+                  ToastGravity.CENTER,
+                );
+                NavUtil.onBackPressed(context);
+              } else if (message!.trim() ==
+                  "Old value is currently in use and cannot be renamed.") {
+                Utils.showToasts(
+                    "Updated Successfully", context, ToastGravity.CENTER);
+                NavUtil.onBackPressed(context);
+              } else {
+                Utils.showToasts(
+                    "Updated Successfully", context, ToastGravity.CENTER);
+                NavUtil.onBackPressed(context);
               }
             }
+
+            setState(() => _isLoading = false);
+
+            // final message = response.message?.isNotEmpty == true
+            //     ? response.message
+            //     : response.error;
+
+            // final type = widget.selectedType?.trim();
+            // if (type != null && type.isNotEmpty) {
+            //   final newValue = "$password#true";
+            //   ref
+            //       .read(dropdownProvider.notifier)
+            //       .updateItem(type, widget.selectedValue!, newValue);
+
+            //   if (mounted && message != null && message.isNotEmpty) {
+
+            //   }
+            // }
           }
         } catch (e) {
           if (mounted) {

@@ -1072,7 +1072,7 @@ class Utils {
 
                 // Message
                 Text(
-                  message,
+                  message.replaceAll('*', ''),
                   style: AppStyles.customTextStyle(
                       context, Constant.BLACK_SECONDARY, FontWeight.w400, 16),
                   textAlign: TextAlign.left,
