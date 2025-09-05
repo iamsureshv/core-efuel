@@ -176,8 +176,7 @@ Future<void> handleNotification(String action) async {
       );
       break;
 
-
-  case 'salesCalculationSubmitted':
+    case 'salesCalculationSubmitted':
       navigatorKey.currentState?.pushNamed(
         '/adminapprovals',
         arguments: ApprovalTab.salesCalculation,
@@ -364,6 +363,11 @@ class _MyAppState extends ConsumerState<MyApp> {
           case '/super':
             return MaterialPageRoute(
               builder: (_) => const SuperAdminDashboardScreen(),
+            );
+
+          case '/initial':
+            return MaterialPageRoute(
+              builder: (_) => const InitialSetupScreen(),
             );
 
           case '/adminapprovals':

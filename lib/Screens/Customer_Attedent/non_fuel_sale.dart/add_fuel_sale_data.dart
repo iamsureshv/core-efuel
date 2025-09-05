@@ -4,6 +4,7 @@ import 'package:efuelsoft/model/non_fuel_sale_model.dart';
 class NonFuelSaleScreen extends ConsumerStatefulWidget {
   const NonFuelSaleScreen({super.key, required this.isEdit});
   final bool isEdit;
+
   @override
   _NonFuelSaleScreenState createState() => _NonFuelSaleScreenState();
 }
@@ -31,16 +32,16 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
 
       // ✅ Add product only after IDs are set
       productList.add(NonFuleSaleModel(
-        id: uuid.v4(),
-        productCategory: "",
-        userId: loginUserId,
-        productName: "",
-        productType: "",
-        uomQty: null,
-        paymentType: "",
-        petrolPumpId: petrolPumpId,
-        total: null,
-      ));
+          id: uuid.v4(),
+          productCategory: "",
+          userId: loginUserId,
+          productName: "",
+          productType: "",
+          uomQty: null,
+          paymentType: "",
+          petrolPumpId: petrolPumpId,
+          total: null,
+          soldDate: ""));
     });
   }
 
@@ -53,16 +54,16 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
   void addProduct() {
     setState(() {
       productList.add(NonFuleSaleModel(
-        id: uuid.v4(),
-        userId: loginUserId,
-        productCategory: "",
-        productName: "",
-        productType: "",
-        uomQty: null,
-        paymentType: "",
-        petrolPumpId: petrolPumpId,
-        total: null,
-      ));
+          id: uuid.v4(),
+          userId: loginUserId,
+          productCategory: "",
+          productName: "",
+          productType: "",
+          uomQty: null,
+          paymentType: "",
+          petrolPumpId: petrolPumpId,
+          total: null,
+          soldDate: ""));
     });
   }
 
@@ -340,7 +341,7 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
 // Product Form Widget
 class ProductForm extends ConsumerStatefulWidget {
   final NonFuleSaleModel product;
-
+  // final String saleDate;
   final VoidCallback? onRemove;
   final Function(NonFuleSaleModel) onUpdate;
 
@@ -349,6 +350,7 @@ class ProductForm extends ConsumerStatefulWidget {
     required this.product,
     required this.onRemove,
     required this.onUpdate,
+    // required this.saleDate,
   }) : super(key: key);
 
   @override
@@ -390,18 +392,71 @@ class _ProductFormState extends ConsumerState<ProductForm> {
     });
   }
 
+  // void updateProduct() {
+  //   String formattedDate = "";
+  //   try {
+  //     // Parse the input string (dd/MM/yyyy)
+  //     DateTime parsedDate =
+  //         DateFormat("dd/MM/yyyy").parse(widget.saleDate ?? "");
+
+  //     // Set default time to midnight (00:00), or keep it as-is
+  //     DateTime withTime = DateTime(
+  //       parsedDate.year,
+  //       parsedDate.month,
+  //       parsedDate.day,
+  //       0, // hour
+  //       0, // minute
+  //     );
+
+  //     // Format it to dd-MM-yyyy HH:mm
+  //     formattedDate = DateFormat("dd-MM-yyyy HH:mm").format(withTime);
+  //     Utils.printLog(" formattedDate  ::::: $formattedDate");
+  //   } catch (e) {
+  //     Utils.printLog("❌ Failed to parse date: ${widget.saleDate}, error: $e");
+  //     formattedDate = ""; // fallback
+  //   }
+  //   widget.onUpdate(
+  //     NonFuleSaleModel(
+  //         id: uuid.v4(),
+  //         userId: loginUserId,
+  //         productCategory: productCategory ?? "",
+  //         productName: productName ?? "",
+  //         productType: productType ?? "",
+  //         paymentType: paymentType,
+  //         petrolPumpId: petrolPumpId,
+  //         uomQty: double.tryParse(uomController.text) ?? 0.0,
+  //         total: double.tryParse(amountController.text),
+  //         soldDate: formattedDate),
+  //   );
+  // }
+
   void updateProduct() {
+    String formattedDate = "";
+    try {
+      // ✅ Always take current date & time
+      DateTime now = DateTime.now();
+
+      // Format it to dd-MM-yyyy HH:mm
+      formattedDate = DateFormat("dd-MM-yyyy HH:mm").format(now);
+      Utils.printLog(" formattedDate  ::::: $formattedDate");
+    } catch (e) {
+      Utils.printLog("❌ Failed to format current date, error: $e");
+      formattedDate = ""; // fallback
+    }
+
     widget.onUpdate(
       NonFuleSaleModel(
-          id: uuid.v4(),
-          userId: loginUserId,
-          productCategory: productCategory ?? "",
-          productName: productName ?? "",
-          productType: productType ?? "",
-          paymentType: paymentType,
-          petrolPumpId: petrolPumpId,
-          uomQty: double.tryParse(uomController.text) ?? 0.0,
-          total: double.tryParse(amountController.text)),
+        id: uuid.v4(),
+        userId: loginUserId,
+        productCategory: productCategory ?? "",
+        productName: productName ?? "",
+        productType: productType ?? "",
+        paymentType: paymentType,
+        petrolPumpId: petrolPumpId,
+        uomQty: double.tryParse(uomController.text) ?? 0.0,
+        total: double.tryParse(amountController.text),
+        soldDate: formattedDate, // ✅ current date
+      ),
     );
   }
 
