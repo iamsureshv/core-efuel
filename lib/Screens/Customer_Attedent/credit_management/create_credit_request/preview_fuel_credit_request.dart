@@ -166,7 +166,7 @@ class PreviewScreenState extends ConsumerState<PreviewScreen> {
                   context: context,
                   title: 'Credit Request',
                   message:
-                      "Are you sure you want to send ${widget.userName} credit request to the manager?",
+                      "Are you sure you want to send ${widget.userName} credit request?",
                   onConfirm: () async {
                     final networkConnected = await ref
                         .read(networkProvider.notifier)

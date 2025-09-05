@@ -105,17 +105,16 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
                   ),
                   const SizedBox(height: 10),
                   if ((compliance.dailySalesReport?.isNotEmpty ?? false))
-                    buildSection(
-                        'Daily Sales Report',
-                        compliance.dailySalesReport!.first.fileName ??
-                            'No file',
-                        compliance.dailySalesReport!.first.image ?? ""),
+                    buildMultiSection(
+                      'Daily Sales Report',
+                      compliance.dailySalesReport!,
+                    ),
                   const SizedBox(height: 16),
                   if ((compliance.densityRegister?.isNotEmpty ?? false))
-                    buildSection(
-                        'Density Register',
-                        compliance.densityRegister!.first.fileName ?? 'No file',
-                        compliance.densityRegister!.first.image ?? ""),
+                    buildMultiSection(
+                      'Density Register',
+                      compliance.densityRegister!,
+                    ),
                   const SizedBox(height: 16),
                   if (compliance.toiletMaintannce != null)
                     buildSection(
@@ -139,6 +138,68 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget buildMultiSection(String title, List<dynamic> files) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: AppStyles.cardContainerDecoration(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              Constant.FONT_WEIGHT_600,
+              Constant.CONTAINER_SIZE_20,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Column(
+            children: files.map((file) {
+              return GestureDetector(
+                onTap: () {
+                  NavUtil.navigateToPushScreen(
+                    context,
+                    ImagePreviewPage(
+                      imageUrls: [file.image ?? ""],
+                    ),
+                  );
+                },
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F1F1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    children: [
+                      SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          file.fileName ?? "No file",
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_14,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
       ),
     );
   }

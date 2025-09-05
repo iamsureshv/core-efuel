@@ -679,9 +679,8 @@ final viewShiftListProvider =
 final getApprovedFuelCreditDetailsProvider =
     FutureProvider.family<List<ViewFuelCreditApprovedModel>, String>(
         (ref, params) async {
-           print("📦 Provider received params: $params");
+  print("📦 Provider received params: $params");
   final networkConnected = ref.watch(networkProvider);
-
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -705,10 +704,8 @@ final getApprovedFuelCreditDetailsProvider =
     } catch (e) {
       // throw e.toString();
       // if (!response.isSuccessful) {
-  throw Exception('API Error: ${e.toString()} ');
+      throw Exception('API Error: ${e.toString()} ');
 // }
-
-      
     }
   } else {
     throw Exception(StringsUtil.NO_CONNECTION_TEXT);
@@ -4362,9 +4359,14 @@ final dashboardSalesAndPurchaseFuelProvider =
   String month = decodedParams['selectedMonth'] ?? '';
 
   int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
-  String url =
-      '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&year=$selectedYear&months=$month';
-
+  String url = '';
+  if (month.isNotEmpty) {
+    url =
+        '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&year=$selectedYear&month=$month';
+  } else {
+    url =
+        '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&year=$selectedYear';
+  }
   if (networkConnected) {
     try {
       var loginService = ref.watch(loginApiProvider);
@@ -4603,4 +4605,3 @@ final nozzleIdMapProvider = StateProvider<Map<String, List<int>>>((ref) => {});
 
 final nozzleIdsProvider = StateProvider<List<int>>((ref) => []);
 final dispensingUnitsProvider = StateProvider<List<String>>((ref) => []);
-

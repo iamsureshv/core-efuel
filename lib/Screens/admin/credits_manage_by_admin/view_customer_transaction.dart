@@ -130,8 +130,10 @@ class _TransactionDetailsScreenState
                         onTap: () {
                           Utils.showCustomDialogueBox(
                             context: context,
-                            title: StringsUtil.CONFIRM_DELETE_HEADER,
-                            message: StringsUtil.CONFIRM_DELETE_MESSAGE,
+                            title: "Delete Credit Customer",
+                            message:
+                                "Are you sure you want to remove ${widget.customerName} credit customer?",
+                            isYesbutton: true,
                             onConfirm: () async {
                               if (mounted) setState(() => _isLoading = true);
                               final params = {

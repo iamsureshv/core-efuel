@@ -1,7 +1,9 @@
 import 'package:efuelsoft/Screens/admin/sales/create_daily_sales_register.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/view_selected_sales_calculation/rejected_sales_calculation_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/sales/view_registered_sales_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/daily_sales_register_list_model.dart';
+import 'package:efuelsoft/provider/selectImageProvider.dart';
 
 class DailySalesRegisterScreen extends ConsumerStatefulWidget {
   const DailySalesRegisterScreen({super.key});
@@ -450,8 +452,11 @@ class _DailySalesRegisterScreenState
 
   void _navigateToSaleScreen(BuildContext context, Map<String, dynamic> sale) {
     ref.invalidate(viewDailyRegisterProvider);
-    ref.invalidate(getNonFuelSaleProvider);
     ref.invalidate(selectedImageProvider);
+    ref.invalidate(fuelTypeImageProvider);
+    ref.invalidate(getTankAndStockProvider);
+    ref.invalidate(getMeterReadingProvider);
+    ref.invalidate(getDailySalesProvider);
     Utils.printLog("sale['closingBalance']: ${sale['closingBalance']}");
     final isNotSubmitted = sale['status'] == "Not Submitted";
     final screen = isNotSubmitted
@@ -463,29 +468,26 @@ class _DailySalesRegisterScreenState
             salesDate: sale['date']!,
           );
     if (isNotSubmitted) {
-      // ref.read(editnonfuelsaleCal.notifier).state = true;
     } else {
-      // ref.read(editnonfuelsaleCal.notifier).state = false;
-
-      // ref.invalidate(getFuelSaleDetailsProvider);
+      // ref.invalidate(viewDailyRegisterProvider);
     }
 
     Utils.printLog(" Rejected Remark ${sale['rejectedRemark']}");
 
     if (sale['status'] == "Rejected") {
-      // showModalBottomSheet(
-      //   context: context,
-      //   isScrollControlled: true,
-      //   shape: RoundedRectangleBorder(
-      //     borderRadius: BorderRadius.vertical(
-      //         top: Radius.circular(Constant.CONTAINER_SIZE_20)),
-      //   ),
-      //   backgroundColor: Constant.WHITE_SECONDARY,
-      //   builder: (context) {
-      //     return ViewRejectedSalesCalculationBottomSheet(
-      //         shiftList: sale['rejectedRemark']);
-      //   },
-      // );
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+              top: Radius.circular(Constant.CONTAINER_SIZE_20)),
+        ),
+        backgroundColor: Constant.WHITE_SECONDARY,
+        builder: (context) {
+          return ViewRejectedSalesCalculationBottomSheet(
+              shiftList: sale['rejectedRemark']);
+        },
+      );
     } else {
       NavUtil.navigateToPushScreen(context, screen);
     }

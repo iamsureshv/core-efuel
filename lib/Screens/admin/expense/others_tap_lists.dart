@@ -1,4 +1,5 @@
 import 'package:efuelsoft/Screens/admin/expense/view_other_expenses_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/view_selected_sales_calculation/rejected_sales_calculation_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class OthersTabListsScreen extends ConsumerStatefulWidget {
@@ -193,22 +194,54 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
               ),
             ],
           ),
-          trailing: SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS),
-          onTap: () {
-            ref.invalidate(viewOtherExpansesListProvider);
-            showDialog(
-              context: context,
-              barrierDismissible: false,
-              barrierColor: Colors.black54,
-              builder: (context) => FuelInputDialog(
-                fuelType: '',
-                child: ViewOtherExpensesBottomSheet(
-                  id: expense.expenseId ?? 0,
-                  header: "",
-                  status: expense.status ?? "",
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                expense.status ?? "",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Utils.handleStatusColor(expense.status ?? ""),
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_14,
                 ),
               ),
-            );
+              const SizedBox(width: 10),
+              SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS),
+            ],
+          ),
+          // trailing: SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS),
+          onTap: () {
+            if (expense.status == "Rejected") {
+              showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(Constant.CONTAINER_SIZE_20)),
+                ),
+                backgroundColor: Constant.WHITE_SECONDARY,
+                builder: (context) {
+                  return ViewRejectedSalesCalculationBottomSheet(
+                      shiftList: expense.remark ?? "");
+                },
+              );
+            } else {
+              ref.invalidate(viewOtherExpansesListProvider);
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                barrierColor: Colors.black54,
+                builder: (context) => FuelInputDialog(
+                  fuelType: '',
+                  child: ViewOtherExpensesBottomSheet(
+                    id: expense.expenseId ?? 0,
+                    header: "",
+                    status: expense.status ?? "",
+                  ),
+                ),
+              );
+            }
           },
         ),
       ),

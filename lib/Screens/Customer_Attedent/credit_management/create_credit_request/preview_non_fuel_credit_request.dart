@@ -307,7 +307,7 @@ class PreviewNonFuelCreditState
       context: context,
       title: 'Credit Request',
       message:
-          "Are you sure you want to send ${widget.userName} credit request to the manager?",
+          "Are you sure you want to send ${widget.userName} credit request?",
 
       // title: 'Credit Card Request',
       // message: 'Are you sure want to sent request to ${widget.userName}?',

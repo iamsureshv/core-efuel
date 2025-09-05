@@ -363,9 +363,10 @@ class _PreviewDailySalesScreenState
             onPressed: () async {
               await Utils.showCustomDialogueBox(
                 context: context,
-                title: 'Confirm Submission?',
-                message:
-                    'Do you want to submit this data? Make sure all fields are filled accurately before proceeding',
+                title: widget.isEdit ? "Confirm Update" : 'Confirm Submission?',
+                message: widget.isEdit
+                    ? StringsUtil.UPDATE_SUBMISSION_MSG
+                    : 'Do you want to submit this data? Make sure all fields are filled accurately before proceeding',
                 onConfirm: () async {
                   final networkConnected = await ref
                       .read(networkProvider.notifier)

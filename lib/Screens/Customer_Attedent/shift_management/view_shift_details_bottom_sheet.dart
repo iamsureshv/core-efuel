@@ -87,7 +87,7 @@ class _ViewShiftBottomSheetState extends ConsumerState<ViewShiftBottomSheet> {
         const DividerWidget(),
         _buildShiftRow(context, "Time", formatTime(shift.shiftStartTime)),
         const DividerWidget(),
-        _buildShiftRow(context, "Day", shift.shiftStartDay),
+        _buildShiftRow(context, "Day", Utils.toCamelCase(shift.shiftStartDay)),
         SizedBox(height: Constant.CONTAINER_SIZE_20),
         _buildHeaderRow("Shift End", shift.shiftEndSelfie),
         SizedBox(height: Constant.CONTAINER_SIZE_20),
@@ -95,7 +95,7 @@ class _ViewShiftBottomSheetState extends ConsumerState<ViewShiftBottomSheet> {
         const DividerWidget(),
         _buildShiftRow(context, "Time", formatTime(shift.shiftEndTime)),
         const DividerWidget(),
-        _buildShiftRow(context, "Day", shift.shiftEndDay),
+        _buildShiftRow(context, "Day", Utils.toCamelCase(shift.shiftEndDay)),
       ],
     );
   }
