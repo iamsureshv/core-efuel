@@ -519,7 +519,16 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                   _aadharController.text,
                   _emailIdController.text);
 
+              // if(validation)
+
               if (validation) {
+                if (aadharImage == null) {
+                  Utils.showToasts(
+                      "Please upload a valid Aadhaar card document.",
+                      context,
+                      ToastGravity.CENTER);
+                  return;
+                }
                 Utils.showCustomDialogueBox(
                     context: context,
                     title: widget.isEdit
@@ -582,7 +591,8 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                     });
                 Utils.printLog("Success");
               } else {
-                Utils.printLog("Error");
+                Utils.showToasts("Please fill all mandatory fields", context,
+                    ToastGravity.CENTER);
               }
             },
             style: ElevatedButton.styleFrom(

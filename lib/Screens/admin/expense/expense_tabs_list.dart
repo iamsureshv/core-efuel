@@ -1,5 +1,6 @@
 import 'package:efuelsoft/Screens/admin/expense/others_tap_lists.dart';
 import 'package:efuelsoft/Screens/admin/expense/view_expenses_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/sales/sales_calculation/view_selected_sales_calculation/rejected_sales_calculation_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/widgets/side_drawer.dart';
 
@@ -503,25 +504,59 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                                   ),
                                 ],
                               ),
-                              trailing: SvgPicture.asset(
-                                  ImageAndSvgUtils.ARROW_FORWARD_IOS),
-                              onTap: () {
-                                ref.invalidate(viewExpansesListProvider);
-                                showDialog(
-                                  context: context,
-                                  barrierDismissible: false,
-                                  barrierColor: Colors.black54,
-                                  builder: (context) => FuelInputDialog(
-                                    fuelType: '',
-                                    child: ViewDGFuellingBottomSheet(
-                                      id: request.expenseId ?? 0,
-                                      header: request.status == "Approved"
-                                          ? "DG Fueling Details"
-                                          : "Pending Approval DG Fueling",
-                                      status: request.status ?? "",
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    request.status ?? "",
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      Utils.handleStatusColor(
+                                          request.status ?? ""),
+                                      Constant.FONT_WEIGHT_400,
+                                      Constant.CONTAINER_SIZE_14,
                                     ),
                                   ),
-                                );
+                                  const SizedBox(width: 10),
+                                  SvgPicture.asset(
+                                      ImageAndSvgUtils.ARROW_FORWARD_IOS),
+                                ],
+                              ),
+                              onTap: () {
+                                ref.invalidate(viewExpansesListProvider);
+
+                                if (request.status == "Rejected") {
+                                  showModalBottomSheet(
+                                    context: context,
+                                    isScrollControlled: true,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.vertical(
+                                          top: Radius.circular(
+                                              Constant.CONTAINER_SIZE_20)),
+                                    ),
+                                    backgroundColor: Constant.WHITE_SECONDARY,
+                                    builder: (context) {
+                                      return ViewRejectedSalesCalculationBottomSheet(
+                                          shiftList: request.remark ?? "");
+                                    },
+                                  );
+                                } else {
+                                  showDialog(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    barrierColor: Colors.black54,
+                                    builder: (context) => FuelInputDialog(
+                                      fuelType: '',
+                                      child: ViewDGFuellingBottomSheet(
+                                        id: request.expenseId ?? 0,
+                                        header: request.status == "Approved"
+                                            ? "DG Fueling Details"
+                                            : "Pending Approval DG Fueling",
+                                        status: request.status ?? "",
+                                      ),
+                                    ),
+                                  );
+                                }
                               },
                             ),
                           ),

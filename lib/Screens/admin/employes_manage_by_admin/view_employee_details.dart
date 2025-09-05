@@ -164,7 +164,6 @@ class _ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                         value: 'password',
                         onTap: () {
                           Utils.showAnimatedBottomDialog(
-                            // ignore: use_build_context_synchronously
                             context: context,
                             header: "",
                             child: FirstTimeUserCreatePassword(
@@ -230,31 +229,31 @@ class _ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                                           _viewTextRow(
                                               "Email",
                                               widget.employeeDetail.emailId ??
-                                                  ""),
+                                                  "-"),
                                           Divider(),
                                           _viewTextRow(
                                               "Phone Number",
                                               widget.employeeDetail
                                                       .primaryContact ??
-                                                  ""),
+                                                  "-"),
                                           Divider(),
                                           _viewTextRow(
                                               "Secondary Contact",
                                               widget.employeeDetail
                                                       .secondaryContact ??
-                                                  ""),
+                                                  "-"),
                                           Divider(),
                                           _viewTextRow(
                                               "Blood Group",
                                               widget.employeeDetail
                                                       .bloodGroup ??
-                                                  ""),
+                                                  "-"),
                                           Divider(),
                                           _viewTextRow(
                                               "Date of Joining",
                                               widget.employeeDetail
                                                       .dateOfJoining ??
-                                                  ""),
+                                                  "-"),
                                         ],
                                       ),
                                     ),

@@ -130,7 +130,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
     final dropdownData = ref.watch(dropdownProvider);
 
     final fuelTypes = Utils.getDropdownItems("fuel_type", dropdownData)
-        .where((item) => item != "CNG" && item != "Others")
+        .where((item) => item != "Others")
         .toList();
     final selectedImage = ref.watch(selectedImageProvider);
     final fuelList = ref.watch(fuelListProvider);

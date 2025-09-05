@@ -1130,7 +1130,7 @@ class _CreateDailySalesRegisterState
       final dropdownData = ref.watch(dropdownProvider);
 
       fuelTypes = Utils.getDropdownItems("fuel_type", dropdownData)
-          .where((item) => item != "CNG" && item != "Others")
+          .where((item) => item != "Others")
           .toList();
     }
 

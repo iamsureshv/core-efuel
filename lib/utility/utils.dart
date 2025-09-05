@@ -72,6 +72,19 @@ class Utils {
         type;
   }
 
+  static String toCamelCase(String input) {
+    if (input.isEmpty) return input;
+
+    // Replace `_` and `-` with space
+    input = input.replaceAll(RegExp(r'[_-]+'), ' ').toLowerCase();
+
+    // Split by space and capitalize first letter
+    return input.split(' ').map((word) {
+      if (word.isEmpty) return "";
+      return word[0].toUpperCase() + word.substring(1);
+    }).join(' ');
+  }
+
   static Future<String?> getBearerToken() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     final token = prefs.getString(StringsUtil.TOKEN);
@@ -682,7 +695,6 @@ class Utils {
     required BuildContext context,
     required String header,
     required Widget child,
-    
     String fuelType = '',
     bool dismissible = true,
   }) {
@@ -1357,6 +1369,25 @@ class Utils {
 
       default:
         return [];
+    }
+  }
+
+  static Color handleShiftColor(String status) {
+    switch (status) {
+      case "Ongoing":
+        return Constant.BLACK_PRIMARY;
+      case "Present":
+      case "Approve":
+      case "Approved":
+        return const Color(0xFF268F5D);
+      case "Pending":
+      case "Requested For Leave":
+        return const Color(0xFFFFC107);
+      case "Leave":
+      case "Rejected":
+        return const Color(0xFFF44336);
+      default:
+        return Constant.BLACK_PRIMARY;
     }
   }
 
