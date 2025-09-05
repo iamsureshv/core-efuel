@@ -18,7 +18,8 @@ public interface DispensingUnitRepository extends JpaRepository<DispensingUnit, 
 			+ "du.unit_image AS dispensing_unit_image, " + "n.id AS nozzle_id, " + "n.nozzle_number AS nozzle_number, "
 			+ "n.fuel_type AS fuel_type " + "FROM dispensing_unit du "
 			+ "LEFT JOIN nozzle n ON du.id = n.dispensing_unit_id "
-			+ "WHERE du.petrol_pump_id = :petrolPumpId", nativeQuery = true)
+			+ "WHERE du.petrol_pump_id = :petrolPumpId "
+            + "Order by n.nozzle_number", nativeQuery = true)
 	List<Object[]> findDispensingUnitWithNozzles(@Param("petrolPumpId") Integer petrolPumpId);
 
 
