@@ -126,7 +126,8 @@ public class UserServiceImpl implements UserService {
             if (CollectionUtils.isNotEmpty(responses)) {
                 for (EmployeeResponse employeeResponse : responses) {
                     System.err.println(employeeResponse.getProfilePicture());
-                    employeeResponse.setBase64Image(retrieveImageHelper.getDecryptedImageAsBase64(employeeResponse.getProfilePicture()));
+//                    employeeResponse.setBase64Image(retrieveImageHelper.getDecryptedImageAsBase64(employeeResponse.getProfilePicture()));
+                    employeeResponse.setBase64Image(null);
                 }
                 return Map.of(EfuelConstants.MESSAGE, "All employee list", "employee_list", responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
@@ -224,18 +225,7 @@ public class UserServiceImpl implements UserService {
                 Integer nozzleNumber = (Integer) row[4];
                 String fuelType = (String) row[5];
 
-                DispensingUnitResponse response = unitMap.computeIfAbsent(unitId, id -> {
-                    String base64Image = null;
-                    try {
-//                        String filePath = imagePath + "/" + unitImage;
-//                        byte[] imageBytes = retrieveImageHelper.getDecryptedImage(filePath);
-                        base64Image = retrieveImageHelper.getDecryptedImageAsBase64(unitImage);
-                    } catch (Exception e) {
-                        log.error("Error decoding image for file {}: {}", unitImage, e.getMessage());
-                    }
-
-                    return new DispensingUnitResponse(id, unitSerialNo, base64Image,unitImage, new ArrayList<>());
-                });
+                DispensingUnitResponse response = unitMap.computeIfAbsent(unitId, id -> new DispensingUnitResponse(id, unitSerialNo, null,unitImage, new ArrayList<>()));
 
                 if (nozzleId != null) {
                     response.getNozzleResponses().add(new NozzleResponse(nozzleId, nozzleNumber, fuelType));
@@ -433,9 +423,8 @@ public class UserServiceImpl implements UserService {
 
                         for (String fileName : fileNames) {
                             try {
-                                String base64Image = retrieveImageHelper.getDecryptedImageAsBase64(fileName.trim());
                                 ImageDetailsResponse imageDetails = new ImageDetailsResponse();
-                                imageDetails.setCertificateImages(base64Image);
+                                imageDetails.setCertificateImages(null);
                                 imageDetails.setImageName(fileName.trim());
                                 imageDetailsList.add(imageDetails);
                             } catch (Exception e) {
@@ -541,6 +530,7 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    @Override
     public Map<String, Object> getComplianceDetailsByDate(String date, Integer petrolPumpId) {
         try {
             Compliance compliance = complianceRepository.findByComplianceDateAndPetrolPumpId(date, petrolPumpId);
@@ -560,7 +550,7 @@ public class UserServiceImpl implements UserService {
                 response.setToiletMaintannce(
                         new ComplianceResponse.ImageDto(
                                 compliance.getToiletMaintenance(),
-                                retrieveImageHelper.getDecryptedImageAsBase64(compliance.getToiletMaintenance())
+                                null
                         )
                 );
             }
@@ -573,7 +563,7 @@ public class UserServiceImpl implements UserService {
                                 try {
                                     return new ComplianceResponse.ImageDto(
                                             image,
-                                            retrieveImageHelper.getDecryptedImageAsBase64(image)
+                                            null
                                     );
                                 } catch (Exception e) {
                                     return null; // skip problematic images
@@ -592,7 +582,7 @@ public class UserServiceImpl implements UserService {
                                 try {
                                     return new ComplianceResponse.ImageDto(
                                             image,
-                                            retrieveImageHelper.getDecryptedImageAsBase64(image)
+                                            null
                                     );
                                 } catch (Exception e) {
                                     return null; // skip problematic images
@@ -701,7 +691,7 @@ public class UserServiceImpl implements UserService {
             profileResponse.setMobileNo(user.getMobile());
             profileResponse.setEmail(user.getEmailId());
             profileResponse.setRole(user.getRole().getRoleName().toString());
-            profileResponse.setBase64Image(user.getProfilePicture() != null ? retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture()) : null);
+            profileResponse.setBase64Image(user.getProfilePicture() != null ? user.getProfilePicture() : null);
             profileResponse.setNotificationType(petrolPump.getNotificationType());
             PetrolPumpResponse petrolPumpResponse = new PetrolPumpResponse();
             petrolPumpResponse.setPetrolPumpAddress(petrolPump.getAddress());
