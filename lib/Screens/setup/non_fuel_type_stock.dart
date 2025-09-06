@@ -390,23 +390,29 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
             );
           }).toList(),
           SizedBox(height: Constant.SIZE_10),
-          ElevatedButton(
-            onPressed: () => notifier.addItem(),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Constant.WHITE_SECONDARY,
-              side: const BorderSide(color: Constant.GREEN_PRIMARY),
-              minimumSize: const Size(double.infinity, 40),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => notifier.addItem(),
+              icon: const Icon(Icons.add, color: Constant.GREEN_PRIMARY),
+              label: Text(
+                "Add",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.GREEN_PRIMARY,
+                  Constant.FONT_WEIGHT_500,
+                  Constant.CONTAINER_SIZE_14,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: Constant.GREEN_PRIMARY),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(Constant.SIZE_10),
+                ),
               ),
             ),
-            child: Text(
-              "Add",
-              style: AppStyles.customTextStyle(context, Constant.GREEN_PRIMARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_14),
-            ),
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: Constant.CONTAINER_SIZE_20),
         ],
       ),
     );

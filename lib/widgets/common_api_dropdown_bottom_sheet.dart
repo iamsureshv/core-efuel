@@ -30,15 +30,6 @@ class _CommonDropdownBottomSheetState
   int petrolPumpId = 0;
   int? selectedIndex;
 
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   tempSelectedValue = widget.initialSelectedValue;
-  //   _searchWord = TextEditingController();
-  //   Utils.printLog("Selected Dropdown Type ${widget.selectedType}");
-  //   _fetchPetrolPumpId();
-  // }
-
   @override
   void initState() {
     super.initState();
@@ -109,7 +100,9 @@ class _CommonDropdownBottomSheetState
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (showEdit) SizedBox(height: Constant.SIZE_10),
               _buildHeader(context),
+              if (showEdit) SizedBox(height: Constant.SIZE_10),
               if (widget.selectedType == "product_name") ...[
                 const SizedBox(height: 12),
                 _buildSearchField(context),
@@ -126,14 +119,14 @@ class _CommonDropdownBottomSheetState
     );
   }
 
-
-
   Widget _buildHeader(BuildContext context) {
     return Row(
       children: [
         Expanded(
           child: Text(
-            widget.title.replaceAll('*', '').trim(),
+            showEdit
+                ? "Edit ${widget.title.replaceAll('*', '').trim()}"
+                : widget.title.replaceAll('*', '').trim(),
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
@@ -142,7 +135,7 @@ class _CommonDropdownBottomSheetState
             ),
           ),
         ),
-        if (widget.isAddShow)
+        if (widget.isAddShow && !showEdit)
           Row(
             children: [
               if (["product_type", "product_category", "product_name"]
@@ -203,46 +196,61 @@ class _CommonDropdownBottomSheetState
           final item = parts[0];
           final isEditable =
               parts.length > 1 && parts[1].toLowerCase() == 'true';
+          return GestureDetector(
+            onTap: () {
+              setState(() {
+                selectedIndex = index;
+                tempSelectedValue = filteredData[index].split('#')[0];
+              });
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: 8.0,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  /// Leading Radio Button
+                  CustomRadioButton(
+                    value: index.toString(),
+                    groupValue: selectedIndex.toString(),
+                    onChanged: (value) {
+                      final parsedIndex = int.tryParse(value ?? "");
+                      if (parsedIndex != null &&
+                          parsedIndex < filteredData.length) {
+                        setState(() {
+                          selectedIndex = parsedIndex;
+                          tempSelectedValue =
+                              filteredData[parsedIndex].split('#')[0];
+                        });
+                      }
+                    },
+                    borderWidth: 1.5,
+                    size: Constant.CONTAINER_SIZE_24,
+                    selectedColor: Constant.GREEN_PRIMARY,
+                    unselectedColor: Constant.BLACK_PRIMARY,
+                  ),
 
-          return ListTile(
-            onTap: () => setState(() {
-              selectedIndex = index;
-              tempSelectedValue = filteredData[index].split('#')[0];
-            }),
-            // onTap: () => setState(() => selectedIndex = index),
-            title: Text(
-              item,
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                FontWeight.w400,
-                Constant.CONTAINER_SIZE_16,
+                  const SizedBox(width: 12),
+
+                  /// Title (Expanded so it takes available space)
+                  Expanded(
+                    child: Text(
+                      item,
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        FontWeight.w400,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
+                    ),
+                  ),
+
+                  if (showEdit && isEditable)
+                    _buildEditDeleteIcons(context, item),
+                ],
               ),
             ),
-            leading: CustomRadioButton(
-              value: index.toString(),
-              groupValue: selectedIndex.toString(),
-              onChanged: (value) {
-                final parsedIndex = int.tryParse(value ?? "");
-                if (parsedIndex != null && parsedIndex < filteredData.length) {
-                  setState(() {
-                    selectedIndex = parsedIndex;
-                    tempSelectedValue = filteredData[parsedIndex].split('#')[0];
-                  });
-                }
-              },
-              // onChanged: (value) {
-              //   Utils.printLog("$value");
-              //   setState(() => selectedIndex = int.tryParse(value ?? ""));
-              // },
-              borderWidth: 1.5,
-              size: Constant.CONTAINER_SIZE_24,
-              selectedColor: Constant.GREEN_PRIMARY,
-              unselectedColor: Constant.BLACK_PRIMARY,
-            ),
-            trailing: showEdit && isEditable
-                ? _buildEditDeleteIcons(context, item)
-                : const SizedBox.shrink(),
           );
         },
       ),
@@ -250,6 +258,7 @@ class _CommonDropdownBottomSheetState
   }
 
   Widget _buildEditDeleteIcons(BuildContext context, String item) {
+    final title = widget.title;
     final type = widget.selectedType;
 
     return Row(
@@ -277,7 +286,7 @@ class _CommonDropdownBottomSheetState
             await Utils.showCustomDialogueBox(
               context: context,
               title: "Confirm Deletion",
-              message: "Are you sure you want to delete this $type?",
+              message: "Are you sure you want to delete this $title?",
               onConfirm: () async {
                 setState(() => _isLoading = true);
 

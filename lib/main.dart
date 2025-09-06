@@ -327,7 +327,7 @@ class _MyAppState extends ConsumerState<MyApp> {
       onGenerateRoute: (RouteSettings settings) {
         switch (settings.name) {
           case '/':
-            return MaterialPageRoute(builder: (_) => const SplashScreen());
+            return MaterialPageRoute(builder: (_) => const InitialSetupScreen());
           case '/login':
             return MaterialPageRoute(builder: (_) => const LoginScreen());
           case '/admin':
