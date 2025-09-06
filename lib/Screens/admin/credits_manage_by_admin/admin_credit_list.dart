@@ -15,7 +15,6 @@ enum CreditTab { customerList, creditHistory }
 class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
   CreditTab selectedTab = CreditTab.customerList;
 
-  // String? _searchWord;
   final TextEditingController _searchWord = TextEditingController();
 
   int loginUserId = 0;
@@ -92,75 +91,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
           child: Column(
             children: [
               const SizedBox(height: 10),
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: Constant.TAB_COLOR,
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                        child: TextButton(
-                          onPressed: () {
-                            setState(
-                                () => selectedTab = CreditTab.customerList);
-                          },
-                          style: TextButton.styleFrom(
-                            backgroundColor:
-                                selectedTab == CreditTab.customerList
-                                    ? Constant.GREEN_PRIMARY
-                                    : Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(25),
-                            ),
-                          ),
-                          child: Text(
-                            'Customers List',
-                            style: AppStyles.customTextStyle(
-                              context,
-                              selectedTab == CreditTab.customerList
-                                  ? Constant.WHITE_PRIMARY
-                                  : Constant.BLACK_PRIMARY,
-                              FontWeight.w500,
-                              Constant.CONTAINER_SIZE_18,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: TextButton(
-                        onPressed: () {
-                          setState(() => selectedTab = CreditTab.creditHistory);
-                        },
-                        style: TextButton.styleFrom(
-                          backgroundColor:
-                              selectedTab == CreditTab.creditHistory
-                                  ? Constant.GREEN_PRIMARY
-                                  : Colors.transparent,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(25),
-                          ),
-                        ),
-                        child: Text(
-                          'Credit History',
-                          style: AppStyles.customTextStyle(
-                            context,
-                            selectedTab == CreditTab.creditHistory
-                                ? Constant.WHITE_PRIMARY
-                                : Constant.BLACK_PRIMARY,
-                            FontWeight.w500,
-                            Constant.CONTAINER_SIZE_18,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              _buildTabSelector(),
               const SizedBox(height: 20),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -194,6 +125,51 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
               )
             : const SizedBox.shrink(),
         bottomNavigationBar: Utils.buildBottomNavigationBar(3, ref, context),
+      ),
+    );
+  }
+
+  Widget _buildTabSelector() {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: Constant.TAB_COLOR,
+        borderRadius: BorderRadius.circular(25),
+      ),
+      child: Row(
+        children: CreditTab.values.map((tab) {
+          final isSelected = tab == selectedTab;
+          final label = tab == CreditTab.customerList
+              ? 'Customers List'
+              : 'Credit History';
+
+          return Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4.0),
+              child: TextButton(
+                onPressed: () => setState(() => selectedTab = tab),
+                style: TextButton.styleFrom(
+                  backgroundColor:
+                      isSelected ? Constant.GREEN_PRIMARY : Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(25),
+                  ),
+                ),
+                child: Text(
+                  label,
+                  style: AppStyles.customTextStyle(
+                    context,
+                    isSelected
+                        ? Constant.WHITE_PRIMARY
+                        : Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }

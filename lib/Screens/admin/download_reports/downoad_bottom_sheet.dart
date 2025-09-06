@@ -432,8 +432,13 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
 
   Future<void> _selectDate(String label) async {
     DateTime now = DateTime.now();
-    DateTime minSelectableDate =
-        now.subtract(const Duration(days: 30 * 7)); // 7 months back
+    DateTime minSelectableDate = now.subtract(const Duration(days: 30 * 7));
+
+    // ✅ Check if the screen is density
+    bool isDensityScreen = widget.screenFrom == "density";
+    bool sales = widget.screenFrom == "sales";
+
+    bool isProfitScreen = widget.screenFrom == "profitAndLoss";
 
     picker.DatePicker.showDatePicker(
       context,
@@ -441,18 +446,15 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
         containerHeight: 210.0,
       ),
       minTime: minSelectableDate,
-      maxTime: widget.screenFrom == "gstReport"
-          ? DateTime.now()
-          : DateTime(2100, 12, 31),
+      maxTime: isDensityScreen || sales
+          ? DateTime.now() // ✅ restrict to today for density
+          : widget.screenFrom == "gstReport"
+              ? DateTime.now() // keep existing logic
+              : DateTime(2100, 12, 31), // fallback for others
 
-      // maxTime: DateTime(2100, 12, 31),
       showTitleActions: true,
       onConfirm: (date) {
-        // Check if the screen is from density
-        bool isDensityScreen = widget.screenFrom == "density";
-        bool isProfitScreen = widget.screenFrom == "profitAndLoss";
-
-        String formattedDate = isDensityScreen
+        String formattedDate = isDensityScreen || sales
             ? DateFormat('dd/MM/yyyy').format(date)
             : isProfitScreen
                 ? DateFormat('MMMM-yyyy').format(date)
@@ -461,30 +463,40 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
         setState(() {
           if (label == "Start Date") {
             if (delivaryDateController.text.isNotEmpty) {
-              DateTime endDate = DateFormat(isDensityScreen
-                      ? 'dd/MM/yyyy'
-                      : isProfitScreen
-                          ? 'MMMM-yyyy'
-                          : 'dd-MM-yyyy')
-                  .parse(delivaryDateController.text);
+              DateTime endDate = DateFormat(
+                isDensityScreen
+                    ? 'dd/MM/yyyy'
+                    : isProfitScreen
+                        ? 'MMMM-yyyy'
+                        : 'dd-MM-yyyy',
+              ).parse(delivaryDateController.text);
+
               if (date.isAfter(endDate)) {
-                Utils.showToasts("Start date should be before end date",
-                    context, ToastGravity.CENTER);
+                Utils.showToasts(
+                  "Start date should be before end date",
+                  context,
+                  ToastGravity.CENTER,
+                );
                 return;
               }
             }
             invoiceDateController.text = formattedDate;
           } else {
             if (invoiceDateController.text.isNotEmpty) {
-              DateTime startDate = DateFormat(isDensityScreen
-                      ? 'dd/MM/yyyy'
-                      : isProfitScreen
-                          ? 'MMMM-yyyy'
-                          : 'dd-MM-yyyy')
-                  .parse(invoiceDateController.text);
+              DateTime startDate = DateFormat(
+                isDensityScreen
+                    ? 'dd/MM/yyyy'
+                    : isProfitScreen
+                        ? 'MMMM-yyyy'
+                        : 'dd-MM-yyyy',
+              ).parse(invoiceDateController.text);
+
               if (date.isBefore(startDate)) {
-                Utils.showToasts("End date should be after start date", context,
-                    ToastGravity.CENTER);
+                Utils.showToasts(
+                  "End date should be after start date",
+                  context,
+                  ToastGravity.CENTER,
+                );
                 return;
               }
             }

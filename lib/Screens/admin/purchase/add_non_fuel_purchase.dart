@@ -1149,7 +1149,6 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                     ImageAndSvgUtils.ARROW_DOWN_SVG,
                   ),
                 ),
-                // const Icon(Icons.arrow_drop_down, color: Colors.grey),
               ],
             ),
           ),

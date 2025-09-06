@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dotted_border/dotted_border.dart';
 import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_list.dart';
+import 'package:efuelsoft/model/price_details_model.dart';
 import 'package:efuelsoft/model/view_non_fuel_credit_approval_model.dart';
 import 'package:efuelsoft/provider/boolean_approved_notifier.dart';
 import 'package:efuelsoft/provider/provider.dart';
@@ -504,7 +505,9 @@ class ApprovedRequestDetailsState
                                         ),
                                       ),
                                     ),
-                                    SizedBox(width: 10,),
+                                    SizedBox(
+                                      width: 10,
+                                    ),
                                     Expanded(
                                       child: SizedBox(
                                         height: Constant.CONTAINER_SIZE_200,
@@ -1106,12 +1109,19 @@ class ApprovedRequestDetailsState
                     Expanded(
                       child: Consumer(
                         builder: (context, ref, child) {
+                          final productPrices = ref
+                              .watch(getProductPriceListProvider("Non-fuel"));
+                          _fuelPriceMap = _buildFuelPriceMap(productPrices);
+
                           return fuelCreditDetails.when(
                             data: (data) {
-                              final vehicleAmountMap =
-                                  calculateTotalAmountPerVehicle(data);
-                              double totalAmount = vehicleAmountMap.values
-                                  .fold(0.0, (sum, amount) => sum + amount);
+                              final totalAmount = calculateTotalAmount(
+                                data,
+                                isEdit,
+                                givenLitersControllers,
+                                requestedLitersControllers,
+                                _fuelPriceMap,
+                              );
                               return Row(
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
@@ -1178,24 +1188,83 @@ class ApprovedRequestDetailsState
     );
   }
 
-  Map<int, double> calculateTotalAmountPerVehicle(
-      List<ViewNonFuelCreditPendingApprovalModel> models) {
-    Map<int, double> vehicleAmountMap = {};
+  /// Map to hold prices
+  Map<String, double> _fuelPriceMap = {};
+
+  /// Build a map once from the price list for fast lookups
+  Map<String, double> _buildFuelPriceMap(
+      AsyncValue<List<PriceDetailsModel>> productPrices) {
+    final map = <String, double>{};
+    productPrices.maybeWhen(
+      data: (prices) {
+        for (final p in prices) {
+          // ✅ Use a composite key for uniqueness
+          final key =
+              "${p.productType?.trim()}|${p.productName?.trim()}|${p.productCategory?.trim()}";
+          map[key] = _toDouble(p.price);
+        }
+      },
+      orElse: () {},
+    );
+
+    return map;
+  }
+
+  /// Safe parse double with logging
+  double _toDouble(dynamic value) {
+    if (value == null) return 0.0;
+    final str = value.toString().trim();
+    final parsed = double.tryParse(str) ?? 0.0;
+    return parsed;
+  }
+
+  /// Calculate total amount
+  double calculateTotalAmount(
+    List<ViewNonFuelCreditPendingApprovalModel> models,
+    bool isEdit,
+    Map<String, TextEditingController> givenControllers,
+    Map<String, TextEditingController> requestedControllers,
+    Map<String, double> priceMap,
+  ) {
+    double total = 0.0;
 
     for (var model in models) {
       for (var vehicle in model.productDetails ?? []) {
-        int id = vehicle.productId ?? 0;
-        double amount = vehicle.price ?? 0.0;
+        final creditId = vehicle.creditId.toString();
 
-        if (vehicleAmountMap.containsKey(id)) {
-          vehicleAmountMap[id] = vehicleAmountMap[id]! + amount;
+        // ✅ Build the same composite key used in price map
+        final productKey =
+            "${vehicle.productType?.trim()}|${vehicle.productName?.trim()}|${vehicle.productCategory?.trim()}";
+
+        final pricePerUnit = priceMap[productKey] ?? 0.0;
+
+        double quantity = 0.0;
+        if (!isEdit) {
+          final givenTxt = givenControllers[creditId]?.text ?? "";
+          if (givenTxt.trim().isNotEmpty) {
+            quantity = _toDouble(givenTxt);
+          } else if (vehicle.approvedQuantity != null) {
+            quantity = _toDouble(vehicle.approvedQuantity);
+          } else {
+            quantity = _toDouble(vehicle.requestedQuandity);
+          }
         } else {
-          vehicleAmountMap[id] = amount;
+          final reqTxt = requestedControllers[creditId]?.text ?? "";
+          if (reqTxt.trim().isNotEmpty) {
+            quantity = _toDouble(reqTxt);
+          } else if (vehicle.requestedQuandity != null) {
+            quantity = _toDouble(vehicle.requestedQuandity);
+          } else {
+            quantity = _toDouble(vehicle.approvedQuantity);
+          }
         }
+
+        final subtotal = quantity * pricePerUnit;
+        total += subtotal;
       }
     }
 
-    return vehicleAmountMap;
+    return total;
   }
 
   void _onSubmit(

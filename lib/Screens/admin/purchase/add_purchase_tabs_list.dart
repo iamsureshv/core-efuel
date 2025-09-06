@@ -157,79 +157,7 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
             color: Constant.WHITE_SECONDARY,
             child: Column(
               children: [
-                if (!widget.isEdit)
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 16),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade200,
-                      borderRadius: BorderRadius.circular(25),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextButton(
-                            onPressed: () {
-                              ref.invalidate(selectedImageProvider);
-
-                              setState(
-                                  () => selectedTab = PurchaseStockTab.fuel);
-                            },
-                            style: TextButton.styleFrom(
-                              backgroundColor:
-                                  selectedTab == PurchaseStockTab.fuel
-                                      ? Constant.GREEN_PRIMARY
-                                      : Colors.transparent,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(25),
-                              ),
-                            ),
-                            child: Text(
-                              'Fuel',
-                              style: AppStyles.customTextStyle(
-                                context,
-                                selectedTab == PurchaseStockTab.fuel
-                                    ? Constant.WHITE_PRIMARY
-                                    : Constant.BLACK_PRIMARY,
-                                FontWeight.w500,
-                                Constant.CONTAINER_SIZE_16,
-                              ),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: TextButton(
-                            onPressed: () {
-                              ref.invalidate(selectedImageProvider);
-                              ref.invalidate(fuelListProvider);
-
-                              setState(
-                                  () => selectedTab = PurchaseStockTab.nonFuel);
-                            },
-                            style: TextButton.styleFrom(
-                              backgroundColor:
-                                  selectedTab == PurchaseStockTab.nonFuel
-                                      ? Constant.GREEN_PRIMARY
-                                      : Colors.transparent,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(25),
-                              ),
-                            ),
-                            child: Text(
-                              'Non-fuel',
-                              style: AppStyles.customTextStyle(
-                                context,
-                                selectedTab == PurchaseStockTab.nonFuel
-                                    ? Constant.WHITE_PRIMARY
-                                    : Constant.BLACK_PRIMARY,
-                                FontWeight.w500,
-                                Constant.CONTAINER_SIZE_16,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                if (!widget.isEdit) _buildTabSelector(),
 
                 // Tab content
                 Expanded(
@@ -244,6 +172,54 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildTabSelector() {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: Constant.TAB_COLOR,
+        borderRadius: BorderRadius.circular(25),
+      ),
+      child: Row(
+        children: PurchaseStockTab.values.map((tab) {
+          final isSelected = tab == selectedTab;
+          final label = tab == PurchaseStockTab.fuel ? 'Fuel' : 'Non-fuel';
+
+          return Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4.0),
+              child: TextButton(
+                onPressed: () {
+                  ref.invalidate(selectedImageProvider);
+                  ref.invalidate(fuelListProvider);
+                  ref.invalidate(addedProductsProvider);
+                  setState(() => selectedTab = tab);
+                },
+                style: TextButton.styleFrom(
+                  backgroundColor:
+                      isSelected ? Constant.GREEN_PRIMARY : Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(25),
+                  ),
+                ),
+                child: Text(
+                  label,
+                  style: AppStyles.customTextStyle(
+                    context,
+                    isSelected
+                        ? Constant.WHITE_PRIMARY
+                        : Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }
