@@ -237,7 +237,8 @@ public class ExpenseServiceImpl implements ExpenseService {
                                     row[3].toString(),
                                     Double.parseDouble(row[4].toString()),
                                     Double.parseDouble(row[5].toString()),
-                                    row[6].toString()
+                                    row[6].toString(),
+                                    row[8].toString()
                             )
                     })
                     .collect(Collectors.groupingBy(

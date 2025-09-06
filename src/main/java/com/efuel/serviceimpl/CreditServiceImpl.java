@@ -216,7 +216,7 @@ public class CreditServiceImpl implements CreditService {
 
     @Transactional
     @Override
-    public String initiateCreditForFuel(List<FuelTypeCreditInput> requests) {
+    public String   initiateCreditForFuel(List<FuelTypeCreditInput> requests) {
         long startTime = System.currentTimeMillis();
 
         if (requests == null || requests.isEmpty()) {

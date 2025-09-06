@@ -1386,7 +1386,7 @@ public class UserServiceImpl implements UserService {
             Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new RuntimeException(EfuelConstants.CUSTOMER_NOT_FOUND));
             customer.setStatus(EfuelConstants.STATUS_INACTIVE);
             customerRepository.save(customer);
-            return Map.of(EfuelConstants.MESSAGE, "Customer deleted successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            return Map.of(EfuelConstants.MESSAGE, "Credit customer deleted successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on deleting credit customer: {}", e.getMessage());
             throw e;

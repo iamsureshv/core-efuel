@@ -17,6 +17,7 @@ public class DGFuelingResponse {
     private Double volume;
     private Double amount;
     private String status;
+    private String rejectedReason;
 
 
 }
