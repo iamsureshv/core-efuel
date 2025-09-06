@@ -309,6 +309,8 @@ class NonFuelApprovedRequestFuelDetailsState
                                       data: Theme.of(context).copyWith(
                                           dividerColor: Constant.transparent),
                                       child: ExpansionTile(
+                                        tilePadding: EdgeInsets.symmetric(horizontal: 16),
+                                        childrenPadding: EdgeInsets.all(0),
                                         key: Key(request.productName ?? ""),
                                         initiallyExpanded: selectedVehicle ==
                                             request.productName,
@@ -319,35 +321,83 @@ class NonFuelApprovedRequestFuelDetailsState
                                                 : null;
                                           });
                                         },
-                                        title: Text(
-                                          "${index + 1}. ${request.productName}",
-                                          style: AppStyles.customTextStyle(
-                                              context,
-                                              Constant.BLACK_PRIMARY,
-                                              FontWeight.w500,
-                                              Constant.CONTAINER_SIZE_18),
+                                        title: Padding(
+                                        padding:  EdgeInsets.symmetric(vertical:Constant.SIZE_00),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                "${index + 1}. ${request.productCategory}",
+                                                style: AppStyles.customTextStyle(
+                                                    context,
+                                                    Constant.BLACK_PRIMARY,
+                                                    FontWeight.w500,
+                                                    Constant.CONTAINER_SIZE_18),
+                                              ),
+                                               
+                                            ],
+                                          ),
                                         ),
                                         children: [
-                                          buildRowsKeyValue("Product Category",
-                                              request.productCategory),
-                                          SizedBox(
-                                            height: Constant.SIZE_05,
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal:    16.0),
+                                          child: Align(
+                                            alignment: Alignment.centerLeft,
+                                            child: Text(
+                                                  " ${request.productType}",
+                                                  style: AppStyles.customTextStyle(
+                                                      context,
+                                                      Constant.BLACK_PRIMARY,
+                                                      FontWeight.w500,
+                                                      Constant.CONTAINER_SIZE_16),
+                                                ),
                                           ),
-                                          buildRowsKeyValue("Product Type",
-                                              request.productType),
-                                          SizedBox(
-                                            height: Constant.SIZE_05,
-                                          ),
-                                          buildRowsKeyValue(
-                                              "Requested Quantity",
-                                              request.requestedQuantity
-                                                  .toString()),
+                                        ),
+                                        SizedBox(height: Constant.SIZE_05,),
+                                             Padding(
+                                               padding: const EdgeInsets.symmetric(horizontal:    16.0),
+                                               child: Align(
+                                                 alignment: Alignment.centerLeft,
+                                                 child: Text(
+                                                  " ${request.productName}",
+                                                  style: AppStyles.customTextStyle(
+                                                      context,
+                                                      Constant.BLACK_PRIMARY,
+                                                      FontWeight.w400,
+                                                      Constant.CONTAINER_SIZE_14),
+                                                                                             ),
+                                               ),
+                                             ),
+                                         
                                           SizedBox(height: Constant.SIZE_10),
+                                         const Padding(
+                                            padding: const EdgeInsets.symmetric(horizontal:  16.0 ),
+                                            child: Divider(height: 0.5,),
+                                          ),
+                                           SizedBox(height: Constant.SIZE_10),
+                                     
+                                            buildRowsKeyValue("UOM/Qty",
+                                              request.approvedQuantity),
+
+
+    SizedBox(height: Constant.SIZE_10),
+                                         const Padding(
+                                            padding: const EdgeInsets.symmetric(horizontal:  16.0 ,vertical: 8),
+                                            child: Divider(height: 0.5,),
+                                          ),
+                                            buildRowsKeyValue("Product Amount",
+                                              request.amount),
+                                              SizedBox(height: Constant.SIZE_10),
+                                         const Padding(
+                                            padding: const EdgeInsets.symmetric(horizontal:  16.0 ,vertical: 8),
+                                            child: Divider(height: 0.5,),
+                                          ),  
                                           Padding(
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 16),
                                             child: CommonTextFieldWidget(
-                                              header: "Approve Quantity*",
+                                              header: "Approve UOM/ Qty*",
                                               placeholder:
                                                   StringsUtil.ENTER_NUMBER,
                                               errorText: null,

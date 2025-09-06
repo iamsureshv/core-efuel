@@ -1,6 +1,7 @@
 import 'package:efuelsoft/Screens/CommonScreens/splash_screen.dart';
 import 'package:efuelsoft/Screens/admin/admin_approvals_list.dart';
 import 'package:efuelsoft/Screens/admin/admin_notification.dart';
+import 'package:efuelsoft/Screens/admin/approval_screens/credit_request_approvals/credit_approval_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/firebase_options.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -86,6 +87,16 @@ Future<void> backgroundMessageHandler(RemoteMessage message) async {
 
 Future<void> handleNotification(String action) async {
   final normalized = action.trim();
+  String userrole="";
+   fetchLoginUserDetails() async {
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+
+    final userrole =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERROLE);
+
+  
+  }
 
   switch (normalized) {
     // === Existing routes ===
@@ -110,7 +121,9 @@ Future<void> handleNotification(String action) async {
     case 'credit created':
       navigatorKey.currentState?.pushNamed('/notifictions');
       break;
-
+ case 'Credit Created':
+      navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
     // === Advance Salary ===
     case 'advance salary request':
       navigatorKey.currentState?.pushNamed('/notifictions');
@@ -198,6 +211,16 @@ Future<void> handleNotification(String action) async {
       navigatorKey.currentState?.pushNamed(
         '/adminapprovals',
         arguments: ApprovalTab.creditPayment,
+      );
+
+      break;
+       case 'CREDITAPPROVED':
+          userrole==StringsUtil.ROLE_MANAGER?
+     navigatorKey.currentState?.pushNamed(
+        '/managercreditapproved',
+      )
+:  navigatorKey.currentState?.pushNamed(
+        '/cacreditapproved',
       );
 
       break;
@@ -351,6 +374,14 @@ class _MyAppState extends ConsumerState<MyApp> {
           case '/shift':
             return MaterialPageRoute(
               builder: (_) => const CustomerAttendentDashboardScreen(),
+            );
+              case '/cacreditapproved':
+            return MaterialPageRoute(
+              builder: (_) => const CreditApprovalList(),
+            );
+               case '/managercreditapproved':
+            return MaterialPageRoute(
+              builder: (_) => const AdminCreditListScreen(),
             );
           case '/leave':
             return MaterialPageRoute(

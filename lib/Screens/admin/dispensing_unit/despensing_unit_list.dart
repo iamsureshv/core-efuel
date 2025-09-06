@@ -276,31 +276,35 @@ class _DispensingUnitListScreenState
                     Icon(isExpanded ? Icons.expand_less : Icons.expand_more),
                   ],
                 ),
-                children: [
-                  for (var nozzle in nozzles) ...[
-                    _buildNozzleRow(
-                        "Nozzle ${nozzle.nozzleNumber}", nozzle.fuelType ?? ""),
-                    const Divider(),
-                  ],
-                  const SizedBox(height: 8),
-                  if (unit.dispensingUnitImage != null)
-                    GestureDetector(
-                      onTap: () => NavUtil.navigateToPushScreen(
-                          context,
-                          ImagePreviewPage(
-                            imageUrls: [unit.dispensingUnitImage],
-                          )),
-                      child: Text(
-                        "View Photo",
-                        style: AppStyles.customTextStyle(
-                          context,
-                          Constant.GREEN_PRIMARY,
-                          Constant.FONT_WEIGHT_400,
-                          Constant.CONTAINER_SIZE_14,
-                        ),
-                      ),
-                    ),
-                ],
+               children: [
+  for (var i = 0; i < nozzles.length; i++) ...[
+    _buildNozzleRow(
+      "Nozzle ${nozzles[i].nozzleNumber}",
+      nozzles[i].fuelType ?? "",
+    ),
+    if (i != nozzles.length - 1) const DividerWidget(),
+  ],
+  const SizedBox(height: 20),
+  if (unit.dispensingUnitImage != null)
+    GestureDetector(
+      onTap: () => NavUtil.navigateToPushScreen(
+        context,
+        ImagePreviewPage(
+          imageUrls: [unit.dispensingUnitImage],
+        ),
+      ),
+      child: Text(
+        "View Photo",
+        style: AppStyles.customTextStyle(
+          context,
+          Constant.GREEN_PRIMARY,
+          Constant.FONT_WEIGHT_400,
+          Constant.CONTAINER_SIZE_14,
+        ),
+      ),
+    ),
+],
+
               ),
             );
           },

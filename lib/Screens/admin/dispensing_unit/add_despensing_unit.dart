@@ -282,7 +282,7 @@ class _DispensingUnitFormScreenState
           : "Confirm Dispensing Unit Details",
       message: widget.isEdit
           ? "You are about to update the details of this dispensing unit. This action may affect ongoing transactions or linked records. Are you sure you want to proceed?"
-          : "Please confirm that the dispensing unit and fuel type details are accurate before exploring the home page. Do you wish to proceed",
+          : " Are you sure you want add this ${serialNumberController.text} dispensing unit ? Make sure all fields are filled accurately before proceeding.",
       onConfirm: () async {
         setState(() => _isLoading = true);
 
