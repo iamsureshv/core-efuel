@@ -357,7 +357,6 @@ public class CreditServiceImpl implements CreditService {
 
         CompletableFuture.runAsync(() -> sendCreditNotification(createdByUser.getId(), petrolPumpId, CreditRequestType.FUEL));
 
-        log.info("Total execution time: {} ms", (System.currentTimeMillis() - startTime));
         return EfuelConstants.FUEL_TYPE_CREDIT_SUCCESSFULL;
     }
 
@@ -1362,32 +1361,7 @@ public class CreditServiceImpl implements CreditService {
 
             CreditDetails credit = creditRepository.findById(saveCreditDetails.getId()).orElseThrow(() -> new ResourceNotFoundException("Credit not found after save for ID: " + saveCreditDetails.getId()));
             String creditType = credit.getCreditRequestType().toString();
-//
-//            if (creditType.equalsIgnoreCase(EfuelConstants.FUEL)){
-//                VehicleDetails vehicleDetails = vehicleRepository.findById(credit.getVehicleDetails().getId()).orElseThrow(()-> new ResourceNotFoundException("Vehicle not found for ID: " + credit.getVehicleDetails().getId()));
-//                String fuelType = vehicleDetails.getFuelType().toString();
-//
-//                List<FuelStock> fuelStocks = fuelStockRepository.findByPetrolPumpIdAndFuelType(credit.getPetrolPumpId(), fuelType);
-//                if (fuelStocks.isEmpty()) {
-//                    throw new ResourceNotFoundException("Fuel stock not found for petrolPumpId: " + credit.getPetrolPumpId() + " and fuelType: " + fuelType);
-//                }
-//                int count = 0;
-//                for (FuelStock fuelStock : fuelStocks){
-//                    if (count > 0) break;
-//                    FuelStockLog fuelStockLog = fuelStockLogRepository.findByFuelStockId(fuelStock.getId()).orElse(null);
-//                    if (fuelStockLog == null) {
-//                        throw new ResourceNotFoundException("Fuel stock log not found for fuelStockId: " + fuelStock.getId());
-//                    }
-//                    if (creditCompleteInput.getGivenLitres() != null) {
-//                        if (fuelStockLog.getCurrentStock() < creditCompleteInput.getGivenLitres()) {
-//                            throw new IllegalArgumentException("Insufficient stock for fuelType: " + fuelType + ". Current stock: " + fuelStockLog.getCurrentStock() + ", Requested: " + creditCompleteInput.getGivenLitres());
-//                        }
-//                        fuelStockLog.setCurrentStock(fuelStockLog.getCurrentStock() - creditCompleteInput.getGivenLitres());
-//                        fuelStockLogRepository.save(fuelStockLog);
-//                        count++;
-//                    }
-//                }
-//            }
+
             if (creditType.equalsIgnoreCase("NON_FUEL")){
                 ProductDetails productDetails = productRepository.findById(credit.getProductDetails().getId()).orElseThrow(()-> new ResourceNotFoundException("Product not found for ID: " + credit.getProductDetails().getId()));
                 Optional<NonFuelStock> nonFuelStocks = nonFuelStockRepository.findByProductCategoryAndProductTypeAndProductNameAndPetrolPumpId(
@@ -1408,8 +1382,6 @@ public class CreditServiceImpl implements CreditService {
                     nonFuelStockRepository.save(nonFuelStock);
                 }
             }
-
-
         }
         StringBuilder statusMessage = new StringBuilder();
 
@@ -1422,7 +1394,6 @@ public class CreditServiceImpl implements CreditService {
         if (!unchangedCreditIds.isEmpty()) {
             statusMessage.append("No changes detected for creditIds: ");
         }
-
 
         return statusMessage.toString();
     }
@@ -2029,6 +2000,7 @@ public class CreditServiceImpl implements CreditService {
     }
 
 
+    @Override
     @Transactional
     public void updateCreditsByCustomer(Integer customerId, List<FuelTypeCreditInput> creditUpdateInputs) {
         if (customerId == null || creditUpdateInputs == null || creditUpdateInputs.isEmpty()) {
