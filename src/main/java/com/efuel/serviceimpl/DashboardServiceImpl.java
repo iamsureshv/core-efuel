@@ -1020,13 +1020,22 @@ public class DashboardServiceImpl implements DashboardService {
                 .distinct()
                 .toList();
 
-        Double totalSaleKl = roundToThreeDecimalPlaces(totalFuelQty.get() / 1000);
-        Double totalPurchaseKl = roundToThreeDecimalPlaces(totalLitres / 1000);
+        List<MonthWiseSalesAndPurchaseResponse> monthlyData =
+                prepareMonthlyData(petrolPumpId, fuelTypeFilter, monthFilter, yearFilter);
+
+        // 🔑 Now calculate total sales/purchase from monthlyData
+        double totalSalesKl = monthlyData.stream()
+                .mapToDouble(MonthWiseSalesAndPurchaseResponse::getSalesKl)
+                .sum();
+
+        double totalPurchaseKl = monthlyData.stream()
+                .mapToDouble(MonthWiseSalesAndPurchaseResponse::getPurchaseKl)
+                .sum();
 
         return new FuelSalesAndPurchaseResponse(
-                totalSaleKl,
-                totalPurchaseKl,
-                prepareMonthlyData(petrolPumpId, fuelTypeFilter, monthFilter, yearFilter),
+                roundToThreeDecimalPlaces(totalSalesKl),
+                roundToThreeDecimalPlaces(totalPurchaseKl),
+                monthlyData,
                 prepareDailyTransactions(petrolPumpId, fuelTypeFilter, yearFilter)
         );
     }
@@ -1037,7 +1046,7 @@ public class DashboardServiceImpl implements DashboardService {
     private List<MonthWiseSalesAndPurchaseResponse> prepareMonthlyData(
             Integer petrolPumpId, String fuelTypeFilter, String monthFilter, String yearFilter) {
 
-        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("MMMM yyyy");
+        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("MMMM");
         DateTimeFormatter ymFormatter = DateTimeFormatter.ofPattern("yyyy-MM");
 
         // ✅ fetch all fuel types dynamically
@@ -1115,14 +1124,6 @@ public class DashboardServiceImpl implements DashboardService {
                         roundToThreeDecimalPlaces(purchaseKl)
                 ));
             }
-
-            // ✅ add total row (all fuels combined)
-            monthlyResponses.add(new MonthWiseSalesAndPurchaseResponse(
-                    formattedMonth,
-                    "All",
-                    roundToThreeDecimalPlaces(totalSales),
-                    roundToThreeDecimalPlaces(totalPurchase)
-            ));
         }
 
         return monthlyResponses;

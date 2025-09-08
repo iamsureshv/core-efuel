@@ -770,6 +770,13 @@ public class UserServiceImpl implements UserService {
                     throw new RuntimeException("Unauthorized: Only Admin or Manager can add employees.");
                 }
 
+
+                if (userRepository.existsByMobile(input.getPhone())) {
+                    throw new RuntimeException("Mobile number already exists. Please use a different number.");
+                }
+
+
+
                 String creatorEmail = createdBy.getEmailId();
                 System.err.println(creatorEmail);
 

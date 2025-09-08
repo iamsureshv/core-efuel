@@ -1,6 +1,8 @@
 package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
+import com.efuel.helper.NotificationRequestNew;
+import com.efuel.helper.PushNotificationService;
 import com.efuel.input.*;
 import com.efuel.model.*;
 import com.efuel.repository.*;
@@ -55,6 +57,8 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	private final TankRepository tankRepository;
 	private final DropDownRepository dropDownRepository;
 	private final  NonFuelStockRepository nonFuelStockRepository;
+	private final NotificationDetailsRepository notificationDetailsRepository;
+	private final UserNoticeMappingRepository userNoticeMappingRepository;
 	private final PetrolPumpDropDownRepository petrolPumpDropDownRepository;
 
 	@Transactional(rollbackOn = Exception.class)
@@ -118,12 +122,13 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 					.emailId(dto.getEmailId())
 					.mobile(dto.getMobile())
 					.companyName(dto.getCompanyName())
+					.designation(EfuelConstants.ADMIN)
 					.address(dto.getAddress())
 					.firstTimeLogin(Boolean.TRUE)
 					.role(adminRole)
-					.status("ACTIVE")
+					.status(EfuelConstants.STATUS_ACTIVE)
 					.password(encoder.encode("1234567"))
-					.isSubscribed(Boolean.FALSE)
+					.isSubscribed(Boolean.TRUE)
 					.build();
 			usersToSave.add(user);
 		}
@@ -159,7 +164,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			PetrolPumpExcelDto dto = newEntries.get(i);
 			SubscriptionDetails subscription = new SubscriptionDetails();
 			subscription.setPetrolPumpId(savedPumps.get(i).getId());
-			subscription.setStatus("ACTIVE");
+			subscription.setStatus(EfuelConstants.STATUS_ACTIVE);
 			subscription.setSubscriptionStartDate(dto.getSubscriptionStartDate());
 			subscription.setSubscriptionEndDate(dto.getSubscriptionEndDate());
 			subscription.setSubscriptionType(dto.getSubscriptionType());
@@ -456,8 +461,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		Integer userId = pumpRequest.getUserId();
 		if (userId != null) {
 			User user = userRepository.findById(userId).orElseThrow(() -> new EntityNotFoundException("User with ID " + userId + " not found."));
-			user.setFirstTimeLogin(true);
-			user.setIsSubscribed(true);
+			user.setFirstTimeLogin(Boolean.TRUE);
+			user.setIsInitialSetUp(Boolean.TRUE);
+			user.setIsSubscribed(Boolean.TRUE);
 			userRepository.save(user);
 		}
 
@@ -657,6 +663,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 						fuelDetailsTableRepository.save(fuelDetailsTable);
 
 						updatedFuelTypes.add(fuelPriceInput.getFuelType());
+
+					sendNotificationOfFuelPrice(fuelPriceInput.getUserId(),fuelPriceInput.getPetrolPumpId(),fuelPriceInput.getFuelType(),fuelPriceInput.getPrice());
+
 					} else {
 						throw new RuntimeException("Fuel details not found for this petrol pump and fuel type.");
 					}
@@ -684,6 +693,77 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		}
 	}
 
+	private void sendNotificationOfFuelPrice(Integer userId, Integer petrolPumpId, String fuelType, Double price) {
+		try {
+			User senderUser = userRepository.findById(userId)
+					.orElseThrow(() -> new RuntimeException("Sender user not found for ID: " + userId));
+
+			// ✅ Fetch only ACTIVE Admin(s) for this petrol pump
+			List<User> recipients = userRepository.findAllAdminByPetrolPumpIds(Set.of(petrolPumpId));
+//			List<User> recipients = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
+			if (recipients == null || recipients.isEmpty()) {
+				log.warn("No active Admins found for petrol pump ID: {}", petrolPumpId);
+				return;
+			}
+
+			String roleName = String.valueOf(senderUser.getRole().getRoleName());
+
+			String title = "Fuel Price Update - " + fuelType;
+			String body = String.format(
+					"A %s has updated the price of %s to ₹%.2f at petrol pump %d.",
+					roleName, fuelType, price, petrolPumpId
+			);
+			// ✅ Save notification details
+			NotificationDetails notificationDetails = new NotificationDetails();
+			notificationDetails.setTitle(title);
+			notificationDetails.setSubject(body);
+			notificationDetails.setNotificationType("Fuel Price Update");
+			notificationDetails.setStatus("Info");
+			notificationDetails.setPetrolPumpId(petrolPumpId);
+			notificationDetails = notificationDetailsRepository.save(notificationDetails);
+
+			log.info("Sending fuel price notification to Admins of petrol pump {}", petrolPumpId);
+
+			// ✅ Map notification to Admin(s)
+			List<UserNoticeMapping> mappings = new ArrayList<>();
+			for (User recipient : recipients) {
+				UserNoticeMapping mapping = new UserNoticeMapping();
+				mapping.setSenderId(userId);
+				mapping.setReceiverId(recipient.getId());
+				mapping.setNotificationId(notificationDetails.getId());
+				mapping.setIsRead(false);
+				mappings.add(mapping);
+			}
+			userNoticeMappingRepository.saveAll(mappings);
+
+			// ✅ Collect device tokens for push notification
+			List<String> deviceTokens = recipients.stream()
+					.map(User::getDeviceId)
+					.filter(Objects::nonNull)
+					.filter(token -> !token.isEmpty())
+					.toList();
+
+			if (deviceTokens.isEmpty()) {
+				log.warn("No device tokens found for Admins at petrol pump ID: {}", petrolPumpId);
+				return;
+			}
+
+			NotificationRequestNew request = new NotificationRequestNew();
+			request.setTitle(title);
+			request.setBody(body);
+			request.setDeviceTokens(deviceTokens);
+			request.setData(Map.of("action", "Fuel Price Updated"));
+
+			log.info("Sending push notification to Admin devices: {}", deviceTokens);
+			String result = PushNotificationService.sendNotificationToMultipleDevices(request);
+			log.info("Push notification result: {}", result);
+
+		} catch (Exception e) {
+			log.error("Error sending fuel price notification: {}", e.getMessage(), e);
+		}
+	}
+
+
 	@Transactional(rollbackOn = Exception.class)
 	@Override
 	public Map<String, Object> approveOrRejectFuelPriceRequest(Integer id, String status, String remark) {
@@ -698,6 +778,10 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				FuelDetailsTable fuelDetailsTable = fuelDetailsTableRepository.findByFuelTypeAndPetrolPumpId(fuelApproval.getFuelType(), fuelApproval.getPetrolPumpId());
 				fuelDetailsTable.setPrice(saveFuelApproval.getPrice());
 				fuelDetailsTableRepository.save(fuelDetailsTable);
+				sendApproveOrRejectFuelPriceRequest(fuelApproval.getPetrolPumpId(),
+						fuelApproval.getFuelType(),
+						fuelApproval.getPrice(),
+						EfuelConstants.APPROVED);
 				return Map.of(EfuelConstants.MESSAGE, "Fuel updated request approved successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
 			} else if (status.equalsIgnoreCase(EfuelConstants.REJECTED)) {
 				if (remark == null){
@@ -705,6 +789,10 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				}
 				fuelApproval.setStatus(EfuelConstants.REJECTED);
 				fuelApprovalRepository.save(fuelApproval);
+				sendApproveOrRejectFuelPriceRequest(fuelApproval.getPetrolPumpId(),
+						fuelApproval.getFuelType(),
+						fuelApproval.getPrice(),
+						EfuelConstants.REJECTED);
 				return Map.of(EfuelConstants.MESSAGE, "Fuel updated request rejected successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
 			}
 			return Map.of(EfuelConstants.MESSAGE, "Please provide valid action", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
@@ -713,6 +801,64 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
             throw e;
         }
     }
+
+	private void sendApproveOrRejectFuelPriceRequest(Integer petrolPumpId, String fuelType, Double price, String action) {
+		try {
+			// Find all managers of the petrol pump (assuming roleId = 1 is Manager)
+			List<User> managers = userRepository.findManagersByPetrolPumpId(petrolPumpId);
+
+			if (managers == null || managers.isEmpty()) {
+				log.warn("No managers found for petrol pump {}", petrolPumpId);
+				return;
+			}
+
+			String title = "Fuel Price " + action;
+			String body = String.format("Fuel type %s price update %s. New Price: %.2f",
+					fuelType, action.toLowerCase(), price);
+
+			// Save notification in DB
+			NotificationDetails notification = new NotificationDetails();
+			notification.setTitle(title);
+			notification.setSubject(body);
+			notification.setNotificationType("Fuel Price Update");
+			notification.setStatus("Completed");
+			notification.setPetrolPumpId(petrolPumpId);
+			notification = notificationDetailsRepository.save(notification);
+
+			List<UserNoticeMapping> mappings = new ArrayList<>();
+			for (User manager : managers) {
+				UserNoticeMapping mapping = new UserNoticeMapping();
+				mapping.setSenderId(null); // system notification
+				mapping.setReceiverId(manager.getId());
+				mapping.setNotificationId(notification.getId());
+				mapping.setIsRead(false);
+				mappings.add(mapping);
+			}
+			userNoticeMappingRepository.saveAll(mappings);
+
+			// Push notification to devices
+			List<String> deviceTokens = managers.stream()
+					.map(User::getDeviceId)
+					.filter(Objects::nonNull)
+					.filter(token -> !token.isEmpty())
+					.toList();
+
+			if (!deviceTokens.isEmpty()) {
+				NotificationRequestNew request = new NotificationRequestNew();
+				request.setTitle(title);
+				request.setBody(body);
+				request.setDeviceTokens(deviceTokens);
+				request.setData(Map.of("action", "FuelPrice" + action));
+
+				PushNotificationService.sendNotificationToMultipleDevices(request);
+			}
+
+			log.info("Fuel price {} notification sent to managers of petrol pump {}", action, petrolPumpId);
+
+		} catch (Exception e) {
+			log.error("Error while sending fuel price {} notification: {}", action, e.getMessage(), e);
+		}
+	}
 
 	@Override
 	public Map<String, Object> getAllFuelTypeOfPetrolPump(Integer petrolPumpId) {
