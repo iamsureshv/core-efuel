@@ -1355,10 +1355,6 @@ public class CreditServiceImpl implements CreditService {
 
             CreditDetails saveCreditDetails = creditRepository.save(creditDetails);
 
-            /** I commented this code for confirmation from the client and leads
-             *
-             * **/
-
             CreditDetails credit = creditRepository.findById(saveCreditDetails.getId()).orElseThrow(() -> new ResourceNotFoundException("Credit not found after save for ID: " + saveCreditDetails.getId()));
             String creditType = credit.getCreditRequestType().toString();
 

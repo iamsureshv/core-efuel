@@ -250,16 +250,16 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		productsDetailsRepository.saveAll(productsList);
 
 		List<FuelStockInput> fuelInputs = Optional.ofNullable(req.getFuelStorage()).orElse(Collections.emptyList());
-		List<FuelStock> fuelStocks = fuelInputs.stream().map(input -> {
-			FuelStock stock = new FuelStock();
-			stock.setFuelType(input.getFuelType());
-			stock.setTankCapacity(Optional.ofNullable(input.getTankCapacity()).orElse(0.0));
-			stock.setTankNumber(Optional.ofNullable(input.getTankNumber()).orElse(0));
-			stock.setCurrentStock(Optional.ofNullable(input.getCurrentStock()).orElse(0.0));
-			stock.setStatus(EfuelConstants.STATUS_ACTIVE);
-			stock.setPetrolPumpId(savedPump.getId());
-			return stock;
-		}).toList();
+//		List<FuelStock> fuelStocks = fuelInputs.stream().map(input -> {
+//			FuelStock stock = new FuelStock();
+//			stock.setFuelType(input.getFuelType());
+//			stock.setTankCapacity(Optional.ofNullable(input.getTankCapacity()).orElse(0.0));
+//			stock.setTankNumber(Optional.ofNullable(input.getTankNumber()).orElse(0));
+//			stock.setCurrentStock(Optional.ofNullable(input.getCurrentStock()).orElse(0.0));
+//			stock.setStatus(EfuelConstants.STATUS_ACTIVE);
+//			stock.setPetrolPumpId(savedPump.getId());
+//			return stock;
+//		}).toList();
 
 		List<FuelStock> existingFuelStocks = fuelStockRepository.findByPetrolPumpId(savedPump.getId());
 		Set<String> existingFuelKeys = existingFuelStocks.stream()
