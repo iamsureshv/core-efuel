@@ -141,6 +141,7 @@ class _PreviewNonFuelPurchaseScreenState
         "Invoice Date": data["invoiceDate"] ?? "N/A",
         "Invoice Number": data["invoiceNo"] ?? "N/A",
         "Delivery Date": data["deliveryDate"] ?? "N/A",
+        "Gross Amount": "${data["grossAmount"]}" ?? "0.00",
         "Scheme Discount": data["schemaDiscount"] ?? "N/A",
         "Taxable Amount": data["taxableAmount"] ?? "N/A",
         "CGST": data["cgst"] ?? "N/A",
@@ -161,7 +162,7 @@ class _PreviewNonFuelPurchaseScreenState
               "${fuel['productCategory'] ?? 'N/A'} - ${fuel['productType'] ?? 'N/A'}",
           child: _buildDetails({
             "Product Name": fuel['productName'] ?? 'N/A',
-            "Price": "₹ ${(fuel['price'] ?? 0).toDouble().toStringAsFixed(2)}",
+            "Price": "${(fuel['price'] ?? 0).toDouble().toStringAsFixed(2)}",
             "UOM Quantity":
                 (fuel['uomQuantity'] ?? 0).toDouble().toStringAsFixed(2),
           }),
@@ -324,6 +325,10 @@ class _PreviewNonFuelPurchaseScreenState
     return Column(
       children: List.generate(entries.length, (index) {
         final entry = entries[index];
+        final isCurrencyField =
+            entry.key.toLowerCase() == 'gross amount'.toLowerCase() ||
+                entry.key.toLowerCase() == 'invoice amount'.toLowerCase() ||
+                entry.key.toLowerCase() == 'price'.toLowerCase();
 
         return Column(
           children: [
@@ -350,15 +355,31 @@ class _PreviewNonFuelPurchaseScreenState
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         Flexible(
-                          child: Text(
-                            entry.value,
-                            textAlign: TextAlign.right,
-                            style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_PRIMARY,
-                              FontWeight.w500,
-                              Constant.CONTAINER_SIZE_16,
-                            ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              if (isCurrencyField)
+                                SvgPicture.asset(
+                                  ImageAndSvgUtils.RUPEE_SVG,
+                                  width: Constant.CONTAINER_SIZE_12,
+                                  height: Constant.CONTAINER_SIZE_12,
+                                ),
+                              SizedBox(
+                                width: Constant.SIZE_04,
+                              ),
+                              Flexible(
+                                child: Text(
+                                  entry.value,
+                                  textAlign: TextAlign.right,
+                                  style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    FontWeight.w500,
+                                    Constant.CONTAINER_SIZE_16,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
