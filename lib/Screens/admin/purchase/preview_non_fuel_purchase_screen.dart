@@ -247,36 +247,30 @@ class _PreviewNonFuelPurchaseScreenState
 
           if (!mounted) return;
 
-          final message = (response.message?.isNotEmpty ?? false)
-              ? response.message
-              : (response.error?.isNotEmpty ?? false)
-                  ? response.error
-                  : 'Something went wrong';
-
+          final message = response.message ?? 'Something went wrong';
           final statusCode = response.statusCode ?? 500;
 
-          // if (!mounted) return;
-            Utils.printLog("🚨 Showing toast with message: $message");
+          if (!mounted) return;
 
           setState(() => _isLoading = false);
 
           if (statusCode == 200) {
             ref.invalidate(getPurchaseListProvider);
             await Utils.showSuccessDialogueBox(
+              // ignore: use_build_context_synchronously
               context: context,
               title: ImageAndSvgUtils.SUCESS,
-              message: message!,
+              message: message,
               buttonLabel: "Non-fuel",
             );
+            // ignore: use_build_context_synchronously
             NavUtil.onBackPressed(context);
+            // ignore: use_build_context_synchronously
             NavUtil.navigateToPushScreen(context, const PurchaseListScreen());
           } else {
             setState(() => _isLoading = false);
-
-            Utils.printLog("🚨 Showing toast with message: $message");
-
             Utils.showToasts(
-              message!,
+              message,
               context,
               ToastGravity.CENTER,
             );
@@ -395,7 +389,10 @@ class _PreviewNonFuelPurchaseScreenState
               ),
             ),
             // Add divider except for the last item
-            if (index != entries.length - 1) const DividerWidget(),
+            if (index != entries.length - 1) Padding(
+              padding: const EdgeInsets.symmetric(vertical:   8.0),
+              child:  Divider(color: Constant.BLACK_SECONDARY_1.withOpacity(0.1), height: 0.06,),
+            ),
           ],
         );
       }),

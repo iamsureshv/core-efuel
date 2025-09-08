@@ -626,10 +626,10 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
             enabled: enabled,
 
             inputFormatters: isNumKeyboard
-                ? [FilteringTextInputFormatter.digitsOnly] // Allow only numbers
+                ? [FilteringTextInputFormatter.digitsOnly] 
                 : [
                     FilteringTextInputFormatter.deny(
-                        StringsUtil.EMOJI_DENY_REGEX) // Default filter
+                        StringsUtil.EMOJI_DENY_REGEX) 
                   ],
             keyboardType: isNumKeyboard
                 ? TextInputType.number // Number keyboard for numeric input
