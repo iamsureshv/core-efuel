@@ -24,7 +24,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
   int loginUserId = 0;
   int petrolPumpId = 0;
   bool isShowEdit = false;
-
+  Map<String, String> originalPrices = {};
   bool _isLoading = false;
   String selectedTabName = "";
   int selectedTabIndex = 0;
@@ -93,6 +93,8 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
     // Initialize controllers
     for (final fuel in data) {
       final fuelType = fuel.fuelType ?? '';
+      final price = (fuel.price ?? '').toString();
+      originalPrices[fuelType] = price;
       priceControllers.putIfAbsent(
           fuelType, () => TextEditingController(text: fuel.price?.toString()));
       remarkControllers.putIfAbsent(fuelType, () => TextEditingController());
@@ -206,7 +208,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
 
   Widget _buildRemarksField(AddExpensesState validationState) =>
       CommonTextFieldWidget(
-        header: "Remarks*",
+        header: "Remarks",
         placeholder: "Enter Remarks",
         errorText: validationState.totalAmountError,
         controller:
@@ -266,10 +268,22 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
   void _handleSubmit(BuildContext context, List<FuelPriceDetails> data) {
     FocusScope.of(context).requestFocus(FocusNode());
 
+    bool hasChanges = false;
     for (final fuel in data) {
-      final fuelType = fuel.fuelType ?? '';
+     final fuelType = selectedTabName; 
       final priceText = priceControllers[fuelType]?.text.trim() ?? '';
-      // final remarkText = remarkControllers[fuelType]?.text.trim() ?? '';
+      final originalPrice = originalPrices[selectedTabName] ?? '';
+      print("Fuel: $fuelType");
+      print("Original Price: $originalPrice");
+      print("Current Price: $priceText");
+
+      // Check for changes
+      if (priceText != originalPrice) {
+        hasChanges = true;
+        print("⚠️ Change detected for $fuelType");
+      } else {
+        print("✅ No change for $fuelType");
+      }
 
       if (priceText.isEmpty) {
         Utils.showToasts(
@@ -280,6 +294,15 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
       if (double.tryParse(priceText) == null) {
         Utils.showToasts(
             "Enter a valid price for $fuelType", context, ToastGravity.CENTER);
+        return;
+      }
+
+      if (!hasChanges) {
+        Utils.showToasts(
+          "No changes detected",
+          context,
+          ToastGravity.CENTER,
+        );
         return;
       }
 
@@ -325,7 +348,6 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
             // ignore: use_build_context_synchronously
             NavUtil.onBackPressed(context);
           }
-       
         } catch (e) {
           Utils.showToasts(
               "Failed to update fuel prices",
