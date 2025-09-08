@@ -710,17 +710,23 @@ public class CreditServiceImpl implements CreditService {
                 return;
             }
 
-            LocalDateTime todaysDate = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-
-            List<User> recipients = userRepository.findByRoleIdsAndPetrolPumpId(targetRoleIds, petrolPumpId, todaysDate);
+            List<User> recipients = userRepository.findByRoleIdsAndPetrolPumpId(targetRoleIds, petrolPumpId);
             if (recipients == null || recipients.isEmpty()) {
                 log.warn("No users found with roles {} at petrol pump ID: {}", targetRoleIds, petrolPumpId);
                 return;
             }
 
+            String roleName = String.valueOf(senderUser.getRole().getRoleName()); // assuming Role entity has getName()
+
+            String body = String.format(
+                    "A %s has initiated a %s credit. Approval required.",
+                    roleName, creditRequestType.name()
+            );
+
+
             String title = "New Credit Request - " + creditRequestType.name();
-            String body = String.format("User %s has initiated a %s credit. Approval required.",
-                    senderUser.getFullName(), creditRequestType.name(), petrolPumpId);
+//            String body = String.format("User %s has initiated a %s credit. Approval required.",
+//                    senderUser.getFullName(), creditRequestType.name(), petrolPumpId);
 
             NotificationDetails notificationDetails = new NotificationDetails();
             notificationDetails.setTitle(title);
@@ -2395,12 +2401,48 @@ public class CreditServiceImpl implements CreditService {
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
+//        List<Map<String, Object>> finalList = creditDetailsList.stream()
+//                .collect(Collectors.groupingBy(cd -> {
+//                    Map<String, Object> keyMap = new LinkedHashMap<>();
+//                    keyMap.put(EfuelConstants.CUSTOMER_ID, cd.getCustomer() != null ? cd.getCustomer().getId() : "Unknown ID");
+//                    keyMap.put(EfuelConstants.CUSTOMER_NAME, cd.getCustomer() != null ? cd.getCustomer().getName() : "Unknown Name");
+//
+//                    keyMap.put(EfuelConstants.CREATED_BY, cd.getCreatedBy() != null ? cd.getCreatedBy() : "Unknown Creator");
+//                    keyMap.put(EfuelConstants.COMPANY_NAME, cd.getCustomer() != null ? cd.getCustomer().getCompanyName() : "Unknown Company");
+//                    keyMap.put(EfuelConstants.APPROVED_DATE, cd.getApprovedDate() != null
+//                            ? cd.getApprovedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().format(formatter)
+//                            : "Not Approved");
+//                    keyMap.put(EfuelConstants.CREATED_DATE, cd.getCreatedDate() != null
+//                            ? cd.getCreatedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().format(formatter)
+//                            : "01-01-1970 00:00");
+//                    keyMap.put("creditReqType", cd.getCreditRequestType() != null
+//                            ? formatCreditRequestType(cd.getCreditRequestType().name())
+//                            : "Unknown Request Type");
+//                    keyMap.put(EfuelConstants.STATUS, cd.getStatus() != null ? cd.getStatus() : "Unknown Status");
+//                    return keyMap;
+//                }, LinkedHashMap::new, Collectors.mapping(CreditDetails::getId, Collectors.toList())))
+//                .entrySet().stream()
+//                .map(entry -> {
+//                    Map<String, Object> responseMap = new LinkedHashMap<>(entry.getKey());
+//                    responseMap.put(EfuelConstants.CREDIT_IDS, entry.getValue());
+//                    return responseMap;
+//                })
+//                .sorted(Comparator.comparing(map -> {
+//                    String createdDateStr = (String) map.get(EfuelConstants.CREATED_DATE);
+//                    try {
+//                        return LocalDateTime.parse(createdDateStr, formatter);
+//                    } catch (DateTimeParseException e) {
+//                        log.error("Invalid date format in map: {}", createdDateStr);
+//                        return LocalDateTime.MIN;
+//                    }
+//                }, Comparator.reverseOrder()))
+//                .collect(Collectors.toList());
+
         List<Map<String, Object>> finalList = creditDetailsList.stream()
                 .collect(Collectors.groupingBy(cd -> {
                     Map<String, Object> keyMap = new LinkedHashMap<>();
                     keyMap.put(EfuelConstants.CUSTOMER_ID, cd.getCustomer() != null ? cd.getCustomer().getId() : "Unknown ID");
                     keyMap.put(EfuelConstants.CUSTOMER_NAME, cd.getCustomer() != null ? cd.getCustomer().getName() : "Unknown Name");
-
                     keyMap.put(EfuelConstants.CREATED_BY, cd.getCreatedBy() != null ? cd.getCreatedBy() : "Unknown Creator");
                     keyMap.put(EfuelConstants.COMPANY_NAME, cd.getCustomer() != null ? cd.getCustomer().getCompanyName() : "Unknown Company");
                     keyMap.put(EfuelConstants.APPROVED_DATE, cd.getApprovedDate() != null
@@ -2416,6 +2458,8 @@ public class CreditServiceImpl implements CreditService {
                     return keyMap;
                 }, LinkedHashMap::new, Collectors.mapping(CreditDetails::getId, Collectors.toList())))
                 .entrySet().stream()
+                // filter out empty groups
+                .filter(entry -> entry.getValue() != null && !entry.getValue().isEmpty())
                 .map(entry -> {
                     Map<String, Object> responseMap = new LinkedHashMap<>(entry.getKey());
                     responseMap.put(EfuelConstants.CREDIT_IDS, entry.getValue());
@@ -2431,6 +2475,7 @@ public class CreditServiceImpl implements CreditService {
                     }
                 }, Comparator.reverseOrder()))
                 .collect(Collectors.toList());
+
 
         return finalList;
     }

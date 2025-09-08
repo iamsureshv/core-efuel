@@ -40,7 +40,7 @@ public class User {
 	@Column(name = "user_name")
 	private String userName;
 
-	@Column(name = "mobile", unique = true)
+	@Column(name = "mobile")
 	private String mobile;
 
 	@Column(name = "secondary_contact")
@@ -51,6 +51,9 @@ public class User {
 
 	@Column(name = "address")
 	private String address;
+
+	@Column(name = "is_initial_set_up",nullable = false)
+	private Boolean isInitialSetUp;
 
 	@Column(name = "profile_picture")
 	private String profilePicture;
