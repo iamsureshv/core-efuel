@@ -537,7 +537,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                                     backgroundColor: Constant.WHITE_SECONDARY,
                                     builder: (context) {
                                       return ViewRejectedSalesCalculationBottomSheet(
-                                          shiftList: request.remark ?? "");
+                                          shiftList: request.rejectedReason ?? "");
                                     },
                                   );
                                 } else {

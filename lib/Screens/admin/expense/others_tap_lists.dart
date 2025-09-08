@@ -223,7 +223,7 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
                 backgroundColor: Constant.WHITE_SECONDARY,
                 builder: (context) {
                   return ViewRejectedSalesCalculationBottomSheet(
-                      shiftList: expense.remark ?? "");
+                      shiftList: expense.rejectedReason ?? "");
                 },
               );
             } else {

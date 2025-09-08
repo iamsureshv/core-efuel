@@ -205,24 +205,32 @@ class _FirstTimeUserCreatePasswordState
 
           final response = await ref.read(updatePutApiProvider(params).future);
 
-          final message = response.message?.isNotEmpty == true
+          final message = (response.message?.isNotEmpty ?? false)
               ? response.message
               : response.error;
 
+          final statusCode = response.statusCode ?? 500;
+
           if (mounted && message != null && message.isNotEmpty) {
             Utils.showToasts(message, context, ToastGravity.CENTER);
-            if (widget.isEdit) {
-              NavUtil.onBackPressed(context);
-            } else if (widget.role == "ADMIN" && !widget.isSubscribed) {
-              NavUtil.navigateToPushScreen(context, const InitialSetupScreen());
-            } else if (widget.role == "SUPER_ADMIN") {
-              NavUtil.navigateToPushScreen(
-                  context, const SuperAdminDashboardScreen());
-            } else if (widget.role == "CUSTOMER_ATTENDANT") {
-              NavUtil.navigateToPushScreen(
-                  context, const CustomerAttendentDashboardScreen());
-            } else {
-              NavUtil.navigateToPushScreen(context, const DashboardScreen());
+
+            if (statusCode == 200) {
+              if (widget.isEdit) {
+                NavUtil.onBackPressed(context);
+              } else if (widget.role == "ADMIN" && !widget.isSubscribed) {
+                NavUtil.navigateToPushScreen(
+                    context, const InitialSetupScreen());
+              } else if (widget.role == "SUPER_ADMIN") {
+                NavUtil.navigateToPushScreen(
+                    context, const SuperAdminDashboardScreen());
+              } else if (widget.role == "CUSTOMER_ATTENDANT") {
+                NavUtil.navigateToPushScreen(
+                    context, const CustomerAttendentDashboardScreen());
+              } else {
+                NavUtil.navigateToPushScreen(context, const DashboardScreen());
+              }
+              await SharedPreferenceUtils.saveDataInSF(
+                  StringsUtil.ISFIRSTTIME, true);
             }
           }
         } catch (e) {

@@ -245,22 +245,6 @@ class _AddProductTypeAndNameBottomSheetState
             }
 
             setState(() => _isLoading = false);
-
-            // final message = response.message?.isNotEmpty == true
-            //     ? response.message
-            //     : response.error;
-
-            // final type = widget.selectedType?.trim();
-            // if (type != null && type.isNotEmpty) {
-            //   final newValue = "$password#true";
-            //   ref
-            //       .read(dropdownProvider.notifier)
-            //       .updateItem(type, widget.selectedValue!, newValue);
-
-            //   if (mounted && message != null && message.isNotEmpty) {
-
-            //   }
-            // }
           }
         } catch (e) {
           if (mounted) {

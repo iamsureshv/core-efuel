@@ -1326,9 +1326,18 @@ class ApprovedRequestDetailsState
           }
 
           if (isEdit) {
+            final totalAmount = calculateTotalAmount(
+              data,
+              isEdit,
+              givenLitersControllers,
+              requestedLitersControllers,
+              _fuelPriceMap,
+            );
+
             requestData.add({
               "creditId": request.creditId,
               "productId": request.productId,
+              "totalAmount": totalAmount,
               "requestedQuantity": requestedLitres,
             });
           } else {

@@ -659,9 +659,9 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
   void _navigateBasedOnRole(
       String? role, isSubscribed, isFirstTime, int? userId) {
     Utils.printLog('Is First Time Login $isFirstTime');
-    if (isFirstTime && !isSubscribed) {
+
+    if (isFirstTime) {
       Utils.showAnimatedBottomDialog(
-        // ignore: use_build_context_synchronously
         context: context,
         header: "",
         child: FirstTimeUserCreatePassword(
@@ -674,7 +674,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
           role: role,
         ),
       );
-    } else if (role == "ADMIN" && !isFirstTime && !isSubscribed) {
+    } else if (role == "ADMIN" && !isSubscribed) {
       NavUtil.navigateToPushScreen(context, const InitialSetupScreen());
     } else if (role == "SUPER_ADMIN") {
       NavUtil.navigateToPushScreen(context, const SuperAdminDashboardScreen());
@@ -684,5 +684,31 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
     } else {
       NavUtil.navigateToPushScreen(context, const DashboardScreen());
     }
+
+    // if (isFirstTime && !isSubscribed) {
+    //   Utils.showAnimatedBottomDialog(
+    //     // ignore: use_build_context_synchronously
+    //     context: context,
+    //     header: "",
+    //     child: FirstTimeUserCreatePassword(
+    //       header:
+    //           "You've successfully logged in. Now set a new password to secure your account",
+    //       userId: userId ?? 0,
+    //       isEdit: false,
+    //       isSubscribed: isSubscribed,
+    //       isFirstTime: isFirstTime,
+    //       role: role,
+    //     ),
+    //   );
+    // } else if (role == "ADMIN" && !isFirstTime && !isSubscribed) {
+    //   NavUtil.navigateToPushScreen(context, const InitialSetupScreen());
+    // } else if (role == "SUPER_ADMIN") {
+    //   NavUtil.navigateToPushScreen(context, const SuperAdminDashboardScreen());
+    // } else if (role == "CUSTOMER_ATTENDANT") {
+    //   NavUtil.navigateToPushScreen(
+    //       context, const CustomerAttendentDashboardScreen());
+    // } else {
+    //   NavUtil.navigateToPushScreen(context, const DashboardScreen());
+    // }
   }
 }
