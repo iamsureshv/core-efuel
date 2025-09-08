@@ -41,6 +41,9 @@ public class VehicleDetailsTable {
     @Column(name = "customer_id")
     private Integer customerId;
 
+    @Column(name = "status")
+    private String status;
+
     @Column(name = "created_time")
     private String createdTime;
     @Column(name = "updated_time")

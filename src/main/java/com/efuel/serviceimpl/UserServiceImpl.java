@@ -79,6 +79,7 @@ public class UserServiceImpl implements UserService {
     private final SuperAdminSubscriptionApprovalRepository superAdminSubscriptionApprovalRepository;
 //    private final SmsSenderHelper smsSenderHelper;
     private final DensityRegisterNotificationSettingRepository densityRegisterNotificationSettingRepository;
+    private final VehicleDetailsTableRepository vehicleDetailsTableRepository;
 
     private final Map<String, Object> storedOpt = new HashMap<>();
 
@@ -1013,6 +1014,9 @@ public class UserServiceImpl implements UserService {
         List<AttendanceDetailsExcelResponse> attendanceDetails = attendanceDetailsRepository
                 .findByUserIdAndStartDateAndToDate(userId, fromDate, toDate);
 
+        if (attendanceDetails == null || attendanceDetails.isEmpty()) {
+            throw new RuntimeException("No attendance data found for the given criteria.");
+        }
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet("Attendance Report");
 
@@ -1342,15 +1346,17 @@ public class UserServiceImpl implements UserService {
 
             Customer customer = optionalCustomer.get();
 
-            List<CustomerVehicleResponse> vehicles = customer.getVehicleDetailsTables().stream().map(vehicle -> {
-                return new CustomerVehicleResponse(
-                        vehicle.getId(),
-                        vehicle.getVehicleType(),
-                        vehicle.getVehicleNumber(),
-                        vehicle.getFuelType(),
-                        vehicle.getTankCapacity()
-                );
-            }).toList();
+
+            List<CustomerVehicleResponse> vehicles = customer.getVehicleDetailsTables().stream()
+                    .filter(vehicle -> EfuelConstants.STATUS_ACTIVE.equalsIgnoreCase(vehicle.getStatus()))
+                    .map(vehicle -> new CustomerVehicleResponse(
+                            vehicle.getId(),
+                            vehicle.getVehicleType(),
+                            vehicle.getVehicleNumber(),
+                            vehicle.getFuelType(),
+                            vehicle.getTankCapacity()
+                    ))
+                    .toList();
 
             CreditTermsResponse creditTerms = new CreditTermsResponse(
                     customer.getStartDate() != null ? customer.getStartDate().toString() : null,
@@ -1393,6 +1399,13 @@ public class UserServiceImpl implements UserService {
             Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new RuntimeException(EfuelConstants.CUSTOMER_NOT_FOUND));
             customer.setStatus(EfuelConstants.STATUS_INACTIVE);
             customerRepository.save(customer);
+            List<VehicleDetailsTable> vehicles = vehicleDetailsTableRepository.findByCustomerId(customerId);
+            if (CollectionUtils.isNotEmpty(vehicles)) {
+                vehicles.forEach(vehicle -> {
+                    vehicle.setStatus(EfuelConstants.STATUS_INACTIVE);
+                });
+                vehicleDetailsTableRepository.saveAll(vehicles);
+            }
             return Map.of(EfuelConstants.MESSAGE, "Credit customer deleted successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on deleting credit customer: {}", e.getMessage());

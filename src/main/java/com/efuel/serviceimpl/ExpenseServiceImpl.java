@@ -89,9 +89,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                 expenseDetails.setStatus(EfuelConstants.PENDING);
             }
 
-            expenseDetails.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
-            expenseDetails.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
-            expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
+            expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10));
 
             if (receiptImage != null && !receiptImage.isEmpty()) {
                 MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(receiptImage));
@@ -231,14 +229,14 @@ public class ExpenseServiceImpl implements ExpenseService {
                     .map(row -> new Object[]{
                             row[0].toString().trim().replaceAll("\\s+", "-"),
                             new DGFuelingResponse(
-                                    row[7].toString(),
-                                    Integer.parseInt(row[1].toString()),
-                                    Integer.parseInt(row[2].toString()),
-                                    row[3].toString(),
-                                    Double.parseDouble(row[4].toString()),
-                                    Double.parseDouble(row[5].toString()),
-                                    row[6].toString(),
-                                    row[8].toString()
+                                    row[7] != null ? row[7].toString() : null,
+                                    row[1] != null ? Integer.parseInt(row[1].toString()) : 0,
+                                    row[2] != null ? Integer.parseInt(row[2].toString()) : 0,
+                                    row[3] != null ? row[3].toString() : null,
+                                    row[4] != null ? Double.parseDouble(row[4].toString()) : 0.0,
+                                    row[5] != null ? Double.parseDouble(row[5].toString()) : 0.0,
+                                    row[6] != null ? row[6].toString() : null,
+                                    row[8] != null ? row[8].toString() : null
                             )
                     })
                     .collect(Collectors.groupingBy(
@@ -436,7 +434,8 @@ public class ExpenseServiceImpl implements ExpenseService {
                             exp.getTotalAmount(),
                             exp.getStatus(),
                             exp.getId(),
-                            formattedDate
+                            formattedDate,
+                            exp.getRejectionReason()
                     );
                 })
                 .collect(Collectors.groupingBy(resp -> {
@@ -727,7 +726,7 @@ public class ExpenseServiceImpl implements ExpenseService {
     }
 
     @Override
-    public Map<String, Object> approveOrRejectExpenseDetails(Integer expenseId, String action, Integer approverId) {
+    public Map<String, Object> approveOrRejectExpenseDetails(Integer expenseId, String action, Integer approverId, String rejectionReason) {
         try {
             if (expenseId == null || action == null || approverId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
@@ -743,6 +742,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                 expenseDetails.setStatus(EfuelConstants.APPROVED);
             } else if (action.equalsIgnoreCase(EfuelConstants.REJECTED)) {
                 expenseDetails.setStatus(EfuelConstants.REJECTED);
+                expenseDetails.setRejectionReason(rejectionReason);
             } else {
                 throw new RuntimeException("Please provide a valid action");
             }

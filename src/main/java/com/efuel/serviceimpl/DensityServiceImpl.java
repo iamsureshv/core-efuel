@@ -566,67 +566,156 @@ public Map<String, List<Map<String, String>>> getLastSixMonthsReport(Integer pet
 //		return res;
 //	}
 
-	@Override
-	public Map<String, Object> getDensityDetailsByDateAndPetrolPumpId(String storeDate, Integer petrolPumpId) throws Exception {
-		List<DensityDetails> densityList = densityDetailsRepository.findByStoreDateAndPetrolPumpId(storeDate, petrolPumpId);
+//	@Override
+//	public Map<String, Object> getDensityDetailsByDateAndPetrolPumpId(String storeDate, Integer petrolPumpId) throws Exception {
+//		List<DensityDetails> densityList = densityDetailsRepository.findByStoreDateAndPetrolPumpId(storeDate, petrolPumpId);
+//
+//		if (densityList == null || densityList.isEmpty()) {
+//			return Map.of(
+//					EfuelConstants.MESSAGE, "No density data found.",
+//					EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS,
+//					"data", Collections.emptyList()
+//			);
+//		}
+//
+//		List<Map<String, Object>> formattedData = new ArrayList<>();
+//
+//		for (DensityDetails density : densityList) {
+//			DensityDetailsResponse res = new DensityDetailsResponse();
+//			BeanUtils.copyProperties(density, res);
+//
+//			if (density.getImage() != null) {
+//				res.setBase64Image(retrieveImageHelper.getDecryptedImageAsBase64(density.getImage()));
+//			}
+//			preDecantationDensityCheckRepository.findByDensityDetailsId(density.getId()).ifPresent(pre -> {
+//				PreDecantationDensityCheckResponse preRes = new PreDecantationDensityCheckResponse();
+//				BeanUtils.copyProperties(pre, preRes);
+//				res.setPreDecantation(preRes);
+//			});
+//			postDecantationDensityCheckRepository.findByDensityDetailsId(density.getId()).ifPresent(post -> {
+//				PostDecantationCheckResponse postRes = new PostDecantationCheckResponse();
+//				BeanUtils.copyProperties(post, postRes);
+//				res.setPostDecantation(postRes);
+//			});
+//			receiptDetailsRepository.findByDensityDetailsId(density.getId()).ifPresent(receipt -> {
+//				ReceiptDetailsResponse receiptRes = new ReceiptDetailsResponse();
+//				BeanUtils.copyProperties(receipt, receiptRes);
+//				res.setReceiptDetails(receiptRes);
+//			});
+//
+//			List<TankerDetails> tankers = tankerDetailsRepository.findByDensitydetailsId(String.valueOf(density.getId()));
+//			List<TankerDetailsResponse> tankerResponses = tankers.stream().map(t -> {
+//				TankerDetailsResponse tRes = new TankerDetailsResponse();
+//				BeanUtils.copyProperties(t, tRes);
+//				return tRes;
+//			}).collect(Collectors.toList());
+//			res.setTankerDetails(tankerResponses);
+//			Map<String, Object> fuelEntry = new LinkedHashMap<>();
+//			fuelEntry.put("fuelTypeTab", density.getFuelType());
+//			fuelEntry.put("fuelData", res);
+//
+//			formattedData.add(fuelEntry);
+//		}
+//
+//		return Map.of(
+//				EfuelConstants.MESSAGE, "Density details grouped by fuel type.",
+//				EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS,
+//				"data", formattedData
+//		);
+//	}
 
-		if (densityList == null || densityList.isEmpty()) {
-			return Map.of(
-					EfuelConstants.MESSAGE, "No density data found.",
-					EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS,
-					"data", Collections.emptyList()
-			);
-		}
 
-		List<Map<String, Object>> formattedData = new ArrayList<>();
+    @Override
+    public Map<String, Object> getDensityDetailsByDateAndPetrolPumpId(String storeDate, Integer petrolPumpId) throws Exception {
+        List<DensityDetails> densityList = densityDetailsRepository.findByStoreDateAndPetrolPumpId(storeDate, petrolPumpId);
 
-		for (DensityDetails density : densityList) {
-			DensityDetailsResponse res = new DensityDetailsResponse();
-			BeanUtils.copyProperties(density, res);
+        if (densityList == null || densityList.isEmpty()) {
+            return Map.of(
+                    EfuelConstants.MESSAGE, "No density data found.",
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS,
+                    "data", Collections.emptyList()
+            );
+        }
 
-			if (density.getImage() != null) {
-				res.setBase64Image(retrieveImageHelper.getDecryptedImageAsBase64(density.getImage()));
-			}
-			preDecantationDensityCheckRepository.findByDensityDetailsId(density.getId()).ifPresent(pre -> {
-				PreDecantationDensityCheckResponse preRes = new PreDecantationDensityCheckResponse();
-				BeanUtils.copyProperties(pre, preRes);
-				res.setPreDecantation(preRes);
-			});
-			postDecantationDensityCheckRepository.findByDensityDetailsId(density.getId()).ifPresent(post -> {
-				PostDecantationCheckResponse postRes = new PostDecantationCheckResponse();
-				BeanUtils.copyProperties(post, postRes);
-				res.setPostDecantation(postRes);
-			});
-			receiptDetailsRepository.findByDensityDetailsId(density.getId()).ifPresent(receipt -> {
-				ReceiptDetailsResponse receiptRes = new ReceiptDetailsResponse();
-				BeanUtils.copyProperties(receipt, receiptRes);
-				res.setReceiptDetails(receiptRes);
-			});
+        // Collect all IDs in one go
+        List<Integer> ids = densityList.stream().map(DensityDetails::getId).toList();
 
-			List<TankerDetails> tankers = tankerDetailsRepository.findByDensitydetailsId(String.valueOf(density.getId()));
-			List<TankerDetailsResponse> tankerResponses = tankers.stream().map(t -> {
-				TankerDetailsResponse tRes = new TankerDetailsResponse();
-				BeanUtils.copyProperties(t, tRes);
-				return tRes;
-			}).collect(Collectors.toList());
-			res.setTankerDetails(tankerResponses);
-			Map<String, Object> fuelEntry = new LinkedHashMap<>();
-			fuelEntry.put("fuelTypeTab", density.getFuelType());
-			fuelEntry.put("fuelData", res);
+        // Fetch related entities in bulk
+        Map<Integer, PreDecantationDensityCheck> preMap =
+                preDecantationDensityCheckRepository.findByDensityDetailsIdIn(ids).stream()
+                        .collect(Collectors.toMap(PreDecantationDensityCheck::getDensityDetailsId, p -> p));
 
-			formattedData.add(fuelEntry);
-		}
+        Map<Integer, PostDecantationCheck> postMap =
+                postDecantationDensityCheckRepository.findByDensityDetailsIdIn(ids).stream()
+                        .collect(Collectors.toMap(PostDecantationCheck::getDensityDetailsId, p -> p));
 
-		return Map.of(
-				EfuelConstants.MESSAGE, "Density details grouped by fuel type.",
-				EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS,
-				"data", formattedData
-		);
-	}
+        Map<Integer, ReceiptDetails> receiptMap =
+                receiptDetailsRepository.findByDensityDetailsIdIn(ids).stream()
+                        .collect(Collectors.toMap(ReceiptDetails::getDensityDetailsId, r -> r));
+
+        List<String> idStrings = ids.stream().map(String::valueOf).toList();
+        Map<String, List<TankerDetails>> tankerMap =
+                tankerDetailsRepository.findByDensitydetailsIdIn(idStrings).stream()
+                        .collect(Collectors.groupingBy(TankerDetails::getDensitydetailsId));
+        System.out.println(tankerMap);
+        List<Map<String, Object>> formattedData = new ArrayList<>();
+
+        for (DensityDetails density : densityList) {
+            DensityDetailsResponse res = new DensityDetailsResponse();
+            BeanUtils.copyProperties(density, res);
+
+            if (density.getImage() != null) {
+                res.setBase64Image(retrieveImageHelper.getDecryptedImageAsBase64(density.getImage()));
+            }
+
+            // attach pre/post/receipt
+            Optional.ofNullable(preMap.get(density.getId())).ifPresent(pre -> {
+                PreDecantationDensityCheckResponse preRes = new PreDecantationDensityCheckResponse();
+                BeanUtils.copyProperties(pre, preRes);
+                res.setPreDecantation(preRes);
+            });
+
+            Optional.ofNullable(postMap.get(density.getId())).ifPresent(post -> {
+                PostDecantationCheckResponse postRes = new PostDecantationCheckResponse();
+                BeanUtils.copyProperties(post, postRes);
+                res.setPostDecantation(postRes);
+            });
+
+            Optional.ofNullable(receiptMap.get(density.getId())).ifPresent(receipt -> {
+                ReceiptDetailsResponse receiptRes = new ReceiptDetailsResponse();
+                BeanUtils.copyProperties(receipt, receiptRes);
+                res.setReceiptDetails(receiptRes);
+            });
+
+            // attach tankers
+            List<TankerDetailsResponse> tankerResponses = tankerMap.getOrDefault(density.getId().toString(), List.of()).stream()
+                    .map(t -> {
+                        TankerDetailsResponse tRes = new TankerDetailsResponse();
+                        BeanUtils.copyProperties(t, tRes);
+                        return tRes;
+                    })
+                    .toList();
+
+            res.setTankerDetails(tankerResponses);
+
+            Map<String, Object> fuelEntry = new LinkedHashMap<>();
+            fuelEntry.put("fuelTypeTab", density.getFuelType());
+            fuelEntry.put("fuelData", res);
+
+            formattedData.add(fuelEntry);
+        }
+
+        return Map.of(
+                EfuelConstants.MESSAGE, "Density details grouped by fuel type.",
+                EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS,
+                "data", formattedData
+        );
+    }
 
 
 
-	@Override
+
+    @Override
 	public List<DensityDetailsResponse> getDensityDetailsBetweenDates(String startDate, String endDate,
 			Integer petrolPumpId) {
 		List<DensityDetails> densities = findByStoreDateBetweenInJava(startDate, endDate, petrolPumpId);
@@ -646,8 +735,12 @@ public Map<String, List<Map<String, String>>> getLastSixMonthsReport(Integer pet
 		Map<Integer, ReceiptDetails> receiptMap = receiptDetailsRepository.findByDensityDetailsIdIn(densityIds).stream()
 				.collect(Collectors.toMap(ReceiptDetails::getDensityDetailsId, Function.identity()));
 
-		Map<Integer, List<TankerDetails>> tankerMap = tankerDetailsRepository.findByDensitydetailsIdIn(densityIds)
-				.stream().collect(Collectors.groupingBy(t -> Integer.valueOf(t.getDensitydetailsId())));
+        List<String> densityIdStrings = densityIds.stream().map(String::valueOf).collect(Collectors.toList());
+
+		Map<String, List<TankerDetails>> tankerMap = tankerDetailsRepository.findByDensitydetailsIdIn(densityIdStrings).stream()
+                .collect(Collectors.groupingBy(TankerDetails::getDensitydetailsId));
+
+        System.out.println(tankerMap);
 
 		return densities.stream().map(density -> {
 			DensityDetailsResponse res = new DensityDetailsResponse();
@@ -672,10 +765,10 @@ public Map<String, List<Map<String, String>>> getLastSixMonthsReport(Integer pet
 			}
 
 			if (tankerMap.containsKey(density.getId())) {
-				List<TankerDetailsResponse> tankerRes = tankerMap.get(density.getId()).stream().map(t -> {
-					TankerDetailsResponse tr = new TankerDetailsResponse();
-					BeanUtils.copyProperties(t, tr);
-					return tr;
+				List<TankerDetailsResponse> tankerRes = tankerMap.get(density.getId().toString()).stream().map(tankerDetails -> {
+					TankerDetailsResponse tankerDetailsResponse = new TankerDetailsResponse();
+					BeanUtils.copyProperties(tankerDetails, tankerDetailsResponse);
+					return tankerDetailsResponse;
 				}).collect(Collectors.toList());
 				res.setTankerDetails(tankerRes);
 			}

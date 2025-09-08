@@ -57,6 +57,9 @@ public class ExpenseDetails {
     @Column(name = "status")
     private String status;
 
+    @Column(name = "rejection_reason")
+    private String rejectionReason;
+
     @Column(name = "is_active")
     private String isActive;
 

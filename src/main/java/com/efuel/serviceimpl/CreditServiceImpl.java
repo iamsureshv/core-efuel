@@ -22,6 +22,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -1146,67 +1147,119 @@ public class CreditServiceImpl implements CreditService {
         if (!isAdmin) {
             throw new AccessDeniedException(EfuelConstants.ADMIN_CAN_ADD);
         }
-        Optional<Customer> existingCustomerByPhoneNumber = customerRepository.findByPhoneNumber(request.getPhoneNumber());
+        Optional<Customer> customerOptional = customerRepository.findByPhoneNumberANDPetrolPumpId(request.getPhoneNumber(), request.getPetrolPumpId());
 
+        if (customerOptional.isPresent()) {
+            Customer existingCustomer = customerOptional.get();
+            if (existingCustomer.getStatus().equals(EfuelConstants.STATUS_ACTIVE)) {
+                throw new IllegalArgumentException(EfuelConstants.CUSTOMER_WITH_PHONE_NUMBER + request.getPhoneNumber() + EfuelConstants.EXISTS);
+            } else {
+                existingCustomer.setStatus(EfuelConstants.STATUS_ACTIVE);
+                existingCustomer.setName(request.getName());
+                existingCustomer.setCompanyName(request.getCompanyName());
+                existingCustomer.setAddress(request.getAddress());
+                existingCustomer.setLimitAmount(request.getCreditLimitAmount());
+                existingCustomer.setDueAmount(request.getDueAmount());
+                existingCustomer.setRepaymentTerm(request.getRepaymentTerms());
+                existingCustomer.setInterestRate(request.getInterestRate());
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+                existingCustomer.setStartDate(LocalDate.parse(request.getCreditStartDate(), formatter));
+                existingCustomer.setEndDate(LocalDate.parse(request.getCreditEndDate(), formatter));
 
-        if (existingCustomerByPhoneNumber.isPresent()) {
-            throw new IllegalArgumentException(EfuelConstants.CUSTOMER_WITH_PHONE_NUMBER + request.getPhoneNumber() + EfuelConstants.EXISTS);
-        }
+                MultipartFile identityProofFile = request.getIdentityProofFile();
+                if (identityProofFile != null && !identityProofFile.isEmpty()) {
+                    List<MultipartFile> identityProofFiles = List.of(identityProofFile);
+                    String uploadedIdentityProofFileName = uploadImageHelper.uploadImages(identityProofFiles).getFileNames().get(0);
+                    existingCustomer.setIdentityProofFilename(uploadedIdentityProofFileName);
+                }
 
-        Customer customer = new Customer();
-        customer.setName(request.getName());
-        customer.setCompanyName(request.getCompanyName());
-        customer.setPhoneNumber(request.getPhoneNumber());
-        customer.setAddress(request.getAddress());
-        customer.setStatus(request.getStatus());
-        customer.setLimitAmount(request.getCreditLimitAmount());
-        customer.setDueAmount(request.getDueAmount());
-        customer.setRepaymentTerm(request.getRepaymentTerms());
-        customer.setInterestRate(request.getInterestRate());
-        customer.setPetrolPumpId(request.getPetrolPumpId());
-        customer.setStatus(EfuelConstants.STATUS_ACTIVE);
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        customer.setStartDate(LocalDate.parse(request.getCreditStartDate(), formatter));
-        customer.setEndDate(LocalDate.parse(request.getCreditEndDate(), formatter));
-
-        MultipartFile identityProofFile = request.getIdentityProofFile();
-        if (identityProofFile != null && !identityProofFile.isEmpty()) {
-            List<MultipartFile> identityProofFiles = List.of(identityProofFile);
-            String uploadedIdentityProofFileName = uploadImageHelper.uploadImages(identityProofFiles).getFileNames().get(0);
-            customer.setIdentityProofFilename(uploadedIdentityProofFileName);
-        }
-
-        MultipartFile blankChequeFile = request.getBlankChequeFile();
-        if (blankChequeFile != null && !blankChequeFile.isEmpty()) {
-            List<MultipartFile> blankChequeFiles = List.of(blankChequeFile);
-            String uploadedBlankChequeFileName = uploadImageHelper.uploadImages(blankChequeFiles).getFileNames().get(0);
-            customer.setBlankChequeFilename(uploadedBlankChequeFileName);
-        }
-        Customer savedCustomer = customerRepository.save(customer);
-        List<VehicleDetailsTable> vehicles = new ArrayList<>();
-        if (request.getVehicles() != null) {
-            for (VehicleInput vehicleInput : request.getVehicles()) {
-                VehicleDetailsTable vehicle = new VehicleDetailsTable();
-                vehicle.setVehicleType(vehicleInput.getVehicleType());
-                vehicle.setVehicleNumber(vehicleInput.getVehicleNumber());
-                vehicle.setPetrolPumpId(vehicleInput.getPetrolPumpId());
-                vehicle.setFuelType(vehicleInput.getFuelType());
-                vehicle.setTankCapacity(vehicleInput.getTankCapacity());
-                vehicle.setCustomerId(savedCustomer.getId());
-                vehicles.add(vehicle);
+                MultipartFile blankChequeFile = request.getBlankChequeFile();
+                if (blankChequeFile != null && !blankChequeFile.isEmpty()) {
+                    List<MultipartFile> blankChequeFiles = List.of(blankChequeFile);
+                    String uploadedBlankChequeFileName = uploadImageHelper.uploadImages(blankChequeFiles).getFileNames().get(0);
+                    existingCustomer.setBlankChequeFilename(uploadedBlankChequeFileName);
+                }
+                Customer savedCustomer = customerRepository.save(existingCustomer);
+                List<VehicleDetailsTable> vehicles = new ArrayList<>();
+                if (request.getVehicles() != null) {
+                    for (VehicleInput vehicleInput : request.getVehicles()) {
+                        VehicleDetailsTable vehicle = buildVehicleObject(vehicleInput, savedCustomer);
+                        vehicles.add(vehicle);
+                    }
+                }
+                vehicleDetailsTableRepository.saveAll(vehicles);
+                return savedCustomer;
             }
+//            CreditDetails creditDetails = new CreditDetails();
+//            creditDetails.setCustomer(savedCustomer);
+//            if (!vehicles.isEmpty()) {
+//                creditDetails.setVehicleNumber(vehicles.get(0).getVehicleNumber());
+//            }
+//            creditRepository.save(creditDetails);
+
+        }else {
+            Customer customer = new Customer();
+            customer.setName(request.getName());
+            customer.setCompanyName(request.getCompanyName());
+            customer.setPhoneNumber(request.getPhoneNumber());
+            customer.setAddress(request.getAddress());
+            customer.setStatus(request.getStatus());
+            customer.setLimitAmount(request.getCreditLimitAmount());
+            customer.setDueAmount(request.getDueAmount());
+            customer.setRepaymentTerm(request.getRepaymentTerms());
+            customer.setInterestRate(request.getInterestRate());
+            customer.setPetrolPumpId(request.getPetrolPumpId());
+            customer.setStatus(EfuelConstants.STATUS_ACTIVE);
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            customer.setStartDate(LocalDate.parse(request.getCreditStartDate(), formatter));
+            customer.setEndDate(LocalDate.parse(request.getCreditEndDate(), formatter));
+
+            MultipartFile identityProofFile = request.getIdentityProofFile();
+            if (identityProofFile != null && !identityProofFile.isEmpty()) {
+                List<MultipartFile> identityProofFiles = List.of(identityProofFile);
+                String uploadedIdentityProofFileName = uploadImageHelper.uploadImages(identityProofFiles).getFileNames().get(0);
+                customer.setIdentityProofFilename(uploadedIdentityProofFileName);
+            }
+
+            MultipartFile blankChequeFile = request.getBlankChequeFile();
+            if (blankChequeFile != null && !blankChequeFile.isEmpty()) {
+                List<MultipartFile> blankChequeFiles = List.of(blankChequeFile);
+                String uploadedBlankChequeFileName = uploadImageHelper.uploadImages(blankChequeFiles).getFileNames().get(0);
+                customer.setBlankChequeFilename(uploadedBlankChequeFileName);
+            }
+            Customer savedCustomer = customerRepository.save(customer);
+            List<VehicleDetailsTable> vehicles = new ArrayList<>();
+            if (request.getVehicles() != null) {
+                for (VehicleInput vehicleInput : request.getVehicles()) {
+                    VehicleDetailsTable vehicle = buildVehicleObject(vehicleInput, savedCustomer);
+                    vehicles.add(vehicle);
+                }
+            }
+            vehicleDetailsTableRepository.saveAll(vehicles);
+
+            CreditDetails creditDetails = new CreditDetails();
+            creditDetails.setCustomer(savedCustomer);
+            if (!vehicles.isEmpty()) {
+                creditDetails.setVehicleNumber(vehicles.get(0).getVehicleNumber());
+            }
+            creditRepository.save(creditDetails);
+
+            return savedCustomer;
         }
+    }
 
-        vehicleDetailsTableRepository.saveAll(vehicles);
-
-        CreditDetails creditDetails = new CreditDetails();
-        creditDetails.setCustomer(savedCustomer);
-        if (!vehicles.isEmpty()) {
-            creditDetails.setVehicleNumber(vehicles.get(0).getVehicleNumber());
-        }
-        creditRepository.save(creditDetails);
-
-        return savedCustomer;
+    @NotNull
+    private static VehicleDetailsTable buildVehicleObject(VehicleInput vehicleInput, Customer savedCustomer) {
+        VehicleDetailsTable vehicle = new VehicleDetailsTable();
+        vehicle.setVehicleType(vehicleInput.getVehicleType());
+        vehicle.setVehicleNumber(vehicleInput.getVehicleNumber());
+        vehicle.setPetrolPumpId(vehicleInput.getPetrolPumpId());
+        vehicle.setFuelType(vehicleInput.getFuelType());
+        vehicle.setTankCapacity(vehicleInput.getTankCapacity());
+        vehicle.setCustomerId(savedCustomer.getId());
+        vehicle.setPetrolPumpId(savedCustomer.getPetrolPumpId());
+        vehicle.setStatus(EfuelConstants.STATUS_ACTIVE);
+        return vehicle;
     }
 
     public List<ApprovedMonthResponse> getApprovedRequests(Integer petrolPumpId) {

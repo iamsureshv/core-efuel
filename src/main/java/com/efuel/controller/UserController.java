@@ -146,7 +146,7 @@ public class UserController {
     This API works in the case of getting all the attendance details of an employee in excel format
     */
     @GetMapping("/getemployeeattendanceexcel")
-    public ResponseEntity<ByteArrayResource> getEmployeeAttendanceDetailsExcel(
+    public ResponseEntity<?> getEmployeeAttendanceDetailsExcel(
             @RequestParam Integer userId,
             @RequestParam String fromDate,
             @RequestParam String toDate) throws Exception {
@@ -166,10 +166,12 @@ public class UserController {
                     .body(resource);
 
         } catch (RuntimeException e) {
-            throw new RuntimeException(e);
+            return ResponseEntity.status(404).body(Map.of(EfuelConstants.MESSAGE, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of(EfuelConstants.MESSAGE, e.getMessage()));
         }
-    }
 
+    }
     /*
      * This api for register petrol pump
      */
