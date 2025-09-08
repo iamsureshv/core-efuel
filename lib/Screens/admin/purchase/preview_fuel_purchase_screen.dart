@@ -363,7 +363,12 @@ class _PreviewFuelPurchaseScreenState
 
           if (!mounted) return;
 
-          final message = response.message ?? 'Something went wrong';
+          final message = (response.message?.isNotEmpty ?? false)
+              ? response.message
+              : (response.error?.isNotEmpty ?? false)
+                  ? response.error
+                  : 'Something went wrong';
+
           final statusCode = response.statusCode ?? 500;
 
           if (!mounted) return;
@@ -376,7 +381,7 @@ class _PreviewFuelPurchaseScreenState
               // ignore: use_build_context_synchronously
               context: context,
               title: ImageAndSvgUtils.SUCESS,
-              message: message,
+              message: message!,
               buttonLabel: "Fuel",
             );
             // ignore: use_build_context_synchronously
@@ -386,7 +391,7 @@ class _PreviewFuelPurchaseScreenState
           } else {
             setState(() => _isLoading = false);
             Utils.showToasts(
-              message,
+              message!,
               context,
               ToastGravity.CENTER,
             );
