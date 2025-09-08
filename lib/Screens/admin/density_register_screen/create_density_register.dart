@@ -604,6 +604,14 @@ class CreateDensityRegisterState
     if (!_isInitialized) {
       return Center(child: ColorLoader3());
     }
+
+    var params1 = jsonEncode({
+      'petrolPumpId': petrolPumpId,
+      'partUrl': NetworkUrl.allFuelTypesUrl,
+    });
+
+    final fuelTypes = ref.watch(getFuelTypeListProvider(params1));
+
     final params = jsonEncode({
       'partUrl':
           "efuel/salesCalculation/getTankAndFuelType?petrolPumpId=$petrolPumpId&fuelType=$selectedTabName",
@@ -637,7 +645,7 @@ class CreateDensityRegisterState
           children: [
             Padding(
               padding: const EdgeInsets.only(left: 8.0),
-              child: _buildTabButtons(),
+              child: _buildTabButtons(fuelTypes),
             ),
             Expanded(
               child: densityResponse.when(
@@ -1057,24 +1065,82 @@ class CreateDensityRegisterState
     );
   }
 
-  Widget _buildTabButtons() {
-    final dropdownData = ref.watch(dropdownProvider);
-    final fuelTypes = Utils.getDropdownItems("fuel_type", dropdownData)
-        .where((item) => item != "Others")
-        .toList();
+  // Widget _buildTabButtons() {
+  //   var params = jsonEncode({
+  //     'petrolPumpId': petrolPumpId,
+  //     'partUrl': NetworkUrl.allFuelTypesUrl,
+  //   });
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: List.generate(fuelTypes.length, (index) {
-          return Padding(
-            padding: const EdgeInsets.only(right: 8.0),
-            child: _buildTabButton(fuelTypes[index], index),
-          );
-        }),
-      ),
+  //   final fuelTypes = ref.watch(getFuelTypeListProvider(params));
+
+  //   return fuelTypes.whenOrNull(
+  //     data: (data) {
+  //       final fuelType = fuelTypes.fuelList;
+
+  //       return SingleChildScrollView(
+  //         scrollDirection: Axis.horizontal,
+  //         child: Row(
+  //           children: List.generate(fuelType.length, (index) {
+  //             return Padding(
+  //               padding: const EdgeInsets.only(right: 8.0),
+  //               child: _buildTabButton(fuelType[index], index),
+  //             );
+  //           }),
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
+
+  Widget _buildTabButtons(AsyncValue<FuelTypeListModel> fuelTypes) {
+    return fuelTypes.when(
+      data: (data) {
+        final fuelType = data.fuelList ?? [];
+
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: List.generate(fuelType.length, (index) {
+              return Padding(
+                padding: const EdgeInsets.only(right: 8.0),
+                child: _buildTabButton(fuelType[index], index),
+              );
+            }),
+          ),
+        );
+      },
+      loading: () => const SizedBox.shrink(),
+      error: (err, stack) => const SizedBox.shrink(),
     );
   }
+
+  // Widget _buildTabButtons() {
+  //   var params = jsonEncode({
+  //     'petrolPumpId': petrolPumpId,
+  //     'partUrl': NetworkUrl.allFuelTypesUrl,
+  //   });
+
+  //   final fuelTypes = ref.watch(getFuelTypeListProvider(params));
+
+  //   return fuelTypes.whenOrNull(
+  //     data: (data) {
+  //       // ✅ use data.fuelList instead of fuelTypes.fuelList
+  //       final fuelType = data.fuelList;
+
+  //       return SingleChildScrollView(
+  //         scrollDirection: Axis.horizontal,
+  //         child: Row(
+  //           children: List.generate(fuelType?.length, (index) {
+  //             return Padding(
+  //               padding: const EdgeInsets.only(right: 8.0),
+  //               child: _buildTabButton(fuelType[index], index),
+  //             );
+  //           }),
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
 
   Widget _buildTabButton(String title, int index) {
     final isSelected = selectedTabIndex == index;

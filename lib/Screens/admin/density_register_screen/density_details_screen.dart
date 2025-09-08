@@ -141,14 +141,6 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
             selectedFuelType = fuelTabs.first;
           }
 
-          for (var d in dataList) {
-            final img = d.fuelData?.base64Image ?? '';
-            debugPrint(
-                "Fuel Type: ${d.fuelTypeTab} | First 50: ${img.substring(0, 50)}");
-            debugPrint(
-                "Fuel Type: ${d.fuelTypeTab} | Last 50: ${img.substring(img.length - 50)}");
-          }
-
           final Data selectedData = dataList.firstWhere(
             (element) => element.fuelTypeTab == selectedFuelType,
             orElse: () => Data(),

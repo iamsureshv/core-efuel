@@ -247,30 +247,36 @@ class _PreviewNonFuelPurchaseScreenState
 
           if (!mounted) return;
 
-          final message = response.message ?? 'Something went wrong';
+          final message = (response.message?.isNotEmpty ?? false)
+              ? response.message
+              : (response.error?.isNotEmpty ?? false)
+                  ? response.error
+                  : 'Something went wrong';
+
           final statusCode = response.statusCode ?? 500;
 
-          if (!mounted) return;
+          // if (!mounted) return;
+            Utils.printLog("🚨 Showing toast with message: $message");
 
           setState(() => _isLoading = false);
 
           if (statusCode == 200) {
             ref.invalidate(getPurchaseListProvider);
             await Utils.showSuccessDialogueBox(
-              // ignore: use_build_context_synchronously
               context: context,
               title: ImageAndSvgUtils.SUCESS,
-              message: message,
+              message: message!,
               buttonLabel: "Non-fuel",
             );
-            // ignore: use_build_context_synchronously
             NavUtil.onBackPressed(context);
-            // ignore: use_build_context_synchronously
             NavUtil.navigateToPushScreen(context, const PurchaseListScreen());
           } else {
             setState(() => _isLoading = false);
+
+            Utils.printLog("🚨 Showing toast with message: $message");
+
             Utils.showToasts(
-              message,
+              message!,
               context,
               ToastGravity.CENTER,
             );
