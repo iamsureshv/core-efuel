@@ -327,6 +327,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                           vendorNameController,
                           invoice.vendorNameError,
                           isNumKeyboard: false,
+                          // autoCaptialTrue :false,
                           onChanged: (value) => ref
                               .watch(invoiceProvider.notifier)
                               .setVendorName(value),
@@ -596,7 +597,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
     required Function(String) onChanged,
     bool enabled = true,
     bool isNumKeyboard = true,
-    bool autoCaptialTrue = true,
+    // bool autoCaptialTrue = true,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -621,7 +622,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
               FontWeight.w400,
               Constant.CONTAINER_SIZE_14,
             ),
-            textCapitalization: TextCapitalization.characters,
+            // textCapitalization: TextCapitalization.sentences,
             enabled: enabled,
 
             inputFormatters: isNumKeyboard
