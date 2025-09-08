@@ -716,20 +716,10 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                       Constant.CONTAINER_SIZE_18,
                                     ),
                                   ),
-                                  // if (item.companyName != null &&
-                                  //     item.companyName!.isNotEmpty)
-                                  //   Text(
-                                  //     item.companyName!,
-                                  //     style: AppStyles.customTextStyle(
-                                  //       context,
-                                  //       Constant.BLACK_SECONDARY,
-                                  //       FontWeight.w500,
-                                  //       Constant.CONTAINER_SIZE_14,
-                                  //     ),
-                                  //   ),
-                                  if ((item.companyName ?? '').isNotEmpty)
+                                  if ((item.createdDate ?? '').isNotEmpty)
                                     Text(
-                                      item.companyName!,
+                                      Utils.toSlashDateFormat(
+                                          item.createdDate ?? ""),
                                       style: AppStyles.customTextStyle(
                                         context,
                                         Constant.BLACK_SECONDARY,
@@ -737,7 +727,6 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                         Constant.CONTAINER_SIZE_14,
                                       ),
                                     ),
-
                                   if (item.status != null)
                                     Text(
                                       item.status!,

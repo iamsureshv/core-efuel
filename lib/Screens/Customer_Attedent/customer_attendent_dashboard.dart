@@ -70,6 +70,8 @@ class _CustomerAttendentDashboardScreenState
   void initState() {
     super.initState();
     fetchLoginUserDetails();
+    final currentMonthIndex = DateTime.now().month;
+    selectedMonth = ListUtil.monthList[currentMonthIndex - 1];
   }
 
   @override
@@ -145,7 +147,6 @@ class _CustomerAttendentDashboardScreenState
                   selectedImage = null;
                 }),
                 _showProfileDialog(),
-                
               },
               child: CircleAvatar(
                   radius: Constant.CONTAINER_SIZE_16,
@@ -256,7 +257,8 @@ class _CustomerAttendentDashboardScreenState
                                   if (parsedDate != null) {
                                     if (status.status == "Present") {
                                       presentDays.add(parsedDate);
-                                      Utils.printLog("presentDays ::: ${presentDays}");
+                                      Utils.printLog(
+                                          "presentDays ::: ${presentDays}");
                                     } else if (status.status == "Leave") {
                                       if (parsedDate.isAfter(DateTime.now())) {
                                         approvedLeaveDays.add(parsedDate);
@@ -497,39 +499,38 @@ class _CustomerAttendentDashboardScreenState
     );
   }
 
-Future<void> _showProfileDialog() async {
-  final updated = await showDialog<bool>(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => Dialog(
-      backgroundColor: Constant.WHITE_PRIMARY,
-      surfaceTintColor: Constant.WHITE_PRIMARY,
-      insetPadding: EdgeInsets.all(Constant.SIZE_15),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Constant.SIZE_08),
-      ),
-      child: SizedBox(
-        height: MediaQuery.of(context).size.height / 2.5,
-        child: Center(
-          child: ProfileScreen(
-            userName: userName,
-            userNumber: userNumber,
-            profileImage: profileImage,
-            loginUserId: loginUserId,
+  Future<void> _showProfileDialog() async {
+    final updated = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => Dialog(
+        backgroundColor: Constant.WHITE_PRIMARY,
+        surfaceTintColor: Constant.WHITE_PRIMARY,
+        insetPadding: EdgeInsets.all(Constant.SIZE_15),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Constant.SIZE_08),
+        ),
+        child: SizedBox(
+          height: MediaQuery.of(context).size.height / 2.5,
+          child: Center(
+            child: ProfileScreen(
+              userName: userName,
+              userNumber: userNumber,
+              profileImage: profileImage,
+              loginUserId: loginUserId,
+            ),
           ),
         ),
       ),
-    ),
-  );
- ref.invalidate(getProfileDetailsProvider); 
-    _loadProfileImage(); 
+    );
+    ref.invalidate(getProfileDetailsProvider);
+    _loadProfileImage();
 
-  // if (updated == true) {
-  //   ref.invalidate(getProfileDetailsProvider); 
-  //   _loadProfileImage(); 
-  // }
-}
-
+    // if (updated == true) {
+    //   ref.invalidate(getProfileDetailsProvider);
+    //   _loadProfileImage();
+    // }
+  }
 
   Widget _buildUploadButton(setState) {
     return Row(
@@ -723,8 +724,6 @@ Future<void> _showProfileDialog() async {
     );
   }
 
-
-
   Widget _buildLegend(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
@@ -910,7 +909,7 @@ Future<void> _showProfileDialog() async {
         defaultBuilder: (context, day, focusedDay) {
           // Show colors only for Present, Leave, Approved Leave days
           if (presentDays.any((d) => isSameDay(d, day))) {
-              Utils.printLog("Present days  $day");
+            Utils.printLog("Present days  $day");
             return _buildCell(day, Constant.PRESENT_ATTEDANCE);
           } else if (leaveDays.any((d) => isSameDay(d, day))) {
             return _buildCell(day, Constant.LEAVE_ATTEDANCE);
@@ -924,8 +923,6 @@ Future<void> _showProfileDialog() async {
       // Remove onDaySelected callback to disable taps
     );
   }
-
-
 
 // Custom function to build highlighted cells
   Widget _buildCell(DateTime day, Color color, [bool isToday = false]) {

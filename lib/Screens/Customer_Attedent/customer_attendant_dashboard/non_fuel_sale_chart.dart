@@ -92,7 +92,9 @@ class _NonFuelSaleChartState extends ConsumerState<NonFuelSaleChart> {
                             touchTooltipData: BarTouchTooltipData(),
                             touchCallback: (event, response) {
                               if (!event.isInterestedForInteractions ||
-                                  response?.spot == null) return;
+                                  response?.spot == null) {
+                                return;
+                              }
                               final index =
                                   response!.spot!.touchedBarGroupIndex;
                               if (index >= 0 && index < widget.months.length) {
@@ -106,8 +108,7 @@ class _NonFuelSaleChartState extends ConsumerState<NonFuelSaleChart> {
                             leftTitles: AxisTitles(
                               sideTitles: SideTitles(
                                 showTitles: true,
-                                // reservedSize: 40,
-                                interval: 30000,
+                                interval: 20,
                                 getTitlesWidget: (value, _) {
                                   if (value == 0) {
                                     return Text(
@@ -138,9 +139,7 @@ class _NonFuelSaleChartState extends ConsumerState<NonFuelSaleChart> {
                             bottomTitles: AxisTitles(
                               sideTitles: SideTitles(
                                 showTitles: true,
-                                reservedSize:
-                                    20, // Add space even if not showing
-
+                                reservedSize: 30,
                                 getTitlesWidget: (value, _) {
                                   final index = value.toInt();
                                   if (index >= widget.months.length) {
@@ -180,10 +179,12 @@ class _NonFuelSaleChartState extends ConsumerState<NonFuelSaleChart> {
 
                               return BarChartGroupData(
                                 x: i,
-                                barsSpace: 4,
+                                barsSpace: 10,
                                 barRods: [
                                   BarChartRodData(
-                                    toY: value ?? 0,
+                                    toY: (value ?? 0) > widget.maxY
+                                        ? widget.maxY
+                                        : (value ?? 0),
                                     width: isSelected ? 14 : 10,
                                     borderRadius: BorderRadius.circular(4),
                                     color: isProfit
@@ -193,9 +194,10 @@ class _NonFuelSaleChartState extends ConsumerState<NonFuelSaleChart> {
                                         ? [
                                             BarChartRodStackItem(
                                               0,
-                                              value ?? 0,
-                                              Colors.black.withOpacity(
-                                                  0.1), // light highlight underlay
+                                              (value ?? 0) > widget.maxY
+                                                  ? widget.maxY
+                                                  : (value ?? 0),
+                                              Colors.black.withOpacity(0.1),
                                             ),
                                           ]
                                         : [],
@@ -208,8 +210,6 @@ class _NonFuelSaleChartState extends ConsumerState<NonFuelSaleChart> {
                       ),
                     ),
                   ),
-                  // Toggle scroll button
-
                   Positioned(
                     right: 0,
                     top: 0,

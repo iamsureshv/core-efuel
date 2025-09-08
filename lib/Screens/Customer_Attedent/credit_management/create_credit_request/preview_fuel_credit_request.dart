@@ -92,48 +92,70 @@ class PreviewScreenState extends ConsumerState<PreviewScreen> {
                         FuelCreditVehicleListModel vehicle =
                             widget.vehicleDetails[index];
                         String vehicleNumber = vehicle.vehicleNumber;
+                        final selected =
+                            selectedVehicle == vehicle.vehicleNumber;
 
-                        return Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Container(
-                            decoration:
-                                AppStyles.cardContainerDecoration(context),
-                            child: Theme(
-                              data: Theme.of(context)
-                                  .copyWith(dividerColor: Colors.transparent),
-                              child: ExpansionTile(
-                                key: Key(vehicleNumber),
-                                initiallyExpanded:
-                                    selectedVehicle == vehicleNumber,
-                                title: Text(
-                                  "${index + 1}. ${vehicle.vehicleNumber.trim().isNotEmpty == true ? vehicle.vehicleNumber : vehicle.driverFullName}",
-                                  style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.BLACK_PRIMARY,
-                                      FontWeight.w500,
-                                      Constant.CONTAINER_SIZE_18),
-                                ),
-                                children: [
-                                  _buildRow("Fuel Type", vehicle.fuelType),
-                                  const DividerWidget(),
-                                  _buildRow("Fill Type", vehicle.fillType),
-                                  const DividerWidget(),
-                                  (vehicle.fullTank)
-                                      ? _buildRow("Liters", "Full Tank")
-                                      : _buildRow(
-                                          "Liters", vehicle.requestedLiters),
-                                  const DividerWidget(),
-                                  if (vehicle.price != null &&
-                                      !vehicle.fullTank)
-                                    _buildRow("Amount", vehicle.price),
-                                ],
-                                onExpansionChanged: (isExpanded) {
-                                  setState(() {
-                                    selectedVehicle =
-                                        isExpanded ? vehicleNumber : null;
-                                  });
-                                },
+                        return Container(
+                          margin: const EdgeInsets.all(16.0),
+                          decoration: selected
+                              ? AppStyles.cardContainerDecoration(context)
+                              : AppStyles.listCardContainerDecoration(context),
+                          child: Theme(
+                            data: Theme.of(context)
+                                .copyWith(dividerColor: Colors.transparent),
+                            child: ExpansionTile(
+                              key: Key(vehicleNumber),
+                              initiallyExpanded:
+                                  selectedVehicle == vehicleNumber,
+                              title: Text(
+                                "${index + 1}. ${vehicle.vehicleNumber.trim().isNotEmpty == true ? vehicle.vehicleNumber : vehicle.driverFullName}",
+                                style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    FontWeight.w500,
+                                    Constant.CONTAINER_SIZE_18),
                               ),
+                              trailing: Container(
+                                margin: const EdgeInsets.only(right: 0.0),
+                                child: Icon(
+                                  selectedVehicle == vehicleNumber
+                                      ? Icons.keyboard_arrow_up
+                                      : Icons.keyboard_arrow_down,
+                                  color: Constant.BLACK_PRIMARY,
+                                  size: 28,
+                                ),
+                              ),
+                              children: [
+                                _buildRow("Fuel Type", vehicle.fuelType),
+                                const Padding(
+                                  padding: EdgeInsets.all(5.0),
+                                  child: DividerWidget(),
+                                ),
+                                _buildRow("Fill Type", vehicle.fillType),
+                                const Padding(
+                                  padding: EdgeInsets.all(5.0),
+                                  child: DividerWidget(),
+                                ),
+                                (vehicle.fullTank)
+                                    ? _buildRow("Liters", "Full Tank")
+                                    : _buildRow(
+                                        "Liters", vehicle.requestedLiters),
+                                const Padding(
+                                  padding: EdgeInsets.all(5.0),
+                                  child: DividerWidget(),
+                                ),
+                                if (vehicle.price != null && !vehicle.fullTank)
+                                  _buildRow("Amount", vehicle.price),
+                                SizedBox(
+                                  height: Constant.CONTAINER_SIZE_14,
+                                )
+                              ],
+                              onExpansionChanged: (isExpanded) {
+                                setState(() {
+                                  selectedVehicle =
+                                      isExpanded ? vehicleNumber : null;
+                                });
+                              },
                             ),
                           ),
                         );

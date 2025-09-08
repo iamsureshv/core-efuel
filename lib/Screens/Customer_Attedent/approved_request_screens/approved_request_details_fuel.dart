@@ -351,11 +351,13 @@ class ApprovedRequestFuelDetailsState
 
   Widget _buildExpansionTile(BuildContext context, dynamic request, int index) {
     final creditId = request.creditId.toString();
+    final selected = selectedVehicle == request.vehicleNumber;
 
     return Container(
-      decoration: AppStyles.cardContainerDecoration(context),
+      decoration: selected
+          ? AppStyles.cardContainerDecoration(context)
+          : AppStyles.listCardContainerDecoration(context),
       margin: const EdgeInsets.symmetric(vertical: 5),
-      padding: const EdgeInsets.only(top: 10),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
@@ -493,8 +495,8 @@ class ApprovedRequestFuelDetailsState
                                     final given = _toDouble(value);
 
                                     // LOG: given changed
-                                    Utils.printLog(
-                                        "LOG: [INPUT] creditId=$creditId GivenLitres changed -> '$value' (approved=$approved)");
+                                    // Utils.printLog(
+                                    //     "LOG: [INPUT] creditId=$creditId GivenLitres changed -> '$value' (approved=$approved)");
 
                                     if (given > approved) {
                                       Utils.showToasts(
@@ -504,8 +506,8 @@ class ApprovedRequestFuelDetailsState
                                       );
                                       givenLitersControllers[creditId]?.clear();
                                       // LOG: invalid cleared
-                                      Utils.printLog(
-                                          "LOG: [INPUT] creditId=$creditId Given > Approved. Cleared.");
+                                      // Utils.printLog(
+                                      //     "LOG: [INPUT] creditId=$creditId Given > Approved. Cleared.");
                                     }
 
                                     setState(() {}); // trigger total recompute
@@ -520,18 +522,23 @@ class ApprovedRequestFuelDetailsState
                   SizedBox(height: Constant.CONTAINER_SIZE_16),
 
                   if (!isEdit)
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildCaptureBox(
-                              "Capture Driver ", "Photo", creditId, 0),
-                        ),
-                        Expanded(
-                          child: _buildCaptureBox(
-                              "Capture Receipt", "Photo", creditId, 1),
-                        ),
-                      ],
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 5.0),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _buildCaptureBox(
+                                "Capture Driver ", "Photo", creditId, 0),
+                          ),
+                          Expanded(
+                            child: _buildCaptureBox(
+                                "Capture Receipt", "Photo", creditId, 1),
+                          ),
+                        ],
+                      ),
                     ),
+
+                  SizedBox(height: Constant.CONTAINER_SIZE_16),
                 ],
               ),
             ),
@@ -550,7 +557,7 @@ class ApprovedRequestFuelDetailsState
         SizedBox(
           height: Constant.CONTAINER_SIZE_150,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10.0),
+            padding: const EdgeInsets.symmetric(horizontal: 6.0),
             child: DottedBorder(
               borderType: BorderType.RRect,
               radius: Radius.circular(Constant.CONTAINER_SIZE_20),
