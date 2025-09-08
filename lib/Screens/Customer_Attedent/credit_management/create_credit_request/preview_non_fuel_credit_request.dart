@@ -269,7 +269,7 @@ class PreviewNonFuelCreditState
         children: [
           Expanded(
             child: Text(
-              'Total Amount: ${widget.total}',
+              'Total Amount: ₹ ${widget.total}',
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,

@@ -174,14 +174,20 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                expense.amount?.toString() ?? "0.0",
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_SECONDARY,
-                  Constant.FONT_WEIGHT_500,
-                  Constant.CONTAINER_SIZE_18,
-                ),
+              Row(
+                children: [
+                  SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG,width:Constant.CONTAINER_SIZE_12,height: Constant.CONTAINER_SIZE_12,),
+                  SizedBox(width: Constant.SIZE_04,),
+                  Text(
+                    expense.amount?.toString() ?? "0.0",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_SECONDARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_18,
+                    ),
+                  ),
+                ],
               ),
               Text(
                 Utils.toSlashDateFormat(expense.expenseDate ?? ""),

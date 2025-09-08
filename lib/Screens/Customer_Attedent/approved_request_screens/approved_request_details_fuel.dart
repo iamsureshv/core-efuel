@@ -212,7 +212,10 @@ class ApprovedRequestFuelDetailsState
         leading: IconButton(
           onPressed: () {
             if (isEdit) {
-              return _handleBackNavigation();
+              setState(() {
+                isEdit = false;
+              });
+              return;
             }
 
             bool imagesEmpty = vehicleImages.isEmpty;
@@ -334,17 +337,6 @@ class ApprovedRequestFuelDetailsState
       (controller) => controller.text.trim().isNotEmpty,
     );
 
-    if (!hasData) {
-      // No data entered → show toast
-      Utils.showToasts(
-        "Please add the given required liters",
-        context,
-        ToastGravity.CENTER,
-      );
-      return;
-    }
-
-    // If we reach here, there is data → show confirmation
     Utils.showCustomDialogueBox(
       context: context,
       title: StringsUtil.UNDO_HEADER,
