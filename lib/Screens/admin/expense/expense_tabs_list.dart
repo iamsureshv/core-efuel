@@ -526,6 +526,8 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                                 ref.invalidate(viewExpansesListProvider);
 
                                 if (request.status == "Rejected") {
+                                  // Utils.printLog(
+                                  //     "Rejected  Reso ${request.rejectionReason}");
                                   showModalBottomSheet(
                                     context: context,
                                     isScrollControlled: true,
@@ -537,7 +539,8 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                                     backgroundColor: Constant.WHITE_SECONDARY,
                                     builder: (context) {
                                       return ViewRejectedSalesCalculationBottomSheet(
-                                          shiftList: request.rejectedReason ?? "");
+                                          shiftList:
+                                              request.rejectionReason ?? "");
                                     },
                                   );
                                 } else {

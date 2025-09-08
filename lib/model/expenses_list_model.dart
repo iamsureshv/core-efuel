@@ -40,7 +40,7 @@ class ExpenseList {
   String? expenseDate;
   double? amount;
   String? status;
-  String? rejectedReason;
+  String? rejectionReason;
   int? expenseId;
   String? createdBy;
 
@@ -50,7 +50,7 @@ class ExpenseList {
       this.createdDate,
       this.expenseDate,
       this.status,
-      this.rejectedReason,
+      this.rejectionReason,
       this.expenseId,
       this.createdBy});
 
@@ -59,7 +59,7 @@ class ExpenseList {
     expenseId = json['expenseId'];
     createdBy = json['createdBy'];
     status = json['status'] ?? "";
-    rejectedReason = json['rejectedReason'] ?? "";
+    rejectionReason = json['rejectionReason'] ?? "";
 
     title = json['title'] ?? "";
     amount = json['amount'] ?? 0.0;
@@ -72,7 +72,7 @@ class ExpenseList {
     data['expenseId'] = this.expenseId;
     data['createdBy'] = this.createdBy;
     data['status'] = this.status;
-    data['rejectedReason'] = this.rejectedReason;
+    data['rejectionReason'] = this.rejectionReason;
 
     data['title'] = this.title;
     data['amount'] = this.amount;

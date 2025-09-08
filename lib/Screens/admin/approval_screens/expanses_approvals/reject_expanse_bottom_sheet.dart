@@ -192,7 +192,7 @@ class _RejectExpanseBottomSheetState
 
     final params = {
       "url":
-          "${NetworkUrl.approveOrRejectExpanseUrl}?expenseId=$paymentId&action=Rejected&remark=${_remarksController.text}&approverId=$loginUserId",
+          "${NetworkUrl.approveOrRejectExpanseUrl}?expenseId=$paymentId&action=Rejected&rejectionReason=${_remarksController.text}&approverId=$loginUserId",
     };
 
     try {

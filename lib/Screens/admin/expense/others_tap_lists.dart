@@ -190,7 +190,7 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
                 ],
               ),
               Text(
-                Utils.toSlashDateFormat(expense.expenseDate ?? ""),
+                Utils.toSlashDateFormat(expense.rejectionReason ?? ""),
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_SECONDARY,
@@ -219,6 +219,7 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
           // trailing: SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS),
           onTap: () {
             if (expense.status == "Rejected") {
+              Utils.printLog("Rejected  Reso ${expense.rejectionReason}");
               showModalBottomSheet(
                 context: context,
                 isScrollControlled: true,
@@ -229,7 +230,7 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
                 backgroundColor: Constant.WHITE_SECONDARY,
                 builder: (context) {
                   return ViewRejectedSalesCalculationBottomSheet(
-                      shiftList: expense.rejectedReason ?? "");
+                      shiftList: expense.rejectionReason ?? "");
                 },
               );
             } else {

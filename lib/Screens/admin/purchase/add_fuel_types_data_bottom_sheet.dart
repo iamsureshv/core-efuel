@@ -75,18 +75,17 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
     return Stack(
       children: [
         Padding(
-          padding: const EdgeInsets.only(
-            left: 16,
-            right: 16,
-            top: 10,
-            bottom: 16,
+          padding: EdgeInsets.all(
+            Constant.CONTAINER_SIZE_16,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const DragIndicatorWidget(),
-              const SizedBox(height: 16),
+              SizedBox(
+                height: Constant.CONTAINER_SIZE_16,
+              ),
               Text(
                 widget.fuelType,
                 style: AppStyles.customTextStyle(

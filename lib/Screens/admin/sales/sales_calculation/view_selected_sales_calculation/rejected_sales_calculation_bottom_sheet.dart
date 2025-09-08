@@ -18,6 +18,8 @@ class ViewRejectedSalesCalculationBottomSheetState
   void initState() {
     super.initState();
     fetchLoginUserDetails();
+
+    Utils.printLog(" Remakfkv ${widget.shiftList}");
   }
 
   int loginUserId = 0;
