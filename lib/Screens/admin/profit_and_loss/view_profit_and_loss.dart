@@ -1,5 +1,6 @@
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/view_profit_and_loss_model.dart';
+import 'package:efuelsoft/provider/CreateProfitAndLossProvider/create_profit_loss_provider.dart';
 
 class ViewProfitAndLossScreen extends ConsumerStatefulWidget {
   final String selectedMonth;
@@ -72,6 +73,7 @@ class _ViewProfitAndLossScreenState
           onPressed: () {
             fuelTypes.whenOrNull(data: (data) {
               ref.invalidate(getProfitAndLossByMonthProvider);
+              ref.invalidate(createProfitLossFormProvider);
               NavUtil.navigateToPushScreen(
                 context,
                 CreatetProfitAndLossScreen(

@@ -71,53 +71,8 @@ class _AddCompitatorAnalysisBottomSheetState
             nozzleInputs.map((e) => e.toMap(isEdit: widget.isEdit)).toList(),
       };
 
-  // Future<void> _submitForm(BuildContext context, WidgetRef ref) async {
-  //   final formNotifier = ref.read(dispensingUnitFormProvider.notifier);
-  //   final isValid = formNotifier.validateForm(
-  //     serialNumber: compitatorNameController.text,
-  //     nozzleControllers:
-  //         nozzleInputs.map((e) => e.nozzleNumberController).toList(),
-  //     fuelTypes: nozzleInputs.map((e) => e.fuelType).toList(),
-  //   );
-
-  //   if (!isValid) {
-  //     Utils.showToasts(
-  //         "Please fill all fields properly", context, ToastGravity.CENTER);
-  //     return;
-  //   }
-
-  //   Utils.showCustomDialogueBox(
-  //     context: context,
-  //     title: "Confirm Submission",
-  //     message:
-  //         "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
-  //     onConfirm: () async {
-  //       setState(() => _isLoading = true);
-  //       try {
-  //         final params = {
-  //           'jsonData': _getJsonData(),
-  //           'url': NetworkUrl.addCompitatorUrl,
-  //         };
-
-  //         final response = await ref.read(createPostApiProvider(params).future);
-
-  //         final message = response.message?.isNotEmpty == true
-  //             ? response.message
-  //             : response.error;
-  //         if (message != null && message.isNotEmpty) {
-  //           Utils.showToasts(message, context, ToastGravity.CENTER);
-  //           ref.invalidate(getprimaryCompitatorProvider);
-  //           NavUtil.onBackPressed(context);
-  //         }
-  //       } catch (_) {
-  //       } finally {
-  //         if (mounted) setState(() => _isLoading = false);
-  //       }
-  //     },
-  //   );
-  // }
-
   Future<void> _submitForm(BuildContext context, WidgetRef ref) async {
+    FocusScope.of(context).unfocus();
     final formNotifier = ref.read(dispensingUnitFormProvider.notifier);
 
     // 1️⃣ Duplicate check before validation
@@ -353,7 +308,13 @@ class _AddCompitatorAnalysisBottomSheetState
                     ),
                   ),
                 ),
-                const Icon(Icons.arrow_drop_down),
+                SizedBox(
+                  height: Constant.SIZE_10,
+                  width: Constant.SIZE_10,
+                  child: SvgPicture.asset(
+                    ImageAndSvgUtils.ARROW_DOWN_SVG,
+                  ),
+                ),
               ],
             ),
           ),
@@ -452,7 +413,7 @@ class _AddCompitatorAnalysisBottomSheetState
           child: Container(
             padding: EdgeInsets.symmetric(
                 horizontal: Constant.CONTAINER_SIZE_12,
-                vertical: Constant.SIZE_10),
+                vertical: Constant.CONTAINER_SIZE_16),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(Constant.SIZE_10),
               border: Border.all(
@@ -473,7 +434,13 @@ class _AddCompitatorAnalysisBottomSheetState
                     Constant.CONTAINER_SIZE_14,
                   ),
                 ),
-                const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                SizedBox(
+                  height: Constant.SIZE_10,
+                  width: Constant.SIZE_10,
+                  child: SvgPicture.asset(
+                    ImageAndSvgUtils.ARROW_DOWN_SVG,
+                  ),
+                ),
               ],
             ),
           ),

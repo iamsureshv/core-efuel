@@ -1,4 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/provider/CreateProfitAndLossProvider/create_profit_loss_provider.dart';
 import 'package:efuelsoft/widgets/side_drawer.dart';
 
 class ProfitAndLostList extends ConsumerStatefulWidget {
@@ -169,6 +170,7 @@ class ProfitAndLostListState extends ConsumerState<ProfitAndLostList> {
         backgroundColor: Constant.GREEN_PRIMARY,
         foregroundColor: Constant.WHITE_PRIMARY,
         onPressed: () {
+          ref.invalidate(createProfitLossFormProvider);
           NavUtil.navigateToPushScreen(
             context,
             const CreatetProfitAndLossScreen(isEdit: false),

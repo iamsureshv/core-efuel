@@ -274,7 +274,13 @@ class _CompetitorAnalysisScreenState
                 ),
               ),
             ),
-            const Icon(Icons.arrow_drop_down),
+            SizedBox(
+              height: Constant.SIZE_10,
+              width: Constant.SIZE_10,
+              child: SvgPicture.asset(
+                ImageAndSvgUtils.ARROW_DOWN_SVG,
+              ),
+            ),
           ],
         ),
       ),

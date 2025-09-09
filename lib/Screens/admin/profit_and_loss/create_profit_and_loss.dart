@@ -63,8 +63,8 @@ class _CreatetProfitAndLossScreenState
 
     final isFormValid = formNotifier.validateForm(
       customerNameNumber: dealerMarginController.text,
-      companyName: " ",
-      phoneNumber: " ",
+      companyName: "available",
+      phoneNumber: "available",
     );
 
     if (!isFormValid) {
@@ -106,7 +106,7 @@ class _CreatetProfitAndLossScreenState
       ),
     );
 
-    Utils.printLog("Final Data $requestData");
+    // Utils.printLog("Final Data $requestData");
   }
 
   String? selectedMonth;
@@ -145,7 +145,6 @@ class _CreatetProfitAndLossScreenState
         (selectedMonth != null && selectedMonth!.trim().isNotEmpty)) {
       return true;
     }
-
 
     for (var controller in _controllers.values) {
       if (controller.text.trim().isNotEmpty) return true;
@@ -427,7 +426,7 @@ class _CreatetProfitAndLossScreenState
                                               .read(createProfitLossFormProvider
                                                   .notifier)
                                               .updateCustomerName(value);
-                                          calculateTotalFuelRevenue(); // <- added here
+                                          calculateTotalFuelRevenue();
                                         },
                                         isNumberEnable: true,
                                       ),
@@ -464,7 +463,7 @@ class _CreatetProfitAndLossScreenState
                                                       double.tryParse(
                                                               salesMargin) ??
                                                           0.0;
-                                                  calculateTotalFuelRevenue(); // <- added here
+                                                  calculateTotalFuelRevenue();
                                                 });
                                               },
                                             );
@@ -927,49 +926,47 @@ class _CreatetProfitAndLossScreenState
                 ),
               ),
             ),
-            const Icon(Icons.arrow_drop_down),
+            SizedBox(
+              height: Constant.SIZE_10,
+              width: Constant.SIZE_10,
+              child: SvgPicture.asset(
+                ImageAndSvgUtils.ARROW_DOWN_SVG,
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  double? calculateTotalProfitAndLoss() {
+  double calculateTotalProfitAndLoss() {
+    if (dealerMarginController.text.isEmpty) {
+      return 0.0;
+    }
     final fuelText = _totalFuelRevenueController.text;
     final nonFuelText = _totalNonFuelRevenueController.text;
     final expenseText = _totalExpenseController.text;
     final miscText = _totalMiscellaneousController.text;
 
-    // Try to parse each value as a double
-    final totalFuelRevenue = double.tryParse(fuelText);
-    final totalNonFuelRevenue = double.tryParse(nonFuelText);
-    final totalExpense = double.tryParse(expenseText);
-    final totalMiscellaneous = double.tryParse(miscText);
-
-    // If any value is null, log the error and return null
-    if (totalFuelRevenue == null ||
-        totalNonFuelRevenue == null ||
-        totalExpense == null ||
-        totalMiscellaneous == null) {
-      debugPrint("One or more values are invalid or empty:");
-      debugPrint(
-          "Fuel: $fuelText, Non-Fuel: $nonFuelText, Expense: $expenseText, Misc: $miscText");
-      return null;
-    }
+    // Always fallback to 0.0 if null
+    final totalFuelRevenue = double.tryParse(fuelText) ?? 0.0;
+    final totalNonFuelRevenue = double.tryParse(nonFuelText) ?? 0.0;
+    final totalExpense = double.tryParse(expenseText) ?? 0.0;
+    final totalMiscellaneous = double.tryParse(miscText) ?? 0.0;
 
     // Debug: print parsed values
-    debugPrint("Fuel Revenue: $totalFuelRevenue");
-    debugPrint("Non-Fuel Revenue: $totalNonFuelRevenue");
-    debugPrint("Expense: $totalExpense");
-    debugPrint("Miscellaneous: $totalMiscellaneous");
+    // debugPrint("Fuel Revenue: $totalFuelRevenue");
+    // debugPrint("Non-Fuel Revenue: $totalNonFuelRevenue");
+    // debugPrint("Expense: $totalExpense");
+    // debugPrint("Miscellaneous: $totalMiscellaneous");
 
     final total1 = totalFuelRevenue + totalNonFuelRevenue;
     final total2 = totalExpense + totalMiscellaneous;
     final result = total1 - total2;
 
-    debugPrint("Total Revenue (Fuel + Non-Fuel): $total1");
-    debugPrint("Total Expense (Expense + Misc): $total2");
-    debugPrint("Profit/Loss: $result");
+    // debugPrint("Total Revenue (Fuel + Non-Fuel): $total1");
+    // debugPrint("Total Expense (Expense + Misc): $total2");
+    // debugPrint("Profit/Loss: $result");
 
     return result;
   }

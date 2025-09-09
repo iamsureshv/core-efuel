@@ -886,16 +886,6 @@ class _AddCreditCustomerScreenState
           onTap: () => {
             if (title == "Fuel Type*")
               {
-                // showModalBottomSheet(
-                //   backgroundColor: Constant.WHITE_PRIMARY,
-                //   context: context,
-                //   isScrollControlled: false,
-                //   shape: RoundedRectangleBorder(
-                //       borderRadius: BorderRadius.vertical(
-                //           top: Radius.circular(Constant.CONTAINER_SIZE_16))),
-                //   builder: (context) => CommonDropdownBottomSheet(
-
-                // ),
                 Utils.showAnimatedBottomDialog(
                   context: context,
                   header: "",

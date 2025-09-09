@@ -621,7 +621,9 @@ Widget buildDropdownField(BuildContext context,
           );
         },
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: EdgeInsets.symmetric(
+              horizontal: Constant.CONTAINER_SIZE_12,
+              vertical: Constant.CONTAINER_SIZE_14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
@@ -641,7 +643,13 @@ Widget buildDropdownField(BuildContext context,
                   Constant.CONTAINER_SIZE_14,
                 ),
               ),
-              const Icon(Icons.arrow_drop_down, color: Colors.grey),
+              SizedBox(
+                height: Constant.SIZE_10,
+                width: Constant.SIZE_10,
+                child: SvgPicture.asset(
+                  ImageAndSvgUtils.ARROW_DOWN_SVG,
+                ),
+              ),
             ],
           ),
         ),
