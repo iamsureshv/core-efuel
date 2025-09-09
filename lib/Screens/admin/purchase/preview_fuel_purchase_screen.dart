@@ -88,6 +88,7 @@ class _PreviewFuelPurchaseScreenState
           _buildInvoiceDetails(),
           const SizedBox(height: 16),
           ..._buildFuelTypeCards(),
+           const SizedBox(height: 32),
         ],
       ),
     );
@@ -241,10 +242,16 @@ class _PreviewFuelPurchaseScreenState
               ),
             ),
             // Add divider except for the last item
-            if (index != entries.length - 1) const Divider(),
+            if (index != entries.length - 1) Padding(
+              padding: const EdgeInsets.symmetric(vertical:   8.0),
+              child:  Divider(color: Constant.BLACK_SECONDARY_1.withOpacity(0.1), height: 0.06,),
+            ),
           ],
         );
       }),
+
+
+
     );
   }
 

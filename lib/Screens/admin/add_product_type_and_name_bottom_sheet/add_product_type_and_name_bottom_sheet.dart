@@ -159,8 +159,8 @@ class _AddProductTypeAndNameBottomSheetState
       context: context,
       title: widget.isEdit ? "Confirm Updation" : "Confirm Addition",
       message: widget.isEdit
-          ? "Are you sure you want to update this${widget.header.replaceAll('Edit', '')}?"
-          : "Are you sure you want to add this${widget.header.replaceAll('Add', '')}?",
+          ? "Are you sure you want to update this${widget.header.replaceAll('Edit', '').replaceAll("Custom", '')}?"
+          : "Are you sure you want to add this${widget.header.replaceAll('Add', '').replaceAll("Custom", '')}?",
       onConfirm: () async {
         setState(() => _isLoading = true);
         final networkConnected =

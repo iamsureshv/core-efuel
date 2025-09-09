@@ -396,20 +396,6 @@ class _UpdateCompetitorAnalysisBottomSheetState
         const SizedBox(height: 5),
         GestureDetector(
           onTap: () {
-            // showModalBottomSheet(
-            //   backgroundColor: Constant.WHITE_PRIMARY,
-            //   context: context,
-            //   isScrollControlled: false,
-            //   shape: RoundedRectangleBorder(
-            //       borderRadius: BorderRadius.vertical(
-            //           top: Radius.circular(Constant.CONTAINER_SIZE_16))),
-            //   builder: (context) => CommonDropdownBottomSheet(
-            //     selectedType: selecedType,
-            //     title: label,
-            //     initialSelectedValue: selectedValue,
-            //     onSelected: onSelected,
-            //   ),
-            // );
             Utils.showAnimatedBottomDialog(
               context: context,
               header: "",
@@ -426,7 +412,8 @@ class _UpdateCompetitorAnalysisBottomSheetState
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: errorText != null ? Colors.red : Constant.BLACK_SECONDARY,
+                color:
+                    errorText != null ? Colors.red : Constant.BLACK_SECONDARY,
                 width: 0.3,
               ),
             ),
