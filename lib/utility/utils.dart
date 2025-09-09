@@ -196,16 +196,17 @@ class Utils {
   }
 
   static String toSlashDateFormat(String inputDate) {
+    Utils.printLog("Input date: $inputDate");
     try {
       // Define possible formats you expect
       final List<DateFormat> formats = [
-        DateFormat('dd-MM-yyyy'),
+        DateFormat('dd-MM-yyyy'), // ✅ your API format
         DateFormat('dd-MM-yyyy HH:mm'),
         DateFormat('dd-MM-yyyy HH:mm:ss'),
-        DateFormat('yyyy-MM-dd'), // ✅ Added for year-month-day
-        DateFormat("yyyy-MM-dd'T'HH:mm:ss"), // ✅ Added for ISO datetime
-        DateFormat("yyyy-MM-dd HH:mm:ss"), // ✅ Added for space datetime
-        DateFormat('dd/mm/yyyy')
+        DateFormat('yyyy-MM-dd'), // yyyy-MM-dd
+        DateFormat("yyyy-MM-dd'T'HH:mm:ss"), // ISO datetime
+        DateFormat("yyyy-MM-dd HH:mm:ss"), // yyyy-MM-dd HH:mm:ss
+        DateFormat('dd/MM/yyyy'), // ✅ correct slash format
       ];
 
       DateTime? parsedDate;

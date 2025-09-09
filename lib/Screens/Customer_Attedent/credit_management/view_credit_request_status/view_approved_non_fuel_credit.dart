@@ -87,7 +87,7 @@ class CreditPendingApprovalState
       child: Scaffold(
         appBar: CustomAppBar(
           title: widget.status == "Completed"
-              ? "Givien Credits"
+              ? "Given Credits"
               : "Approved Credit Details",
           backgroundColor: Constant.WHITE_SECONDARY,
           leading: IconButton(
@@ -198,7 +198,6 @@ class CreditPendingApprovalState
             child: Align(
               alignment: Alignment.centerRight,
               child: Text(
-                // "1000",
                 "₹ ${amount}",
                 style: AppStyles.customTextStyle(
                     context,

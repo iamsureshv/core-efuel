@@ -176,8 +176,14 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
             children: [
               Row(
                 children: [
-                  SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG,width:Constant.CONTAINER_SIZE_12,height: Constant.CONTAINER_SIZE_12,),
-                  SizedBox(width: Constant.SIZE_04,),
+                  SvgPicture.asset(
+                    ImageAndSvgUtils.RUPEE_SVG,
+                    width: Constant.CONTAINER_SIZE_12,
+                    height: Constant.CONTAINER_SIZE_12,
+                  ),
+                  SizedBox(
+                    width: Constant.SIZE_04,
+                  ),
                   Text(
                     expense.amount?.toString() ?? "0.0",
                     style: AppStyles.customTextStyle(
@@ -190,7 +196,7 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
                 ],
               ),
               Text(
-                Utils.toSlashDateFormat(expense.rejectionReason ?? ""),
+                Utils.toSlashDateFormat(expense.expenseDate ?? ""),
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_SECONDARY,
@@ -216,7 +222,6 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
               SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS),
             ],
           ),
-          // trailing: SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS),
           onTap: () {
             if (expense.status == "Rejected") {
               Utils.printLog("Rejected  Reso ${expense.rejectionReason}");

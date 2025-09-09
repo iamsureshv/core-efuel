@@ -59,7 +59,7 @@ class _ViewOtherExpensesBottomSheetState
     );
   }
 
-  Widget _buildMainContent(BuildContext context, dynamic data) {
+  Widget _buildMainContent(BuildContext context, ViewOtherExpanseModel data) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
       child: SingleChildScrollView(
@@ -81,8 +81,7 @@ class _ViewOtherExpensesBottomSheetState
                 const SizedBox(height: 8),
                 _buildInfoRow(context,
                     label: "Date",
-                    value:
-                        Utils.toSlashDateFormat(data.expenseDate ?? "") ?? ""),
+                    value: Utils.toSlashDateFormat(data.expenseDate ?? "")),
                 const SizedBox(height: 8),
                 const DividerWidget(),
                 const SizedBox(height: 8),

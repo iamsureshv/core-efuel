@@ -214,7 +214,7 @@ class _FirstTimeUserCreatePasswordState
           if (mounted && message != null && message.isNotEmpty) {
             Utils.showToasts(message, context, ToastGravity.CENTER);
 
-            if (statusCode == 200) {
+            if (statusCode == 200 && response.status != "erorr") {
               if (widget.isEdit) {
                 NavUtil.onBackPressed(context);
               } else if (widget.role == "ADMIN" && !widget.isSubscribed) {

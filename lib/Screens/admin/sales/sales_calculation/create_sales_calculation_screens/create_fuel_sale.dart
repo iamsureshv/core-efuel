@@ -370,6 +370,9 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     );
   }
 
+// 👇 Put this at the top of your State class
+  final Set<String> _prefilledTabs = {};
+
   Widget _buildSalesVolume(data, String selectedDU) {
     initControllersForTab(selectedDU);
 
@@ -379,9 +382,8 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
       });
     }
 
-    // ✅ Only prefill once in edit mode
-    if (widget.isEdit && !isPrefilled) {
-      // 1. Prefill date and time
+    // ✅ Prefill once per dispensing unit tab
+    if (widget.isEdit && !_prefilledTabs.contains(selectedDU)) {
       final matchedRequest =
           ref.read(salesCalculationCacheProvider).unitResponses.firstWhere(
                 (req) => req.dispensingUnit == selectedDU,
@@ -389,10 +391,11 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
               );
 
       if (matchedRequest != null) {
+        // Date & Time
         _dateControllers[selectedDU]?.text = matchedRequest.date ?? '';
         _timeControllers[selectedDU]?.text = matchedRequest.time ?? '';
 
-        // 2. Prefill receipt image
+        // Receipt Image
         if (matchedRequest.receiptCopy != null &&
             matchedRequest.receiptCopy!.isNotEmpty) {
           final bytes = base64Decode(matchedRequest.receiptCopy!);
@@ -401,6 +404,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           _receiptImages[selectedDU] = [tempFile];
         }
 
+        // Nozzle Readings
         if (matchedRequest.dispensingUnitSales != null) {
           for (final r in matchedRequest.dispensingUnitSales!) {
             readingsByUnit.putIfAbsent(selectedDU, () => []);
@@ -422,10 +426,14 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
             }
           }
         }
+
+        debugPrint("✅ Prefilled tab for DU: $selectedDU");
       }
 
-      isPrefilled = true;
+      // Mark this DU as prefixed
+      _prefilledTabs.add(selectedDU);
     }
+
     return SingleChildScrollView(
       child: Column(
         children: [
@@ -433,6 +441,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
             color: Constant.WHITE_SECONDARY,
             child: Column(
               children: [
+                // ----------------- Image Section -----------------
                 Container(
                   margin: const EdgeInsets.all(12.0),
                   padding:
@@ -472,7 +481,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                         ListView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
-                          itemCount: _receiptImages[selectedDU]!.length,
+                          itemCount: _receiptImages[selectedDU]?.length ?? 0,
                           itemBuilder: (context, index) {
                             final imageFile =
                                 _receiptImages[selectedDU]![index];
@@ -536,6 +545,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                   ),
                 ),
 
+                // ----------------- Date & Time Section -----------------
                 Container(
                   decoration: AppStyles.cardContainerDecoration(context),
                   margin: const EdgeInsets.all(12.0),
@@ -548,9 +558,8 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                             header: "Date*",
                             errorText: null,
                             controller: _dateControllers[selectedDU]!,
-                            onTaped: (value) => {
-                              _selectDateOrTime("Date", selectedDU),
-                            },
+                            onTaped: (value) =>
+                                _selectDateOrTime("Date", selectedDU),
                             isEditable: true,
                           ),
                         ),
@@ -560,9 +569,8 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                             header: "Time",
                             errorText: null,
                             controller: _timeControllers[selectedDU]!,
-                            onTaped: (value) => {
-                              _selectDateOrTime("Time", selectedDU),
-                            },
+                            onTaped: (value) =>
+                                _selectDateOrTime("Time", selectedDU),
                           ),
                         ),
                       ],
@@ -570,7 +578,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                   ),
                 ),
 
-                // Sales Volume Section
+                // ----------------- Sales Volume Section -----------------
                 Container(
                   decoration: AppStyles.cardContainerDecoration(context),
                   margin: const EdgeInsets.all(12.0),
@@ -581,12 +589,14 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                       children: [
                         Align(
                           alignment: Alignment.centerLeft,
-                          child: Text("Sales Volume",
-                              style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.BLACK_PRIMARY,
-                                  Constant.FONT_WEIGHT_600,
-                                  Constant.CONTAINER_SIZE_20)),
+                          child: Text(
+                            "Sales Volume",
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_PRIMARY,
+                                Constant.FONT_WEIGHT_600,
+                                Constant.CONTAINER_SIZE_20),
+                          ),
                         ),
                         const SizedBox(height: 10),
                         ...List.generate(data.length, (index) {
@@ -603,6 +613,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                               filtered.isNotEmpty ? filtered.first : '';
                           debugPrint(
                               "🧾 Matched: DU=$selectedDU | Nozzle=${item.nozzleId} | CumVolume=$cumVolume");
+
                           return Column(
                             children: [
                               widget.isEdit
@@ -628,9 +639,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                                       dispensingUnit:
                                           item.dispensingUnitId.toString() ??
                                               "",
-                                      pricePerLiter: item.perLiterPrice != null
-                                          ? item.perLiterPrice ?? 0.0
-                                          : 0.0,
+                                      pricePerLiter: item.perLiterPrice ?? 0.0,
                                       cumulativeVolume: cumVolume,
                                       fuelType: item.fuelTypeType ?? '',
                                     ),
@@ -650,6 +659,287 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
       ),
     );
   }
+
+  // Widget _buildSalesVolume(data, String selectedDU) {
+  //   initControllersForTab(selectedDU);
+
+  //   if (data.isNotEmpty) {
+  //     setState(() {
+  //       isNozzle = true;
+  //     });
+  //   }
+
+  //   // ✅ Only prefill once in edit mode
+  //   if (widget.isEdit && !isPrefilled) {
+  //     // 1. Prefill date and time
+  //     final matchedRequest =
+  //         ref.read(salesCalculationCacheProvider).unitResponses.firstWhere(
+  //               (req) => req.dispensingUnit == selectedDU,
+  //               orElse: () => DispensingUnitSalesDetailResponses(),
+  //             );
+
+  //     if (matchedRequest != null) {
+  //       _dateControllers[selectedDU]?.text = matchedRequest.date ?? '';
+  //       _timeControllers[selectedDU]?.text = matchedRequest.time ?? '';
+
+  //       // 2. Prefill receipt image
+  //       if (matchedRequest.receiptCopy != null &&
+  //           matchedRequest.receiptCopy!.isNotEmpty) {
+  //         final bytes = base64Decode(matchedRequest.receiptCopy!);
+  //         final tempFile = File('${Directory.systemTemp.path}/$selectedDU.jpg');
+  //         tempFile.writeAsBytesSync(bytes);
+  //         _receiptImages[selectedDU] = [tempFile];
+  //       }
+
+  //       if (matchedRequest.dispensingUnitSales != null) {
+  //         for (final r in matchedRequest.dispensingUnitSales!) {
+  //           readingsByUnit.putIfAbsent(selectedDU, () => []);
+  //           final existingIndex = readingsByUnit[selectedDU]!
+  //               .indexWhere((e) => e.nozzleId == r.nozzleId);
+
+  //           final nozzleReading = NozzleReadings(
+  //             nozzleId: r.nozzleId ?? 0,
+  //             openingReading: r.openingNozzleReading ?? 0,
+  //             closingReading: r.closingNozzleReading ?? 0,
+  //             saleVolume: r.salesVolume ?? 0,
+  //             saleAmount: r.salesAmount ?? 0,
+  //           );
+
+  //           if (existingIndex == -1) {
+  //             readingsByUnit[selectedDU]!.add(nozzleReading);
+  //           } else {
+  //             readingsByUnit[selectedDU]![existingIndex] = nozzleReading;
+  //           }
+  //         }
+  //       }
+  //     }
+
+  //     isPrefilled = true;
+  //   }
+  //   return SingleChildScrollView(
+  //     child: Column(
+  //       children: [
+  //         Container(
+  //           color: Constant.WHITE_SECONDARY,
+  //           child: Column(
+  //             children: [
+  //               Container(
+  //                 margin: const EdgeInsets.all(12.0),
+  //                 padding:
+  //                     const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+  //                 decoration: AppStyles.cardContainerDecoration(context),
+  //                 child: Column(
+  //                   children: [
+  //                     Row(
+  //                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //                       children: [
+  //                         Align(
+  //                           alignment: Alignment.centerLeft,
+  //                           child: Text(
+  //                             "Image",
+  //                             style: AppStyles.customTextStyle(context,
+  //                                 Constant.BLACK_PRIMARY, FontWeight.w600, 20),
+  //                           ),
+  //                         ),
+  //                         IconButton(
+  //                           onPressed: () {
+  //                             _openExcelUploadDialog();
+  //                           },
+  //                           icon: SvgPicture.asset(
+  //                               ImageAndSvgUtils.DESCRIPTION_SVG),
+  //                         ),
+  //                       ],
+  //                     ),
+  //                     const SizedBox(height: 16),
+  //                     DottedBoxCaptureButton(
+  //                       onPressed: () =>
+  //                           captureReceipt(selectedDU, data, widget.isEdit),
+  //                       title: 'Capture/Upload Dispensing Unit Receipt Copy',
+  //                       buttonText: 'Choose',
+  //                     ),
+  //                     const SizedBox(height: 10),
+  //                     if (_receiptImages.isNotEmpty)
+  //                       ListView.builder(
+  //                         shrinkWrap: true,
+  //                         physics: const NeverScrollableScrollPhysics(),
+  //                         itemCount: _receiptImages[selectedDU]!.length,
+  //                         itemBuilder: (context, index) {
+  //                           final imageFile =
+  //                               _receiptImages[selectedDU]![index];
+
+  //                           return GestureDetector(
+  //                             onTap: () async {
+  //                               if (imageFile != null) {
+  //                                 NavUtil.navigateToPushScreen(
+  //                                   context,
+  //                                   ImagePreviewPage(
+  //                                     imageUrls: [imageFile],
+  //                                   ),
+  //                                 );
+  //                               } else {
+  //                                 ScaffoldMessenger.of(context).showSnackBar(
+  //                                   const SnackBar(
+  //                                       content: Text('Image not available')),
+  //                                 );
+  //                               }
+  //                             },
+  //                             child: Container(
+  //                               margin: const EdgeInsets.symmetric(vertical: 6),
+  //                               padding: EdgeInsets.only(
+  //                                   left: Constant.CONTAINER_SIZE_12),
+  //                               decoration: BoxDecoration(
+  //                                 color: Constant.WHITE_SECONDARY,
+  //                                 borderRadius: BorderRadius.circular(12),
+  //                               ),
+  //                               child: Row(
+  //                                 children: [
+  //                                   SvgPicture.asset(
+  //                                       ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+  //                                   const SizedBox(width: 10),
+  //                                   Expanded(
+  //                                     child: Text(
+  //                                       imageFile.path.split('/').last,
+  //                                       style: AppStyles.customTextStyle(
+  //                                         context,
+  //                                         Constant.BLACK_PRIMARY,
+  //                                         Constant.FONT_WEIGHT_400,
+  //                                         Constant.CONTAINER_SIZE_14,
+  //                                       ),
+  //                                     ),
+  //                                   ),
+  //                                   Utils.buildPopupMenu(
+  //                                     context: context,
+  //                                     onRemove: () {
+  //                                       setState(() {
+  //                                         _receiptImages[selectedDU]!
+  //                                             .removeAt(index);
+  //                                       });
+  //                                     },
+  //                                   )
+  //                                 ],
+  //                               ),
+  //                             ),
+  //                           );
+  //                         },
+  //                       ),
+  //                   ],
+  //                 ),
+  //               ),
+
+  //               Container(
+  //                 decoration: AppStyles.cardContainerDecoration(context),
+  //                 margin: const EdgeInsets.all(12.0),
+  //                 child: Padding(
+  //                   padding: const EdgeInsets.all(10.0),
+  //                   child: Row(
+  //                     children: [
+  //                       Expanded(
+  //                         child: CommonDateFieldWidget(
+  //                           header: "Date*",
+  //                           errorText: null,
+  //                           controller: _dateControllers[selectedDU]!,
+  //                           onTaped: (value) => {
+  //                             _selectDateOrTime("Date", selectedDU),
+  //                           },
+  //                           isEditable: true,
+  //                         ),
+  //                       ),
+  //                       const SizedBox(width: 12),
+  //                       Expanded(
+  //                         child: CommonDateFieldWidget(
+  //                           header: "Time",
+  //                           errorText: null,
+  //                           controller: _timeControllers[selectedDU]!,
+  //                           onTaped: (value) => {
+  //                             _selectDateOrTime("Time", selectedDU),
+  //                           },
+  //                         ),
+  //                       ),
+  //                     ],
+  //                   ),
+  //                 ),
+  //               ),
+
+  //               // Sales Volume Section
+  //               Container(
+  //                 decoration: AppStyles.cardContainerDecoration(context),
+  //                 margin: const EdgeInsets.all(12.0),
+  //                 child: Padding(
+  //                   padding: const EdgeInsets.all(10.0),
+  //                   child: Column(
+  //                     crossAxisAlignment: CrossAxisAlignment.start,
+  //                     children: [
+  //                       Align(
+  //                         alignment: Alignment.centerLeft,
+  //                         child: Text("Sales Volume",
+  //                             style: AppStyles.customTextStyle(
+  //                                 context,
+  //                                 Constant.BLACK_PRIMARY,
+  //                                 Constant.FONT_WEIGHT_600,
+  //                                 Constant.CONTAINER_SIZE_20)),
+  //                       ),
+  //                       const SizedBox(height: 10),
+  //                       ...List.generate(data.length, (index) {
+  //                         final item = data[index];
+  //                         final filtered = finalData['nozzles']
+  //                             .where((nozzle) =>
+  //                                 nozzle['dispensingUnit'] == selectedDU &&
+  //                                 nozzle['nozzleId'].toString() ==
+  //                                     item.nozzleId.toString())
+  //                             .map((n) => n['cumVolume'].toString())
+  //                             .toList();
+
+  //                         final cumVolume =
+  //                             filtered.isNotEmpty ? filtered.first : '';
+  //                         debugPrint(
+  //                             "🧾 Matched: DU=$selectedDU | Nozzle=${item.nozzleId} | CumVolume=$cumVolume");
+  //                         return Column(
+  //                           children: [
+  //                             widget.isEdit
+  //                                 ? _buildNozzleSection(
+  //                                     id: index,
+  //                                     nozzle: item.nozzleId?.toString() ?? "",
+  //                                     nozzleNumber:
+  //                                         item.nozzleId?.toString() ?? "",
+  //                                     opening: item.openingNozzleReading
+  //                                             ?.toString() ??
+  //                                         "",
+  //                                     dispensingUnit: selectedDU,
+  //                                     pricePerLiter: item.salesAmount ?? 0.0,
+  //                                     cumulativeVolume: cumVolume,
+  //                                   )
+  //                                 : _buildNozzleSection(
+  //                                     id: index,
+  //                                     nozzle: item.nozzleId?.toString() ?? "",
+  //                                     nozzleNumber:
+  //                                         item.nozzleNumber?.toString() ?? "",
+  //                                     opening:
+  //                                         item.closingReading?.toString() ?? "",
+  //                                     dispensingUnit:
+  //                                         item.dispensingUnitId.toString() ??
+  //                                             "",
+  //                                     pricePerLiter: item.perLiterPrice != null
+  //                                         ? item.perLiterPrice ?? 0.0
+  //                                         : 0.0,
+  //                                     cumulativeVolume: cumVolume,
+  //                                     fuelType: item.fuelTypeType ?? '',
+  //                                   ),
+  //                             const SizedBox(height: 20),
+  //                             if (index < data.length - 1) const Divider(),
+  //                           ],
+  //                         );
+  //                       }),
+  //                     ],
+  //                   ),
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   void _updateFuelRequestWithDateTime(String dispensingUnit) {
     final date = _dateControllers[dispensingUnit]?.text;

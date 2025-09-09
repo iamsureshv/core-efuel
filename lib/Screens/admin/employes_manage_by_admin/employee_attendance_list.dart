@@ -101,7 +101,6 @@ class EmployeeAttendanceListState
                               Constant.CONTAINER_SIZE_24,
                             ),
                           ),
-
                           Text(
                             date,
                             style: AppStyles.customTextStyle(
@@ -112,16 +111,13 @@ class EmployeeAttendanceListState
                             ),
                           ),
                           SizedBox(height: Constant.SIZE_10),
-
-                          // SizedBox(height: height * 0.02),
-                          // bottom sheet for Month and Status filter
                           Row(
                             children: [
                               Expanded(
                                 child: Container(
                                   height: Constant.CONTAINER_SIZE_40,
-                                  margin: EdgeInsets.only(
-                                      bottom: Constant.SIZE_10),
+                                  margin:
+                                      EdgeInsets.only(bottom: Constant.SIZE_10),
                                   child: _buildSelectionField(
                                     context: context,
                                     title: "Select Month",
@@ -145,12 +141,12 @@ class EmployeeAttendanceListState
                               Expanded(
                                 child: Container(
                                   height: Constant.CONTAINER_SIZE_40,
-                                  margin: EdgeInsets.only(
-                                      bottom: Constant.SIZE_10),
+                                  margin:
+                                      EdgeInsets.only(bottom: Constant.SIZE_10),
                                   child: _buildSelectionField(
                                     context: context,
                                     title: "Status",
-                                    items: ListUtil.shiftStatus,
+                                    items: ListUtil.shiftAttendanceStatus,
                                     selectedValue: selectedStatus,
                                     selectedFilter:
                                         selectedStatus != null ? true : false,
@@ -175,9 +171,9 @@ class EmployeeAttendanceListState
                   Expanded(
                     child: employeeAttendanceList.when(
                       data: (data) {
-                        final docList = data.attendanceList;
+                        final docList = data.attendanceList ?? [];
 
-                        if (docList == null || docList.isEmpty) {
+                        if (docList.isEmpty) {
                           return Center(
                             child: Text(
                               "No attendance data available.",
@@ -191,13 +187,60 @@ class EmployeeAttendanceListState
                           );
                         }
 
+                        // ✅ Apply filters
+                        final filteredList = docList.where((item) {
+                          final matchesStatus =
+                              selectedStatus == null || selectedStatus!.isEmpty
+                                  ? true
+                                  : (item.status?.toLowerCase() ==
+                                      selectedStatus!.toLowerCase());
+
+                          final matchesMonth =
+                              selectedMonth == null || selectedMonth!.isEmpty
+                                  ? true
+                                  : (() {
+                                      if (item.date == null) return false;
+                                      try {
+                                        final parts = item.date!.split("-");
+                                        // Expected format: dd-MM-yyyy
+                                        if (parts.length == 3) {
+                                          final month =
+                                              int.tryParse(parts[1]); // MM
+                                          final monthName =
+                                              ListUtil.monthList[month! - 1];
+                                          return monthName.toLowerCase() ==
+                                              selectedMonth!.toLowerCase();
+                                        }
+                                      } catch (_) {
+                                        return false;
+                                      }
+                                      return false;
+                                    })();
+
+                          return matchesStatus && matchesMonth;
+                        }).toList();
+
+                        if (filteredList.isEmpty) {
+                          return Center(
+                            child: Text(
+                              "No data matches your filter.",
+                              style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_PRIMARY,
+                                FontWeight.w500,
+                                Constant.CONTAINER_SIZE_16,
+                              ),
+                            ),
+                          );
+                        }
+
                         return ListView.builder(
-                          itemCount: docList.length,
+                          itemCount: filteredList.length,
                           itemBuilder: (context, index) =>
-                              _buildEmployeeCard(docList[index]),
+                              _buildEmployeeCard(filteredList[index]),
                         );
                       },
-                      loading: () => Center(child: ColorLoader3()),
+                      loading: () =>   Center(child: ColorLoader3()),
                       error: (err, _) => Center(
                         child: Text(
                           "$err",
@@ -211,6 +254,46 @@ class EmployeeAttendanceListState
                       ),
                     ),
                   ),
+
+                  // Expanded(
+                  //   child: employeeAttendanceList.when(
+                  //     data: (data) {
+                  //       final docList = data.attendanceList;
+
+                  //       if (docList == null || docList.isEmpty) {
+                  //         return Center(
+                  //           child: Text(
+                  //             "No attendance data available.",
+                  //             style: AppStyles.customTextStyle(
+                  //               context,
+                  //               Constant.BLACK_PRIMARY,
+                  //               FontWeight.w500,
+                  //               Constant.CONTAINER_SIZE_16,
+                  //             ),
+                  //           ),
+                  //         );
+                  //       }
+
+                  //       return ListView.builder(
+                  //         itemCount: docList.length,
+                  //         itemBuilder: (context, index) =>
+                  //             _buildEmployeeCard(docList[index]),
+                  //       );
+                  //     },
+                  //     loading: () => Center(child: ColorLoader3()),
+                  //     error: (err, _) => Center(
+                  //       child: Text(
+                  //         "$err",
+                  //         style: AppStyles.customTextStyle(
+                  //           context,
+                  //           Constant.BLACK_PRIMARY,
+                  //           FontWeight.w500,
+                  //           Constant.CONTAINER_SIZE_16,
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
             ),
@@ -242,8 +325,7 @@ class EmployeeAttendanceListState
       child: Container(
         height: 30,
         padding: EdgeInsets.symmetric(
-            horizontal: Constant.CONTAINER_SIZE_12,
-            vertical: Constant.SIZE_10),
+            horizontal: Constant.CONTAINER_SIZE_12, vertical: Constant.SIZE_10),
         decoration: BoxDecoration(
           color: selectedValue != null
               ? Constant.GREEN_SECONDARY
@@ -323,7 +405,7 @@ class EmployeeAttendanceListState
       decoration: AppStyles.listCardContainerDecoration(context),
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Padding(
-        padding: const EdgeInsets.symmetric( horizontal:  8.0),
+        padding: const EdgeInsets.symmetric(horizontal: 8.0),
         child: ListTile(
           dense: true,
           contentPadding: EdgeInsets.zero,
@@ -337,7 +419,7 @@ class EmployeeAttendanceListState
             ),
           ),
           subtitle: Text(
-            startDate??"",
+            startDate ?? "",
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_SECONDARY,

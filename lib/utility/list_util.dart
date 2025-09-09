@@ -117,6 +117,13 @@ class ListUtil {
     'OffShift',
   ];
 
-
-  
+  static final List<String> shiftAttendanceStatus = [
+    // 'All',
+    'Pending',
+    'InShift',
+    'OffShift',
+    'Present',
+    'Leave',
+    'Rejected',
+  ];
 }

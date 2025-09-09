@@ -327,7 +327,6 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                           vendorNameController,
                           invoice.vendorNameError,
                           isNumKeyboard: false,
-                          // autoCaptialTrue :false,
                           onChanged: (value) => ref
                               .watch(invoiceProvider.notifier)
                               .setVendorName(value),
@@ -597,7 +596,6 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
     required Function(String) onChanged,
     bool enabled = true,
     bool isNumKeyboard = true,
-    // bool autoCaptialTrue = true,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -613,7 +611,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
         ),
         const SizedBox(height: 5),
         SizedBox(
-          height: 45,
+          height: 48,
           child: TextField(
             controller: controller,
             style: AppStyles.customTextStyle(
@@ -626,10 +624,10 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
             enabled: enabled,
 
             inputFormatters: isNumKeyboard
-                ? [FilteringTextInputFormatter.digitsOnly] 
+                ? [FilteringTextInputFormatter.digitsOnly]
                 : [
                     FilteringTextInputFormatter.deny(
-                        StringsUtil.EMOJI_DENY_REGEX) 
+                        StringsUtil.EMOJI_DENY_REGEX)
                   ],
             keyboardType: isNumKeyboard
                 ? TextInputType.number // Number keyboard for numeric input

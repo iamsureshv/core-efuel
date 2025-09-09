@@ -19,14 +19,14 @@ class ViewOtherExpanseModel {
       this.billImageBase64});
 
   ViewOtherExpanseModel.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    title = json['title'];
-    amount = json['amount'];
-    description = json['description'];
-    expenseDate = json['expenseDate'];
-    billImage = json['billImage'];
-    billImageFile = json['billImageFile'];
-    billImageBase64 = json['billImageBase64'];
+    id = json['id'] ?? 0;
+    title = json['title'] ?? "";
+    amount = json['amount'] ?? 0.0;
+    description = json['description'] ?? "";
+    expenseDate = json['expenseDate'] ?? "";
+    billImage = json['billImage'] ?? "";
+    billImageFile = json['billImageFile'] ?? "";
+    billImageBase64 = json['billImageBase64'] ?? "";
   }
 
   Map<String, dynamic> toJson() {

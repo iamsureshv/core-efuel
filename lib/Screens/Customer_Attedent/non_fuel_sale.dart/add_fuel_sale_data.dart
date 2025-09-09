@@ -648,7 +648,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                   );
                 },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
@@ -673,8 +673,14 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                     maxLines: 1,
                   ),
                 ),
-                Icon(Icons.arrow_drop_down,
-                    color: isDisabled ? Colors.grey : Colors.black),
+                SizedBox(
+                  height: Constant.SIZE_10,
+                  width: Constant.SIZE_10,
+                  child: SvgPicture.asset(
+                    color: isDisabled ? Colors.grey : Colors.black,
+                    ImageAndSvgUtils.ARROW_DOWN_SVG,
+                  ),
+                ),
               ],
             ),
           ),

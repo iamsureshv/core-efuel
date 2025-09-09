@@ -10,7 +10,6 @@ class SalesPaymentScreen extends ConsumerStatefulWidget {
 
   final bool isEdit;
   final String? saleDate;
-  
 
   @override
   ConsumerState<SalesPaymentScreen> createState() => _SalesPaymentScreenState();
@@ -73,7 +72,8 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
           TextEditingController(text: payment.amount?.toStringAsFixed(2) ?? '');
 
       if (type == "Online Payment") {
-        utrControllers[type] = TextEditingController(text: (payment.utrNo).toString() ?? '');
+        utrControllers[type] =
+            TextEditingController(text: (payment.utrNo).toString() ?? '');
       }
 
       if (type == "ITPS") {
@@ -597,7 +597,7 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
                   );
                 },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
@@ -622,7 +622,13 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
                     Constant.CONTAINER_SIZE_14,
                   ),
                 ),
-                const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                SizedBox(
+                  height: Constant.SIZE_10,
+                  width: Constant.SIZE_10,
+                  child: SvgPicture.asset(
+                    ImageAndSvgUtils.ARROW_DOWN_SVG,
+                  ),
+                ),
               ],
             ),
           ),
