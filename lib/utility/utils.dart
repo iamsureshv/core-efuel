@@ -22,6 +22,7 @@ import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/widgets/bottom_sheet_form.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,6 +35,7 @@ import 'package:location/location.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart' as ps;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:image/image.dart' as img;
 
 enum _PickOption { camera, gallery, document }
 
@@ -245,6 +247,79 @@ class Utils {
    * it will display one alert box where we can take picture from gallery and camera
    * */
 
+  // static Future<void> takePicture(
+  //   BuildContext context,
+  //   ImagePicker picker,
+  //   Function(File) onImagePicked, {
+  //   bool showDocument = false,
+  //   String? customFileName,
+  //   bool isShowOnlyCamera = false,
+  //   Function(File)? onDocumentPicked,
+  // }) async {
+  //   if (isShowOnlyCamera) {
+  //     final pickedFile = await picker.pickImage(
+  //       source: ImageSource.camera,
+  //       imageQuality: 50,
+  //     );
+  //     if (pickedFile != null) {
+  //       _cropImage(
+  //           context, File(pickedFile.path), onImagePicked, customFileName);
+  //     }
+  //     return;
+  //   }
+
+  //   // Pass showDocument to the bottom sheet
+  //   final _PickOption? selectedOption = await _showSourcePickerDialog(
+  //     context,
+  //     showDocument: showDocument,
+  //   );
+
+  //   if (selectedOption == null) return;
+
+  //   if (selectedOption == _PickOption.camera ||
+  //       selectedOption == _PickOption.gallery) {
+  //     final pickedFile = await picker.pickImage(
+  //       source: selectedOption == _PickOption.camera
+  //           ? ImageSource.camera
+  //           : ImageSource.gallery,
+  //       imageQuality: 50,
+  //     );
+  //     if (pickedFile != null) {
+  //       _cropImage(
+  //           context, File(pickedFile.path), onImagePicked, customFileName);
+  //     }
+  //   } else if (selectedOption == _PickOption.document) {
+  //     if (onDocumentPicked != null) {
+  //       _pickPdfFile(context, onDocumentPicked);
+  //     } else {
+  //       Utils.showToasts(
+  //         "Document picker not supported here",
+  //         context,
+  //         ToastGravity.CENTER,
+  //       );
+  //     }
+  //   }
+  // }
+
+  static Future<File> _resizeImage(Map<String, dynamic> args) async {
+    final String path = args['path'];
+    final String tempDir = args['tempDir'];
+
+    final bytes = await File(path).readAsBytes();
+    final decoded = img.decodeImage(bytes)!;
+
+    // Only resize if image is large
+    final resized = (decoded.width > 1024 || decoded.height > 1024)
+        ? img.copyResize(decoded, width: 1024)
+        : decoded;
+
+    final resizedPath =
+        '$tempDir/resized_${DateTime.now().millisecondsSinceEpoch}.jpg';
+    await File(resizedPath).writeAsBytes(img.encodeJpg(resized, quality: 85));
+
+    return File(resizedPath);
+  }
+
   static Future<void> takePicture(
     BuildContext context,
     ImagePicker picker,
@@ -254,19 +329,35 @@ class Utils {
     bool isShowOnlyCamera = false,
     Function(File)? onDocumentPicked,
   }) async {
+    Future<void> handlePickedFile(XFile pickedFile) async {
+      try {
+        // Get temp dir in main isolate
+        final tempDir = (await getTemporaryDirectory()).path;
+
+        // Resize in background isolate
+        final resizedFile = await compute(
+          _resizeImage,
+          {'path': pickedFile.path, 'tempDir': tempDir},
+        );
+
+        // Open cropper directly after resizing
+        await _cropImage(context, resizedFile, onImagePicked, customFileName);
+      } catch (e) {
+        debugPrint("Error handling picked file: $e");
+      }
+    }
+
     if (isShowOnlyCamera) {
       final pickedFile = await picker.pickImage(
         source: ImageSource.camera,
         imageQuality: 50,
       );
       if (pickedFile != null) {
-        _cropImage(
-            context, File(pickedFile.path), onImagePicked, customFileName);
+        await handlePickedFile(pickedFile);
       }
       return;
     }
 
-    // Pass showDocument to the bottom sheet
     final _PickOption? selectedOption = await _showSourcePickerDialog(
       context,
       showDocument: showDocument,
@@ -283,8 +374,7 @@ class Utils {
         imageQuality: 50,
       );
       if (pickedFile != null) {
-        _cropImage(
-            context, File(pickedFile.path), onImagePicked, customFileName);
+        await handlePickedFile(pickedFile);
       }
     } else if (selectedOption == _PickOption.document) {
       if (onDocumentPicked != null) {
@@ -425,8 +515,55 @@ class Utils {
    * it will help to crop image 
    * */
 
-  static Future<void> _cropImage(BuildContext context, File imgFile,
-      Function(File) onImagePicked, String? customFileName) async {
+  // static Future<void> _cropImage(BuildContext context, File imgFile,
+  //     Function(File) onImagePicked, String? customFileName) async {
+  //   final croppedFile = await ImageCropper().cropImage(
+  //     sourcePath: imgFile.path,
+  //     uiSettings: [
+  //       AndroidUiSettings(
+  //         toolbarTitle: "Crop Image",
+  //         toolbarColor: Constant.GREEN_PRIMARY,
+  //         statusBarColor: Constant.GREEN_PRIMARY,
+  //         toolbarWidgetColor: Constant.WHITE_PRIMARY,
+  //         cropFrameColor: Constant.GREEN_PRIMARY,
+  //         activeControlsWidgetColor: Constant.GREEN_PRIMARY,
+  //         initAspectRatio: CropAspectRatioPreset.original,
+  //         lockAspectRatio: false,
+  //         hideBottomControls: true,
+  //         showCropGrid: false,
+  //         aspectRatioPresets: [
+  //           CropAspectRatioPreset.original,
+  //           CropAspectRatioPreset.square,
+  //           CropAspectRatioPreset.ratio4x3,
+  //           CropAspectRatioPresetCustom(),
+  //         ],
+  //       ),
+  //       IOSUiSettings(title: "Crop Image"),
+  //     ],
+  //   );
+
+  //   if (croppedFile != null) {
+  //     // Create a valid filename (fallback if not passed)
+  //     final fileName = customFileName ??
+  //         "receipt_${DateTime.now().millisecondsSinceEpoch}.jpg";
+
+  //     // Save inside app's temp directory with new name
+  //     final directory = await getTemporaryDirectory();
+  //     final newPath = "${directory.path}/$fileName";
+
+  //     final renamedFile = await File(croppedFile.path).copy(newPath);
+
+  //     imageCache.clear();
+  //     onImagePicked(renamedFile);
+  //   }
+  // }
+
+  static Future<void> _cropImage(
+    BuildContext context,
+    File imgFile,
+    Function(File) onImagePicked,
+    String? customFileName,
+  ) async {
     final croppedFile = await ImageCropper().cropImage(
       sourcePath: imgFile.path,
       uiSettings: [
@@ -453,14 +590,11 @@ class Utils {
     );
 
     if (croppedFile != null) {
-      // Create a valid filename (fallback if not passed)
       final fileName = customFileName ??
           "receipt_${DateTime.now().millisecondsSinceEpoch}.jpg";
 
-      // Save inside app's temp directory with new name
       final directory = await getTemporaryDirectory();
       final newPath = "${directory.path}/$fileName";
-
       final renamedFile = await File(croppedFile.path).copy(newPath);
 
       imageCache.clear();
