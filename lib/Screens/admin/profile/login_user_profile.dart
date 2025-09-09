@@ -316,7 +316,7 @@ class LoginUserProfileScreenState
 
         if (mounted) {
           setState(() => _isLoading = false);
-          NavUtil.clearAndNavigateTo(context, LoginScreen());
+          NavUtil.clearAndNavigateTo(context, const LoginScreen());
         }
       }
     } catch (e) {
@@ -329,28 +329,28 @@ class LoginUserProfileScreenState
   Map<String, String> _convertProfileToMap(profile) {
     if (profile == null) return {};
     return {
-      "Full Name": profile.fullName ?? "",
-      "Mobile No": profile.mobileNo ?? "",
-      "Email ID": profile.companyEmail ?? "",
+      "Full Name": profile.fullName ?? "-",
+      "Mobile No": profile.mobileNo ?? "-",
+      "Email ID": profile.companyEmail ?? "-",
     };
   }
 
   Map<String, String> _convertPumpToMap(pump) {
     if (pump == null) return {};
     return {
-      "Retail Outlet Name": pump.petrolPumpName ?? "",
-      "Retail Outlet Address": pump.petrolPumpAddress ?? "",
+      "Retail Outlet Name": pump.petrolPumpName ?? "-",
+      "Retail Outlet Address": pump.petrolPumpAddress ?? "-",
     };
   }
 
   Map<String, String> _convertSubToMap(sub) {
     if (sub == null) return {};
     return {
-      "Subscription Plan": sub.subscriptionType ?? "",
+      "Subscription Plan": sub.subscriptionType ?? "-",
       "Subscription Start Date":
-          Utils.toSlashDateFormat(sub.subscriptionStartDate ?? ""),
+          Utils.toSlashDateFormat(sub.subscriptionStartDate ?? "-"),
       "Subscription End Date":
-          Utils.toSlashDateFormat(sub.subscriptionEndDate ?? ""),
+          Utils.toSlashDateFormat(sub.subscriptionEndDate ?? "-"),
     };
   }
 
@@ -370,14 +370,19 @@ class LoginUserProfileScreenState
                 Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20),
           ),
           const SizedBox(height: 12),
-          ...data.entries.map((entry) {
+          ...data.entries.toList().asMap().entries.map((entry) {
+            final index = entry.key;
+            final item = entry.value;
+
+            final isLast = index == data.length - 1;
+
             return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    entry.key,
+                    item.key,
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_SECONDARY,
@@ -387,7 +392,7 @@ class LoginUserProfileScreenState
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    entry.value,
+                    item.value,
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
@@ -395,7 +400,7 @@ class LoginUserProfileScreenState
                       Constant.CONTAINER_SIZE_16,
                     ),
                   ),
-                  const DividerWidget(),
+                  if (!isLast) const DividerWidget(),
                 ],
               ),
             );
