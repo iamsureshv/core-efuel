@@ -132,7 +132,6 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
       return Center(child: ColorLoader3());
     }
     final cachedData = ref.watch(salesCalculationCacheProvider);
-    
 
     if (widget.isEdit) {
       return _buildUIFromProvider(
@@ -231,15 +230,20 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                       }
                     }
 
-                  if (data.isNotEmpty) {
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    final existingNozzleIds = ref.read(nozzleIdsProvider);
-    final mergedNozzleIds = {...existingNozzleIds, ...updatedNozzleIds}.toList();
+                    if (data.isNotEmpty) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        final existingNozzleIds = ref.read(nozzleIdsProvider);
+                        final mergedNozzleIds = {
+                          ...existingNozzleIds,
+                          ...updatedNozzleIds
+                        }.toList();
 
-    ref.read(nozzleIdsProvider.notifier).state = mergedNozzleIds;
-    Utils.printLog("🧩 Merged Nozzle IDs: $mergedNozzleIds");
-  });
-}
+                        ref.read(nozzleIdsProvider.notifier).state =
+                            mergedNozzleIds;
+                        Utils.printLog(
+                            "🧩 Merged Nozzle IDs: $mergedNozzleIds");
+                      });
+                    }
 
                     if (data.isEmpty) {
                       WidgetsBinding.instance.addPostFrameCallback((_) {
