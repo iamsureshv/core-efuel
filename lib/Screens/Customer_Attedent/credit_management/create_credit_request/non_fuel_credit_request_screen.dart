@@ -497,14 +497,45 @@ class _NonFuelCreditRequestScreenState
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-              child: Text(
-                  'Total Amount: ${_calculateTotalAmount().toStringAsFixed(2)}',
-                  style: AppStyles.customTextStyle(
+              child: Row(
+                children: [
+                  Text(
+                    'Total \n Amount',
+                    style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
                       Constant.FONT_WEIGHT_500,
-                      Constant.CONTAINER_SIZE_16),
-                  overflow: TextOverflow.ellipsis),
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                   Text(
+                    ' : ',
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                  SvgPicture.asset(
+                    width: 13,
+                    height: 18,
+                    ImageAndSvgUtils.RUPEE_SVG,
+                    
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    _calculateTotalAmount().toStringAsFixed(2),
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_600,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
             ElevatedButton(
               onPressed: _submitData,

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/view_non_fuel_credit_approval_model.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
@@ -71,8 +72,7 @@ class CreditPendingApprovalState
   Widget build(BuildContext context) {
     var params = jsonEncode({
       'id': widget.id.toString(),
-      'creditId': '',
-      'creditIds': widget.creditIds,
+      'creditIds': widget.creditIds.join(','),
       'name': widget.status,
       'partUrl': "efuel/credit/getcreditdetailsafterapprove?",
       'createdDate': _formatApiDate(widget.approveddate),
@@ -87,7 +87,7 @@ class CreditPendingApprovalState
       child: Scaffold(
         appBar: CustomAppBar(
           title: widget.status == "Completed"
-              ? "Givien Credits"
+              ? "Given Credits"
               : "Approved Credit Details",
           backgroundColor: Constant.WHITE_SECONDARY,
           leading: IconButton(
@@ -98,6 +98,7 @@ class CreditPendingApprovalState
           ),
         ),
         body: Container(
+          color: Constant.WHITE_SECONDARY,
           child: Stack(
             children: [
               Center(
@@ -130,7 +131,6 @@ class CreditPendingApprovalState
                           ),
                           Text(
                             Utils.toSlashDateFormat(widget.approveddate ?? ""),
-                            // _formatDate(widget.approveddate).split(' ').first,
                             style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_SECONDARY,
@@ -198,8 +198,7 @@ class CreditPendingApprovalState
             child: Align(
               alignment: Alignment.centerRight,
               child: Text(
-                // "1000",
-                "₹ ${amount}",
+                "₹ $amount",
                 style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,
@@ -217,10 +216,7 @@ class CreditPendingApprovalState
     final List<ViewNonFuelCreditPendingApprovalModel> driver = data;
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Constant.WHITE_PRIMARY,
-        borderRadius: BorderRadius.circular(8),
-      ),
+      decoration: AppStyles.cardContainerDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -229,11 +225,11 @@ class CreditPendingApprovalState
             style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
                 Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20),
           ),
+          SizedBox(height: Constant.SIZE_08),
           _buildDetailRow("Driver Full Name", driver.first.driverName ?? ""),
+          const DividerWidget(),
           _buildDetailRow("Vehicle Number", driver.first.vehicleNumber ?? ""),
-          const SizedBox(
-            height: 8,
-          ),
+          SizedBox(height: Constant.SIZE_08),
           if (widget.status == "Completed")
             Align(
               alignment: Alignment.center,
@@ -248,16 +244,6 @@ class CreditPendingApprovalState
                     context,
                     ImagePreviewPage(imageUrls: imageList),
                   );
-
-                  // Utils.printLog("driver Photo : ${driver.first.driverPhoto}  reciept number : ${  driver.first.receiptPhoto }");
-                  //       List<String> imageList = [
-                  //         driver.first.driverPhoto ?? "",
-
-                  //       ];
-                  //  String      driverImage= driver.first.driverPhoto ?? "";
-
-                  //       NavUtil.navigateToPushScreen(
-                  //           context, ImagePreviewPage(imageUrls: [driverImage]));
                 },
                 child: Text(
                   "View Photo",

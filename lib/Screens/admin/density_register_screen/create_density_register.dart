@@ -21,7 +21,7 @@ class CreateDensityRegisterPage extends ConsumerStatefulWidget {
 
 class CreateDensityRegisterState
     extends ConsumerState<CreateDensityRegisterPage> {
-  String selectedTabName = "";
+  String selectedTabName = "MS";
   int selectedTabIndex = 0;
 
   int loginUserId = 0;
@@ -606,12 +606,12 @@ class CreateDensityRegisterState
 
     final fuelTypes = ref.watch(getFuelTypeListProvider(params1));
 
-    // fuelTypes.whenData((data) {
-    //   final list = data.fuelList ?? [];
-    //   if (list.isNotEmpty) {
-    //     selectedTabName = list.first;
-    //   }
-    // });
+    fuelTypes.whenData((data) {
+      final list = data.fuelList ?? [];
+      if (list.isNotEmpty) {
+        selectedTabName = list.first;
+      }
+    });
 
     final params = jsonEncode({
       'partUrl':

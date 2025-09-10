@@ -23,6 +23,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
   final Map<String, TextEditingController> remarkControllers = {};
   int loginUserId = 0;
   int petrolPumpId = 0;
+  String roleName = "";
   bool isShowEdit = false;
   Map<String, String> originalPrices = {};
   bool _isLoading = false;
@@ -41,7 +42,11 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
     petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID) ??
             0;
+    final role =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
     _isInitialized = true;
+    roleName = role;
+    Utils.printLog("ROle: $roleName");
     setState(() {});
   }
 
@@ -110,7 +115,8 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
           SizedBox(height: Constant.CONTAINER_SIZE_16),
           _buildPriceField(validationState),
           SizedBox(height: Constant.SIZE_10),
-          if (isShowEdit) _buildRemarksField(validationState),
+          if (isShowEdit && roleName != StringsUtil.ROLE_ADMIN)
+            _buildRemarksField(validationState),
           SizedBox(height: Constant.CONTAINER_SIZE_24),
           if (isShowEdit) _buildSubmitButton(context, data),
           SizedBox(height: Constant.CONTAINER_SIZE_20),
@@ -268,49 +274,45 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
   void _handleSubmit(BuildContext context, List<FuelPriceDetails> data) {
     FocusScope.of(context).requestFocus(FocusNode());
 
-    bool hasChanges = false;
+    final fuelsToUpdate = <FuelPriceDetails>[];
+
     for (final fuel in data) {
-     final fuelType = selectedTabName; 
+      final fuelType = fuel.fuelType ?? '';
       final priceText = priceControllers[fuelType]?.text.trim() ?? '';
-      final originalPrice = originalPrices[selectedTabName] ?? '';
+      final originalPrice = originalPrices[fuelType] ?? '';
+
       print("Fuel: $fuelType");
       print("Original Price: $originalPrice");
       print("Current Price: $priceText");
-
-      // Check for changes
-      if (priceText != originalPrice) {
-        hasChanges = true;
-        print("⚠️ Change detected for $fuelType");
-      } else {
-        print("✅ No change for $fuelType");
-      }
-
       if (priceText.isEmpty) {
         Utils.showToasts(
-            "Price is required for $fuelType", context, ToastGravity.CENTER);
+          "Price is required for $fuelType",
+          context,
+          ToastGravity.CENTER,
+        );
         return;
       }
-
       if (double.tryParse(priceText) == null) {
         Utils.showToasts(
-            "Enter a valid price for $fuelType", context, ToastGravity.CENTER);
-        return;
-      }
-
-      if (!hasChanges) {
-        Utils.showToasts(
-          "No changes detected",
+          "Enter a valid price for $fuelType",
           context,
           ToastGravity.CENTER,
         );
         return;
       }
 
-      // if (remarkText.isEmpty) {
-      //   Utils.showToasts(
-      //       "Remarks are required for $fuelType", context, ToastGravity.CENTER);
-      //   return;
-      // }
+      if (priceText != originalPrice) {
+        fuelsToUpdate.add(fuel);
+      }
+    }
+
+    if (fuelsToUpdate.isEmpty) {
+      Utils.showToasts(
+        "No changes detected",
+        context,
+        ToastGravity.CENTER,
+      );
+      return;
     }
 
     Utils.showCustomDialogueBox(
@@ -321,8 +323,8 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
       onConfirm: () async {
         setState(() => _isLoading = true);
         try {
-          final fuelList = _getFuelUpdateJsonList(data);
-          Utils.printLog("Fuel List: $fuelList");
+          final fuelList = _getFuelUpdateJsonList(fuelsToUpdate);
+          Utils.printLog("Fuel List to Update: $fuelList");
 
           final params = {
             'jsonData': fuelList,
@@ -337,23 +339,23 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
           final statusCode = response.statusCode ?? 500;
 
           Utils.showToasts(
-              message ?? "Something went wrong",
-              // ignore: use_build_context_synchronously
-              context,
-              ToastGravity.CENTER);
+            message ?? "Something went wrong",
+            context,
+            ToastGravity.CENTER,
+          );
 
           setState(() => _isLoading = false);
 
           if (statusCode == 200) {
-            // ignore: use_build_context_synchronously
-            NavUtil.onBackPressed(context);
+            if (mounted) NavUtil.onBackPressed(context);
+            ref.invalidate(getFuelPriceDetailsProvider);
           }
         } catch (e) {
           Utils.showToasts(
-              "Failed to update fuel prices",
-              // ignore: use_build_context_synchronously
-              context,
-              ToastGravity.CENTER);
+            "Failed to update fuel prices",
+            context,
+            ToastGravity.CENTER,
+          );
         } finally {
           if (mounted) setState(() => _isLoading = false);
         }
@@ -367,7 +369,9 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
       final fuelType = fuel.fuelType ?? '';
       return {
         "fuelType": fuelType,
-        "price": double.tryParse(priceControllers[fuelType]?.text ?? '') ?? 0.0,
+        "price":
+            double.tryParse(priceControllers[fuelType]?.text.trim() ?? '') ??
+                0.0,
         "remark": remarkControllers[fuelType]?.text ?? '',
         "petrolPumpId": petrolPumpId,
         "userId": loginUserId,

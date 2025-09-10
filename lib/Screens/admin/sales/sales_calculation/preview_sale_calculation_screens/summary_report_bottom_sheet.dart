@@ -6,11 +6,13 @@ class SummaryReportBottomSheet extends ConsumerStatefulWidget {
   final String header;
   final bool isEdit;
   final String? saleId;
+  final String? openingBalance;
 
   const SummaryReportBottomSheet({
     super.key,
     required this.header,
     required this.isEdit,
+    required this.openingBalance,
     this.saleId,
   });
 
@@ -224,11 +226,9 @@ class _SummaryReportBottomSheetState
     final totalAdvance = ref.watch(totalAdvanceSalaryProvider);
     final nonfuelSaleDetails = ref.watch(nonFuelSaleDataProvider);
 
-    Text("Credit Given: $totalGiven");
+    Text("Fuel Sales: $fuelSales");
     Text("Credit Received: $totalReceived");
     Text("Advance Salary: $totalAdvance");
-
-    
 
     final totalDgFuel = ref.watch(totalDgFuelAmountProvider);
     final otherexpense = ref.watch(totalExpenseAmountProvider);
@@ -244,6 +244,8 @@ class _SummaryReportBottomSheetState
       0.0,
       (prev, fuel) => prev + (fuel.salesAmount ?? 0.0),
     );
+
+    Utils.printLog(" totalfuelSales : $totalfuelSales");
     final totalNonFuelSales = nonfuelSaleDetails?.nonFuelSales
             ?.expand((category) => category.productType ?? [])
             .expand((productType) => productType.product ?? [])
@@ -291,7 +293,7 @@ class _SummaryReportBottomSheetState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildKeyValueRow(
-                            'Opening Balance', formatAmount(openingBalance),
+                            'Opening Balance', widget.openingBalance ?? "0.0",
                             isHighlighted: true),
                         SizedBox(height: Constant.SIZE_10),
 

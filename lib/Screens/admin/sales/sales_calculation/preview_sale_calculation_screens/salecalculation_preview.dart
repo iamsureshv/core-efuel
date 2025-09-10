@@ -94,10 +94,11 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
               openingBalance) -
           (totalGiven + GrandtotalExpanse);
       setState(() {
-        totalAmount = (totalSale -grandaTotalPayment).toStringAsFixed(2) ;
+        totalAmount = (totalSale - grandaTotalPayment).toStringAsFixed(2);
       });
-       ref.read(salesCalculationProvider.notifier).setOpeningBalance(
-                double.tryParse(widget.openingBalance) ?? 0.0);
+      ref
+          .read(salesCalculationProvider.notifier)
+          .setOpeningBalance(double.tryParse(widget.openingBalance) ?? 0.0);
 
       ref
           .read(salesCalculationProvider.notifier)
@@ -224,7 +225,10 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
               controller: _mainTabController,
               children: [
                 const PreviewFuelsaleData(),
-                CreateNonFuelDetails(saleDate: widget.saleDate , screenName: "Preview",),
+                CreateNonFuelDetails(
+                  saleDate: widget.saleDate,
+                  screenName: "Preview",
+                ),
                 CreditDetailsTab(saleDate: widget.saleDate),
                 FuelAndExpenseScreen(saleDate: widget.saleDate),
                 const PreviewSalesPaymentScreen(),
@@ -234,7 +238,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
         ],
       ),
       bottomNavigationBar: Container(
-        padding: EdgeInsets.symmetric(horizontal: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         height: Constant.CONTAINER_SIZE_50,
         child: Center(
           child: Row(
@@ -270,7 +274,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
                             Constant.GREEN_PRIMARY,
                             Constant.FONT_WEIGHT_600,
                             Constant.CONTAINER_SIZE_24),
-                            overflow:TextOverflow.ellipsis ,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
@@ -284,6 +288,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
                     child: SummaryReportBottomSheet(
                         header: "Summary Report",
                         isEdit: widget.isEdit,
+                        openingBalance: widget.openingBalance,
                         saleId: widget.saleId),
                   );
                 },

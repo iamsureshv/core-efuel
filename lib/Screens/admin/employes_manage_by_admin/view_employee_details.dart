@@ -7,10 +7,10 @@ class ViewEmployeeScreen extends ConsumerStatefulWidget {
   const ViewEmployeeScreen({super.key, required this.employeeDetail});
   final EmployeeList employeeDetail;
   @override
-  _ViewEmployeeScreenState createState() => _ViewEmployeeScreenState();
+  ViewEmployeeScreenState createState() => ViewEmployeeScreenState();
 }
 
-class _ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
+class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
   final _dateController = TextEditingController();
   bool _isLoading = false;
   int employeeId = 0;
@@ -20,6 +20,7 @@ class _ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
     super.initState();
     employeeId = widget.employeeDetail.id ?? 0;
 
+    Utils.printLog("Employee Details ${widget.employeeDetail.toString()}");
     fetchLoginUserDetails();
   }
 
@@ -230,25 +231,25 @@ class _ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                                               "Email",
                                               widget.employeeDetail.emailId ??
                                                   "-"),
-                                          Divider(),
+                                          const DividerWidget(),
                                           _viewTextRow(
                                               "Phone Number",
                                               widget.employeeDetail
                                                       .primaryContact ??
                                                   "-"),
-                                          Divider(),
+                                          const DividerWidget(),
                                           _viewTextRow(
                                               "Secondary Contact",
                                               widget.employeeDetail
                                                       .secondaryContact ??
                                                   "-"),
-                                          Divider(),
+                                          const DividerWidget(),
                                           _viewTextRow(
                                               "Blood Group",
                                               widget.employeeDetail
                                                       .bloodGroup ??
                                                   "-"),
-                                          Divider(),
+                                          const DividerWidget(),
                                           _viewTextRow(
                                               "Date of Joining",
                                               widget.employeeDetail
@@ -563,7 +564,7 @@ class _ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                     FontWeight.w400,
                     Constant.CONTAINER_SIZE_14)),
             Text(
-              value.toString(),
+              value.toString() ?? "-",
               style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
                   FontWeight.w500, Constant.CONTAINER_SIZE_16),
             ),

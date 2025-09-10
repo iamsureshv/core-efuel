@@ -87,6 +87,13 @@ class _FuelSalescalculationDetailsState
                     unitResponses: unitResponses,
                     closingResponses: closingResponses,
                   );
+
+              final state = ref.read(salesCalculationCacheProvider);
+              debugPrint(
+                  "salesCalculationCacheProvider updated unitResponses: ${state.unitResponses.length}");
+
+              debugPrint(
+                  "salesCalculationCacheProvider updated unitTabs: ${state.unitTabs.length}");
             }
           });
 

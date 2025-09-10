@@ -1,9 +1,10 @@
-
 import 'package:efuelsoft/common/app_imports.dart';
 
 class SalesSummaryReporttab extends ConsumerStatefulWidget {
-  const SalesSummaryReporttab({super.key, required this.saleDate});
+  const SalesSummaryReporttab(
+      {super.key, required this.saleDate, required this.openingBalance});
   final String saleDate;
+  final String openingBalance;
 
   @override
   SalesSummaryReporttabState createState() => SalesSummaryReporttabState();
@@ -16,18 +17,22 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
   @override
   void initState() {
     super.initState();
+
+    Utils.printLog("Opening Balance: ${widget.openingBalance}");
     fetchLoginUserDetails();
   }
 
   Future<void> fetchLoginUserDetails() async {
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
     setState(() {
       petrolPumpId = pumpId;
       _isInitialized = true;
     });
   }
 
-  Widget _buildKeyValueRow(String key, String value, {bool isHighlighted = false}) {
+  Widget _buildKeyValueRow(String key, String value,
+      {bool isHighlighted = false}) {
     final isNegative = double.tryParse(value.replaceAll(",", "")) != null &&
         double.parse(value.replaceAll(",", "")) < 0;
     return Padding(
@@ -39,9 +44,15 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
               key,
               style: AppStyles.customTextStyle(
                 context,
-                isHighlighted ? Constant.BLACK_PRIMARY : Constant.BLACK_SECONDARY,
-                isHighlighted ? Constant.FONT_WEIGHT_500 : Constant.FONT_WEIGHT_400,
-                isHighlighted ? Constant.CONTAINER_SIZE_16 : Constant.CONTAINER_SIZE_14,
+                isHighlighted
+                    ? Constant.BLACK_PRIMARY
+                    : Constant.BLACK_SECONDARY,
+                isHighlighted
+                    ? Constant.FONT_WEIGHT_500
+                    : Constant.FONT_WEIGHT_400,
+                isHighlighted
+                    ? Constant.CONTAINER_SIZE_16
+                    : Constant.CONTAINER_SIZE_14,
               ),
             ),
           ),
@@ -59,8 +70,12 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
                       isNegative || key == "Credit Given" || key == "Expenses"
                           ? Constant.RED_PRIMARY
                           : Constant.BLACK_PRIMARY,
-                      isHighlighted ? Constant.FONT_WEIGHT_500 : Constant.FONT_WEIGHT_400,
-                      isHighlighted ? Constant.CONTAINER_SIZE_16 : Constant.CONTAINER_SIZE_14,
+                      isHighlighted
+                          ? Constant.FONT_WEIGHT_500
+                          : Constant.FONT_WEIGHT_400,
+                      isHighlighted
+                          ? Constant.CONTAINER_SIZE_16
+                          : Constant.CONTAINER_SIZE_14,
                     ),
                   ),
                 ],
@@ -88,7 +103,8 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
     }
 
     final params = jsonEncode({
-      'partUrl': "efuel/salesCalculation/reportsummary?petrolPumpId=$petrolPumpId&date=${widget.saleDate}",
+      'partUrl':
+          "efuel/salesCalculation/reportsummary?petrolPumpId=$petrolPumpId&date=${widget.saleDate}",
     });
 
     final closingData = ref.watch(getSummaryReportProvider(params));
@@ -110,10 +126,12 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildKeyValueRow('Opening Balance', formatAmount(data.openingBalance), isHighlighted: true),
+                _buildKeyValueRow('Opening Balance', widget.openingBalance,
+                    isHighlighted: true),
                 SizedBox(height: Constant.SIZE_10),
 
                 // Fuel Sales as key-value row
+
                 if (data.fuelSaleResponses == null || data.fuelSaleResponses!.isEmpty)
   _buildKeyValueRow("Fuel Sales", "0.00", isHighlighted: true)
 else ...[
@@ -144,15 +162,22 @@ else ...[
   }).toList(),
 ],
 
+            
 
                 SizedBox(height: Constant.SIZE_10),
 
                 // Non-fuel Sales as key-value row
-                if (data.nonFuelSaleResponses == null || data.nonFuelSaleResponses!.isEmpty)
-                  _buildKeyValueRow("Non-fuel Sales", "0.00", isHighlighted: true)
+                if (data.nonFuelSaleResponses == null ||
+                    data.nonFuelSaleResponses!.isEmpty)
+                  _buildKeyValueRow("Non-fuel Sales", "0.00",
+                      isHighlighted: true)
                 else ...[
-                                 Text("Non-fuel Sales", style: AppStyles.customTextStyle(
-                  context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)),
+                  Text("Non-fuel Sales",
+                      style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_500,
+                          Constant.CONTAINER_SIZE_16)),
                   const SizedBox(height: 6),
                ...data.nonFuelSaleResponses!.asMap().entries.map((entry) {
   final index = entry.key;
@@ -173,13 +198,25 @@ else ...[
                 ],
 
                 SizedBox(height: Constant.SIZE_10),
-                _buildKeyValueRow('Credit Payment Received', formatAmount(data.creditPaymentReceived), isHighlighted: true),
-                _buildKeyValueRow('Credit Given', formatAmount(data.creditGiven), isHighlighted: true),
-                _buildKeyValueRow('Expenses', formatAmount(data.expenses), isHighlighted: true),
-                _buildKeyValueRow('Online Payment', formatAmount(data.onlinePayment), isHighlighted: true),
-                _buildKeyValueRow('Total Sales', formatAmount(data.total), isHighlighted: true),
-                _buildKeyValueRow('Online Total (Without Payment)', formatAmount(data.onlinePaymentWithoutTotal), isHighlighted: true),
-                _buildKeyValueRow('Closing Balance', formatAmount(data.closingBalance), isHighlighted: true),
+                _buildKeyValueRow('Credit Payment Received',
+                    formatAmount(data.creditPaymentReceived),
+                    isHighlighted: true),
+                _buildKeyValueRow(
+                    'Credit Given', formatAmount(data.creditGiven),
+                    isHighlighted: true),
+                _buildKeyValueRow('Expenses', formatAmount(data.expenses),
+                    isHighlighted: true),
+                _buildKeyValueRow(
+                    'Online Payment', formatAmount(data.onlinePayment),
+                    isHighlighted: true),
+                _buildKeyValueRow('Total Sales', formatAmount(data.total),
+                    isHighlighted: true),
+                _buildKeyValueRow('Online Total (Without Payment)',
+                    formatAmount(data.onlinePaymentWithoutTotal),
+                    isHighlighted: true),
+                _buildKeyValueRow(
+                    'Closing Balance', formatAmount(data.closingBalance),
+                    isHighlighted: true),
               ],
             ),
           ),

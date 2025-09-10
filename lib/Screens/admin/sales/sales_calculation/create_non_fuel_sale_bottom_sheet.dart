@@ -4,14 +4,13 @@ import 'package:efuelsoft/model/non_fuel_sale_model.dart';
 class CreateNonFuelSaleBottomSheet extends ConsumerStatefulWidget {
   final String header;
   final bool isEdit;
-   final String? saleDate;
+  final String? saleDate;
 
-  const CreateNonFuelSaleBottomSheet({
-    super.key,
-    required this.header,
-    required this.isEdit,
-    required this.saleDate
-  });
+  const CreateNonFuelSaleBottomSheet(
+      {super.key,
+      required this.header,
+      required this.isEdit,
+      required this.saleDate});
 
   @override
   ConsumerState<CreateNonFuelSaleBottomSheet> createState() =>
@@ -74,40 +73,40 @@ class _CreateNonFuelSaleBottomSheetState
   void _updateProduct() {
     final qty = double.tryParse(uomController.text) ?? 0.0;
     final amount = double.tryParse(amountController.text) ?? 0.0;
-String formattedDate = "";
-try {
-  // Parse the input string (dd/MM/yyyy)
-  DateTime parsedDate = DateFormat("dd/MM/yyyy").parse(widget. saleDate ?? "");
+    String formattedDate = "";
+    try {
+      // Parse the input string (dd/MM/yyyy)
+      DateTime parsedDate =
+          DateFormat("dd/MM/yyyy").parse(widget.saleDate ?? "");
 
-  // Set default time to midnight (00:00), or keep it as-is
-  DateTime withTime = DateTime(
-    parsedDate.year,
-    parsedDate.month,
-    parsedDate.day,
-    0, // hour
-    0, // minute
-  );
+      // Set default time to midnight (00:00), or keep it as-is
+      DateTime withTime = DateTime(
+        parsedDate.year,
+        parsedDate.month,
+        parsedDate.day,
+        0, // hour
+        0, // minute
+      );
 
-  // Format it to dd-MM-yyyy HH:mm
-  formattedDate = DateFormat("dd-MM-yyyy HH:mm").format(withTime);
-  Utils.printLog( " formattedDate  ::::: $formattedDate");
-} catch (e) {
-  Utils.printLog("❌ Failed to parse date: ${widget. saleDate }, error: $e");
-  formattedDate = ""; // fallback
-}
+      // Format it to dd-MM-yyyy HH:mm
+      formattedDate = DateFormat("dd-MM-yyyy HH:mm").format(withTime);
+      Utils.printLog(" formattedDate  ::::: $formattedDate");
+    } catch (e) {
+      Utils.printLog("❌ Failed to parse date: ${widget.saleDate}, error: $e");
+      formattedDate = ""; // fallback
+    }
     setState(() {
       product = NonFuleSaleModel(
-        id: id,
-        userId: loginUserId,
-        petrolPumpId: petrolPumpId,
-        productCategory: productCategory ?? "",
-        productName: productName ?? "",
-        productType: productType ?? "",
-        paymentType: paymentType ?? "",
-        uomQty: qty,
-        total: amount,
-        soldDate:formattedDate??""
-      );
+          id: id,
+          userId: loginUserId,
+          petrolPumpId: petrolPumpId,
+          productCategory: productCategory ?? "",
+          productName: productName ?? "",
+          productType: productType ?? "",
+          paymentType: paymentType ?? "",
+          uomQty: qty,
+          total: amount,
+          soldDate: formattedDate ?? "");
     });
   }
 
@@ -429,7 +428,7 @@ try {
                 },
           child: Container(
             padding: EdgeInsets.symmetric(
-                vertical: Constant.CONTAINER_SIZE_12,
+                vertical: Constant.CONTAINER_SIZE_14,
                 horizontal: Constant.CONTAINER_SIZE_12),
             decoration: BoxDecoration(
               color: isDisabled ? Colors.grey[200] : Colors.white,
@@ -453,8 +452,14 @@ try {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                Icon(Icons.arrow_drop_down,
-                    color: isDisabled ? Colors.grey : Colors.black),
+                SizedBox(
+                  height: Constant.SIZE_10,
+                  width: Constant.SIZE_10,
+                  child: SvgPicture.asset(
+                    color: isDisabled ? Colors.grey : Colors.black,
+                    ImageAndSvgUtils.ARROW_DOWN_SVG,
+                  ),
+                ),
               ],
             ),
           ),

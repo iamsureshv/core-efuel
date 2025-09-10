@@ -910,7 +910,7 @@ class _AddCreditCustomerScreenState
           },
           child: Container(
             height: 48,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
             decoration: BoxDecoration(
                 color: Constant.WHITE_PRIMARY,
                 borderRadius: BorderRadius.circular(8),
@@ -934,7 +934,13 @@ class _AddCreditCustomerScreenState
                     ),
                   ),
                 ),
-                const Icon(Icons.arrow_drop_down),
+                SizedBox(
+                  height: Constant.SIZE_10,
+                  width: Constant.SIZE_10,
+                  child: SvgPicture.asset(
+                    ImageAndSvgUtils.ARROW_DOWN_SVG,
+                  ),
+                ),
               ],
             ),
           ),
@@ -978,7 +984,7 @@ class _AddCreditCustomerScreenState
           child: Container(
             padding: EdgeInsets.symmetric(
                 horizontal: Constant.CONTAINER_SIZE_12,
-                vertical: Constant.SIZE_10),
+                vertical: Constant.CONTAINER_SIZE_14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(Constant.SIZE_10),
               border: Border.all(
@@ -999,7 +1005,13 @@ class _AddCreditCustomerScreenState
                     Constant.CONTAINER_SIZE_14,
                   ),
                 ),
-                const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                SizedBox(
+                  height: Constant.SIZE_10,
+                  width: Constant.SIZE_10,
+                  child: SvgPicture.asset(
+                    ImageAndSvgUtils.ARROW_DOWN_SVG,
+                  ),
+                ),
               ],
             ),
           ),
