@@ -192,6 +192,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
   }
 
   void _showLeaveRequestBottomSheet() {
+    ref.invalidate(commonFormFieldsValidationProvider);
+
     Utils.showAnimatedBottomDialog(
       context: context,
       header: "",
@@ -768,7 +770,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
           loading: () => Center(child: ColorLoader3()),
           error: (err, stack) => Center(
               child: Text(
-            "$err",
+            err.toString().replaceAll("Exception:", "").trim(),
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
@@ -788,7 +790,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
         final List<AdvanceSalaryList> data = salarydata.advanceSalaryList ?? [];
 
         if (data.isEmpty) {
-          return _buildNoDataWidget("No Data Available");
+          return _buildNoDataWidget("No advance salary details found.");
         }
 
         final int currentYear = DateTime.now().year;
@@ -828,7 +830,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
 
         if (groupedData.isEmpty) {
           return _buildNoDataWidget(
-              "No data found for this $selectedMonth month");
+            "No advance salary details found for this $selectedMonth month",
+          );
         }
 
         return ListView(
@@ -848,7 +851,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
         );
       },
       loading: () => Center(child: ColorLoader3()),
-      error: (err, _) => _buildNoDataWidget("Error: $err"),
+      error: (err, _) => _buildNoDataWidget("$err"),
     );
   }
 
@@ -858,8 +861,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            FontWeight.w500,
-            Constant.CONTAINER_SIZE_16,
+            Constant.FONT_WEIGHT_500,
+            Constant.CONTAINER_SIZE_18,
           ),
         ),
       );
@@ -1016,25 +1019,6 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                     ),
                 ],
               )
-            // IconButton(
-            //     icon: SvgPicture.asset(
-            //       ImageAndSvgUtils.FILTER_SVG,
-            //       color: Constant.BLACK_SECONDARY,
-            //     ),
-            //     onPressed: () {
-            //       showModalBottomSheet(
-            //         context: context,
-            //         isScrollControlled: true,
-            //         shape: const RoundedRectangleBorder(
-            //           borderRadius: BorderRadius.vertical(
-            //             top: Radius.circular(16),
-            //           ),
-            //         ),
-            //         builder: (context) => const FilterBottomSheet(),
-            //       );
-            //     },
-            //   )
-
             : (_searchWord.text.isNotEmpty)
                 ? IconButton(
                     icon: SvgPicture.asset(

@@ -21,7 +21,7 @@ class NonFuelStockSection extends ConsumerWidget {
     });
     final screenHeight = constraints.maxHeight; // 👈 use constraints
     final screenWidth = constraints.maxWidth; // 👈 use constraints
-   
+
     // Responsive measurements
     final horizontalPadding = screenWidth * 0.04;
     final verticalPadding = screenHeight * 0.02;
@@ -119,7 +119,7 @@ class NonFuelStockSection extends ConsumerWidget {
   Widget _noDataMessage(
           BuildContext context, double fontSize, double verticalPadding) =>
       Padding(
-        padding: EdgeInsets.symmetric(vertical: verticalPadding),
+        padding: EdgeInsets.only(top: verticalPadding * 04),
         child: Center(
           child: Text(
             "No non-fuel stock data available",

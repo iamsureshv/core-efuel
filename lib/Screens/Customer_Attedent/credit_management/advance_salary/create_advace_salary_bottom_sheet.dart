@@ -184,11 +184,8 @@ class _CreateAdvanceSalaryBottomSheetState
 
   Widget _buildLoader(BuildContext context) {
     return Positioned.fill(
-      // padding:
-      //     EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
         color: Constant.transparent,
-        // height: Constant.CONTAINER_SIZE_300,
         child: Center(child: ColorLoader3()),
       ),
     );
