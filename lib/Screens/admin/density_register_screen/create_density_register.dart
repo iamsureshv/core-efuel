@@ -9,6 +9,7 @@ class CreateDensityRegisterPage extends ConsumerStatefulWidget {
     super.key,
     required this.isEdit,
     this.densityDetails,
+    // this.date,
     required this.selectedDate,
   });
   final bool isEdit;
@@ -439,7 +440,6 @@ class CreateDensityRegisterState
         selectedTabName = fuelTypes[selectedTabIndex];
       });
     } else {
-    
       final filteredEntries = entries
           .where(
             (entry) => (entry.model.tankerDetailsRequests?.isNotEmpty ?? false),
@@ -645,6 +645,17 @@ class CreateDensityRegisterState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
+              padding: const EdgeInsets.only(left: 16.0, top: 16),
+              child: Text(
+                widget.selectedDate ?? "",
+                style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_700,
+                    Constant.CONTAINER_SIZE_20),
+              ),
+            ),
+            Padding(
               padding: const EdgeInsets.only(left: 8.0),
               child: _buildTabButtons(fuelTypes),
             ),
@@ -765,7 +776,7 @@ class CreateDensityRegisterState
     );
   }
 
-  Widget _buildCustomTextField( 
+  Widget _buildCustomTextField(
     TextEditingController controller,
     String label,
     String fuelType,

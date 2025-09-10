@@ -470,6 +470,7 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
 
   Widget _buildHeader(BuildContext context) {
     final profileImage = widget.employeeDetail.base64Image;
+
     return Container(
       height: 180,
       decoration: const BoxDecoration(
@@ -485,15 +486,7 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
           ClipRRect(
             borderRadius: BorderRadius.circular(50),
             child: (profileImage != null && profileImage.isNotEmpty)
-                ? Image.memory(
-                    base64Decode(profileImage),
-                    fit: BoxFit.cover,
-                    height: 75,
-                    width: 75,
-                    errorBuilder: (context, error, stackTrace) {
-                      return _placeholderImage();
-                    },
-                  )
+                ? _buildProfileImage(profileImage)
                 : _placeholderImage(),
           ),
           Text(
@@ -538,6 +531,38 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildProfileImage(String base64Image) {
+    try {
+      // Remove metadata if present (e.g., "data:image/png;base64,")
+      String cleaned =
+          base64Image.contains(',') ? base64Image.split(',').last : base64Image;
+
+      // Remove whitespaces and newlines
+      cleaned = cleaned.replaceAll(RegExp(r'\s+'), '');
+
+      // Fix padding (Base64 must be length multiple of 4)
+      while (cleaned.length % 4 != 0) {
+        cleaned += '=';
+      }
+
+      final bytes = base64Decode(cleaned);
+
+      return Image.memory(
+        bytes,
+        fit: BoxFit.cover,
+        height: 75,
+        width: 75,
+        errorBuilder: (context, error, stackTrace) {
+          debugPrint("Image decode error: $error");
+          return _placeholderImage();
+        },
+      );
+    } catch (e) {
+      debugPrint("Base64 decode failed: $e");
+      return _placeholderImage();
+    }
   }
 
   Widget _placeholderImage() {

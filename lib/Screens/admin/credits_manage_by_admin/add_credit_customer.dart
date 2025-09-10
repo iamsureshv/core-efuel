@@ -701,36 +701,46 @@ class _AddCreditCustomerScreenState
                               : "${NetworkUrl.addCreditCustomerUrl}?userId=$loginUserId",
                         };
 
-                        final SuccessErrorMessageModel responseData;
+                        final SuccessErrorMessageModel response;
                         if (widget.isEdit) {
-                          responseData = await ref.read(
+                          response = await ref.read(
                               updateCreditCustomerProvider(params).future);
                         } else {
-                          responseData = await ref
+                          response = await ref
                               .read(addCreditCustomerProvider(params).future);
                         }
-                        if (responseData != null) {
-                          String? message =
-                              responseData.message?.isNotEmpty == true
-                                  ? responseData.message
-                                  : responseData.error;
 
-                          Utils.printLog("Final Message: $message");
+                        final message =
+                            response.message ?? 'Something went wrong';
+                        final statusCode = response.statusCode ?? 500;
 
-                          if (message != null && message.isNotEmpty) {
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              Utils.showToasts(
-                                  message, context, ToastGravity.CENTER);
-                              if (mounted) {
-                                setState(() {
-                                  _isLoading = false;
-                                });
-                              }
-                              ref.invalidate(getCreditCustomerListProvider);
-                              NavUtil.navigateToWithReplacement(
-                                  context, const AdminCreditListScreen());
-                            });
-                          }
+                        if (!mounted) return;
+
+                        setState(() => _isLoading = false);
+
+                        if (statusCode == 200) {
+                          ref.invalidate(getCreditCustomerListProvider);
+                          await Utils.showSuccessDialogueBox(
+                            // ignore: use_build_context_synchronously
+                            context: context,
+                            title: ImageAndSvgUtils.SUCESS,
+                            message: message,
+                            buttonLabel: "credit",
+                          );
+                          // ignore: use_build_context_synchronously
+                          NavUtil.onBackPressed(context);
+                          NavUtil.navigateToPushScreen(
+                              // ignore: use_build_context_synchronously
+                              context,
+                              const AdminCreditListScreen());
+                        } else {
+                          setState(() => _isLoading = false);
+                          Utils.showToasts(
+                            message,
+                            // ignore: use_build_context_synchronously
+                            context,
+                            ToastGravity.CENTER,
+                          );
                         }
                       } catch (e) {
                         if (mounted) {
