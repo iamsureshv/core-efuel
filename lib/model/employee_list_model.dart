@@ -56,16 +56,16 @@ class EmployeeList {
 
   EmployeeList.fromJson(Map<String, dynamic> json) {
     id = json['id'] ?? 0;
-    fullName = json['fullName'] ?? "";
-    profilePicture = json['profilePicture'] ?? "";
-    emailId = json['emailId'] ?? "";
-    designation = json['designation'] ?? "";
-    primaryContact = json['primaryContact'] ?? "";
-    secondaryContact = json['secondaryContact'] ?? "";
-    bloodGroup = json['bloodGroup'] ?? "";
-    dateOfJoining = json['dateOfJoining'] ?? "";
-    base64Image = json['base64Image'] ?? "";
-    shiftStatus = json['shiftStatus'] ?? "";
+    fullName = json['fullName'] ?? "-";
+    profilePicture = json['profilePicture'] ?? "-";
+    emailId = json['emailId'] ?? "-";
+    designation = json['designation'] ?? "-";
+    primaryContact = json['primaryContact'] ?? "-";
+    secondaryContact = json['secondaryContact'] ?? "-";
+    bloodGroup = json['bloodGroup'] ?? "-";
+    dateOfJoining = json['dateOfJoining'] ?? "-";
+    base64Image = json['base64Image'] ?? "-";
+    shiftStatus = json['shiftStatus'] ?? "-";
   }
 
   Map<String, dynamic> toJson() {

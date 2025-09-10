@@ -172,7 +172,7 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
                 CreditDetailsTab(saleDate: widget.saleDate),
                 FuelAndExpenseScreen(saleDate: widget.saleDate),
                 PaymentDetailsScreen(saleDate: widget.saleDate),
-                SalesSummaryReporttab(saleDate: widget.saleDate),
+                SalesSummaryReporttab(saleDate: widget.saleDate,openingBalance:widget.openingBalance),
               ],
             ),
           ),

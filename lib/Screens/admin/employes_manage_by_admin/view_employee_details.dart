@@ -20,6 +20,7 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
     super.initState();
     employeeId = widget.employeeDetail.id ?? 0;
 
+    Utils.printLog("Employee Details ${widget.employeeDetail.toString()}");
     fetchLoginUserDetails();
   }
 

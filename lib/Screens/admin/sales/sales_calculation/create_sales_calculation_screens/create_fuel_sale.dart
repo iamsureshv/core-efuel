@@ -1112,31 +1112,22 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           }
           ref.read(totalSaleAmountProvider.notifier).state = totalSaleAmount;
 
-          // ✅ Step 5: Group Responses by Nozzle
-// ✅ Step 5: Group Responses by Nozzle
-          print("Step 5: Starting grouping...");
+        // ✅ Step 5: Group Responses by Fuel Type
+          print("Step 5: Starting grouping by fuelType...");
 
-          final grouped = <String, dynamic>{};
+          final groupedByFuelType = <String, List<NozzleReadings>>{};
 
           for (final request in existingList) {
             for (final r in request.nozzleReadings ?? []) {
-              final nozzleId = r.nozzleId.toString();
-              final nozzleName = r.fuelType ?? "";
-              grouped.putIfAbsent(
-                nozzleId,
-                () => {
-                  'nozzleName': nozzleName,
-                  'readings': <NozzleReadings>[],
-                },
-              );
-              grouped[nozzleId]['readings'].add(r);
+              final fuelType = r.fuelType ?? "";
+              groupedByFuelType.putIfAbsent(fuelType, () => []);
+              groupedByFuelType[fuelType]!.add(r);
             }
           }
 
-// Convert to FuelSaleResponses list
+         // Convert to FuelSaleResponses list
           final List<FuelSaleResponses> updatedGroupedList = [];
-          grouped.forEach((_, data) {
-            final readings = data['readings'] as List<NozzleReadings>;
+          groupedByFuelType.forEach((fuelType, readings) {
             double qty = 0;
             double amount = 0;
 
@@ -1146,18 +1137,57 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
             }
 
             updatedGroupedList.add(FuelSaleResponses(
-              fuelType: data['nozzleName'],
+              fuelType: fuelType,
               quantity: qty,
               salesAmount: amount,
             ));
           });
 
+// ✅ update state
           ref.read(fuelSaleResponsesProvider.notifier).state =
               updatedGroupedList;
-        }
 
-        // ref.read(openingBalanceProvider.notifier).state =
-        //     double.tryParse(widget.openingBalance) ?? 0.0;
+          // print("Step 5: Starting grouping...");
+
+          // final grouped = <String, dynamic>{};
+
+          // for (final request in existingList) {
+          //   for (final r in request.nozzleReadings ?? []) {
+          //     final nozzleId = r.nozzleId.toString();
+          //     final nozzleName = r.fuelType ?? "";
+          //     grouped.putIfAbsent(
+          //       nozzleId,
+          //       () => {
+          //         'nozzleName': nozzleName,
+          //         'readings': <NozzleReadings>[],
+          //       },
+          //     );
+          //     grouped[nozzleId]['readings'].add(r);
+          //   }
+          // }
+
+          // // Convert to FuelSaleResponses list
+          // final List<FuelSaleResponses> updatedGroupedList = [];
+          // grouped.forEach((_, data) {
+          //   final readings = data['readings'] as List<NozzleReadings>;
+          //   double qty = 0;
+          //   double amount = 0;
+
+          //   for (var r in readings) {
+          //     qty += r.saleVolume ?? 0;
+          //     amount += r.saleAmount ?? 0;
+          //   }
+
+          //   updatedGroupedList.add(FuelSaleResponses(
+          //     fuelType: data['nozzleName'],
+          //     quantity: qty,
+          //     salesAmount: amount,
+          //   ));
+          // });
+
+          // ref.read(fuelSaleResponsesProvider.notifier).state =
+          //     updatedGroupedList;
+        }
 
         // SET OCR VALUE AND TRIGGER CALCULATION ON FIRST BUILD
         if (!isOcrValueSet) {

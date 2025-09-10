@@ -434,10 +434,8 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
     DateTime now = DateTime.now();
     DateTime minSelectableDate = now.subtract(const Duration(days: 30 * 7));
 
-    // ✅ Check if the screen is density
     bool isDensityScreen = widget.screenFrom == "density";
-    bool sales = widget.screenFrom == "sales";
-
+    bool isSalesScreen = widget.screenFrom == "sales";
     bool isProfitScreen = widget.screenFrom == "profitAndLoss";
 
     picker.DatePicker.showDatePicker(
@@ -446,19 +444,21 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
         containerHeight: 210.0,
       ),
       minTime: minSelectableDate,
-      maxTime: isDensityScreen || sales
-          ? DateTime.now() // ✅ restrict to today for density
+      maxTime: (isDensityScreen || isSalesScreen)
+          ? DateTime.now() // ✅ restrict to today for both density & sales
           : widget.screenFrom == "gstReport"
-              ? DateTime.now() // keep existing logic
+              ? DateTime.now()
               : DateTime(2100, 12, 31), // fallback for others
 
       showTitleActions: true,
       onConfirm: (date) {
-        String formattedDate = isDensityScreen || sales
+        String formattedDate = isDensityScreen
             ? DateFormat('dd/MM/yyyy').format(date)
-            : isProfitScreen
-                ? DateFormat('MMMM-yyyy').format(date)
-                : DateFormat('dd-MM-yyyy').format(date);
+            : isSalesScreen
+                ? DateFormat('dd-MM-yyyy').format(date) // ✅ sales own format
+                : isProfitScreen
+                    ? DateFormat('MMMM-yyyy').format(date)
+                    : DateFormat('dd-MM-yyyy').format(date);
 
         setState(() {
           if (label == "Start Date") {
@@ -466,9 +466,11 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
               DateTime endDate = DateFormat(
                 isDensityScreen
                     ? 'dd/MM/yyyy'
-                    : isProfitScreen
-                        ? 'MMMM-yyyy'
-                        : 'dd-MM-yyyy',
+                    : isSalesScreen
+                        ? 'dd-MM-yyyy'
+                        : isProfitScreen
+                            ? 'MMMM-yyyy'
+                            : 'dd-MM-yyyy',
               ).parse(delivaryDateController.text);
 
               if (date.isAfter(endDate)) {
@@ -486,9 +488,11 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
               DateTime startDate = DateFormat(
                 isDensityScreen
                     ? 'dd/MM/yyyy'
-                    : isProfitScreen
-                        ? 'MMMM-yyyy'
-                        : 'dd-MM-yyyy',
+                    : isSalesScreen
+                        ? 'dd-MM-yyyy'
+                        : isProfitScreen
+                            ? 'MMMM-yyyy'
+                            : 'dd-MM-yyyy',
               ).parse(invoiceDateController.text);
 
               if (date.isBefore(startDate)) {
@@ -508,4 +512,83 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
       locale: picker.LocaleType.en,
     );
   }
+
+  // Future<void> _selectDate(String label) async {
+  //   DateTime now = DateTime.now();
+  //   DateTime minSelectableDate = now.subtract(const Duration(days: 30 * 7));
+
+  //   // ✅ Check if the screen is density
+  //   bool isDensityScreen = widget.screenFrom == "density";
+  //   bool sales = widget.screenFrom == "sales";
+
+  //   bool isProfitScreen = widget.screenFrom == "profitAndLoss";
+
+  //   picker.DatePicker.showDatePicker(
+  //     context,
+  //     theme: const picker.DatePickerTheme(
+  //       containerHeight: 210.0,
+  //     ),
+  //     minTime: minSelectableDate,
+  //     maxTime: isDensityScreen
+  //         ? DateTime.now() // ✅ restrict to today for density
+  //         : widget.screenFrom == "gstReport"
+  //             ? DateTime.now() // keep existing logic
+  //             : DateTime(2100, 12, 31), // fallback for others
+
+  //     showTitleActions: true,
+  //     onConfirm: (date) {
+  //       String formattedDate = isDensityScreen
+  //           ? DateFormat('dd/MM/yyyy').format(date)
+  //           : isProfitScreen
+  //               ? DateFormat('MMMM-yyyy').format(date)
+  //               : DateFormat('dd-MM-yyyy').format(date);
+
+  //       setState(() {
+  //         if (label == "Start Date") {
+  //           if (delivaryDateController.text.isNotEmpty) {
+  //             DateTime endDate = DateFormat(
+  //               isDensityScreen
+  //                   ? 'dd/MM/yyyy'
+  //                   : isProfitScreen
+  //                       ? 'MMMM-yyyy'
+  //                       : 'dd-MM-yyyy',
+  //             ).parse(delivaryDateController.text);
+
+  //             if (date.isAfter(endDate)) {
+  //               Utils.showToasts(
+  //                 "Start date should be before end date",
+  //                 context,
+  //                 ToastGravity.CENTER,
+  //               );
+  //               return;
+  //             }
+  //           }
+  //           invoiceDateController.text = formattedDate;
+  //         } else {
+  //           if (invoiceDateController.text.isNotEmpty) {
+  //             DateTime startDate = DateFormat(
+  //               isDensityScreen
+  //                   ? 'dd/MM/yyyy'
+  //                   : isProfitScreen
+  //                       ? 'MMMM-yyyy'
+  //                       : 'dd-MM-yyyy',
+  //             ).parse(invoiceDateController.text);
+
+  //             if (date.isBefore(startDate)) {
+  //               Utils.showToasts(
+  //                 "End date should be after start date",
+  //                 context,
+  //                 ToastGravity.CENTER,
+  //               );
+  //               return;
+  //             }
+  //           }
+  //           delivaryDateController.text = formattedDate;
+  //         }
+  //       });
+  //     },
+  //     currentTime: now,
+  //     locale: picker.LocaleType.en,
+  //   );
+  // }
 }

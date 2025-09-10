@@ -369,9 +369,9 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
   }
 
   Widget _buildEmployeeCard(EmployeeList employee) {
-    final name = employee.fullName ?? '';
-    final designation = employee.designation ?? '';
-    final shiftStatus = employee.shiftStatus ?? '';
+    final name = employee.fullName ?? '-';
+    final designation = employee.designation ?? '-';
+    final shiftStatus = employee.shiftStatus ?? '-';
     final image = employee.base64Image ?? '';
 
     return Container(
