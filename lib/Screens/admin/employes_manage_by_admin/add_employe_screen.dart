@@ -202,7 +202,6 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
             Constant.CONTAINER_SIZE_20,
           ),
         ),
-        centerTitle: true,
       ),
       body: GestureDetector(
         onTap: () {

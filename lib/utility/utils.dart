@@ -1434,7 +1434,7 @@ class Utils {
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
           child: Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(48.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -1454,7 +1454,7 @@ class Utils {
                       Constant.CONTAINER_SIZE_20),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 20.0),
+                // const SizedBox(height: 20.0),
               ],
             ),
           ),
