@@ -162,7 +162,7 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
 
     if (!isValid) {
      
-      Utils.showToasts("Please complete all required steps before submitting.", context, ToastGravity.CENTER);
+      Utils.showToasts(StringsUtil.PLEASE_COMPLETE_ALL_BEFORE_SUBMISSION, context, ToastGravity.CENTER);
     }
 
     setState(() {});
@@ -216,7 +216,7 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
         appBar: AppBar(
           surfaceTintColor: Constant.WHITE_SECONDARY,
           title: Text(
-            'Initial Setup',
+            StringsUtil.INTIAL_SETUP,
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
@@ -230,8 +230,8 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
               onPressed: () {
                 Utils.showCustomDialogueBox(
                   context: context,
-                  title: "Confirm Logout?",
-                  message: "Are you sure you want to logout?",
+                  title: StringsUtil.CONFIRM_LOG_OUT_TITLE,
+                  message: StringsUtil.ARE_YOU_SURE_LOGOUT_SUB_TITLE,
                   onConfirm: _submitUpdate,
                 );
               },
@@ -249,14 +249,14 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
             children: [
               SingleChildScrollView(
                 child: Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
+                  padding:  EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_16),
                   child: Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 8),
+                        padding:  EdgeInsets.symmetric(
+                            horizontal: Constant.CONTAINER_SIZE_14, vertical: Constant.SIZE_08),
                         child: Text(
-                          "Complete your initial setup to start managing your fuel station.",
+                          StringsUtil.COMPLETE_YOUR_INTIAL_SETUP_TO_START_TEXT,
                           style: AppStyles.customTextStyle(
                             context,
                             Constant.BLACK_PRIMARY,
@@ -349,7 +349,7 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
 
                                   if (!isValid) {
                                     setState(() {});
-                                     Utils.showToasts("Please complete previous steps before proceeding", context, ToastGravity.CENTER);
+                                     Utils.showToasts(StringsUtil.PLEASE_COMPLETE_BEFORE_SETPS, context, ToastGravity.CENTER);
                                     return;
                                   }
 
@@ -379,8 +379,8 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
                                 child: ClipRect(
                                   child: isExpanded
                                       ? Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 12),
+                                          padding:  EdgeInsets.symmetric(
+                                              horizontal: Constant.CONTAINER_SIZE_12),
                                           decoration: BoxDecoration(
                                             color: Colors.grey[100],
                                             borderRadius:
@@ -407,10 +407,10 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
           ),
         ),
         bottomNavigationBar: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 5.0),
+          padding:  EdgeInsets.symmetric(horizontal: Constant.SIZE_08, vertical: Constant.SIZE_05,),
           child: SizedBox(
             width: double.infinity,
-            height: 50,
+            height: Constant.CONTAINER_SIZE_50,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: Constant.GREEN_PRIMARY,

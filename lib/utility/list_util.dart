@@ -126,4 +126,19 @@ class ListUtil {
     'Leave',
     'Rejected',
   ];
+
+  static final List<String> titles = [
+    'Pump Details',
+    'Fuel Types',
+    'Non-fuel Products',
+    'Fuel Storage and Capacity',
+    'Non-fuel Stock',
+    'Operational Hours',
+    'Fuel Price',
+    'Sales Margin',
+    'Admin Approvals',
+    'Transaction',
+  ];
+
+  static final List<String> oilDistributers = ['IOCL', 'BPCL', 'HPCL'];
 }

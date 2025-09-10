@@ -64,12 +64,12 @@ class _FuelTypesState extends ConsumerState<FuelTypes> {
       setState(() {
         fuelTypes = {
           for (var type in fuelTypesList) type: false,
-          'Others': false,
+          StringsUtil.OTHERS: false,
         };
 
         nonFuelProduct = {
           for (var type in productCategoryList) type: false,
-          'Others': false,
+          StringsUtil.OTHERS: false,
         };
 
         _initializeSelections();
@@ -173,7 +173,7 @@ class _FuelTypesState extends ConsumerState<FuelTypes> {
         children: [
           Text(
             widget.index == 1
-                ? 'What types of fuel do you sell at this station?'
+                ? StringsUtil.WHAT_TYPE_OF_FUEL_DO_YOU_SELL_AT_STATION
                 : 'Which additional products or services do you offer?',
             style: AppStyles.customTextStyle(
               context,

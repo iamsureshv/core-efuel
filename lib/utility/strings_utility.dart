@@ -237,6 +237,39 @@ class StringsUtil {
       r'|[\u{1F000}-\u{1F02F}]',
       unicode: true,
       caseSensitive: false);
+
+  // Intial setup
+  static const PLEASE_COMPLETE_ALL_BEFORE_SUBMISSION =
+      "Please complete all required steps before submitting.";
+  static const INTIAL_SETUP = "Initial Setup";
+  static const CONFIRM_LOG_OUT_TITLE = "Confirm Logout?";
+  static const ARE_YOU_SURE_LOGOUT_SUB_TITLE =
+      "Are you sure you want to logout?";
+  static const COMPLETE_YOUR_INTIAL_SETUP_TO_START_TEXT =
+      "Complete your initial setup to start managing your fuel station.";
+  static const PLEASE_COMPLETE_BEFORE_SETPS =
+      "Please complete previous steps before proceeding";
+  static const WHAT_IS_THE_NAME_OF_YOUR_PETROL_PUMP =
+      "What is the name of your petrol pump?";
+  static const RETAIL_OUTLET_NAME = "Retail Outlet Name";
+  static const ENTER_NAME = "Enter Name";
+  static const WHO_IS_YOUR_OMC = "Who is your OMC?";
+  static const PLEASE_SELECT_YOUR_OMC = "Please select your OMC";
+  static const FILL_YOUR_PERTOL_PUMP_ADDRESS_TEXT =
+      "Fill your petrol pump address?";
+  static const STATE_TITLE = "State";
+  static const CITY_TITLE = "City";
+  static const ADDRESS_TITLE = "Address";
+  static const ZIP_CODE_TITLE = "Zip Code";
+  static const COMPANY_EMAIL_FOR_FORGOT_PASSWORD_OTP_VERIFICATION =
+      "Company Email Id for forgot password OTP Verification";
+  static const EMAIL_ID_TITLE = "Email ID";
+  static const ENTER_EMAIL = "Enter Email";
+  static const CURRENT_LOCATION = "Current Location";
+  static const OTHERS = "Others";
+  static const WHAT_TYPE_OF_FUEL_DO_YOU_SELL_AT_STATION =
+      'What types of fuel do you sell at this station?';
+      
 }
 
 //309

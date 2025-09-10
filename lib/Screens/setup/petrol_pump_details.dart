@@ -3,6 +3,7 @@ import 'package:efuelsoft/provider/initialsetup_Provider/pumpdetails_provider.da
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
+import 'package:efuelsoft/utility/list_util.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -101,12 +102,12 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _label(context, "What is the name of your petrol pump?",
+          _label(context, StringsUtil.WHAT_IS_THE_NAME_OF_YOUR_PETROL_PUMP,
               Constant.CONTAINER_SIZE_18),
           SizedBox(height: Constant.SIZE_10),
           CommonTextFieldWidget(
-            header: "Retail Outlet Name*",
-            placeholder: "Enter Name",
+            header: "${StringsUtil.RETAIL_OUTLET_NAME}*",
+            placeholder: StringsUtil.ENTER_NAME,
             errorText: notifier.pumpNameError,
             controller: _petrolpumpName,
             onChanged: notifier.updatePumpName,
@@ -114,18 +115,19 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
             isTransparent: true,
           ),
           SizedBox(height: Constant.CONTAINER_SIZE_16),
-          _label(context, "Who is your OMC?", Constant.CONTAINER_SIZE_18),
+          _label(
+              context, StringsUtil.WHO_IS_YOUR_OMC, Constant.CONTAINER_SIZE_18),
           SizedBox(height: Constant.SIZE_05),
           _buildSelectionField(
             context: context,
-            title: "Please select your OMC",
-            items: ['IOCL', 'BPCL', 'HPCL'],
+            title: StringsUtil.PLEASE_SELECT_YOUR_OMC,
+            items: ListUtil.oilDistributers,
             selectedValue: pumpDetails.omc,
             selectedFilter: pumpDetails.omc != null,
             onItemSelected: (value) => notifier.updateOMC(value),
           ),
           SizedBox(height: Constant.CONTAINER_SIZE_16),
-          _label(context, "Fill your petrol pump address?",
+          _label(context, StringsUtil.FILL_YOUR_PERTOL_PUMP_ADDRESS_TEXT,
               Constant.CONTAINER_SIZE_18),
           SizedBox(height: Constant.SIZE_08),
           _buildLocationButton(),
@@ -135,7 +137,7 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
               Expanded(
                 child: _inputBlock(
                   context,
-                  label: "State*",
+                  label: "${StringsUtil.STATE_TITLE}*",
                   controller: _stateController,
                   errorText: notifier.stateError,
                   onChanged: notifier.updateState,
@@ -145,7 +147,7 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
               Expanded(
                 child: _inputBlock(
                   context,
-                  label: "City*",
+                  label: "${StringsUtil.CITY_TITLE}*",
                   controller: _cityController,
                   errorText: notifier.cityError,
                   onChanged: notifier.updateCity,
@@ -156,14 +158,14 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
           SizedBox(height: Constant.SIZE_08),
           _inputBlock(
             context,
-            label: "Address*",
+            label: "${StringsUtil.ADDRESS_TITLE}*",
             controller: _addressController,
             errorText: notifier.addressError,
             onChanged: notifier.updateAddress,
           ),
           SizedBox(height: Constant.SIZE_08),
           _inputBlock(context,
-              label: "Zip Code*",
+              label: "${StringsUtil.ZIP_CODE_TITLE}*",
               controller: _pincodeController,
               errorText: notifier.zipCodeError,
               onChanged: notifier.updateZipCode,
@@ -171,12 +173,12 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
           SizedBox(height: Constant.CONTAINER_SIZE_16),
           _label(
               context,
-              "Company Email Id for forgot password OTP Verification?",
+              StringsUtil.COMPANY_EMAIL_FOR_FORGOT_PASSWORD_OTP_VERIFICATION,
               Constant.CONTAINER_SIZE_18),
           SizedBox(height: Constant.SIZE_10),
           CommonTextFieldWidget(
-            header: "Email ID*",
-            placeholder: "Enter Email",
+            header: "${StringsUtil.EMAIL_ID_TITLE}*",
+            placeholder: StringsUtil.ENTER_EMAIL,
             errorText: notifier.emailError,
             controller: _emailController,
             onChanged: notifier.updateEmail,
@@ -208,7 +210,7 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
             errorText: errorText,
             controller: controller,
             onChanged: onChanged,
-            maxLength: (label == "Zip Code*") ? 6 : 50,
+            maxLength: (label == "${StringsUtil.ZIP_CODE_TITLE}*") ? 6 : 50,
             isNumberEnable: isNumberEnabled,
             isTransparent: true,
           ),
@@ -289,7 +291,7 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
                     ),
                   ],
                 ),
-                height: 48,
+                height: Constant.CONTAINER_SIZE_48,
                 width: double.infinity,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -297,7 +299,7 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
                     const Icon(Icons.location_searching_outlined,
                         color: Constant.BLACK_PRIMARY),
                     Text(
-                      "Current Location",
+                      StringsUtil.CURRENT_LOCATION,
                       style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_PRIMARY,
