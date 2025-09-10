@@ -87,19 +87,19 @@ Future<void> backgroundMessageHandler(RemoteMessage message) async {
 
 Future<void> handleNotification(String action) async {
   final normalized = action.trim();
-  String userrole="";
-   fetchLoginUserDetails() async {
-    final pumpId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+  // String userrole="";
+  //  fetchLoginUserDetails() async {
+  //   final pumpId =
+  //       await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
 
         
 
-     userrole =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERROLE);
+  //    userrole =
+  //       await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERROLE);
 
   
-  }
+  // }
 
   switch (normalized) {
     // === Existing routes ===
@@ -218,6 +218,9 @@ Future<void> handleNotification(String action) async {
 
       break;
        case 'CREDITAPPROVED':
+        final    userrole =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
+       Utils.printLog("userrole ::: $userrole");
           userrole==StringsUtil.ROLE_MANAGER?
      navigatorKey.currentState?.pushNamed(
         '/managercreditapproved',
@@ -380,7 +383,7 @@ class _MyAppState extends ConsumerState<MyApp> {
             );
               case '/cacreditapproved':
             return MaterialPageRoute(
-              builder: (_) => const CreditApprovalList(),
+              builder: (_) => const ApprovedRequestList(),
             );
                case '/managercreditapproved':
             return MaterialPageRoute(

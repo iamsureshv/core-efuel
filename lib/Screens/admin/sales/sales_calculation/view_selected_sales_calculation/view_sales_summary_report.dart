@@ -115,17 +115,35 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
 
                 // Fuel Sales as key-value row
                 if (data.fuelSaleResponses == null || data.fuelSaleResponses!.isEmpty)
-                  _buildKeyValueRow("Fuel Sales", "0.00", isHighlighted: true)
-                else ...[
-                  // _buildKeyValueRow("Fuel Sales", "", isHighlighted: true),
-                                  Text("Fuel Sales", style: AppStyles.customTextStyle(
-                  context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)),
-                  const SizedBox(height: 6),
-                  ...data.fuelSaleResponses!.map((fuel) => _buildKeyValueRow(
-                        "${fuel.fuelType} (${fuel.quantity?.toStringAsFixed(2) ?? "0.00"} ltr)",
-                        formatAmount(fuel.salesAmount),
-                      )),
-                ],
+  _buildKeyValueRow("Fuel Sales", "0.00", isHighlighted: true)
+else ...[
+  Text(
+    "Fuel Sales",
+    style: AppStyles.customTextStyle(
+      context,
+      Constant.BLACK_PRIMARY,
+      Constant.FONT_WEIGHT_500,
+      Constant.CONTAINER_SIZE_16,
+    ),
+  ),
+  const SizedBox(height: 6),
+  ...data.fuelSaleResponses!.asMap().entries.map((entry) {
+    final index = entry.key;
+    final fuel = entry.value;
+    final isLast = index == data.fuelSaleResponses!.length - 1;
+
+    return Column(
+      children: [
+        _buildKeyValueRow(
+          "${fuel.fuelType} (${fuel.quantity?.toStringAsFixed(2) ?? "0.00"} ltr)",
+          formatAmount(fuel.salesAmount),
+        ),
+        if (!isLast) const Divider(), // 👈 Divider added here
+      ],
+    );
+  }).toList(),
+],
+
 
                 SizedBox(height: Constant.SIZE_10),
 
@@ -136,10 +154,22 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
                                  Text("Non-fuel Sales", style: AppStyles.customTextStyle(
                   context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)),
                   const SizedBox(height: 6),
-                  ...data.nonFuelSaleResponses!.map((item) => _buildKeyValueRow(
-                        "${item.productCategory} (${item.uomQty ?? "0"})",
-                        formatAmount(item.total),
-                      )),
+               ...data.nonFuelSaleResponses!.asMap().entries.map((entry) {
+  final index = entry.key;
+  final item = entry.value;
+  final isLast = index == data.nonFuelSaleResponses!.length - 1;
+
+  return Column(
+    children: [
+      _buildKeyValueRow(
+        "${item.productCategory} (${item.uomQty ?? "0"})",
+        formatAmount(item.total),
+      ),
+      if (!isLast) const Divider(), // 👈 Divider after every item except the last
+    ],
+  );
+}).toList(),
+
                 ],
 
                 SizedBox(height: Constant.SIZE_10),

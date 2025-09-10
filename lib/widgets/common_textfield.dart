@@ -14,14 +14,15 @@ class CommonTextFieldWidget extends ConsumerWidget {
   final bool isLastField;
   final bool obscureText;
   final VoidCallback? onToggleObscureText;
-  final VoidCallback? onEditingComplete; // <-- ADD THIS
+  final VoidCallback? onEditingComplete; 
   final bool isPasswordField;
   final bool isTransparent;
   final bool isDecimalEnable;
-
+  final FocusNode? focusNode;
   const CommonTextFieldWidget({
     super.key,
     this.placeholder,
+    this.focusNode,
     this.errorText,
     required this.controller,
     this.onChanged,
@@ -88,7 +89,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
             Constant.CONTAINER_SIZE_14,
           ),
           enableInteractiveSelection: !isReadOnly,
-          focusNode: isReadOnly ? AlwaysDisabledFocusNode() : null,
+          focusNode: isReadOnly ? AlwaysDisabledFocusNode() : focusNode,
           obscureText: obscureText,
           decoration: InputDecoration(
             contentPadding: EdgeInsets.symmetric(
@@ -202,3 +203,5 @@ class AlwaysDisabledFocusNode extends FocusNode {
   @override
   bool get hasFocus => false;
 }
+
+
