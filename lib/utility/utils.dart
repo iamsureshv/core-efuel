@@ -196,7 +196,6 @@ class Utils {
   }
 
   static String toSlashDateFormat(String inputDate) {
-    Utils.printLog("Input date: $inputDate");
     try {
       // Define possible formats you expect
       final List<DateFormat> formats = [

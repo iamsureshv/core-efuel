@@ -2043,10 +2043,14 @@ final getNonFuelApprovalCreditDetails =
   String requestType = decodedParams['creditReqType'] ?? '';
   String partUrl = decodedParams['partUrl'] ?? '';
   String id = decodedParams['id'] ?? '';
+  String creditIds = decodedParams['creditIds'] ?? '';
+
+  
+  Utils.printLog("Selected Credit $creditIds");
   String date = decodedParams['createdDate'] ?? '';
 
   String url =
-      '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&approvedDate=$date';
+      '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&creditIds=$creditIds';
   Utils.printLog("URL Get Credit Details :::::  $url");
 
   if (networkConnected) {
