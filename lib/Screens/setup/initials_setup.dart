@@ -379,8 +379,8 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
                                 child: ClipRect(
                                   child: isExpanded
                                       ? Container(
-                                          margin: const EdgeInsets.symmetric(
-                                              vertical: 16,
+                                          margin:  EdgeInsets.symmetric(
+                                              vertical: Constant.CONTAINER_SIZE_16,
                                             ), 
                                           padding: EdgeInsets.symmetric(
                                               horizontal:

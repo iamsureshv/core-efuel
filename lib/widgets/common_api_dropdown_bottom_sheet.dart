@@ -83,7 +83,7 @@ class _CommonDropdownBottomSheetState
         .toList();
 
     final double contentHeight = filteredData.isEmpty
-        ? ((filteredData.length * 50).toDouble() + 150.0)
+        ? ((filteredData.length * 50).toDouble() + 200.0)
         : ((filteredData.length * 50).toDouble() + 150.0);
 
     return Container(
