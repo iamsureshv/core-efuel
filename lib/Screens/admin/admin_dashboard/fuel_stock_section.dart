@@ -57,8 +57,7 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
                   final fuelList = stockList.fuelStockList;
                   if (fuelList == null || fuelList.isEmpty) {
                     return SizedBox(
-                      height: screenHeight *
-                          0.3, // or use Expanded if inside Column
+                      height: screenHeight * 0.2,
                       child: Center(
                         child: _noDataMessage(
                           context,
@@ -215,7 +214,7 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
               screenHeight * 0.025,
             ),
             textScaler: TextScaler.linear(
-              Utils.textScaleFactor(context), // your existing method
+              Utils.textScaleFactor(context),
             ),
           ),
         ),
