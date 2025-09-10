@@ -1,10 +1,12 @@
+
 import 'package:efuelsoft/common/app_imports.dart';
 
 class DealerMarginScreen extends ConsumerStatefulWidget {
   const DealerMarginScreen({super.key});
 
   @override
-  ConsumerState<DealerMarginScreen> createState() => _DealerMarginScreenState();
+  ConsumerState<DealerMarginScreen> createState() =>
+      _DealerMarginScreenState();
 }
 
 class _DealerMarginScreenState extends ConsumerState<DealerMarginScreen> {
@@ -66,38 +68,73 @@ class _DealerMarginScreenState extends ConsumerState<DealerMarginScreen> {
       );
     }
 
+    double fieldWidth = (MediaQuery.of(context).size.width -
+            Constant.CONTAINER_SIZE_30 -
+            Constant.CONTAINER_SIZE_12) /
+        Constant.SIZE_02;
+
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: Constant.CONTAINER_SIZE_12,
-            runSpacing: Constant.CONTAINER_SIZE_12,
-            children: _availableFuelTypes.map((fuelType) {
-              final controller = _controllers[fuelType];
-              final errorText = dealerMargins.getError(fuelType);
-
-              return SizedBox(
-                width: (MediaQuery.of(context).size.width -
-                        Constant.CONTAINER_SIZE_30 -
-                        Constant.CONTAINER_SIZE_12) /
-                    Constant.SIZE_02,
-                child: CommonTextFieldWidget(
-                  header: fuelType,
-                  placeholder: "Enter Number",
-                  controller: controller ?? TextEditingController(),
-                  errorText: errorText,
-                  onChanged: (value) {
-                    ref
-                        .read(dealerMarginProvider.notifier)
-                        .update(fuelType, value);
-                  },
-                  isDecimalEnable: true,
-                  isTransparent: true,
+          if (_availableFuelTypes.length == 1)
+            // ✅ One fuel: half-width, left aligned
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding:  EdgeInsets.symmetric(
+                    horizontal: Constant.CONTAINER_SIZE_15),
+                child: SizedBox(
+                  width: fieldWidth,
+                  child: CommonTextFieldWidget(
+                    header: _availableFuelTypes[0],
+                    placeholder: "Enter Number",
+                    controller: _controllers[_availableFuelTypes[0]] ??
+                        TextEditingController(),
+                    errorText:
+                        dealerMargins.getError(_availableFuelTypes[0]),
+                    onChanged: (value) {
+                      ref
+                          .read(dealerMarginProvider.notifier)
+                          .update(_availableFuelTypes[0], value);
+                    },
+                    isDecimalEnable: true,
+                    isTransparent: true,
+                  ),
                 ),
-              );
-            }).toList(),
-          ),
+              ),
+            )
+          else
+            // ✅ Multiple fuels: grid layout
+            Padding(
+              padding:  EdgeInsets.symmetric(
+                  horizontal: Constant.CONTAINER_SIZE_15),
+              child: Wrap(
+                spacing: Constant.CONTAINER_SIZE_12,
+                runSpacing: Constant.CONTAINER_SIZE_12,
+                children: _availableFuelTypes.map((fuelType) {
+                  final controller = _controllers[fuelType];
+                  final errorText = dealerMargins.getError(fuelType);
+
+                  return SizedBox(
+                    width: fieldWidth,
+                    child: CommonTextFieldWidget(
+                      header: fuelType,
+                      placeholder: "Enter Number",
+                      controller: controller ?? TextEditingController(),
+                      errorText: errorText,
+                      onChanged: (value) {
+                        ref
+                            .read(dealerMarginProvider.notifier)
+                            .update(fuelType, value);
+                      },
+                      isDecimalEnable: true,
+                      isTransparent: true,
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
           SizedBox(height: Constant.CONTAINER_SIZE_20),
         ],
       ),
