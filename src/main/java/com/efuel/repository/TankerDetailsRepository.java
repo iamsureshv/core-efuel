@@ -12,6 +12,6 @@ public interface TankerDetailsRepository extends JpaRepository<TankerDetails, In
 
 	List<TankerDetails> findByDensitydetailsId(String valueOf);
 
-	List<TankerDetails> findByDensitydetailsIdIn(List<Integer> densityIds);
+	List<TankerDetails> findByDensitydetailsIdIn(List<String> densityIds);
 
 }

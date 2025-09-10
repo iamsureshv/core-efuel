@@ -73,7 +73,7 @@ public class ExpenseController {
 
 
     @GetMapping("/dgfuellist")
-    public ResponseEntity<List<MonthlyDGFuelingResponse>> getAllDGFuels(@RequestParam Integer petrolPumpId) {
+    public ResponseEntity<?> getAllDGFuels(@RequestParam Integer petrolPumpId) {
         try {
             List<MonthlyDGFuelingResponse> dgFuelList = expenseService.getAllDGFuelings(petrolPumpId);
             System.out.println("Controller Response: " + dgFuelList); // Debug log to verify response
@@ -81,7 +81,7 @@ public class ExpenseController {
         } catch (Exception e) {
             Map<String, String> errorResponse = new HashMap<>();
             errorResponse.put("message", "Failed to fetch DG Fuel records: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body((List<MonthlyDGFuelingResponse>) errorResponse);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
         }
     }
 
@@ -246,9 +246,9 @@ public class ExpenseController {
     }
 
     @PutMapping("/approveorrejectpendingexpense")
-    public ResponseEntity<?> approveOrRejectAllPendingExpense(@RequestParam Integer expenseId, @RequestParam String action, @RequestParam Integer approverId){
+    public ResponseEntity<?> approveOrRejectAllPendingExpense(@RequestParam Integer expenseId, @RequestParam String action, @RequestParam Integer approverId, @RequestParam(required = false) String rejectionReason) throws Exception {
         try {
-            Map<String, Object> response = expenseService.approveOrRejectExpenseDetails(expenseId, action,approverId);
+            Map<String, Object> response = expenseService.approveOrRejectExpenseDetails(expenseId, action,approverId, rejectionReason);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){

@@ -52,7 +52,7 @@ public class User {
 	@Column(name = "address")
 	private String address;
 
-	@Column(name = "is_initial_set_up",nullable = false)
+	@Column(name = "is_initial_set_up")
 	private Boolean isInitialSetUp;
 
 	@Column(name = "profile_picture")

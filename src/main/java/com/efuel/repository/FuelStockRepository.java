@@ -31,7 +31,8 @@ public interface FuelStockRepository extends JpaRepository<FuelStock, Integer> {
        "LEFT JOIN FuelStockLog fl ON fl.id = (" +
            "SELECT MAX(fl2.id) FROM FuelStockLog fl2 WHERE fl2.fuelStockId = f.id" +
        ") " +
-       "WHERE f.petrolPumpId = :petrolPumpId AND LOWER(f.status) = 'active'")
+       "WHERE f.petrolPumpId = :petrolPumpId AND LOWER(f.status) = 'active' " +
+            "ORDER BY  f.tankNumber ASC")
 List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPumpId);
 
 

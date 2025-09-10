@@ -427,7 +427,10 @@ public class ShiftServiceImpl implements ShiftService {
             throw new RuntimeException("Leave start date should be before the leave end date!");
         }
 
-        List<Leaves> existingLeaves = leaveRepository.findByUserIdAndStartTimeBetween(
+        log.info("Checking existing leaves for user={} between {} and {}",
+                leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
+
+        List<Leaves> existingLeaves = leaveRepository.findOverlappingLeaves(
                 leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
 
         if (!existingLeaves.isEmpty()) {
@@ -492,6 +495,7 @@ public class ShiftServiceImpl implements ShiftService {
 
         log.info("Leave & Attendance Saved: " + leave.getStatus());
     }
+
 
 
     @Transactional(rollbackOn = Exception.class)
@@ -1068,6 +1072,8 @@ public Map<String, Object> getUserAttendanceStatusByMonth(Integer userId, Intege
                     if (!statusMap.containsKey(dateStr)) {
                         if(leave.getStatus().equalsIgnoreCase(EfuelConstants.PENDING)){
                             statusMap.put(dateStr, "Leave Applied");
+                        } else if (leave.getStatus().equalsIgnoreCase(EfuelConstants.REJECTED)) {
+                            statusMap.put(dateStr,"Rejected");
                         } else {
                             statusMap.put(dateStr, "Leave");
                         }

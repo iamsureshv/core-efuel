@@ -127,7 +127,8 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
 
     @Query("SELECT TO_CHAR(e.createdTime, 'Month YYYY'), " +     // row[0] = month (e.g., "May 2025")
             "e.id, u.id, u.fullName, e.volume, e.totalAmount, e.status, " +
-            "TO_CHAR(e.createdTime, 'DD-MM-YYYY') " +             // row[7] = createdDate (e.g., "28-05-2025")
+            "TO_CHAR(e.createdTime, 'DD-MM-YYYY')," + // row[7] = createdDate (e.g., "28-05-2025")
+            "e.rejectionReason " +
             "FROM ExpenseDetails e " +
             "LEFT JOIN User u ON e.userId = u.id " +
             "WHERE e.expenseType = 'Dg fuel' AND e.petrolPumpId = :petrolPumpId " +

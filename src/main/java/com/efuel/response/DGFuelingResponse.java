@@ -8,7 +8,6 @@ import lombok.*;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class DGFuelingResponse {
     private String createdDate;
     private Integer expenseId;
@@ -17,6 +16,7 @@ public class DGFuelingResponse {
     private Double volume;
     private Double amount;
     private String status;
+    private String rejectedReason;
 
 
 }

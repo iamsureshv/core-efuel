@@ -85,7 +85,7 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
     @Query("SELECT fsl FROM FuelStockLog fsl JOIN FETCH fsl.fuelStock fs WHERE fs.petrolPumpId = :petrolPumpId ORDER BY fsl.createdTime")
     List<FuelStockLog> findByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
-    @Query("SELECT f FROM FuelStockLog f WHERE f.fuelStock.petrolPumpId = :petrolPumpId AND f.createdTime LIKE :datePrefix ORDER BY f.tankNumber ASC")
+    @Query("SELECT f FROM FuelStockLog f WHERE f.fuelStock.petrolPumpId = :petrolPumpId AND f.fuelStock.status = 'ACTIVE' AND f.createdTime LIKE :datePrefix ORDER BY f.tankNumber ASC")
     List<FuelStockLog> findByPetrolPumpIdAndCreatedTimeLike(@Param("petrolPumpId") Integer petrolPumpId, @Param("datePrefix") String datePrefix);
 
 

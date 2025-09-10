@@ -457,7 +457,7 @@ public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeI
                     );
             System.err.println(creditDetails);
             if (creditDetails.isEmpty()) {
-                throw new ResourceNotFoundException("Approved credit details not found for the given criteria.");
+                throw new RuntimeException("Approved credit details not found for the given criteria.");
             }
             return ResponseEntity.ok(creditDetails);
 

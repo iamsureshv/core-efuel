@@ -88,26 +88,26 @@ public class CompetitorServiceImpl implements CompetitorService {
             LocalDate endDate = LocalDate.now();
             LocalDate startDate = endDate.minusMonths(6);
 
-            List<CompetitorResponse> rawData = competitorRepository.getMonthlyCompetitorPerformance(
+            List<CompetitorResponse> competitorResponses = competitorRepository.getMonthlyCompetitorPerformance(
                     petrolPumpId, primaryCompetitorName, secondaryCompetitorName, startDate, endDate
             );
             Map<String, CompetitorResponse> mergedMap = new LinkedHashMap<>();
 
-            for (CompetitorResponse entry : rawData) {
+            for (CompetitorResponse entry : competitorResponses) {
                 String key = entry.getFuelType() + "_" + entry.getMonth();
-                mergedMap.compute(key, (k, v) -> {
-                    if (v == null) return entry;
+                mergedMap.compute(key, (k, competitorResponse) -> {
+                    if (competitorResponse == null) return entry;
                     if (entry.getTotalPurchaseVolumeOfCompetitorOne() != 0)
-                        v.setTotalPurchaseVolumeOfCompetitorOne(entry.getTotalPurchaseVolumeOfCompetitorOne());
+                        competitorResponse.setTotalPurchaseVolumeOfCompetitorOne(entry.getTotalPurchaseVolumeOfCompetitorOne());
                     if (entry.getTotalPurchaseVolumeOfCompetitorTwo() != 0)
-                        v.setTotalPurchaseVolumeOfCompetitorTwo(entry.getTotalPurchaseVolumeOfCompetitorTwo());
-                    return v;
+                        competitorResponse.setTotalPurchaseVolumeOfCompetitorTwo(entry.getTotalPurchaseVolumeOfCompetitorTwo());
+                    return competitorResponse;
                 });
             }
 
-            List<CompetitorResponse> competitorResponses = new ArrayList<>(mergedMap.values());
+            List<CompetitorResponse> competitorResponse = new ArrayList<>(mergedMap.values());
 
-            return Map.of(EfuelConstants.MESSAGE, "Performance details", "Competitor_performance_list", competitorResponses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            return Map.of(EfuelConstants.MESSAGE, "Performance details", "Competitor_performance_list", competitorResponse, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on getting competitor performance: {}",e.getMessage());
             throw e;

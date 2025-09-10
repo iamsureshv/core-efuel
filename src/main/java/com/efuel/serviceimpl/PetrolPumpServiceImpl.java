@@ -205,9 +205,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		PetrolPump savedPump = petrolPumpRepository.save(pump);
 
 
-		List<String> fuelTypes = Optional.ofNullable(req.getFuelTypes())
-				.map(types -> Arrays.asList(types.split(",")))
-				.orElse(Collections.emptyList());
+//		List<String> fuelTypes = Optional.ofNullable(req.getFuelTypes())
+//				.map(types -> Arrays.asList(types.split(",")))
+//				.orElse(Collections.emptyList());
 
 		List<String> inputFuelTypes = Optional.ofNullable(req.getFuelTypes())
 				.map(types -> Arrays.asList(types.split(",")))
@@ -292,7 +292,6 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				log.setFuelStockId(stock.getId());
 				log.setTankNumber(stock.getTankNumber());
 				log.setOpeningStock(stock.getCurrentStock());
-
 				log.setClosingStock(stock.getCurrentStock());
 				log.setCurrentStock(stock.getCurrentStock());
 				log.setReceipt(stock.getCurrentStock());
@@ -331,8 +330,8 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		}).collect(Collectors.toList());
 		fuelDetailsTableRepository.saveAll(fuelPrices);
 
-		List<SellerMarginInput> dealerMarginInputs = Optional.ofNullable(req.getSellerMarginInputs()).orElse(Collections.emptyList());
-		List<SellerMargin> sellerMargins = dealerMarginInputs.stream().map(input -> {
+		List<SellerMarginInput> sellerMarginInputs = Optional.ofNullable(req.getSellerMarginInputs()).orElse(Collections.emptyList());
+		List<SellerMargin> sellerMargins = sellerMarginInputs.stream().map(input -> {
 			SellerMargin margin = new SellerMargin();
 			margin.setFuelType(input.getFuelType());
 			margin.setNumber(input.getNumber());
@@ -343,9 +342,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		sellerMarginRepository.saveAll(sellerMargins);
 
 		List<NonFuelStockInput> nonFuelInputs = Optional.ofNullable(req.getNonFuelStock()).orElse(Collections.emptyList());
-		List<String> inputCategories = nonFuelInputs.stream().map(NonFuelStockInput::getCategory).filter(Objects::nonNull).map(String::trim).distinct().toList();
-		List<String> inputTypes = nonFuelInputs.stream().map(NonFuelStockInput::getProductType).filter(Objects::nonNull).map(String::trim).distinct().toList();
-		List<String> inputNames = nonFuelInputs.stream().map(NonFuelStockInput::getProductName).filter(Objects::nonNull).map(String::trim).distinct().toList();
+//		List<String> inputCategories = nonFuelInputs.stream().map(NonFuelStockInput::getCategory).filter(Objects::nonNull).map(String::trim).distinct().toList();
+//		List<String> inputTypes = nonFuelInputs.stream().map(NonFuelStockInput::getProductType).filter(Objects::nonNull).map(String::trim).distinct().toList();
+//		List<String> inputNames = nonFuelInputs.stream().map(NonFuelStockInput::getProductName).filter(Objects::nonNull).map(String::trim).distinct().toList();
 
 		updatePetrolPumpDropdownIfMissing("product", nonFuelInputs, savedPump.getId());
 		List<NonFuelStock> existingNonFuelStocks = nonfuelStockRepository.findByPetrolPumpId(savedPump.getId());
@@ -468,7 +467,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			userRepository.save(user);
 		}
 
-		return "Initial setup successful for pump: " + savedPump.getPetrolPumpName();
+		return "Initial setup submitted successfully.";
 	}
 
 	private String resolveDropdownValue(String key, String rawInput, Integer pumpId) {
@@ -569,17 +568,12 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		Optional<SubscriptionDetails> optional = subscriptionDetailsRepository.findByPetrolPumpId(petrolPumpId);
 
 		if (optional.isEmpty()) {
-			log.error("No subscription found for petrolPumpId={}", petrolPumpId);
 			return "Error: No subscription found for the given petrol pump ID.";
 		}
 
 		SubscriptionDetails subscription = optional.get();
 		String todayStr = LocalDate.now(ZoneId.of("Asia/Kolkata")).format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
 		String endDateStr = subscription.getSubscriptionEndDate();
-
-		log.info("Checking subscription for petrolPumpId={}", petrolPumpId);
-		log.info("Today's date string: {}", todayStr);
-		log.info("Subscription end date string: {}", endDateStr);
 
 		try {
 			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
@@ -590,18 +584,14 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				if ("ACTIVE".equalsIgnoreCase(subscription.getStatus())) {
 					subscription.setStatus("INACTIVE");
 					subscriptionDetailsRepository.save(subscription);
-					log.info("Subscription expired and deactivated for petrolPumpId={}", petrolPumpId);
 					return "Subscription expired and deactivated.";
 				} else {
-					log.info("Subscription already inactive for petrolPumpId={}", petrolPumpId);
 					return "Subscription already inactive.";
 				}
 			} else {
-				log.info("Subscription still active for petrolPumpId={}", petrolPumpId);
 				return "Subscription is still active.";
 			}
 		} catch (DateTimeParseException ex) {
-			log.error("DateTimeParseException for petrolPumpId={}, endDateStr='{}', todayStr='{}'. Error: {}", petrolPumpId, endDateStr, todayStr, ex.getMessage());
 			return "Error: Invalid date format for subscription end date or current date.";
 		}
 	}
@@ -986,17 +976,12 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		try {
 			Optional<PetrolPumpDropDown> dropDownOpt =
 					petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, pumpId);
-
-			System.err.println(dropDownOpt.get());
-
 			if (dropDownOpt.isPresent()) {
 				PetrolPumpDropDown dropdown = dropDownOpt.get();
 				String[] values = dropdown.getValue().split(",");
 				List<String> updatedValues = new ArrayList<>();
-
 				boolean found = false;
 				String baseValue = value.trim().toLowerCase();
-
 				for (String val : values) {
 					String cleanVal = val.trim();
 					String cleanBase = cleanVal.split("#")[0].toLowerCase();
@@ -1006,9 +991,6 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 						found = true;
 					}
 				}
-
-                System.err.println("Values after deletion: " + updatedValues.stream().collect(Collectors.toList()));
-
 				if (!found) return false;
 
 				dropdown.setValue(String.join(",", updatedValues));
@@ -1026,12 +1008,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 					}
 					default -> throw new IllegalArgumentException("Invalid dropdown key: " + key);
 				}
-
 				return true;
 			}
-
 			return false;
-
 		} catch (Exception e) {
 			return false;
 		}
