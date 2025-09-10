@@ -1,4 +1,3 @@
-// A polished, maintainable, and performance-refactored version of PurchaseListScreen in one file
 
 import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
 import 'package:efuelsoft/Screens/admin/purchase/view_fuel_purchase_data.dart';
