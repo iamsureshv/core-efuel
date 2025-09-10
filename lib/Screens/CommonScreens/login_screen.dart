@@ -554,6 +554,9 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
             onConfirm: () {
               _handleduplicateLogin(responseData.userId ?? 0);
             });
+
+
+
         Utils.printLog(
             "Duplicate :::${responseData.anotherDeviceLoggedIn ?? ""}");
       } else {
@@ -659,7 +662,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
   void _navigateBasedOnRole(
       String? role, isSubscribed, isFirstTime, int? userId) {
     Utils.printLog('Is First Time Login $isFirstTime');
-
+bool isinitialSetup=true;
     if (isFirstTime) {
       Utils.showAnimatedBottomDialog(
         context: context,
@@ -674,7 +677,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
           role: role,
         ),
       );
-    } else if (role == "ADMIN") {
+    } else if (role == "ADMIN" && isinitialSetup == false ) {
       NavUtil.navigateToPushScreen(context, const InitialSetupScreen());
     } else if (role == "SUPER_ADMIN") {
       NavUtil.navigateToPushScreen(context, const SuperAdminDashboardScreen());

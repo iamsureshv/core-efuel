@@ -197,6 +197,8 @@ Future<void> handleNotification(String action) async {
         '/adminapprovals',
         arguments: ApprovalTab.salesCalculation,
       );
+       case 'LEAVEAPPROVED':
+     navigatorKey.currentState?.pushNamed('/notifictions');
       break;
     case 'ADVANCE SALARY APPROVED':
       navigatorKey.currentState?.pushNamed(

@@ -1,4 +1,3 @@
-
 import 'package:efuelsoft/common/app_imports.dart';
 
 class FuelPriceScreen extends ConsumerStatefulWidget {
@@ -45,66 +44,34 @@ class _FuelPriceScreenState extends ConsumerState<FuelPriceScreen> {
       );
     }
 
-    double fieldWidth = (MediaQuery.of(context).size.width -
-            Constant.CONTAINER_SIZE_30 -
-            Constant.CONTAINER_SIZE_12) /
-        Constant.SIZE_02;
-
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (fuelPrices.length == 1)
-            // ✅ One fuel: half-width, aligned left
-            Align(
-              alignment:Alignment.centerLeft,
-              child: Padding(
-                padding:  EdgeInsets.symmetric(
-                    horizontal: Constant.CONTAINER_SIZE_15),
-                child: SizedBox(
-                  width: fieldWidth,
-                  child: CommonTextFieldWidget(
-                    header: fuelPrices[0].fuelType,
-                    placeholder: "Enter Price",
-                    controller: fuelPrices[0].price,
-                    errorText: fuelPrices[0].errorText,
-                    onChanged: (value) {
-                      ref
-                          .read(fuelPriceProvider.notifier)
-                          .updatePriceByFuelType(fuelPrices[0].fuelType, value);
-                    },
-                    isDecimalEnable: true,
-                  ),
+          Wrap(
+            spacing: Constant.CONTAINER_SIZE_12,
+            runSpacing: Constant.CONTAINER_SIZE_12,
+            children: fuelPrices.map((model) {
+              return SizedBox(
+                width: (MediaQuery.of(context).size.width -
+                        Constant.CONTAINER_SIZE_30 -
+                        Constant.CONTAINER_SIZE_12) /
+                    Constant.SIZE_02,
+                child: CommonTextFieldWidget(
+                  header: model.fuelType,
+                  placeholder: "Enter Price",
+                  controller: model.price,
+                  errorText: model.errorText,
+                  onChanged: (value) {
+                    ref
+                        .read(fuelPriceProvider.notifier)
+                        .updatePriceByFuelType(model.fuelType, value);
+                  },
+                  isDecimalEnable: true,
                 ),
-              ),
-            )
-          else
-            // ✅ Multiple fuels: grid layout
-            Padding(
-              padding:  EdgeInsets.symmetric(
-                  horizontal: Constant.CONTAINER_SIZE_15),
-              child: Wrap(
-                spacing: Constant.CONTAINER_SIZE_12,
-                runSpacing: Constant.CONTAINER_SIZE_12,
-                children: fuelPrices.map((model) {
-                  return SizedBox(
-                    width: fieldWidth,
-                    child: CommonTextFieldWidget(
-                      header: model.fuelType,
-                      placeholder: "Enter Price",
-                      controller: model.price,
-                      errorText: model.errorText,
-                      onChanged: (value) {
-                        ref
-                            .read(fuelPriceProvider.notifier)
-                            .updatePriceByFuelType(model.fuelType, value);
-                      },
-                      isDecimalEnable: true,
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
+              );
+            }).toList(),
+          ),
           SizedBox(height: Constant.CONTAINER_SIZE_20),
         ],
       ),
