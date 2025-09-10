@@ -519,14 +519,18 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                   _aadharController.text,
                   _emailIdController.text);
 
-              // if(validation)
-
               if (validation) {
                 if (aadharImage == null) {
                   Utils.showToasts(
                       "Please upload a valid Aadhaar card document.",
                       context,
                       ToastGravity.CENTER);
+                  return;
+                }
+
+                if (bankPassbookImage == null) {
+                  Utils.showToasts("Please upload a valid Passbook document.",
+                      context, ToastGravity.CENTER);
                   return;
                 }
                 Utils.showCustomDialogueBox(

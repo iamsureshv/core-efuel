@@ -7,10 +7,10 @@ class EmployeesScreen extends ConsumerStatefulWidget {
   const EmployeesScreen({super.key});
 
   @override
-  _EmployeesScreenState createState() => _EmployeesScreenState();
+  EmployeesScreenState createState() => EmployeesScreenState();
 }
 
-class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
+class EmployeesScreenState extends ConsumerState<EmployeesScreen> {
   String searchQuery = '';
   String? selectedStatus;
   String? selectedDesignation;
@@ -273,14 +273,14 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
                 },
               )
             : null,
-        hintText: "Search by Employee Name",
+        hintText: "Search by Name",
         hintStyle: AppStyles.customTextStyle(
           context,
           Constant.BLACK_SECONDARY,
-          FontWeight.w400,
+          Constant.FONT_WEIGHT_400,
           Constant.CONTAINER_SIZE_14,
         ),
-        contentPadding: const EdgeInsets.symmetric(vertical: 10),
+        contentPadding: EdgeInsets.symmetric(vertical: Constant.SIZE_10),
         filled: true,
         fillColor: Constant.WHITE_PRIMARY,
         border: OutlineInputBorder(
@@ -318,8 +318,11 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
         onItemSelected: onItemSelected,
       ),
       child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        height: Constant.CONTAINER_SIZE_40,
+        padding: EdgeInsets.symmetric(
+          horizontal: Constant.CONTAINER_SIZE_12,
+          vertical: Constant.SIZE_10,
+        ),
         decoration: BoxDecoration(
           color: selectedValue != null
               ? Constant.GREEN_SECONDARY
@@ -336,7 +339,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,
-                  FontWeight.w400,
+                  Constant.FONT_WEIGHT_400,
                   Constant.CONTAINER_SIZE_14,
                 ),
                 overflow: TextOverflow.ellipsis,
@@ -393,7 +396,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            FontWeight.w500,
+            Constant.FONT_WEIGHT_500,
             Constant.CONTAINER_SIZE_18,
           ),
         ),
@@ -402,7 +405,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_SECONDARY,
-            FontWeight.w500,
+            Constant.FONT_WEIGHT_500,
             Constant.CONTAINER_SIZE_14,
           ),
         ),
