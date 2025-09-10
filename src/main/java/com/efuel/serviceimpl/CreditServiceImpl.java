@@ -1584,7 +1584,7 @@ public class CreditServiceImpl implements CreditService {
         List<CreditDetails> creditDetailsList = creditRepository.findByCustomerIdAndCreditRequestType(customerId, CreditRequestType.FUEL);
 
         if (creditDetailsList.isEmpty()) {
-            throw new ResourceNotFoundException("Fuel credit details not found for customerId: " + customerId);
+           return Collections.emptyList();
         }
 
         // Cache user names for assigned user IDs to avoid multiple DB calls
@@ -1935,7 +1935,6 @@ public class CreditServiceImpl implements CreditService {
 
         List<CreditDetails> creditDetailsList = creditRepository.findByCustomerIdAndCreditRequestType(
                 customerId, CreditRequestType.valueOf(creditReqType));
-
         System.out.println("Total Records Retrieved: " + creditDetailsList.size());
 
         // Filter APPROVED only
@@ -1944,7 +1943,7 @@ public class CreditServiceImpl implements CreditService {
                 .collect(Collectors.toList());
         System.out.println("After APPROVED Filter: " + creditDetailsList.size());
 
-        // Filter by user if provided
+//         Filter by user if provided
         if (userId != null) {
             String userFullName = user.getFullName();
             creditDetailsList = creditDetailsList.stream()
@@ -1982,7 +1981,7 @@ public class CreditServiceImpl implements CreditService {
         }
 
         if (creditDetailsList.isEmpty()) {
-            throw new ResourceNotFoundException("Approved credit details not found for the given criteria.");
+            return (List<Map<String, Object>>) Collections.emptyMap();
         }
 
 // Group results using Date directly

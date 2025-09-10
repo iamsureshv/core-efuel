@@ -14,16 +14,44 @@ import java.util.Optional;
 @Repository
 public interface DispensingUnitRepository extends JpaRepository<DispensingUnit, Integer> {
 
-	@Query(value = "SELECT " + "du.id AS dispensing_unit_id, " + "du.unit_sno AS unit_serial_no, "
-			+ "du.unit_image AS dispensing_unit_image, " + "n.id AS nozzle_id, " + "n.nozzle_number AS nozzle_number, "
-			+ "n.fuel_type AS fuel_type " + "FROM dispensing_unit du "
-			+ "LEFT JOIN nozzle n ON du.id = n.dispensing_unit_id "
-			+ "WHERE du.petrol_pump_id = :petrolPumpId "
-            + "Order by n.nozzle_number", nativeQuery = true)
-	List<Object[]> findDispensingUnitWithNozzles(@Param("petrolPumpId") Integer petrolPumpId);
+//	@Query(value = "SELECT " + "du.id AS dispensing_unit_id, " + "du.unit_sno AS unit_serial_no, "
+//			+ "du.unit_image AS dispensing_unit_image, " + "n.id AS nozzle_id, " + "n.nozzle_number AS nozzle_number, "
+//			+ "n.fuel_type AS fuel_type " + "FROM dispensing_unit du "
+//			+ "LEFT JOIN nozzle n ON du.id = n.dispensing_unit_id "
+//			+ "WHERE du.petrol_pump_id = :petrolPumpId "
+//            + "Order by n.nozzle_number", nativeQuery = true)
+
+//    @Query(value = """
+//    SELECT du.id,
+//           du.unit_sno,
+//           du.unit_image,
+//           json_agg(
+//               json_build_object(
+//                   'nozzleId', n.id,
+//                   'nozzleNumber', n.nozzle_number,
+//                   'fuelType', n.fuel_type
+//               ) ORDER BY n.nozzle_number
+//           ) FILTER (WHERE n.id IS NOT NULL) AS nozzles
+//    FROM dispensing_unit du
+//    LEFT JOIN nozzle n ON du.id = n.dispensing_unit_id
+//    WHERE du.petrol_pump_id = :petrolPumpId
+//    GROUP BY du.id, du.unit_sno, du.unit_image
+//    ORDER BY du.id
+//    """, nativeQuery = true)
+//	List<Object[]> findDispensingUnitWithNozzles(@Param("petrolPumpId") Integer petrolPumpId);
+
+    @Query("""
+    SELECT DISTINCT du FROM DispensingUnit du
+    LEFT JOIN FETCH du.nozzles n
+    WHERE du.petrolPumpId = :petrolPumpId
+    ORDER BY du.id, n.nozzleNumber
+    """)
+    List<DispensingUnit> findByPetrolPumpIdWithNozzles(@Param("petrolPumpId") Integer petrolPumpId);
 
 
-	@Query("SELECT d.unitSerialNo FROM DispensingUnit d WHERE d.petrolPumpId = :petrolPumpId")
+
+
+    @Query("SELECT d.unitSerialNo FROM DispensingUnit d WHERE d.petrolPumpId = :petrolPumpId")
 	List<String> findUnitSerialNosByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
 	@Query("SELECT new com.efuel.response.SalesCalculationNozzleResponse("

@@ -76,6 +76,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     WHERE pe.petrolPumpId = :petrolPumpId 
       AND TRIM(UPPER(u.status)) = 'ACTIVE' 
       AND u.role.id IN (1, 2)
+      Order BY u.fullName ASC
 """)
 	List<EmployeeResponse> getAllEmployeeByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId, @Param("todayDate") String todayDate);
 

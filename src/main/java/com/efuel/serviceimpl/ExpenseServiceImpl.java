@@ -153,8 +153,7 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         NotificationRequestNew notification = new NotificationRequestNew();
         notification.setTitle("DG Fuel Expense Submitted");
-        notification.setBody(manager.getFullName() + " submitted a DG fuel request pending your approval.");
-//        notification.setData(Map.of("action", "DG Fuel Expense Created"));
+        notification.setBody(manager.getFullName() + " has submitted a DG fuel request.");
         notification.setDeviceTokens(deviceTokens);
         notification.setData(Map.of(
                 "type", "DG_FUEL",

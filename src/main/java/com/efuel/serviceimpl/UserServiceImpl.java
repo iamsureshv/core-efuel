@@ -9,6 +9,8 @@ import com.efuel.response.*;
 import com.efuel.service.UserService;
 import com.efuel.util.EfuelUtil;
 import com.efuel.util.PasswordGenerator;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpSession;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -202,58 +204,100 @@ public class UserServiceImpl implements UserService {
     }
 
 
-    @Override
-    public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
-        try {
-            if (petrolPumpId == null) {
-                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-            }
+//    @Override
+//    public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
+//        try {
+//            if (petrolPumpId == null) {
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//
+//            List<Object[]> rows = dispensingUnitRepository.findDispensingUnitWithNozzles(petrolPumpId);
+//            if (rows.isEmpty()) {
+//                throw new RuntimeException("No Dispensing unit data available, please add to see.");
+//            }
+//
+//            Map<Integer, DispensingUnitResponse> unitMap = new LinkedHashMap<>();
+//
+//            for (Object[] row : rows) {
+//                Integer unitId = (Integer) row[0];
+//                String unitSerialNo = (String) row[1];
+//                String unitImage = (String) row[2];
+//
+//                Integer nozzleId = (Integer) row[3];
+//                Integer nozzleNumber = (Integer) row[4];
+//                String fuelType = (String) row[5];
+//
+//                DispensingUnitResponse response = unitMap.computeIfAbsent(unitId, id -> {
+////                    String base64Image = null;
+////                    try {
+//////                        String filePath = imagePath + "/" + unitImage;
+//////                        byte[] imageBytes = retrieveImageHelper.getDecryptedImage(filePath);
+////                        base64Image = retrieveImageHelper.getDecryptedImageAsBase64(unitImage);
+////                    } catch (Exception e) {
+////                        log.error("Error decoding image for file {}: {}", unitImage, e.getMessage());
+////                    }
+//
+//                    return new DispensingUnitResponse(id, unitSerialNo, null,unitImage, new ArrayList<>());
+//                });
+//
+//                if (nozzleId != null) {
+//                    response.getNozzleResponses().add(new NozzleResponse(nozzleId, nozzleNumber, fuelType));
+//                }
+//            }
+//
+//            return Map.of(
+//                    EfuelConstants.MESSAGE, "All dispensing unit data",
+//                    EfuelConstants.DISPENSING_UNIT, new ArrayList<>(unitMap.values()),
+//                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+//            );
+//
+//        } catch (Exception e) {
+//            log.error("Error on getting dispensing unit data: {}", e.getMessage());
+//            throw e;
+//        }
+//    }
 
-            List<Object[]> rows = dispensingUnitRepository.findDispensingUnitWithNozzles(petrolPumpId);
-            if (rows.isEmpty()) {
-                throw new RuntimeException("No Dispensing unit data available, please add to see.");
-            }
-
-            Map<Integer, DispensingUnitResponse> unitMap = new LinkedHashMap<>();
-
-            for (Object[] row : rows) {
-                Integer unitId = (Integer) row[0];
-                String unitSerialNo = (String) row[1];
-                String unitImage = (String) row[2];
-
-                Integer nozzleId = (Integer) row[3];
-                Integer nozzleNumber = (Integer) row[4];
-                String fuelType = (String) row[5];
-
-                DispensingUnitResponse response = unitMap.computeIfAbsent(unitId, id -> {
-                    String base64Image = null;
-                    try {
-//                        String filePath = imagePath + "/" + unitImage;
-//                        byte[] imageBytes = retrieveImageHelper.getDecryptedImage(filePath);
-                        base64Image = retrieveImageHelper.getDecryptedImageAsBase64(unitImage);
-                    } catch (Exception e) {
-                        log.error("Error decoding image for file {}: {}", unitImage, e.getMessage());
-                    }
-
-                    return new DispensingUnitResponse(id, unitSerialNo, base64Image,unitImage, new ArrayList<>());
-                });
-
-                if (nozzleId != null) {
-                    response.getNozzleResponses().add(new NozzleResponse(nozzleId, nozzleNumber, fuelType));
-                }
-            }
-
-            return Map.of(
-                    EfuelConstants.MESSAGE, "All dispensing unit data",
-                    EfuelConstants.DISPENSING_UNIT, new ArrayList<>(unitMap.values()),
-                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
-            );
-
-        } catch (Exception e) {
-            log.error("Error on getting dispensing unit data: {}", e.getMessage());
-            throw e;
-        }
+@Override
+public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
+    if (petrolPumpId == null) {
+        throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
     }
+
+    List<DispensingUnit> units = dispensingUnitRepository.findByPetrolPumpIdWithNozzles(petrolPumpId);
+
+    if (units.isEmpty()) {
+        throw new RuntimeException("No Dispensing unit data available, please add to see.");
+    }
+
+    List<DispensingUnitResponse> responses = units.stream()
+            .map(du -> {
+                try {
+                    return new DispensingUnitResponse(
+                            du.getId(),
+                            du.getUnitSerialNo(),
+                            null,
+                            du.getDispensingUnitImage(), // or extract just file name if needed
+                            du.getNozzles().stream()
+                                    .map(n -> new NozzleResponse(
+                                            n.getId(),
+                                            n.getNozzleNumber(),
+                                            n.getFuelType()
+                                    ))
+                                    .toList()
+                    );
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+            })
+            .toList();
+
+    return Map.of(
+            EfuelConstants.MESSAGE, "All dispensing unit data",
+            EfuelConstants.DISPENSING_UNIT, responses,
+            EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+    );
+}
+
 
     @Override
     public Map<String, Object> deleteDispensingUnit(Integer dispensingUnitId) {
@@ -1119,6 +1163,69 @@ public class UserServiceImpl implements UserService {
 //        }
 //    }
 
+//    @Override
+//    public byte[] getEmployeeExcel(Integer petrolPumpId, String fromDate, String toDate) throws IOException {
+//        try {
+//            if (petrolPumpId == null || fromDate == null || toDate == null) {
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//
+//            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+//            LocalDateTime fromDateTime = LocalDate.parse(fromDate, formatter).atStartOfDay();
+//            LocalDateTime toDateTime = LocalDate.parse(toDate, formatter).atTime(LocalTime.MAX);
+//
+//            List<AttendanceDetailsExcelResponse> responses =
+//                    attendanceDetailsRepository.findByPetrolPumpIdAndStartDateAndToDate(
+//                            petrolPumpId, fromDateTime, toDateTime);
+//
+//            System.err.println(responses.size());
+//
+//            if (CollectionUtils.isEmpty(responses)) {
+//                throw new RuntimeException(EfuelConstants.NO_ATTENDANCE_DATA_FOUND_FOR_THE_GIVEN_DATE_REANGE);
+//            }
+//
+//            Workbook workbook = new XSSFWorkbook();
+//            ByteArrayOutputStream out = new ByteArrayOutputStream();
+//            Sheet sheet = workbook.createSheet("Employee Attendance");
+//
+//            // ✅ Header row
+//            Row headerRow = sheet.createRow(0);
+//            String[] headers = {
+//                    "Date", "Status", "Start Time", "End Time", "Employee Name", "Designation"
+//            };
+//            for (int i = 0; i < headers.length; i++) {
+//                Cell cell = headerRow.createCell(i);
+//                cell.setCellValue(headers[i]);
+//            }
+//
+//            int rowNum = 1;
+//
+//            // ✅ Write data directly (no grouping!)
+//            for (AttendanceDetailsExcelResponse item : responses) {
+//                Row row = sheet.createRow(rowNum++);
+//                row.createCell(0).setCellValue(item.getDate());
+//                row.createCell(1).setCellValue(item.getStatus());
+//                row.createCell(2).setCellValue(item.getStartDate() != null ? item.getStartDate().toString() : "");
+//                row.createCell(3).setCellValue(item.getEndDate() != null ? item.getEndDate().toString() : "");
+//                row.createCell(4).setCellValue(item.getFullName());
+//                row.createCell(5).setCellValue(item.getDesignation());
+//            }
+//
+//            // ✅ Autosize columns
+//            for (int i = 0; i < headers.length; i++) {
+//                sheet.autoSizeColumn(i);
+//            }
+//
+//            workbook.write(out);
+//            return out.toByteArray();
+//
+//        } catch (Exception e) {
+//            log.error("Error on generating employee excel report: {}", e.getMessage());
+//            throw e;
+//        }
+//    }
+
+
     @Override
     public byte[] getEmployeeExcel(Integer petrolPumpId, String fromDate, String toDate) throws IOException {
         try {
@@ -1126,15 +1233,15 @@ public class UserServiceImpl implements UserService {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
 
+            // Convert input strings into proper format
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-            LocalDateTime fromDateTime = LocalDate.parse(fromDate, formatter).atStartOfDay();
-            LocalDateTime toDateTime = LocalDate.parse(toDate, formatter).atTime(LocalTime.MAX);
+            String fromDateStr = LocalDate.parse(fromDate, formatter).format(formatter);
+            String toDateStr = LocalDate.parse(toDate, formatter).format(formatter);
 
-            List<AttendanceDetailsExcelResponse> responses =
+            // Fetch data from repository
+            List<AttendanceDetailsExcelProjection> responses =
                     attendanceDetailsRepository.findByPetrolPumpIdAndStartDateAndToDate(
-                            petrolPumpId, fromDateTime, toDateTime);
-
-            System.err.println(responses.size());
+                            petrolPumpId, fromDateStr, toDateStr);
 
             if (CollectionUtils.isEmpty(responses)) {
                 throw new RuntimeException(EfuelConstants.NO_ATTENDANCE_DATA_FOUND_FOR_THE_GIVEN_DATE_REANGE);
@@ -1147,7 +1254,7 @@ public class UserServiceImpl implements UserService {
             // ✅ Header row
             Row headerRow = sheet.createRow(0);
             String[] headers = {
-                    "Date", "Status", "Start Time", "End Time", "Employee Name", "Designation"
+                    "Date", "Status", "Employee Name", "Designation"
             };
             for (int i = 0; i < headers.length; i++) {
                 Cell cell = headerRow.createCell(i);
@@ -1156,15 +1263,17 @@ public class UserServiceImpl implements UserService {
 
             int rowNum = 1;
 
-            // ✅ Write data directly (no grouping!)
-            for (AttendanceDetailsExcelResponse item : responses) {
+            // ✅ Write projection fields
+            for (AttendanceDetailsExcelProjection item : responses) {
                 Row row = sheet.createRow(rowNum++);
-                row.createCell(0).setCellValue(item.getDate());
-                row.createCell(1).setCellValue(item.getStatus());
-                row.createCell(2).setCellValue(item.getStartDate() != null ? item.getStartDate().toString() : "");
-                row.createCell(3).setCellValue(item.getEndDate() != null ? item.getEndDate().toString() : "");
-                row.createCell(4).setCellValue(item.getFullName());
-                row.createCell(5).setCellValue(item.getDesignation());
+                String formattedDate = item.getAttendanceDate() != null
+                        ? item.getAttendanceDate().format(formatter)
+                        : "";
+
+                row.createCell(0).setCellValue(formattedDate);           // Date
+                row.createCell(1).setCellValue(item.getAttendanceStatus());        // Status
+                row.createCell(2).setCellValue(item.getFullName());                // Employee Name
+                row.createCell(3).setCellValue(item.getDesignation());             // Designation
             }
 
             // ✅ Autosize columns
@@ -1176,10 +1285,11 @@ public class UserServiceImpl implements UserService {
             return out.toByteArray();
 
         } catch (Exception e) {
-            log.error("Error on generating employee excel report: {}", e.getMessage());
+            log.error("Error on generating employee excel report: {}", e.getMessage(), e);
             throw e;
         }
     }
+
 
 
     @Override
