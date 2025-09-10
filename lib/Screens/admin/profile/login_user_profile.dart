@@ -76,7 +76,7 @@ class LoginUserProfileScreenState
             Constant.CONTAINER_SIZE_18,
           ),
         ),
-        centerTitle: true,
+        // centerTitle: true,
         actions: [
           if (userRole == StringsUtil.ROLE_ADMIN)
             Padding(
@@ -227,11 +227,15 @@ class LoginUserProfileScreenState
                       ),
                     );
                   },
-                  child: const CircleAvatar(
+                  child: CircleAvatar(
                     backgroundColor: Colors.white,
                     radius: 16,
-                    child: Icon(Icons.edit,
-                        size: 18, color: Constant.GREEN_PRIMARY),
+                    child: SvgPicture.asset(
+                      ImageAndSvgUtils.EDIT_SVG,
+                      color: Constant.GREEN_PRIMARY,
+                      height: 14,
+                      width: 14,
+                    ),
                   ),
                 ),
               ],

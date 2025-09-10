@@ -808,21 +808,54 @@ class LoginService {
   Future<List<GetCreditListModel>> getCreditListServices(String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
 
-    var response = await presenter.getAPIData(partUrl);
+    try {
+      var response = await presenter.getAPIData(partUrl);
 
-    if (response != null) {
-      List<dynamic> decodedData = json.decode(response);
+      if (response == null || response.isEmpty) {
+        throw Exception("No response from server.");
+      }
 
-      List<GetCreditListModel> responseData =
-          decodedData.map((item) => GetCreditListModel.fromJson(item)).toList();
+      final decoded = json.decode(response);
 
-      Utils.printLog('Parsed JSON: In Services $responseData');
+      // Case 1: API returned error object
+      if (decoded is Map<String, dynamic> && decoded.containsKey("error")) {
+        final errorMessage = decoded["error"] ?? "Unknown error occurred.";
+        throw Exception(errorMessage);
+      }
 
-      return responseData;
-    } else {
-      throw Exception('Failed to load data');
+      // Case 2: API returned a list of data
+      if (decoded is List) {
+        return decoded
+            .map((item) => GetCreditListModel.fromJson(item))
+            .toList();
+      }
+
+      // Unexpected format
+      throw Exception("Unexpected response format: $decoded");
+    } catch (e) {
+      Utils.printLog("Error in getCreditListServices: $e");
+      rethrow; // pass the error up so UI can handle it
     }
   }
+
+  // Future<List<GetCreditListModel>> getCreditListServices(String partUrl) async {
+  //   ApiCallPresentor presenter = ApiCallPresentor();
+
+  //   var response = await presenter.getAPIData(partUrl);
+
+  //   if (response != null) {
+  //     List<dynamic> decodedData = json.decode(response);
+
+  //     List<GetCreditListModel> responseData =
+  //         decodedData.map((item) => GetCreditListModel.fromJson(item)).toList();
+
+  //     Utils.printLog('Parsed JSON: In Services $responseData');
+
+  //     return responseData;
+  //   } else {
+  //     throw Exception('Failed to load data');
+  //   }
+  // }
 
   Future<ApprovedAdvanceSalary> getApprovedAdvanceSalaryListServices(
       String partUrl) async {
@@ -854,7 +887,6 @@ class LoginService {
       var jsonResponse = json.decode(response);
       AdvanceSalaryListModel responseData =
           AdvanceSalaryListModel.fromJson(jsonResponse);
-      Utils.printLog("responseData in Service: $responseData");
 
       Utils.printLog('Parsed JSON: In Services $responseData');
 

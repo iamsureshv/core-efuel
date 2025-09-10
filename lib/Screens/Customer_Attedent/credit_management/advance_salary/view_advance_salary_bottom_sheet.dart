@@ -87,7 +87,7 @@ class _ViewPendingAdvanceSalaryBottomSheetState
               "Requested Amount", widget.data.requestedAmount?.toString() ?? "",
               isIcon: true),
           _buildDivider(),
-          if (widget.data.approvedAmount != null) ...[
+          if (widget.data.status != 'Pending') ...[
             _buildLabelValue(
                 "Approved Amount", widget.data.approvedAmount?.toString() ?? "",
                 isIcon: true),
@@ -172,6 +172,7 @@ class _ViewPendingAdvanceSalaryBottomSheetState
       width: double.infinity,
       child: OutlinedButton.icon(
         onPressed: () {
+          ref.invalidate(commonFormFieldsValidationProvider);
           NavUtil.onBackPressed(context);
           Utils.showAnimatedBottomDialog(
             context: context,

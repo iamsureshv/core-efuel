@@ -257,28 +257,59 @@ final getShiftLitProvider =
   }
 });
 
+// final getCreditListProvider =
+//     FutureProvider.family<List<GetCreditListModel>, String>(
+//         (ref, params) async {
+//   final networkConnected = ref.watch(networkProvider);
+//   if (NetworkUrl.STUB_DATA) {
+//     return Utils.loadJsonData<GetCreditListModel>('credit_list.json',
+//         'credit_list', (json) => GetCreditListModel.fromJson(json));
+//   } else if (networkConnected) {
+//     try {
+//       Map<String, dynamic> decodedParams = jsonDecode(params);
+
+//       int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
+//       var loginService = ref.read(loginApiProvider);
+//       String url =
+//           '${NetworkUrl.BASE_URL}efuel/credit/getcreditlist?petrolPumpId=$petrolPumpId';
+
+//       return await loginService.getCreditListServices(url);
+//     } catch (e) {
+//       throw ('Failed to load customer list');
+//     }
+//   } else {
+//     throw (StringsUtil.NO_CONNECTION_TEXT);
+//   }
+// });
+
 final getCreditListProvider =
     FutureProvider.family<List<GetCreditListModel>, String>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
+
   if (NetworkUrl.STUB_DATA) {
-    return Utils.loadJsonData<GetCreditListModel>('credit_list.json',
-        'credit_list', (json) => GetCreditListModel.fromJson(json));
+    return Utils.loadJsonData<GetCreditListModel>(
+      'credit_list.json',
+      'credit_list',
+      (json) => GetCreditListModel.fromJson(json),
+    );
   } else if (networkConnected) {
     try {
       Map<String, dynamic> decodedParams = jsonDecode(params);
 
       int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
       var loginService = ref.read(loginApiProvider);
+
       String url =
           '${NetworkUrl.BASE_URL}efuel/credit/getcreditlist?petrolPumpId=$petrolPumpId';
 
       return await loginService.getCreditListServices(url);
     } catch (e) {
-      throw ('Failed to load customer list');
+      // pass the actual error message
+      throw Exception(e.toString());
     }
   } else {
-    throw (StringsUtil.NO_CONNECTION_TEXT);
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
   }
 });
 
@@ -2045,7 +2076,6 @@ final getNonFuelApprovalCreditDetails =
   String id = decodedParams['id'] ?? '';
   String creditIds = decodedParams['creditIds'] ?? '';
 
-  
   Utils.printLog("Selected Credit $creditIds");
   String date = decodedParams['createdDate'] ?? '';
 

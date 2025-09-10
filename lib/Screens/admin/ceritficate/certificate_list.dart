@@ -1,4 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/widgets/side_drawer.dart';
 
 class CertificateList extends ConsumerStatefulWidget {
   const CertificateList({super.key});
@@ -39,29 +40,35 @@ class _CertificateListState extends ConsumerState<CertificateList> {
     final certificateAsync =
         ref.watch(getAllCertificateProvider(requestParams));
 
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: "Certificate",
-        backgroundColor: Constant.WHITE_SECONDARY,
-        leading: IconButton(
-          onPressed: () => NavUtil.navigateToWithReplacement(
-              context, const DashboardScreen()),
-          icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+    return WillPopScope(
+      onWillPop: () async {
+        NavUtil.navigateToPushScreen(context, const DrawerScreen());
+        return false;
+      },
+      child: Scaffold(
+        appBar: CustomAppBar(
+          title: "Certificate",
+          backgroundColor: Constant.WHITE_SECONDARY,
+          leading: IconButton(
+            onPressed: () => NavUtil.navigateToWithReplacement(
+                context, const DrawerScreen()),
+            icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+          ),
         ),
-      ),
-      backgroundColor: Constant.WHITE_SECONDARY,
-      floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
-      floatingActionButton: _buildFAB(context, certificateAsync),
-      body: certificateAsync.when(
-        loading: () => Center(child: ColorLoader3()),
-        error: (_, __) => _buildErrorState(context),
-        data: (data) {
-          final certificates = data.certificateData;
-          if (certificates == null || certificates.isEmpty) {
-            return _buildEmptyState(context);
-          }
-          return _buildCertificateList(certificates);
-        },
+        backgroundColor: Constant.WHITE_SECONDARY,
+        floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
+        floatingActionButton: _buildFAB(context, certificateAsync),
+        body: certificateAsync.when(
+          loading: () => Center(child: ColorLoader3()),
+          error: (_, __) => _buildErrorState(context),
+          data: (data) {
+            final certificates = data.certificateData;
+            if (certificates == null || certificates.isEmpty) {
+              return _buildEmptyState(context);
+            }
+            return _buildCertificateList(certificates);
+          },
+        ),
       ),
     );
   }
