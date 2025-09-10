@@ -15,8 +15,10 @@ class StringsUtil {
   static const VIEW_ALL = 'View All';
 
   static const MANDATORY_FIELDS_TEXT = "Please fill all mandatory fields";
-  static const UPDATE_LEAVE_REQUEST_SUB_TEXT = "Are you sure you want to update the leave request?";
-  static const SUBMIT_LEAVE_REQUEST_SUB_TEXT = "Are you sure you want to submit the leave request?";
+  static const UPDATE_LEAVE_REQUEST_SUB_TEXT =
+      "Are you sure you want to update the leave request?";
+  static const SUBMIT_LEAVE_REQUEST_SUB_TEXT =
+      "Are you sure you want to submit the leave request?";
 
   static const CONFIRM_SUBMISSION_MSG =
       'Do you want to submit this data? Make sure all fields are filled accurately before proceeding.';
@@ -107,11 +109,11 @@ class StringsUtil {
   // common
 
   static const String SOMETHING_WENT_WRONG = "Something went wrong";
-  static const String FROMDATE_BEFORE_TODATE_VALIDATION = "From Date cannot be after To Date";
+  static const String FROMDATE_BEFORE_TODATE_VALIDATION =
+      "From Date cannot be after To Date";
 
 // Date Format
- static const  String SERVER_DATE_FORMAT="dd-MM-yyyy";
-
+  static const String SERVER_DATE_FORMAT = "dd-MM-yyyy";
 
   ///validations
   ///
@@ -201,8 +203,9 @@ class StringsUtil {
 //Confirm Dialog
 
   static const CONFIRM_DELETE_HEADER = "Delete User";
-  static const CONFIRM_DELETE_MESSAGE ="Are you sure want to delete this user?";
-  static const PLEASE_SELECT_MANDATORY_FIELD ="Please select mandatory fields";
+  static const CONFIRM_DELETE_MESSAGE =
+      "Are you sure want to delete this user?";
+  static const PLEASE_SELECT_MANDATORY_FIELD = "Please select mandatory fields";
   // static const NO_CHANGES_DETECTED ="No changes detected";
 
   //Role
@@ -285,7 +288,7 @@ class StringsUtil {
   static const OTHERS = "Others";
   static const WHAT_TYPE_OF_FUEL_DO_YOU_SELL_AT_STATION =
       'What types of fuel do you sell at this station?';
-      
+  static const PLEASE_SELECT = "Please Select";
 }
 
 //309

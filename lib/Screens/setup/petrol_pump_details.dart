@@ -120,7 +120,7 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
           SizedBox(height: Constant.SIZE_05),
           _buildSelectionField(
             context: context,
-            title: StringsUtil.PLEASE_SELECT_YOUR_OMC,
+            title: StringsUtil.PLEASE_SELECT,
             items: ListUtil.oilDistributers,
             selectedValue: pumpDetails.omc,
             selectedFilter: pumpDetails.omc != null,
@@ -184,6 +184,7 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
             onChanged: notifier.updateEmail,
             isTransparent: true,
           ),
+         
         ],
       ),
     );
@@ -298,6 +299,7 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
                   children: [
                     const Icon(Icons.location_searching_outlined,
                         color: Constant.BLACK_PRIMARY),
+                    SizedBox(width: 04),
                     Text(
                       StringsUtil.CURRENT_LOCATION,
                       style: AppStyles.customTextStyle(

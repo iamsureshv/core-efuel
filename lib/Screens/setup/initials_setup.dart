@@ -161,8 +161,8 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
     }
 
     if (!isValid) {
-     
-      Utils.showToasts(StringsUtil.PLEASE_COMPLETE_ALL_BEFORE_SUBMISSION, context, ToastGravity.CENTER);
+      Utils.showToasts(StringsUtil.PLEASE_COMPLETE_ALL_BEFORE_SUBMISSION,
+          context, ToastGravity.CENTER);
     }
 
     setState(() {});
@@ -204,12 +204,7 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
 
     return WillPopScope(
       onWillPop: () async {
-        Utils.showCustomDialogueBox(
-          context: context,
-          title: StringsUtil.UNDO_HEADER,
-          message: StringsUtil.UNDO_MESSAGE,
-          onConfirm: () => NavUtil.onBackPressed(context),
-        );
+        Utils.showExitConfirmationDialog(context);
         return true;
       },
       child: Scaffold(
@@ -249,12 +244,13 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
             children: [
               SingleChildScrollView(
                 child: Padding(
-                  padding:  EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_16),
+                  padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_16),
                   child: Column(
                     children: [
                       Padding(
-                        padding:  EdgeInsets.symmetric(
-                            horizontal: Constant.CONTAINER_SIZE_14, vertical: Constant.SIZE_08),
+                        padding: EdgeInsets.symmetric(
+                            horizontal: Constant.CONTAINER_SIZE_14,
+                            vertical: Constant.SIZE_08),
                         child: Text(
                           StringsUtil.COMPLETE_YOUR_INTIAL_SETUP_TO_START_TEXT,
                           style: AppStyles.customTextStyle(
@@ -349,7 +345,11 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
 
                                   if (!isValid) {
                                     setState(() {});
-                                     Utils.showToasts(StringsUtil.PLEASE_COMPLETE_BEFORE_SETPS, context, ToastGravity.CENTER);
+                                    Utils.showToasts(
+                                        StringsUtil
+                                            .PLEASE_COMPLETE_BEFORE_SETPS,
+                                        context,
+                                        ToastGravity.CENTER);
                                     return;
                                   }
 
@@ -379,8 +379,12 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
                                 child: ClipRect(
                                   child: isExpanded
                                       ? Container(
-                                          padding:  EdgeInsets.symmetric(
-                                              horizontal: Constant.CONTAINER_SIZE_12),
+                                          margin: const EdgeInsets.symmetric(
+                                              vertical: 16,
+                                            ), 
+                                          padding: EdgeInsets.symmetric(
+                                              horizontal:
+                                                  Constant.CONTAINER_SIZE_12),
                                           decoration: BoxDecoration(
                                             color: Colors.grey[100],
                                             borderRadius:
@@ -391,6 +395,14 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
                                       : const SizedBox.shrink(),
                                 ),
                               ),
+                              if (index != titles.length - 1)
+                                Divider(
+                                  height: 1,
+                                  thickness: 1,
+                                  color: Constant.GREYISH_BLUE,
+                                  indent: Constant.CONTAINER_SIZE_16,
+                                  endIndent: Constant.CONTAINER_SIZE_16,
+                                ),
                             ],
                           );
                         },
@@ -407,7 +419,10 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
           ),
         ),
         bottomNavigationBar: Padding(
-          padding:  EdgeInsets.symmetric(horizontal: Constant.SIZE_08, vertical: Constant.SIZE_05,),
+          padding: EdgeInsets.symmetric(
+            horizontal: Constant.SIZE_08,
+            vertical: Constant.SIZE_05,
+          ),
           child: SizedBox(
             width: double.infinity,
             height: Constant.CONTAINER_SIZE_50,
