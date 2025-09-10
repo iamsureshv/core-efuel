@@ -217,7 +217,7 @@ class _FirstTimeUserCreatePasswordState
             if (statusCode == 200 && response.status != "erorr") {
               if (widget.isEdit) {
                 NavUtil.onBackPressed(context);
-              } else if (widget.role == "ADMIN" && !widget.isSubscribed) {
+              } else if (widget.role == "ADMIN" ) {
                 NavUtil.navigateToPushScreen(
                     context, const InitialSetupScreen());
               } else if (widget.role == "SUPER_ADMIN") {

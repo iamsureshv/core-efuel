@@ -439,12 +439,7 @@ class CreateDensityRegisterState
         selectedTabName = fuelTypes[selectedTabIndex];
       });
     } else {
-      // ✅ Filter out entries with empty or null tank data
-      // final filteredEntries = entries.where(
-      //   (entry) =>
-      //       entry.model.tankerDetailsRequests != null &&
-      //       entry.model.tankerDetailsRequests.isNotEmpty,
-      // ).toList();
+    
       final filteredEntries = entries
           .where(
             (entry) => (entry.model.tankerDetailsRequests?.isNotEmpty ?? false),
@@ -610,6 +605,13 @@ class CreateDensityRegisterState
     });
 
     final fuelTypes = ref.watch(getFuelTypeListProvider(params1));
+
+    fuelTypes.whenData((data) {
+      final list = data.fuelList ?? [];
+      if (list.isNotEmpty) {
+        selectedTabName = list.first;
+      }
+    });
 
     final params = jsonEncode({
       'partUrl':

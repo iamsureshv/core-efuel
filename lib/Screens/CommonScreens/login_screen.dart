@@ -674,7 +674,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
           role: role,
         ),
       );
-    } else if (role == "ADMIN" && !isSubscribed) {
+    } else if (role == "ADMIN") {
       NavUtil.navigateToPushScreen(context, const InitialSetupScreen());
     } else if (role == "SUPER_ADMIN") {
       NavUtil.navigateToPushScreen(context, const SuperAdminDashboardScreen());
