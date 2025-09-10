@@ -54,8 +54,8 @@ class LeaveRequestBottomSheetState
 
   String _parseDate(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return '';
-    return DateFormat('dd-MM-yyyy')
-        .format(DateFormat('dd-MM-yyyy').parse(dateStr));
+    return DateFormat(StringsUtil.SERVER_DATE_FORMAT)
+        .format(DateFormat(StringsUtil.SERVER_DATE_FORMAT).parse(dateStr));
   }
 
   Future<void> _initializeUserDetails() async {
@@ -88,9 +88,9 @@ class LeaveRequestBottomSheetState
   Widget _buildForm(
       BuildContext context, CommonFieldsValidationNotifier validationState) {
     return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: const BoxDecoration(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      padding:  EdgeInsets.all(Constant.CONTAINER_SIZE_20),
+      decoration:  BoxDecoration(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Constant.CONTAINER_SIZE_20)),
         color: Colors.white,
       ),
       child: SingleChildScrollView(
@@ -99,20 +99,20 @@ class LeaveRequestBottomSheetState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const DragIndicatorWidget(),
-            const SizedBox(height: 20),
+             SizedBox(height: Constant.CONTAINER_SIZE_20),
             if (selectedLeaveType.isEmpty) ...[
-              _buildTitle("Leave Request"),
-              const SizedBox(height: 16),
-              _buildRadioOption("Full day"),
-              const SizedBox(height: 16),
-              _buildRadioOption("Half a Day"),
+              _buildTitle(StringsUtil.LEAVE_REQUEST),
+               SizedBox(height: Constant.CONTAINER_SIZE_16),
+              _buildRadioOption(StringsUtil.FULL_DAY),
+               SizedBox(height: Constant.CONTAINER_SIZE_16),
+              _buildRadioOption(StringsUtil.HALF_A_DAY),
             ],
-            const SizedBox(height: 10),
-            if (selectedLeaveType == "Full day")
+             SizedBox(height: Constant.CONTAINER_SIZE_10),
+            if (selectedLeaveType == StringsUtil.FULL_DAY)
               ..._buildFullDayFields(validationState),
-            if (selectedLeaveType == "Half a Day")
+            if (selectedLeaveType == StringsUtil.HALF_A_DAY)
               ..._buildHalfDayFields(validationState),
-            const SizedBox(height: 10),
+             SizedBox(height: Constant.CONTAINER_SIZE_10),
             _buildSubmitButton(context),
           ],
         ),
@@ -133,32 +133,32 @@ class LeaveRequestBottomSheetState
   List<Widget> _buildFullDayFields(
           CommonFieldsValidationNotifier validationState) =>
       [
-        _buildTitle(widget.isEdit? "Edit Full Day Leave Request": "Full Day Leave Request"),
-        const SizedBox(height: 10),
+        _buildTitle(widget.isEdit? StringsUtil.EDIT_FULL_DAY_REQUEST: StringsUtil.FULL_DAY_LEAVE_REQUEST),
+         SizedBox(height: Constant.CONTAINER_SIZE_10),
         Row(
           children: [
             Expanded(
               child: CommonDateFieldWidget(
-                header: "From*",
+                header: "${StringsUtil.FROM}*",
                 controller: _fromDateController,
                 errorText: validationState.firstFieldError,
-                onTaped: (_) => _selectDate("From*"),
+                onTaped: (_) => _selectDate("${StringsUtil.FROM}*"),
               ),
             ),
-            const SizedBox(width: 10),
+             SizedBox(width: Constant.CONTAINER_SIZE_10),
             Expanded(
               child: CommonDateFieldWidget(
-                header: "To*",
+                header: "${StringsUtil.TO}*",
                 controller: _toDateController,
                 errorText: validationState.secondFieldError,
-                onTaped: (_) => _selectDate("To*"),
+                onTaped: (_) => _selectDate("${StringsUtil.TO}*"),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 10),
+         SizedBox(height: Constant.CONTAINER_SIZE_10),
         CommonTextFieldWidget(
-          header: "Purpose of leave*",
+          header: "${StringsUtil.PURPOSE_OF_LEAVE}*",
           placeholder: StringsUtil.ENTER_TEXT,
           errorText: validationState.thirdFieldError,
           controller: _purposeController,
@@ -170,31 +170,31 @@ class LeaveRequestBottomSheetState
   List<Widget> _buildHalfDayFields(
           CommonFieldsValidationNotifier validationState) =>
       [
-        _buildTitle("Half a Day Leave Request"),
-        const SizedBox(height: 16),
+        _buildTitle("${StringsUtil.HALF_A_DAY} ${StringsUtil.LEAVE_REQUEST}"),
+         SizedBox(height: Constant.CONTAINER_SIZE_16),
         Row(
           children: [
-            Expanded(child: _buildHalfDayRadio("First Half")),
-            Expanded(child: _buildHalfDayRadio("Second Half")),
+            Expanded(child: _buildHalfDayRadio(StringsUtil.FIRST_HALF)),
+            Expanded(child: _buildHalfDayRadio(StringsUtil.SECOND_HALF)),
           ],
         ),
-        const SizedBox(height: 16),
+         SizedBox(height: Constant.CONTAINER_SIZE_16),
         CommonDateFieldWidget(
-          header: "Date*",
+          header: "${StringsUtil.DATE}*",
           controller: _fromDateController,
           errorText: validationState.secondFieldError,
-          onTaped: (_) => _selectDate("Date*"),
+          onTaped: (_) => _selectDate("${StringsUtil.DATE}*"),
         ),
-        const SizedBox(height: 16),
+         SizedBox(height: Constant.CONTAINER_SIZE_16),
         CommonTextFieldWidget(
-          header: "Purpose of leave*",
+          header: "${StringsUtil.PURPOSE_OF_LEAVE}*",
           placeholder: StringsUtil.ENTER_TEXT,
           errorText: validationState.thirdFieldError,
           controller: _purposeController,
           onChanged: (value) =>
               ref.read(commonFormFieldsValidationProvider).setThirdField(value),
         ),
-        const SizedBox(height: 16),
+         SizedBox(height: Constant.CONTAINER_SIZE_16),
       ];
 
   Widget _buildSubmitButton(BuildContext context) {
@@ -202,11 +202,11 @@ class LeaveRequestBottomSheetState
       style: ElevatedButton.styleFrom(
         backgroundColor: Constant.GREEN_PRIMARY,
         minimumSize: const Size(double.infinity, 50),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10)),
       ),
       onPressed: selectedLeaveType.isNotEmpty ? _handleSubmit : null,
       child: Text(
-        widget.isEdit ? "Update" : "Submit",
+        widget.isEdit ? StringsUtil.UPDATE_TEXT : StringsUtil.SUBMIT_TEXT,
         style: AppStyles.customTextStyle(
           context,
           Constant.WHITE_PRIMARY,
@@ -218,7 +218,7 @@ class LeaveRequestBottomSheetState
   }
 
   void _handleSubmit() async {
-    final isValid = selectedLeaveType == "Full day"
+    final isValid = selectedLeaveType == StringsUtil.FULL_DAY
         ? ref
             .read(commonFormFieldsValidationProvider.notifier)
             .validateThreeFields(
@@ -238,23 +238,23 @@ class LeaveRequestBottomSheetState
 
     if (!isValid) {
       Utils.showToasts(
-          "Please select mandatory fields", context, ToastGravity.CENTER);
+          StringsUtil.PLEASE_SELECT_MANDATORY_FIELD, context, ToastGravity.CENTER);
       return;
     }
 
     if (widget.isEdit && !_hasChanges()) {
-      Utils.showToasts("No changes detected", context, ToastGravity.CENTER);
+      Utils.showToasts(StringsUtil.NO_CHANGES_DETECTED, context, ToastGravity.CENTER);
       return;
     }
 
-    final action = widget.isEdit ? "Update" : "Submit";
+    final action = widget.isEdit ? StringsUtil.UPDATE_TEXT : StringsUtil.SUBMIT_TEXT;
     final confirmationMessage = widget.isEdit
-        ? "Are you sure you want to update the leave request?"
-        : "Are you sure you want to submit the leave request?";
+        ? StringsUtil.UPDATE_LEAVE_REQUEST_SUB_TEXT
+        : StringsUtil.SUBMIT_LEAVE_REQUEST_SUB_TEXT;
 
     Utils.showCustomDialogueBox(
       context: context,
-      title: "$action Leave Request",
+      title: "$action ${StringsUtil.LEAVE_REQUEST}",
       message: confirmationMessage,
       onConfirm: () async {
         setState(() => _isLoading = true);
@@ -279,11 +279,11 @@ class LeaveRequestBottomSheetState
           if (!mounted) return;
 
           Utils.showToasts(
-              message ?? "Something went wrong", context, ToastGravity.CENTER);
+              message ?? StringsUtil.SOMETHING_WENT_WRONG, context, ToastGravity.CENTER);
 
           setState(() => _isLoading = false);
 
-          if (statusCode == 200) {
+          if (statusCode == Constant.STATUS_CODE_200) {
             ref.invalidate(getShiftLitProvider);
             NavUtil.onBackPressed(context);
           }
@@ -307,35 +307,35 @@ class LeaveRequestBottomSheetState
 
     picker.DatePicker.showDatePicker(
       context,
-      theme: const picker.DatePickerTheme(containerHeight: 210.0),
+      theme:  picker.DatePickerTheme(containerHeight: Constant.CONTAINER_SIZE_210),
       minTime: now,
       maxTime: DateTime(2100, 12, 31),
       showTitleActions: true,
       onConfirm: (date) {
-        final formattedDate = DateFormat('dd-MM-yyyy').format(date);
-        if (label == "From*") {
+        final formattedDate = DateFormat(StringsUtil.SERVER_DATE_FORMAT).format(date);
+        if (label == "${StringsUtil.FROM}*") {
           if (_toDateController.text.isNotEmpty &&
               date.isAfter(
-                  DateFormat('dd-MM-yyyy').parse(_toDateController.text))) {
-            return Utils.showToasts("From Date cannot be after To Date",
+                  DateFormat(StringsUtil.SERVER_DATE_FORMAT).parse(_toDateController.text))) {
+            return Utils.showToasts(StringsUtil.FROMDATE_BEFORE_TODATE_VALIDATION,
                 context, ToastGravity.BOTTOM);
           }
           _fromDateController.text = formattedDate;
           ref
               .watch(commonFormFieldsValidationProvider.notifier)
               .setfirstField(_fromDateController.text);
-        } else if (label == "To*") {
+        } else if (label == "${StringsUtil.TO}*") {
           if (_fromDateController.text.isNotEmpty &&
               date.isBefore(
-                  DateFormat('dd-MM-yyyy').parse(_fromDateController.text))) {
-            return Utils.showToasts("To Date cannot be before From Date",
+                  DateFormat(StringsUtil.SERVER_DATE_FORMAT).parse(_fromDateController.text))) {
+            return Utils.showToasts(StringsUtil.FROMDATE_BEFORE_TODATE_VALIDATION,
                 context, ToastGravity.BOTTOM);
           }
           _toDateController.text = formattedDate;
           ref
               .watch(commonFormFieldsValidationProvider.notifier)
               .setsecondField(_toDateController.text);
-        } else if (label == "Date*") {
+        } else if (label == "${StringsUtil.DATE}*") {
           _fromDateController.text = formattedDate;
           ref
               .watch(commonFormFieldsValidationProvider.notifier)
@@ -363,7 +363,7 @@ class LeaveRequestBottomSheetState
               selectedColor: Constant.GREEN_PRIMARY,
               unselectedColor: Constant.BLACK_PRIMARY,
             ),
-            const SizedBox(width: 12),
+             SizedBox(width: Constant.CONTAINER_SIZE_12),
             Expanded(
               child: Text(
                 title,
@@ -394,7 +394,7 @@ class LeaveRequestBottomSheetState
               selectedColor: Constant.GREEN_PRIMARY,
               unselectedColor: Constant.BLACK_PRIMARY,
             ),
-            const SizedBox(width: 12),
+             SizedBox(width: Constant.CONTAINER_SIZE_12),
             Expanded(
               child: Text(
                 title,
@@ -412,7 +412,7 @@ class LeaveRequestBottomSheetState
 
   Map<String, dynamic> getLeaveJsonData() {
     final isHalfDay =
-        selectedHalfDay == "First Half" || selectedHalfDay == "Second Half";
+        selectedHalfDay == StringsUtil.FIRST_HALF || selectedHalfDay == StringsUtil.SECOND_HALF;
     return {
       "petrolPumpId": petrolPumpId,
       "leaveType": isHalfDay ? 'HALF_DAY' : 'FULL_DAY',

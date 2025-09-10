@@ -15,6 +15,8 @@ class StringsUtil {
   static const VIEW_ALL = 'View All';
 
   static const MANDATORY_FIELDS_TEXT = "Please fill all mandatory fields";
+  static const UPDATE_LEAVE_REQUEST_SUB_TEXT = "Are you sure you want to update the leave request?";
+  static const SUBMIT_LEAVE_REQUEST_SUB_TEXT = "Are you sure you want to submit the leave request?";
 
   static const CONFIRM_SUBMISSION_MSG =
       'Do you want to submit this data? Make sure all fields are filled accurately before proceeding.';
@@ -104,7 +106,12 @@ class StringsUtil {
 
   // common
 
-  static String SOMETHING_WENT_WRONG = "Something went wrong";
+  static const String SOMETHING_WENT_WRONG = "Something went wrong";
+  static const String FROMDATE_BEFORE_TODATE_VALIDATION = "From Date cannot be after To Date";
+
+// Date Format
+ static const  String SERVER_DATE_FORMAT="dd-MM-yyyy";
+
 
   ///validations
   ///
@@ -138,8 +145,16 @@ class StringsUtil {
   static const EMPLOYEE_NAME = "Employee Name";
   static const EMPLOYEE_TYPE = "Employee Type";
   static const LEAVE_TYPE = "Leave Type";
+  static const LEAVE_REQUEST = "Leave Request";
+  static const FULL_DAY = "Full day";
+  static const EDIT_FULL_DAY_REQUEST = "Edit Full Day Leave Request";
+  static const FULL_DAY_LEAVE_REQUEST = "Full Day Leave Request";
+  static const HALF_A_DAY = "Half a Day";
+  static const FIRST_HALF = "First Half";
+  static const SECOND_HALF = "Second Half";
   static const FROM = "From";
   static const TO = "To";
+  static const DATE = "Date";
   static const PURPOSE_OF_LEAVE = "Purpose of Leave";
 
   static const NO_CONNECTION_TEXT = "No Connection";
@@ -186,8 +201,9 @@ class StringsUtil {
 //Confirm Dialog
 
   static const CONFIRM_DELETE_HEADER = "Delete User";
-  static const CONFIRM_DELETE_MESSAGE =
-      "Are you sure want to delete this user?";
+  static const CONFIRM_DELETE_MESSAGE ="Are you sure want to delete this user?";
+  static const PLEASE_SELECT_MANDATORY_FIELD ="Please select mandatory fields";
+  // static const NO_CHANGES_DETECTED ="No changes detected";
 
   //Role
   static const ROLE_ADMIN = 'ADMIN';

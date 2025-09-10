@@ -190,7 +190,7 @@ else ...[
         "${item.productCategory} (${item.uomQty ?? "0"})",
         formatAmount(item.total),
       ),
-      if (!isLast) const Divider(), // 👈 Divider after every item except the last
+      if (!isLast) const Divider(), 
     ],
   );
 }).toList(),
