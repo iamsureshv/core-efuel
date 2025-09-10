@@ -7,13 +7,14 @@ class AddProductTypeAndNameBottomSheet extends ConsumerStatefulWidget {
   final String? keys;
   final String? selectedType;
 
-  const AddProductTypeAndNameBottomSheet(
-      {super.key,
-      required this.header,
-      this.selectedValue,
-      this.keys,
-      this.selectedType,
-      required this.isEdit});
+  const AddProductTypeAndNameBottomSheet({
+    super.key,
+    required this.header,
+    this.selectedValue,
+    this.keys,
+    this.selectedType,
+    required this.isEdit,
+  });
 
   @override
   ConsumerState<AddProductTypeAndNameBottomSheet> createState() =>
@@ -22,23 +23,20 @@ class AddProductTypeAndNameBottomSheet extends ConsumerStatefulWidget {
 
 class _AddProductTypeAndNameBottomSheetState
     extends ConsumerState<AddProductTypeAndNameBottomSheet> {
-  final _passwordController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
   int petrolPumpId = 0;
   bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    fetchLoginUserDetails();
-    _passwordController.text = widget.selectedValue ?? "";
+    _initData();
   }
 
-  fetchLoginUserDetails() async {
-    final pumpId =
+  Future<void> _initData() async {
+    petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-    setState(() {
-      petrolPumpId = pumpId;
-    });
+    setState(() {});
   }
 
   @override
@@ -49,6 +47,8 @@ class _AddProductTypeAndNameBottomSheetState
 
   @override
   Widget build(BuildContext context) {
+    final validationState = ref.watch(commonFormFieldsValidationProvider);
+
     return Stack(
       children: [
         Padding(
@@ -67,7 +67,7 @@ class _AddProductTypeAndNameBottomSheetState
                 SizedBox(height: Constant.CONTAINER_SIZE_16),
                 _buildHeader(),
                 SizedBox(height: Constant.CONTAINER_SIZE_30),
-                _buildPasswordFields(),
+                _buildPasswordFields(validationState),
                 SizedBox(height: Constant.CONTAINER_SIZE_24),
                 _buildSubmitButton(),
                 SizedBox(height: Constant.CONTAINER_SIZE_20),
@@ -76,10 +76,12 @@ class _AddProductTypeAndNameBottomSheetState
           ),
         ),
         if (_isLoading)
-          SizedBox(
-            height: Constant.CONTAINER_SIZE_220,
-            child: Center(child: ColorLoader3()),
-          )
+          Positioned.fill(
+            child: Container(
+              color: Constant.transparent,
+              child: Center(child: ColorLoader3()),
+            ),
+          ),
       ],
     );
   }
@@ -96,18 +98,16 @@ class _AddProductTypeAndNameBottomSheetState
     );
   }
 
-  Widget _buildPasswordFields() {
-    return Column(
-      children: [
-        CommonTextFieldWidget(
-          header: "",
-          placeholder: StringsUtil.ENTER_TEXT,
-          errorText: null,
-          controller: _passwordController,
-          onChanged: (_) {},
-          isLastField: true,
-        ),
-      ],
+  Widget _buildPasswordFields(CommonFieldsValidationNotifier validationState) {
+    return CommonTextFieldWidget(
+      header: "",
+      placeholder: StringsUtil.ENTER_TEXT,
+      errorText: validationState.firstFieldError,
+      controller: _passwordController,
+      onChanged: (value) => ref
+          .read(commonFormFieldsValidationProvider.notifier)
+          .setfirstField(value),
+      isLastField: true,
     );
   }
 
@@ -143,15 +143,15 @@ class _AddProductTypeAndNameBottomSheetState
   Future<void> _onSubmit() async {
     FocusScope.of(context).requestFocus(FocusNode());
     final password = _passwordController.text.trim();
+    final cleanHeader = _cleanHeader(widget.header);
 
-    if (password.isEmpty) {
-      if (mounted) {
-        Utils.showToasts(
-          "Fields cannot be empty",
-          context,
-          ToastGravity.CENTER,
-        );
-      }
+    final isValid = ref
+        .read(commonFormFieldsValidationProvider.notifier)
+        .validateSingleFiels(context, password);
+
+    if (!isValid) {
+      Utils.showToasts(
+          "$cleanHeader cannot be empty", context, ToastGravity.CENTER);
       return;
     }
 
@@ -159,94 +159,26 @@ class _AddProductTypeAndNameBottomSheetState
       context: context,
       title: widget.isEdit ? "Confirm Updation" : "Confirm Addition",
       message: widget.isEdit
-          ? "Are you sure you want to update this${widget.header.replaceAll('Edit', '').replaceAll("Custom", '')}?"
-          : "Are you sure you want to add this${widget.header.replaceAll('Add', '').replaceAll("Custom", '')}?",
+          ? "Are you sure you want to update this $cleanHeader?"
+          : "Are you sure you want to add this $cleanHeader?",
       onConfirm: () async {
-        setState(() => _isLoading = true);
-        final networkConnected =
-            await ref.read(networkProvider.notifier).isNetworkAvailable();
+        if (mounted) setState(() => _isLoading = true);
 
-        if (!networkConnected) {
-          Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
-          return;
-        }
         try {
+          final isConnected =
+              await ref.read(networkProvider.notifier).isNetworkAvailable();
+          if (!isConnected) {
+            Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
+            return;
+          }
+
           if (!widget.isEdit) {
-            Utils.printLog("Selected Type ${widget.selectedType}");
-            final type = widget.selectedType?.trim();
-            if (type != null && type.isNotEmpty) {
-              final newValue = "$password#true";
-              ref.read(dropdownProvider.notifier).addItem(type, newValue);
-              if (mounted) {
-                Utils.showToasts(
-                  "${widget.header.replaceAll('Add', '').replaceAll("*", '').replaceAll("Custom", '')} successfully added.",
-                  context,
-                  ToastGravity.CENTER,
-                );
-
-                NavUtil.onBackPressed(context);
-              }
-            } else {
-              if (mounted) {
-                Utils.showToasts(
-                  "Invalid dropdown type.",
-                  context,
-                  ToastGravity.CENTER,
-                );
-              }
-            }
+            await _handleAdd(password, cleanHeader);
           } else {
-            // final response = await ref.read(
-            //   updatePutApiProvider({
-            //     'jsonData': _getJson(),
-            //     'url': NetworkUrl.updateDropDownUrl,
-            //   }).future,
-            // );
-
-            final response = await ref.read(
-              updatePutApiProvider({
-                'jsonData': _getJson(),
-                'url': NetworkUrl.updateDropDownUrl,
-              }).future,
-            );
-
-            final message = (response.message?.isNotEmpty ?? false)
-                ? response.message
-                : response.error;
-
-            final statusCode = response.statusCode ?? 500;
-
-            if (!mounted) return;
-
-            final type = widget.selectedType?.trim();
-            if (type != null && type.isNotEmpty) {
-              final newValue = "$password#true";
-              ref
-                  .read(dropdownProvider.notifier)
-                  .updateItem(type, widget.selectedValue!, newValue);
-
-              if (statusCode == 200) {
-                Utils.showToasts(
-                  message ?? "Updated successfully",
-                  context,
-                  ToastGravity.CENTER,
-                );
-                NavUtil.onBackPressed(context);
-              } else if (message!.trim() ==
-                  "Old value is currently in use and cannot be renamed.") {
-                Utils.showToasts(
-                    "Updated Successfully", context, ToastGravity.CENTER);
-                NavUtil.onBackPressed(context);
-              } else {
-                Utils.showToasts(
-                    "Updated Successfully", context, ToastGravity.CENTER);
-                NavUtil.onBackPressed(context);
-              }
-            }
-
-            setState(() => _isLoading = false);
+            await _handleUpdate(password);
           }
         } catch (e) {
+          Utils.printLog("Error: $e");
           if (mounted) {
             Utils.showToasts(
               StringsUtil.SOMETHING_WENT_WRONG,
@@ -255,26 +187,90 @@ class _AddProductTypeAndNameBottomSheetState
             );
           }
         } finally {
-          if (mounted) {
-            setState(() => _isLoading = false);
-          }
+          if (mounted) setState(() => _isLoading = false);
         }
       },
     );
   }
 
-  Map<String, dynamic> _getJson() {
+  Future<void> _handleAdd(String password, String cleanHeader) async {
     final type = widget.selectedType?.trim();
-    Utils.printLog("Selected Type $type");
-    final password = _passwordController.text.trim();
+    if (type == null || type.isEmpty) {
+      if (mounted) {
+        Utils.showToasts(
+            "Invalid dropdown type.", context, ToastGravity.CENTER);
+      }
+      return;
+    }
 
+    final newValue = "$password#true";
+    ref.read(dropdownProvider.notifier).addItem(type, newValue);
+
+    if (mounted) {
+      Utils.showToasts(
+        "$cleanHeader successfully added.",
+        context,
+        ToastGravity.CENTER,
+      );
+      NavUtil.onBackPressed(context);
+    }
+  }
+
+  Future<void> _handleUpdate(String password) async {
+    final response = await ref.read(
+      updatePutApiProvider({
+        'jsonData': _getJson(password),
+        'url': NetworkUrl.updateDropDownUrl,
+      }).future,
+    );
+
+    final message = (response.message?.isNotEmpty ?? false)
+        ? response.message
+        : response.error;
+
+    final statusCode = response.statusCode ?? 500;
+
+    final type = widget.selectedType?.trim();
+    if (type == null || type.isEmpty) return;
+
+    final newValue = "$password#true";
+    ref
+        .read(dropdownProvider.notifier)
+        .updateItem(type, widget.selectedValue ?? "", newValue);
+
+    if (!mounted) return;
+
+    if (statusCode == 200) {
+      Utils.showToasts(
+          message ?? "Updated successfully", context, ToastGravity.CENTER);
+    } else if (message?.trim() ==
+        "Old value is currently in use and cannot be renamed.") {
+      Utils.showToasts("Updated Successfully", context, ToastGravity.CENTER);
+    } else {
+      Utils.showToasts("Updated Successfully", context, ToastGravity.CENTER);
+    }
+
+    NavUtil.onBackPressed(context);
+  }
+
+  Map<String, dynamic> _getJson(String password) {
+    final type = widget.selectedType?.trim();
     final newValue = "$password#true";
 
     return {
-      "key": type,
-      "oldValue": "${widget.selectedValue}#true",
+      "key": type ?? "",
+      "oldValue": "${widget.selectedValue ?? ""}#true",
       "newValue": newValue,
-      "pumpId": petrolPumpId
+      "pumpId": petrolPumpId,
     };
+  }
+
+  String _cleanHeader(String header) {
+    return header
+        .replaceAll('Add', '')
+        .replaceAll('Edit', '')
+        .replaceAll('Custom', '')
+        .replaceAll('*', '')
+        .trim();
   }
 }

@@ -765,7 +765,7 @@ class CreateDensityRegisterState
     );
   }
 
-  Widget _buildCustomTextField(
+  Widget _buildCustomTextField( 
     TextEditingController controller,
     String label,
     String fuelType,

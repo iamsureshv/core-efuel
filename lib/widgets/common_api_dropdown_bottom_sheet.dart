@@ -210,7 +210,6 @@ class _CommonDropdownBottomSheetState
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  /// Leading Radio Button
                   CustomRadioButton(
                     value: index.toString(),
                     groupValue: selectedIndex.toString(),
@@ -267,6 +266,7 @@ class _CommonDropdownBottomSheetState
         IconButton(
           icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
           onPressed: () async {
+            ref.invalidate(commonFormFieldsValidationProvider);
             Utils.showAnimatedBottomDialog(
               context: context,
               header: "",
@@ -355,6 +355,8 @@ class _CommonDropdownBottomSheetState
   }
 
   Future<void> _handleAddNewItem() async {
+    ref.invalidate(commonFormFieldsValidationProvider);
+
     Utils.showAnimatedBottomDialog(
       context: context,
       header: "",
