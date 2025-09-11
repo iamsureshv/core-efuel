@@ -17,7 +17,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
   StockTab selectedTab = StockTab.expanse;
 
   String? selectedMonth;
-  String? selectedStatus;
+  String? selectedStatus = "Pending";
 
   final List<String> statusList = ["Approved", "Pending", "Rejected"];
 
@@ -45,16 +45,17 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
+        ref.invalidate(selectedExpensesStatusProvider);
         NavUtil.navigateToPushScreen(context, const DrawerScreen());
         return false;
       },
       child: Scaffold(
         appBar: CustomAppBar(
           leading: IconButton(
-            onPressed: () =>
-                // NavUtil.navigateToPushScreen(context, const DrawerScreen());
-
-                NavUtil.navigateToPushScreen(context, const DrawerScreen()),
+            onPressed: () {
+              ref.invalidate(selectedExpensesStatusProvider);
+              NavUtil.navigateToPushScreen(context, const DrawerScreen());
+            },
             icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
           ),
           title: "Expense",
@@ -80,11 +81,12 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                             onPressed: () {
                               ref.read(selectedFilterProvider.notifier).state =
                                   '';
-                              ref.read(selectedStatusProvider.notifier).state =
-                                  '';
+                              ref
+                                  .read(selectedExpensesStatusProvider.notifier)
+                                  .state = '';
 
                               ref.invalidate(selectedFilterProvider);
-                              ref.invalidate(selectedStatusProvider);
+                              ref.invalidate(selectedExpensesStatusProvider);
                               setState(() {
                                 selectedTab = StockTab.expanse;
                                 selectedMonth = null;
@@ -120,11 +122,12 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                             onPressed: () {
                               ref.read(selectedFilterProvider.notifier).state =
                                   '';
-                              ref.read(selectedStatusProvider.notifier).state =
-                                  '';
+                              ref
+                                  .read(selectedExpensesStatusProvider.notifier)
+                                  .state = '';
 
                               ref.invalidate(selectedFilterProvider);
-                              ref.invalidate(selectedStatusProvider);
+                              ref.invalidate(selectedExpensesStatusProvider);
                               ref.invalidate(getExpansesListProvider);
                               setState(() {
                                 selectedTab = StockTab.others;
@@ -198,8 +201,9 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                                 selectedStatus != null ? true : false,
                             onItemSelected: (value) {
                               Utils.printLog("Selected Status $value");
-                              ref.read(selectedStatusProvider.notifier).state =
-                                  value;
+                              ref
+                                  .read(selectedExpensesStatusProvider.notifier)
+                                  .state = value;
                               setState(
                                 () {
                                   selectedStatus = value;
@@ -315,7 +319,9 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                     onTap: () {
                       if (title == "Status") {
                         setState(() {
-                          ref.read(selectedStatusProvider.notifier).state = '';
+                          ref
+                              .read(selectedExpensesStatusProvider.notifier)
+                              .state = '';
                           selectedStatus = null;
                         });
                       } else {
@@ -366,7 +372,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
 
     final expenseList = ref.watch(getExpansesListProvider(params));
     final selectedMonth = ref.watch(selectedFilterProvider);
-    final selectedStatus = ref.watch(selectedStatusProvider);
+    final selectedStatus = ref.watch(selectedExpensesStatusProvider);
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
