@@ -85,8 +85,6 @@ class DispensingUnitFormNotifier extends StateNotifier<CsoReportsState> {
 
   bool validateForm({
     required String serialNumber,
-    required String fromDate,
-    required String toDate,
     required List<TextEditingController> shortageControllers,
   }) {
     bool isValid = true;
@@ -102,9 +100,16 @@ class DispensingUnitFormNotifier extends StateNotifier<CsoReportsState> {
     final length = shortageControllers.length;
 
     for (int i = 0; i < length; i++) {
-      final shortageText = shortageControllers[i].text;
-      final shortageError =
-          shortageText.isEmpty ? "Shortage number required" : null;
+      final shortageText = shortageControllers[i].text.trim();
+
+      String? shortageError;
+      if (shortageText.isEmpty) {
+        shortageError = "Shortage number required";
+      } else if (shortageText == "0.0" || shortageText == "0") {
+        shortageError = "Shortage cannot be 0";
+      } else {
+        shortageError = null;
+      }
 
       shortageErrors.add(shortageError);
 
@@ -116,6 +121,7 @@ class DispensingUnitFormNotifier extends StateNotifier<CsoReportsState> {
     state = state.copyWith(
       serialNumber: serialNumber,
       serialNumberError: serialError,
+      shortageControllers: shortageControllers,
       shortageErrors: shortageErrors,
       overrideSerialError: true,
       overrideShortageErrors: true,
@@ -136,6 +142,16 @@ class DispensingUnitFormNotifier extends StateNotifier<CsoReportsState> {
       overrideShortageErrors: true,
       overrideNozzleErrors: true,
       overrideFuelErrors: true,
+    );
+  }
+
+  void updateSerialNumber(String value) {
+    final error = value.trim().isEmpty ? "Serial number is required" : null;
+
+    state = state.copyWith(
+      serialNumber: value,
+      serialNumberError: error,
+      overrideSerialError: true,
     );
   }
 
@@ -170,6 +186,7 @@ class DispensingUnitFormNotifier extends StateNotifier<CsoReportsState> {
   }
 
   void updateShortageAt(int index, String value) {
+    // Utils.ptint
     final updatedErrors = List<String?>.from(state.shortageErrors);
     if (updatedErrors.length <= index) {
       updatedErrors.length = index + 1;

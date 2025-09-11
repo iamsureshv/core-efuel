@@ -1035,7 +1035,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
         contentPadding: const EdgeInsets.symmetric(
           vertical: 10,
         ),
-        hintText: "Search by Customer Name",
+        hintText: "Search by Customer Name or Company Name",
         hintStyle: AppStyles.customTextStyle(
           context,
           Constant.GREYISH_BLUE,
