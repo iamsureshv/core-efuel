@@ -122,7 +122,7 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
   }
 
   void _submitForm() {
-    if (fromDateController.text.isEmpty || toDateController.text.isEmpty) {
+    if ((fromDateController.text.isEmpty || toDateController.text.isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("All fields are required.")));
       return;

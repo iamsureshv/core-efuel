@@ -8,6 +8,7 @@ class Login {
   final String? profilePicture;
   final String? subscriptionEndDate;
   final String? role;
+  final int? roleId;
   final bool? isSubscribed;
   final bool? isFirstTimeLogin;
   final bool? isInitialSetupComplete;
@@ -25,6 +26,7 @@ class Login {
     this.profilePicture,
     this.subscriptionEndDate,
     this.role,
+    this.roleId,
     this.isSubscribed,
     this.isFirstTimeLogin,
     this.isInitialSetupComplete,
@@ -40,13 +42,14 @@ class Login {
       message: json["message"],
       email: json["email"],
       name: json["name"],
+      roleId : json["roleId"],
       petrolpumpId: json["petrolpumpId"],
       profilePicture: json["profilePicture"],
       subscriptionEndDate: json["subscriptionEndDate"],
       role: json["role"],
       isSubscribed: json["isSubscribed"],
       isFirstTimeLogin: json["isFirstTimeLogin"],
-      isInitialSetupComplete: json["isInitialSetupComplete"],
+      isInitialSetupComplete: json["isInitialSetupComplete"]??false,
       mobileNumber: json["mobileNumber"],
       alreadyLoggedInDeviceId: json["alreadyLoggedInDeviceId"],
       anotherDeviceLoggedIn: json["anotherDeviceLoggedIn"] ?? false,
@@ -60,6 +63,7 @@ class Login {
       "message": message,
       "email": email,
       "name": name,
+      "roleId":roleId,
       "petrolpumpId": petrolpumpId,
       "profilePicture": profilePicture,
       "subscriptionEndDate": subscriptionEndDate,
