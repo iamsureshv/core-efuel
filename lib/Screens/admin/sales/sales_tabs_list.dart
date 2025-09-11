@@ -70,12 +70,7 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
                   color: Constant.TAB_COLOR,
                   borderRadius: BorderRadius.circular(25),
                 ),
-                // Container(
-                //   margin: const EdgeInsets.symmetric(horizontal: 16),
-                //   decoration: BoxDecoration(
-                //     color: Colors.grey.shade200,
-                //     borderRadius: BorderRadius.circular(25),
-                //   ),
+              
                 child: Row(
                   children: [
                     Expanded(

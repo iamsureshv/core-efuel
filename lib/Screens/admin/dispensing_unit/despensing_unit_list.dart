@@ -78,6 +78,7 @@ class _DispensingUnitListScreenState
             icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
           ),
           title: "Dispensing Unit",
+          isCenter: true,
           backgroundColor: Constant.WHITE_SECONDARY,
         ),
         body: Container(
