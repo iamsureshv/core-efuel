@@ -273,6 +273,11 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     public void saveOtherExpenses(AddOtherExpensesInput otherExpensesInput, List<MultipartFile> billImage) throws Exception {
+
+        Optional<User> optionalUser = userRepository.findById(otherExpensesInput.getUserId());
+        if (optionalUser.isEmpty()) {
+            throw new RuntimeException("User not found with ID: " + otherExpensesInput.getUserId());
+        }
         ExpenseDetails expenseDetails = new ExpenseDetails();
 
         expenseDetails.setPetrolPumpId(otherExpensesInput.getPetrolPumpId());
@@ -286,10 +291,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         expenseDetails.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
         expenseDetails.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
 
-        Optional<User> optionalUser = userRepository.findById(otherExpensesInput.getUserId());
-        if (optionalUser.isEmpty()) {
-            throw new RuntimeException("User not found with ID: " + otherExpensesInput.getUserId());
-        }
+
 
         User user = optionalUser.get();
         Integer roleId = user.getRole().getId();
@@ -525,33 +527,19 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     public ExpenseDetailsResponse getExpenseDetails(Integer expenseId, Integer petrolPumpId) {
-        ExpenseDetails expense = expenseRepository.findByIdAndPetrolPumpId(expenseId, petrolPumpId)
+        ExpenseDetailsResponse response = expenseRepository.findExpenseDetails(expenseId, petrolPumpId)
                 .orElseThrow(() -> new RuntimeException(
                         "Expense not found for ID: " + expenseId + " and Petrol Pump ID: " + petrolPumpId));
 
-        String base64Image = null;
-
-        if (expense.getBillImage() != null) {
+        if (response.getBillImage() != null) {
             try {
-
-                base64Image = retrieveImageHelper.getDecryptedImageAsBase64(expense.getBillImage());
+                String base64Image = retrieveImageHelper.getDecryptedImageAsBase64(response.getBillImage());
+                response.setBillImageBase64(base64Image);
             } catch (Exception e) {
                 throw new RuntimeException("Failed to decrypt and load the image for expense ID: " + expenseId, e);
             }
         }
-        return new ExpenseDetailsResponse(
-                expense.getId(),
-                expense.getExpenseType(),
-                expense.getTitle(),
-                expense.getTotalAmount(),
-                expense.getDescription(),
-                expense.getExpenseDate(),
-                base64Image,
-                expense.getBillImage(),
-                null,
-                null,
-                null
-        );
+        return response;
     }
 
 
