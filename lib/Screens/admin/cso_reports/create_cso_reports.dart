@@ -122,11 +122,6 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
   }
 
   void _submitForm() {
-<<<<<<< Updated upstream
-    if ((fromDateController.text.isEmpty || toDateController.text.isEmpty)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("All fields are required.")));
-=======
     final formNotifier = ref.read(dsoReportsFormProvider.notifier);
 
     Utils.printLog(
@@ -144,7 +139,6 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
       Utils.showToasts(
           "Please fill all mandatory fields", context, ToastGravity.CENTER);
 
->>>>>>> Stashed changes
       return;
     }
 
