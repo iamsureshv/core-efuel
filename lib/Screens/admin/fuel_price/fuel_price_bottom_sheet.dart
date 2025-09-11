@@ -249,12 +249,18 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
         child: Center(child: ColorLoader3()),
       );
 
-  Widget _buildEmptyState(BuildContext context) => Padding(
-        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_20),
-        child: Text(
-          "No fuel types available.",
-          style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY,
-              FontWeight.w500, Constant.CONTAINER_SIZE_16),
+  Widget _buildEmptyState(BuildContext context) => SizedBox(
+        height: Constant.CONTAINER_SIZE_250,
+        width: double.infinity,
+        child: Padding(
+          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_20),
+          child: Center(
+            child: Text(
+              "No fuel types available.",
+              style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY,
+                  FontWeight.w500, Constant.CONTAINER_SIZE_16),
+            ),
+          ),
         ),
       );
 
