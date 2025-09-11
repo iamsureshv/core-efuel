@@ -58,7 +58,7 @@ class PaymentReciveList {
     amount = json['amount'] ?? 0.0;
     date = json['date'] ?? "";
     paymentType = json['paymentType'] ?? "";
-    transactionNumber = json['transactionNumber'] ?? "";
+    transactionNumber = json['transactionNumber'] ?? "-";
     remark = json['remark'] ?? "";
     monthYear = json['monthYear'] ?? "";
   }

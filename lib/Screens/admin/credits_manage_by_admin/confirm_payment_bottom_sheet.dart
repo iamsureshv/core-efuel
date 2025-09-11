@@ -113,7 +113,10 @@ class _ConfirmPaymentBottomSheetState
                         selectedValue: paymentType ?? "",
                         selecedType: "creditPaymentType",
                         onSelected: (val) {
-                          setState(() => paymentType = val);
+                          setState(() {
+                            paymentType = val;
+                            transactionController.clear();
+                          });
                         },
                       ),
                     ),
@@ -143,6 +146,7 @@ class _ConfirmPaymentBottomSheetState
                         errorText: null,
                         controller: transactionController,
                         maxLength: 30,
+                        isReadOnly: paymentType == "Cash",
                       ),
                     ),
                     const SizedBox(width: 10),

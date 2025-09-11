@@ -48,13 +48,15 @@ class _ViewReceivedPaymentBottomSheetState
     return Stack(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
+          padding: const EdgeInsets.all(
+            16,
+          ),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const DragIndicatorWidget(),
-                const SizedBox(height: 16),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
 
                 if (selectedTransaction?.status != "Approved" ||
                     userRole == "ADMIN")
@@ -70,7 +72,7 @@ class _ViewReceivedPaymentBottomSheetState
                           style: AppStyles.customTextStyle(
                             context,
                             Constant.BLACK_SECONDARY,
-                            FontWeight.w400,
+                            Constant.FONT_WEIGHT_400,
                             Constant.CONTAINER_SIZE_14,
                           ),
                         ),
@@ -85,8 +87,8 @@ class _ViewReceivedPaymentBottomSheetState
                             child: SvgPicture.asset(
                               ImageAndSvgUtils.TRASH_BIN_SVG,
                               color: Constant.RED_PRIMARY,
-                              width: 20,
-                              height: 20,
+                              width: Constant.CONTAINER_SIZE_20,
+                              height: Constant.CONTAINER_SIZE_20,
                             ),
                           ),
                         ),
@@ -125,6 +127,8 @@ class _ViewReceivedPaymentBottomSheetState
                   value: selectedTransaction?.paymentType ?? "-",
                 ),
 
+                const DividerWidget(),
+
                 /// Transaction Number
                 _buildLabelValue(
                   context,
@@ -132,12 +136,15 @@ class _ViewReceivedPaymentBottomSheetState
                   value: selectedTransaction?.transactionNumber ?? "-",
                 ),
 
+                const DividerWidget(),
+
                 /// Remark
                 _buildLabelValue(
                   context,
                   label: "Remark",
                   value: selectedTransaction?.remark ?? "-",
                 ),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
 
                 if (selectedTransaction?.status != "Approved" ||
                     userRole == "ADMIN")
@@ -201,8 +208,8 @@ class _ViewReceivedPaymentBottomSheetState
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_SECONDARY,
-            FontWeight.w400,
-            14,
+            Constant.FONT_WEIGHT_400,
+            Constant.CONTAINER_SIZE_14,
           ),
         ),
         SizedBox(height: Constant.SIZE_10),
@@ -211,11 +218,10 @@ class _ViewReceivedPaymentBottomSheetState
           style: AppStyles.customTextStyle(
             context,
             const Color(0xFF000000),
-            FontWeight.w500,
-            16,
+            Constant.FONT_WEIGHT_500,
+            Constant.CONTAINER_SIZE_16,
           ),
         ),
-        const DividerWidget(),
       ],
     );
   }
@@ -225,13 +231,13 @@ class _ViewReceivedPaymentBottomSheetState
       children: [
         Expanded(
           child: SizedBox(
-            height: 48,
+            height: Constant.CONTAINER_SIZE_48,
             child: OutlinedButton(
               style: AppStyles.outlineButtonStyle(),
               onPressed: () {
                 NavUtil.onBackPressed(context);
 
-                // ref.invalidate(addExpensesProvider);
+                ref.invalidate(commonFormFieldsValidationProvider);
                 Utils.showAnimatedBottomDialog(
                   context: context,
                   header: "Confirm Payment",
@@ -258,7 +264,7 @@ class _ViewReceivedPaymentBottomSheetState
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.GREEN_PRIMARY,
-                      FontWeight.w500,
+                      Constant.FONT_WEIGHT_500,
                       Constant.CONTAINER_SIZE_16,
                     ),
                   ),
