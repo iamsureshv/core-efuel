@@ -18,7 +18,7 @@ public interface AuditRepository extends JpaRepository<Audit, Integer> {
     @Query("Select new com.efuel.response.AuditResponse(a.id, a.date, a.auditDocName, a.auditRemark, null) " +
             "From Audit a " +
             "WHERE a.petrolPumpId = :petrolPumpId AND a.date = :date AND a.auditType = :auditReportType")
-    AuditResponse getDhurvAuditResponse(@Param("petrolPumpId") Integer petrolPumpId, @Param("date") String date, @Param("auditReportType") String auditReportType);
+    AuditResponse getAuditResponse(@Param("petrolPumpId") Integer petrolPumpId, @Param("date") String date, @Param("auditReportType") String auditReportType);
 
     Audit findByPetrolPumpIdAndAuditType(Integer petrolPumpId, String auditReportType);
 }

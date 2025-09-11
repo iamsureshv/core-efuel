@@ -27,4 +27,5 @@ public class AuthResponse {
 	private String mobileNumber;
 	private String alreadyLoggedInDeviceId;
 	private Boolean anotherDeviceLoggedIn;
+    private Boolean isInitialSetupComplete;
 }

@@ -116,6 +116,7 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
     FROM ExpenseDetails e
     WHERE e.petrolPumpId = :petrolPumpId
       AND e.status = 'Approved'
+      AND e.isActive = 'ACTIVE'
       AND FUNCTION('TO_CHAR', FUNCTION('TO_DATE', e.expenseDate, 'DD-MM-YYYY HH24:MI'), 'FMMonth-YYYY') = :monthYear
     GROUP BY e.expenseType
 """)

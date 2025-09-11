@@ -85,6 +85,7 @@ public class ReportServiceImpl implements ReportService {
 //    }
 
 
+    @Override
     public List<Map<String, Object>> getMonthList(Integer petrolPumpId) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         Map<String, Map<String, String>> monthMap = new LinkedHashMap<>();
@@ -200,13 +201,10 @@ public class ReportServiceImpl implements ReportService {
             Double openingStock = row[1] != null ? ((Number) row[1]).doubleValue() : 0.0;
             Double receipt = row[2] != null ? ((Number) row[2]).doubleValue() : 0.0;
             Double saleStock = row[3] != null ? ((Number) row[3]).doubleValue() : 0.0;
-
             double total = openingStock + receipt;
-//            double balance = total - saleStock;
-            StockReportResponse r = new StockReportResponse(fuelType, openingStock, receipt, total, saleStock);
-            reportList.add(r);
+            StockReportResponse stockReportResponse = new StockReportResponse(fuelType, openingStock, receipt, total, saleStock);
+            reportList.add(stockReportResponse);
         }
-
         return Map.of(EfuelConstants.MESSAGE, "All required data fetched successfully",
                 "cso_report_required_data",reportList, EfuelConstants.STATUS, EfuelConstants.SUCCESS);
     }
@@ -224,7 +222,7 @@ public class ReportServiceImpl implements ReportService {
             return "Invalid input data";
         }
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         LocalDate fromDate = LocalDate.parse(requestInput.getFromDate(), formatter);
         LocalDate toDate = LocalDate.parse(requestInput.getToDate(), formatter);
 

@@ -23,10 +23,10 @@ import java.util.Map;
 public class AdminController {
 	private final PetrolPumpService petrolPumpService;
 
-	@PostMapping("/uploadExcelforAdmin")
-	public String uploadExcelforAdmin(@RequestPart MultipartFile file) {
-		return petrolPumpService.uploadPetrolPumpData(file);
-	}
+    @PostMapping("/uploadExcelforAdmin")
+    public String uploadExcelforAdmin(@RequestPart MultipartFile file) {
+        return petrolPumpService.uploadPetrolPumpData(file);
+    }
 
 	@PutMapping("/subscriptiondeactive")
 	public ResponseEntity<Map<String, String>> checkSubscriptionStatus(@RequestParam Integer petrolPumpId) {
