@@ -192,7 +192,7 @@ class ExpansesApprovalListListState
   Widget _buildNoDataMessage(BuildContext context) {
     return Center(
       child: Text(
-        'No Expanse requests available.',
+        'No Expense requests available.',
         style: AppStyles.customTextStyle(
           context,
           Constant.BLACK_PRIMARY,

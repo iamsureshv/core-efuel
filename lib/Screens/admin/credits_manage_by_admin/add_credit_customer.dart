@@ -139,7 +139,6 @@ class _AddCreditCustomerScreenState
   }
 
   bool _hasAnyFieldFilled() {
-    // Check text controllers
     bool customerFilled = _customerNameController.text.trim().isNotEmpty;
     bool companyFilled = _companyNameController.text.trim().isNotEmpty;
     bool phoneFilled = _phoneNumberController.text.trim().isNotEmpty;

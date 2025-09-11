@@ -416,7 +416,7 @@ class _CreatetProfitAndLossScreenState
                                       ),
                                       const SizedBox(height: 16),
                                       CommonTextFieldWidget(
-                                        header: "Dealer Margin",
+                                        header: "Dealer Margin*",
                                         placeholder: "Enter Number",
                                         errorText:
                                             formState.customerNameNumberError,

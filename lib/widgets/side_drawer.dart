@@ -79,6 +79,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
   }
 
   List<DrawerOption> _buildDrawerOptions() {
+    
     return [
       if (userType != "ADMIN")
         DrawerOption(

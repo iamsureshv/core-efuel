@@ -10,6 +10,7 @@ class Login {
   final String? role;
   final bool? isSubscribed;
   final bool? isFirstTimeLogin;
+  final bool? isInitialSetupComplete;
   final String? mobileNumber;
   final String? alreadyLoggedInDeviceId;
   final bool? anotherDeviceLoggedIn;
@@ -26,6 +27,7 @@ class Login {
     this.role,
     this.isSubscribed,
     this.isFirstTimeLogin,
+    this.isInitialSetupComplete,
     this.mobileNumber,
     this.alreadyLoggedInDeviceId,
     this.anotherDeviceLoggedIn,
@@ -44,6 +46,7 @@ class Login {
       role: json["role"],
       isSubscribed: json["isSubscribed"],
       isFirstTimeLogin: json["isFirstTimeLogin"],
+      isInitialSetupComplete: json["isInitialSetupComplete"],
       mobileNumber: json["mobileNumber"],
       alreadyLoggedInDeviceId: json["alreadyLoggedInDeviceId"],
       anotherDeviceLoggedIn: json["anotherDeviceLoggedIn"] ?? false,
@@ -63,6 +66,7 @@ class Login {
       "role": role,
       "isSubscribed": isSubscribed,
       "isFirstTimeLogin": isFirstTimeLogin,
+      "isInitialSetupComplete": isInitialSetupComplete,
       "mobileNumber": mobileNumber,
       "alreadyLoggedInDeviceId": alreadyLoggedInDeviceId,
       "anotherDeviceLoggedIn": anotherDeviceLoggedIn,

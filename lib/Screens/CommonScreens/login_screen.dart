@@ -555,15 +555,13 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
               _handleduplicateLogin(responseData.userId ?? 0);
             });
 
-
-
         Utils.printLog(
             "Duplicate :::${responseData.anotherDeviceLoggedIn ?? ""}");
       } else {
         if (responseData.token?.isNotEmpty == true) {
           await _saveUserData(responseData);
 
-          _navigateBasedOnRole(responseData.role, responseData.isSubscribed,
+          _navigateBasedOnRole(responseData.role, responseData.isInitialSetupComplete,
               responseData.isFirstTimeLogin, responseData.userId!);
 
           setState(() => _isLoading = false);
@@ -612,7 +610,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         if (responseData.token?.isNotEmpty == true) {
           await _saveUserData(responseData);
 
-          _navigateBasedOnRole(responseData.role, responseData.isSubscribed,
+          _navigateBasedOnRole(responseData.role, responseData.isInitialSetupComplete,
               responseData.isFirstTimeLogin, responseData.userId!);
 
           setState(() => _isLoading = false);
@@ -660,9 +658,9 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _navigateBasedOnRole(
-      String? role, isSubscribed, isFirstTime, int? userId) {
+      String? role, isInitialSetupComplete, isFirstTime, int? userId) {
     Utils.printLog('Is First Time Login $isFirstTime');
-bool isinitialSetup=true;
+// bool isinitialSetup=true;
     if (isFirstTime) {
       Utils.showAnimatedBottomDialog(
         context: context,
@@ -672,12 +670,12 @@ bool isinitialSetup=true;
               "You've successfully logged in. Now set a new password to secure your account",
           userId: userId ?? 0,
           isEdit: false,
-          isSubscribed: isSubscribed,
+          isInitialSetupComplete: isInitialSetupComplete,
           isFirstTime: isFirstTime,
           role: role,
         ),
       );
-    } else if (role == "ADMIN" && isinitialSetup == false ) {
+    } else if (role == "ADMIN" && isInitialSetupComplete == false) {
       NavUtil.navigateToPushScreen(context, const InitialSetupScreen());
     } else if (role == "SUPER_ADMIN") {
       NavUtil.navigateToPushScreen(context, const SuperAdminDashboardScreen());
@@ -687,31 +685,5 @@ bool isinitialSetup=true;
     } else {
       NavUtil.navigateToPushScreen(context, const DashboardScreen());
     }
-
-    // if (isFirstTime && !isSubscribed) {
-    //   Utils.showAnimatedBottomDialog(
-    //     // ignore: use_build_context_synchronously
-    //     context: context,
-    //     header: "",
-    //     child: FirstTimeUserCreatePassword(
-    //       header:
-    //           "You've successfully logged in. Now set a new password to secure your account",
-    //       userId: userId ?? 0,
-    //       isEdit: false,
-    //       isSubscribed: isSubscribed,
-    //       isFirstTime: isFirstTime,
-    //       role: role,
-    //     ),
-    //   );
-    // } else if (role == "ADMIN" && !isFirstTime && !isSubscribed) {
-    //   NavUtil.navigateToPushScreen(context, const InitialSetupScreen());
-    // } else if (role == "SUPER_ADMIN") {
-    //   NavUtil.navigateToPushScreen(context, const SuperAdminDashboardScreen());
-    // } else if (role == "CUSTOMER_ATTENDANT") {
-    //   NavUtil.navigateToPushScreen(
-    //       context, const CustomerAttendentDashboardScreen());
-    // } else {
-    //   NavUtil.navigateToPushScreen(context, const DashboardScreen());
-    // }
   }
 }

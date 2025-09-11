@@ -112,6 +112,8 @@ class _TransactionDetailsScreenState
                         onTap: () {
                           creditCustomerData.whenOrNull(
                             data: (data) {
+                              ref.invalidate(addCreditCustomerFormProvider);
+
                               NavUtil.navigateToPushScreen(
                                 context,
                                 AddCreditCustomerScreen(
@@ -517,7 +519,7 @@ class _TransactionDetailsScreenState
             Expanded(
               child: OutlinedButton(
                 onPressed: () {
-                  ref.invalidate(addExpensesProvider);
+                  ref.invalidate(commonFormFieldsValidationProvider);
                   Utils.showAnimatedBottomDialog(
                     context: context,
                     header: "Confirm Payment",
