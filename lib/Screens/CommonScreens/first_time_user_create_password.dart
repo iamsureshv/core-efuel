@@ -3,7 +3,7 @@ import 'package:efuelsoft/common/app_imports.dart';
 class FirstTimeUserCreatePassword extends ConsumerStatefulWidget {
   final String header;
   final int userId;
-  final bool isSubscribed;
+  final bool isInitialSetupComplete;
   final bool isFirstTime;
   final bool isEdit;
   final String? role;
@@ -11,7 +11,7 @@ class FirstTimeUserCreatePassword extends ConsumerStatefulWidget {
   const FirstTimeUserCreatePassword(
       {super.key,
       required this.header,
-      required this.isSubscribed,
+      required this.isInitialSetupComplete,
       required this.isFirstTime,
       required this.isEdit,
       required this.role,
@@ -217,7 +217,8 @@ class _FirstTimeUserCreatePasswordState
             if (statusCode == 200 && response.status != "erorr") {
               if (widget.isEdit) {
                 NavUtil.onBackPressed(context);
-              } else if (widget.role == "ADMIN" ) {
+              } else if (widget.role == "ADMIN" &&
+                  widget.isInitialSetupComplete == false) {
                 NavUtil.navigateToPushScreen(
                     context, const InitialSetupScreen());
               } else if (widget.role == "SUPER_ADMIN") {

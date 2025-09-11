@@ -2,6 +2,7 @@ import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employees_list.
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_notifier.dart';
 import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';
+import 'package:efuelsoft/widgets/dropdown_widget_container.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
 
@@ -295,41 +296,49 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                               title: 'Employee Details',
                               child: Column(
                                 children: [
+                                  DropdownCardWidget(
+                                    title: "Designation*",
+                                    items: userType == "ADMIN"
+                                        ? ListUtil.designationAdminList
+                                        : ListUtil.designationManagerList,
+                                    selectedValue: _selectedDesignation,
+                                    errorText: formState.designationError,
+                                    onItemSelected: (value) {
+                                      ref
+                                          .read(addEmployeeProvider)
+                                          .setDesignation(value);
+                                      setState(() {
+                                        _selectedDesignation = value;
+                                      });
+                                    },
+                                  ),
+                                  SizedBox(height: Constant.CONTAINER_SIZE_12),
+                                  CommonTextFieldWidget(
+                                    header: "Full Name*",
+                                    placeholder: "Enter Name",
+                                    errorText: formState.fullNameError,
+                                    controller: _nameController,
+                                    onChanged: (value) => {
+                                      ref
+                                          .watch(addEmployeeProvider)
+                                          .setFullName(value)
+                                    },
+                                    isNumberEnable: false,
+                                  ),
+                                  SizedBox(height: Constant.CONTAINER_SIZE_12),
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: _buildDropdownCard(
-                                          context,
-                                          title: "Designation*",
-                                          items: userType == "ADMIN"
-                                              ? ListUtil.designationAdminList
-                                              : ListUtil.designationManagerList,
-                                          selectedValue: _selectedDesignation,
-                                          errorText: formState.designationError,
-                                          onItemSelected: (value) {
-                                            ref
-                                                .read(addEmployeeProvider)
-                                                .setDesignation(value);
-                                            setState(() {
-                                              _selectedDesignation = value;
-                                            });
-                                          },
-                                        ),
-                                      ),
-                                      SizedBox(
-                                          width: Constant.CONTAINER_SIZE_12),
-                                      Expanded(
                                         child: CommonTextFieldWidget(
-                                          header: "Full Name*",
-                                          placeholder: "Enter Name",
-                                          errorText: formState.fullNameError,
-                                          controller: _nameController,
+                                          header: "Email ID",
+                                          placeholder: StringsUtil.ENTER_TEXT,
+                                          errorText: formState.emailError,
+                                          controller: _emailIdController,
                                           onChanged: (value) => {
                                             ref
                                                 .watch(addEmployeeProvider)
-                                                .setFullName(value)
+                                                .setEmail(value)
                                           },
-                                          isNumberEnable: false,
                                         ),
                                       ),
                                     ],
@@ -377,8 +386,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: _buildDropdownCard(
-                                          context,
+                                        child: DropdownCardWidget(
                                           title: "Blood Group*",
                                           items: ListUtil.bloodGroupList,
                                           selectedValue: _selectedBloodGroup,
@@ -405,24 +413,6 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                             ref
                                                 .watch(addEmployeeProvider)
                                                 .setdateOfJoin(label);
-                                          },
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(height: Constant.CONTAINER_SIZE_12),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: CommonTextFieldWidget(
-                                          header: "Email ID",
-                                          placeholder: StringsUtil.ENTER_TEXT,
-                                          errorText: formState.emailError,
-                                          controller: _emailIdController,
-                                          onChanged: (value) => {
-                                            ref
-                                                .watch(addEmployeeProvider)
-                                                .setEmail(value)
                                           },
                                         ),
                                       ),
@@ -744,75 +734,75 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
     );
   }
 
-  Widget _buildDropdownCard(
-    BuildContext context, {
-    required String title,
-    required List<String> items,
-    required String? selectedValue,
-    String? errorText,
-    required Function(String) onItemSelected,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            Constant.FONT_WEIGHT_400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        SizedBox(height: Constant.SIZE_05),
-        GestureDetector(
-          onTap: () => showSelectionBottomSheet(
-            context: context,
-            title: title,
-            items: items,
-            selectedFilter: selectedValue != null,
-            selectedValue: selectedValue,
-            onItemSelected: onItemSelected,
-          ),
-          child: Container(
-            height: Constant.CONTAINER_SIZE_48,
-            padding:
-                EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_12),
-            decoration: BoxDecoration(
-                color: Constant.WHITE_PRIMARY,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color:
-                      errorText != null ? Colors.red : Constant.BLACK_SECONDARY,
-                  width: errorText != null ? 1 : 0.3,
-                )),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    selectedValue ?? "Please Select",
-                    overflow: TextOverflow.ellipsis,
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      Constant.FONT_WEIGHT_400,
-                      Constant.CONTAINER_SIZE_14,
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  height: Constant.CONTAINER_SIZE_14,
-                  width: Constant.CONTAINER_SIZE_14,
-                  child: SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  // Widget _buildDropdownCard(
+  //   BuildContext context, {
+  //   required String title,
+  //   required List<String> items,
+  //   required String? selectedValue,
+  //   String? errorText,
+  //   required Function(String) onItemSelected,
+  // }) {
+  //   return Column(
+  //     crossAxisAlignment: CrossAxisAlignment.start,
+  //     children: [
+  //       Text(
+  //         title,
+  //         style: AppStyles.customTextStyle(
+  //           context,
+  //           Constant.BLACK_PRIMARY,
+  //           Constant.FONT_WEIGHT_400,
+  //           Constant.CONTAINER_SIZE_14,
+  //         ),
+  //       ),
+  //       SizedBox(height: Constant.SIZE_05),
+  //       GestureDetector(
+  //         onTap: () => showSelectionBottomSheet(
+  //           context: context,
+  //           title: title,
+  //           items: items,
+  //           selectedFilter: selectedValue != null,
+  //           selectedValue: selectedValue,
+  //           onItemSelected: onItemSelected,
+  //         ),
+  //         child: Container(
+  //           height: Constant.CONTAINER_SIZE_48,
+  //           padding:
+  //               EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_12),
+  //           decoration: BoxDecoration(
+  //               color: Constant.WHITE_PRIMARY,
+  //               borderRadius: BorderRadius.circular(8),
+  //               border: Border.all(
+  //                 color:
+  //                     errorText != null ? Colors.red : Constant.BLACK_SECONDARY,
+  //                 width: errorText != null ? 1 : 0.3,
+  //               )),
+  //           child: Row(
+  //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //             children: [
+  //               Expanded(
+  //                 child: Text(
+  //                   selectedValue ?? "Please Select",
+  //                   overflow: TextOverflow.ellipsis,
+  //                   style: AppStyles.customTextStyle(
+  //                     context,
+  //                     Constant.BLACK_PRIMARY,
+  //                     Constant.FONT_WEIGHT_400,
+  //                     Constant.CONTAINER_SIZE_14,
+  //                   ),
+  //                 ),
+  //               ),
+  //               SizedBox(
+  //                 height: Constant.CONTAINER_SIZE_14,
+  //                 width: Constant.CONTAINER_SIZE_14,
+  //                 child: SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //       ),
+  //     ],
+  //   );
+  // }
 
   Widget _sectionCard({
     required String title,

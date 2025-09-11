@@ -170,7 +170,7 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                             child: FirstTimeUserCreatePassword(
                               header: "Change Password",
                               userId: employeeId ?? 0,
-                              isSubscribed: true,
+                              isInitialSetupComplete: true,
                               isEdit: true,
                               isFirstTime: false,
                               role: "ADMIN",

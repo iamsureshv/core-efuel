@@ -90,26 +90,65 @@ class _DispensingUnitFormScreenState
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
   }
 
+  // void _prepopulateEditData() {
+  //   if (widget.isEdit && widget.despensingUnit != null) {
+  //     serialNumberController.text = widget.despensingUnit!.unitSerialNo ?? '';
+  //     unitId = widget.despensingUnit!.id;
+  //     final filename = widget.despensingUnit!.dispensingUnitImageName;
+
+  //     receiptImageFile = widget.despensingUnit?.dispensingUnitImage ?? "";
+
+  //     if (receiptImageFile?.isNotEmpty ?? false) {
+  //       Utils.base64ToFile(receiptImageFile!, filename ?? "Receipt.png")
+  //           .then((file) {
+  //         setState(() {
+  //           receiptImage = file;
+  //         });
+  //         ref.read(selectedImageProvider.notifier).setImage(file);
+  //       });
+  //     }
+  //     final nozzleList = widget.despensingUnit!.nozzleResponses ?? [];
+  //     nozzleInputs.clear();
+
+  //     for (var nozzle in nozzleList) {
+  //       nozzleInputs.add(
+  //         NozzleInput(
+  //           nozzleNumberController: TextEditingController(
+  //               text: nozzle.nozzleNumber?.toString() ?? ''),
+  //           fuelType: nozzle.fuelType,
+  //           nozzleId: nozzle.nozzleId,
+  //         ),
+  //       );
+  //     }
+
+  //     _initialData = _captureCurrentData();
+  //   }
+  // }
+
+
   void _prepopulateEditData() {
-    if (widget.isEdit && widget.despensingUnit != null) {
-      serialNumberController.text = widget.despensingUnit!.unitSerialNo ?? '';
-      unitId = widget.despensingUnit!.id;
-      final filename = widget.despensingUnit!.dispensingUnitImageName;
+  if (widget.isEdit && widget.despensingUnit != null) {
+    serialNumberController.text = widget.despensingUnit!.unitSerialNo ?? '';
+    unitId = widget.despensingUnit!.id;
+    final filename = widget.despensingUnit!.dispensingUnitImageName;
 
-      receiptImageFile = widget.despensingUnit?.dispensingUnitImage ?? "";
+    receiptImageFile = widget.despensingUnit?.dispensingUnitImage ?? "";
 
-      if (receiptImageFile?.isNotEmpty ?? false) {
-        Utils.base64ToFile(receiptImageFile!, filename ?? "Receipt.png")
-            .then((file) {
-          setState(() {
-            receiptImage = file;
-          });
-          ref.read(selectedImageProvider.notifier).setImage(file);
+    if (receiptImageFile?.isNotEmpty ?? false) {
+      Utils.base64ToFile(receiptImageFile!, filename ?? "Receipt.png")
+          .then((file) {
+        setState(() {
+          receiptImage = file;
         });
-      }
-      final nozzleList = widget.despensingUnit!.nozzleResponses ?? [];
-      nozzleInputs.clear();
+        ref.read(selectedImageProvider.notifier).setImage(file);
+      });
+    }
 
+    final nozzleList = widget.despensingUnit!.nozzleResponses ?? [];
+
+    // ✅ FIX: Wrap this in setState to trigger rebuild
+    setState(() {
+      nozzleInputs.clear();
       for (var nozzle in nozzleList) {
         nozzleInputs.add(
           NozzleInput(
@@ -122,8 +161,10 @@ class _DispensingUnitFormScreenState
       }
 
       _initialData = _captureCurrentData();
-    }
+    });
   }
+}
+
 
   Map<String, dynamic> _captureCurrentData() {
     return {
