@@ -206,7 +206,7 @@ class _AddCertificateBottomSheetState
               children: [
                 SizedBox(height: Constant.CONTAINER_SIZE_12),
                 _buildHeader(context),
-                SizedBox(height: Constant.CONTAINER_SIZE_16),
+                SizedBox(height: Constant.CONTAINER_SIZE_20),
                 CommonTextFieldWidget(
                   header: "Certificate Name*",
                   placeholder: StringsUtil.ENTER_TEXT,
@@ -227,7 +227,8 @@ class _AddCertificateBottomSheetState
                 if (_receiptImages.length < 2)
                   DottedBoxCaptureButton(
                     onPressed: _captureReceipt,
-                    title: 'Please capture and upload the certificate',
+                    title:
+                        'Upload all required certificates in PDF format. Multiple files are allowed. Max file size: 5 MB.',
                     buttonText: 'Upload Certificate',
                   ),
                 SizedBox(height: Constant.CONTAINER_SIZE_12),
@@ -264,16 +265,20 @@ class _AddCertificateBottomSheetState
               Constant.CONTAINER_SIZE_20,
             ),
           ),
-          // SizedBox(height: Constant.CONTAINER_SIZE_10,),
-          //      Text(
-          //   "Upload Certificates of Petrol Pump and Tank Truck",
-          //   style: AppStyles.customTextStyle(
-          //     context,
-          //     Constant.BLACK_PRIMARY,
-          //     FontWeight.w600,
-          //     Constant.CONTAINER_SIZE_20,
-          //   ),
-          // ),
+          if (!widget.isEdit) ...[
+            SizedBox(
+              height: Constant.CONTAINER_SIZE_15,
+            ),
+            Text(
+              "Upload Certificates of Petrol Pump and Tank Truck",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w500,
+                Constant.CONTAINER_SIZE_18,
+              ),
+            ),
+          ]
         ],
       ),
     );
