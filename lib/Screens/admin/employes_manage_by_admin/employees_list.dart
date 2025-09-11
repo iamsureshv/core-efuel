@@ -116,7 +116,7 @@ class EmployeesScreenState extends ConsumerState<EmployeesScreen> {
                         Expanded(
                           child: _buildSelectionField(
                             context: context,
-                            title: "Select Status",
+                            title: "Status",
                             items: ListUtil.shiftStatus,
                             selectedValue: selectedStatus,
                             selectedFilter: selectedStatus != null,
@@ -128,7 +128,7 @@ class EmployeesScreenState extends ConsumerState<EmployeesScreen> {
                         Expanded(
                           child: _buildSelectionField(
                             context: context,
-                            title: "Select Designation",
+                            title: "Designation",
                             items: ['All', 'Manager', 'Customer Attendant'],
                             selectedValue: selectedDesignation,
                             selectedFilter: selectedDesignation != null,

@@ -112,6 +112,8 @@ class _TransactionDetailsScreenState
                         onTap: () {
                           creditCustomerData.whenOrNull(
                             data: (data) {
+                              ref.invalidate(addCreditCustomerFormProvider);
+
                               NavUtil.navigateToPushScreen(
                                 context,
                                 AddCreditCustomerScreen(

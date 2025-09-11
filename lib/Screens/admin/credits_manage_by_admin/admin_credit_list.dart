@@ -115,6 +115,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                 ),
                 foregroundColor: Constant.WHITE_PRIMARY,
                 onPressed: () {
+                  ref.invalidate(addCreditCustomerFormProvider);
                   NavUtil.navigateToPushScreen(
                     context,
                     const AddCreditCustomerScreen(isEdit: false),
