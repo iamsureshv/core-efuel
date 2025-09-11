@@ -45,15 +45,6 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
     Utils.printLog("${widget.name}  ${widget.date}");
   }
 
-  String _formatDate(String date) {
-    try {
-      final DateTime parsedDate = DateFormat("dd/MM/yyyy HH:mm").parse(date);
-      return DateFormat("dd/MM/yyyy").format(parsedDate);
-    } catch (e) {
-      return date;
-    }
-  }
-
   String _formatApiDate(String date) {
     try {
       final DateTime parsedDate = DateFormat("dd-MM-yyyy HH:mm").parse(date);
@@ -277,7 +268,7 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
                   loading: () => Center(child: ColorLoader3()),
                   error: (err, stack) => Center(
                       child: Text(
-                    "$err",
+                    err.toString().replaceAll("Exception:", "").trim(),
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
