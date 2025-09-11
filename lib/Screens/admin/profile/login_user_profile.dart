@@ -396,7 +396,7 @@ class LoginUserProfileScreenState
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    item.value,
+                    Utils.displayValue(item.value),
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
