@@ -371,6 +371,7 @@ class _DispensingUnitFormScreenState
       backgroundColor: Constant.WHITE_SECONDARY,
       resizeToAvoidBottomInset: false,
       appBar: CustomAppBar(
+        isCenter: true,
         title: widget.isEdit ? "Edit Dispensing Unit" : "Dispensing Unit",
         leading: IconButton(
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
@@ -481,7 +482,7 @@ class _DispensingUnitFormScreenState
           const SizedBox(height: 16),
           DottedBoxCaptureButton(
             onPressed: _captureReceipt,
-            title: 'Upload a clear image below 1MB.',
+            title: 'Kindly upload a clear image of the dispensing unit. Make sure the photo size is below 1MB before uploading.',
             buttonText: 'Choose',
           ),
           const SizedBox(height: 10),

@@ -144,7 +144,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
             case 'pan':
               panImage = imageFile;
               break;
-            case 'Bank Pass Book':
+            case 'Bank Pass Book*':
               bankPassbookImage = imageFile;
               break;
             case 'Police Verification':
@@ -166,7 +166,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
             case 'pan':
               panImage = imageFile;
               break;
-            case 'Bank Pass Book':
+            case 'Bank Pass Book*':
               bankPassbookImage = imageFile;
               break;
             case 'Police Verification':
@@ -428,7 +428,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                             child: Column(
                               children: [
                                 _buildUploadSection(
-                                  title: "Aadhar Card",
+                                  title: "Aadhar Card*",
                                   hint:
                                       "Upload the employee's Aadhar card for verification",
                                   controller: _aadharController,
@@ -447,9 +447,9 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                     onUploadTap: () => pickImage("pan"),
                                     file: panImage),
                                 _sectionCard(
-                                  title: 'Bank Pass Book',
+                                  title: 'Bank Pass Book*',
                                   child: _uploadCard(
-                                    title: 'Bank Pass Book',
+                                    title: 'Bank Pass Book*',
                                     icon: ImageAndSvgUtils.PASS_BOOK_SVG,
                                     text:
                                         'Upload the bank passbook to verify the account details.',
