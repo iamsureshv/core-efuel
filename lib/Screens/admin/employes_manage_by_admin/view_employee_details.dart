@@ -229,32 +229,31 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                                         children: [
                                           _viewTextRow(
                                               "Email",
-                                              widget.employeeDetail.emailId ??
-                                                  "-"),
+                                              Utils.displayValue(widget
+                                                  .employeeDetail.emailId)),
                                           const DividerWidget(),
                                           _viewTextRow(
                                               "Phone Number",
-                                              widget.employeeDetail
-                                                      .primaryContact ??
-                                                  "-"),
+                                              Utils.displayValue(widget
+                                                  .employeeDetail
+                                                  .primaryContact)),
                                           const DividerWidget(),
                                           _viewTextRow(
                                               "Secondary Contact",
-                                              widget.employeeDetail
-                                                      .secondaryContact ??
-                                                  "-"),
+                                              Utils.displayValue(widget
+                                                  .employeeDetail
+                                                  .secondaryContact)),
                                           const DividerWidget(),
                                           _viewTextRow(
                                               "Blood Group",
-                                              widget.employeeDetail
-                                                      .bloodGroup ??
-                                                  "-"),
+                                              Utils.displayValue(widget
+                                                  .employeeDetail.bloodGroup)),
                                           const DividerWidget(),
                                           _viewTextRow(
                                               "Date of Joining",
-                                              widget.employeeDetail
-                                                      .dateOfJoining ??
-                                                  "-"),
+                                              Utils.displayValue(widget
+                                                  .employeeDetail
+                                                  .dateOfJoining)),
                                         ],
                                       ),
                                     ),
