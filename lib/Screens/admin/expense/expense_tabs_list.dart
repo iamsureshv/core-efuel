@@ -379,17 +379,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
       child: expenseList.when(
         data: (purchaseList) {
           if (purchaseList.isEmpty) {
-            return Center(
-              child: Text(
-                "No Expenses available",
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_SECONDARY,
-                  FontWeight.w500,
-                  Constant.CONTAINER_SIZE_20,
-                ),
-              ),
-            );
+            return Center(child: _buildEmptyState(context));
           }
 
           purchaseList = purchaseList
@@ -590,6 +580,57 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
               Constant.CONTAINER_SIZE_20,
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Text(
+                "No DG Fuel Pending Approval",
+                textAlign: TextAlign.center,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_600,
+                  Constant.CONTAINER_SIZE_20,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  ref.invalidate(selectedImageProvider);
+            
+                  // NavUtil.navigateToPushScreen(
+                  //     context,
+                  //     DispensingUnitFormScreen(
+                  //         isEdit: false, isFirstTime: widget.isFirstTime));
+                },
+                style: AppStyles.alertBoxButtonStyle(),
+                icon: const Icon(Icons.add, color: Constant.WHITE_PRIMARY),
+                label: Text(
+                  "Add DG Fuel",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.WHITE_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

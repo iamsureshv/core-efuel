@@ -135,7 +135,7 @@ class LoginUserProfileScreenState
                                 _convertProfileToMap(profile),
                               ),
                               _buildInfoCard(
-                                'Operational Details',
+                                'Outlet details',
                                 _convertPumpToMap(pump),
                               ),
                               _buildInfoCard(
@@ -209,38 +209,80 @@ class LoginUserProfileScreenState
         children: [
           Center(
             child: Stack(
-              alignment: Alignment.bottomRight,
               children: [
-                CircleAvatar(
-                  radius: 48,
-                  backgroundImage: profileImage,
-                ),
-                GestureDetector(
-                  onTap: () {
-                    ref.invalidate(addEmployeeProvider);
-                    Utils.showAnimatedBottomDialog(
-                      context: context,
-                      header: "Edit Profile",
-                      child: UpdateProfileBottomSheet(
-                        header: "Edit Profile",
-                        profile: profile,
-                      ),
-                    );
-                  },
+                Container(
+                  margin: const EdgeInsets.all(16.0),
                   child: CircleAvatar(
-                    backgroundColor: Colors.white,
-                    radius: 16,
-                    child: SvgPicture.asset(
-                      ImageAndSvgUtils.EDIT_SVG,
-                      color: Constant.GREEN_PRIMARY,
-                      height: 14,
-                      width: 14,
+                    radius: 48,
+                    backgroundImage: profileImage,
+                  ),
+                ),
+                Positioned(
+                  bottom: 0,
+                  right: 0,left: 0,
+                  child: GestureDetector(
+                    onTap: () {
+                      ref.invalidate(addEmployeeProvider);
+                      Utils.showAnimatedBottomDialog(
+                        context: context,
+                        header: "Edit Profile",
+                        child: UpdateProfileBottomSheet(
+                          header: "Edit Profile",
+                          profile: profile,
+                        ),
+                      );
+                    },
+                    child: CircleAvatar(
+                      backgroundColor: Colors.white,
+                      radius: 16,
+                      child: SvgPicture.asset(
+                        ImageAndSvgUtils.EDIT_SVG,
+                        color: Constant.GREEN_PRIMARY,
+                        height: 14,
+                        width: 14,
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
           ),
+
+          // Center(
+          //   child: Stack(
+          //     alignment: Alignment.bottomRight,
+          //     children: [
+          //       CircleAvatar(
+          //         radius: 48,
+          //         backgroundImage: profileImage,
+          //       ),
+          //       GestureDetector(
+          //         onTap: () {
+          //           ref.invalidate(addEmployeeProvider);
+          //           Utils.showAnimatedBottomDialog(
+          //             context: context,
+          //             header: "Edit Profile",
+          //             child: UpdateProfileBottomSheet(
+          //               header: "Edit Profile",
+          //               profile: profile,
+          //             ),
+          //           );
+          //         },
+          //         child: CircleAvatar(
+          //           backgroundColor: Colors.white,
+          //           radius: 16,
+          //           child: SvgPicture.asset(
+          //             ImageAndSvgUtils.EDIT_SVG,
+          //             color: Constant.GREEN_PRIMARY,
+          //             height: 14,
+          //             width: 14,
+          //           ),
+          //         ),
+          //       ),
+          //     ],
+          //   ),
+          // ),
+
           const SizedBox(height: 10),
           Text(
             profile?.fullName ?? "",
@@ -333,7 +375,6 @@ class LoginUserProfileScreenState
   Map<String, String> _convertProfileToMap(profile) {
     if (profile == null) return {};
     return {
-      "Full Name": profile.fullName ?? "-",
       "Mobile No": profile.mobileNo ?? "-",
       "Email ID": profile.companyEmail ?? "-",
     };

@@ -71,8 +71,7 @@ class _DeleteCompetitorBottomSheetState
   Widget _buildContent(List<String> competitors) {
     return Padding(
       padding: EdgeInsets.symmetric(
-          horizontal: Constant.CONTAINER_SIZE_16,
-          vertical: Constant.SIZE_10),
+          horizontal: Constant.CONTAINER_SIZE_16, vertical: Constant.SIZE_10),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -182,9 +181,10 @@ class _DeleteCompetitorBottomSheetState
       if (message?.isNotEmpty == true) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           Utils.showToasts(message!, context, ToastGravity.CENTER);
-          ref.invalidate(getprimaryCompitatorProvider);
+
           if (mounted) {
             setState(() => _isLoading = false);
+            ref.invalidate(getprimaryCompitatorProvider);
           }
           NavUtil.onBackPressed(context);
         });
@@ -256,4 +256,3 @@ class _DeleteCompetitorBottomSheetState
     );
   }
 }
- 
