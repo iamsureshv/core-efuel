@@ -176,15 +176,16 @@ public class AuthController {
 		response.setUserId(user.getId());
 		response.setRole(user.getRole().getRoleName().name());
 		response.setPetrolpumpId(userPumpResp.getPetrolPumpId());
-		response.setProfilePicture(retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture()));
 		response.setIsFirstTimeLogin(user.getFirstTimeLogin());
+        response.setIsInitialSetupComplete(user.getIsInitialSetUp());
 		response.setAlreadyLoggedInDeviceId(null);
 		response.setAnotherDeviceLoggedIn(null);
 		response.setIsSubscribed(user.getIsSubscribed());
 		response.setSubscriptionEndDate(userPumpResp.getSubscriptionEndDate());
 		response.setMobileNumber(user.getMobile());
 		response.setMessage(EfuelConstants.LOGIN_SUCCESSFUL);
-		return response;
+        response.setProfilePicture(retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture()));
+        return response;
 	}
 
 

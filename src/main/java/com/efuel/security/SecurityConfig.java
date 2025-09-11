@@ -41,7 +41,8 @@ public class SecurityConfig {
 								"/v3/api-docs/**",
 								"/swagger-ui/**",
 								"/swagger-ui.html",
-								"/efuel/auth/**"
+								"/efuel/auth/**",
+                                "/efuel/admin/uploadExcelforAdmin"
 						).permitAll()
 						// Allow only logout to authenticated users
 //						.requestMatchers("/efuel/auth/logout").authenticated()

@@ -452,6 +452,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                 .collect(Collectors.toList());
     }
 
+    @Override
     public MediaExpenseResponse getMediaExpense(Integer expenseId, Integer petrolPumpId) throws Exception {
         Optional<ExpenseDetails> optional = expenseRepository.findByIdAndPetrolPumpId(expenseId, petrolPumpId);
 
@@ -581,6 +582,7 @@ public class ExpenseServiceImpl implements ExpenseService {
 
 
 
+    @Override
     public byte[] exportExpenseDetailsToExcel(Integer petrolPumpId, String startDate, String endDate) {
         if (petrolPumpId == null || petrolPumpId <= 0) {
             throw new IllegalArgumentException("Invalid petrol pump ID");
@@ -699,20 +701,20 @@ public class ExpenseServiceImpl implements ExpenseService {
             }
             List<ExpenseDetailsResponse> responses = expenseRepository.getAllPendingExpense(petrolPumpId);
             if (CollectionUtils.isNotEmpty(responses)){
-                List<ExpenseDetailsResponse> updatedResponses = responses.stream().peek(r -> {
+                List<ExpenseDetailsResponse> updatedResponses = responses.stream().peek(response -> {
                     try {
 
                         // Set decrypted bill image base64
-                        if (r.getBillImage() != null) {
-                            r.setBillImageBase64(retrieveImageHelper.getDecryptedImageAsBase64(r.getBillImage()));
+                        if (response.getBillImage() != null) {
+                            response.setBillImageBase64(retrieveImageHelper.getDecryptedImageAsBase64(response.getBillImage()));
                         }
 
                         // Set decrypted DG fuel receipt base64
-                        if (r.getDgFuelReceipt() != null) {
-                            r.setDgFuelReceiptBase64(retrieveImageHelper.getDecryptedImageAsBase64(r.getDgFuelReceipt()));
+                        if (response.getDgFuelReceipt() != null) {
+                            response.setDgFuelReceiptBase64(retrieveImageHelper.getDecryptedImageAsBase64(response.getDgFuelReceipt()));
                         }
                     } catch (Exception e) {
-                        throw new RuntimeException("Error processing image data for expense ID: " + r.getId(), e);
+                        throw new RuntimeException("Error processing image data for expense ID: " + response.getId(), e);
                     }
                 }).toList();
                 return Map.of(EfuelConstants.MESSAGE, "All pending expense details.", "expense_data", responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);

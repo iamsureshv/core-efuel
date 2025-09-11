@@ -100,14 +100,14 @@ public class StockServiceImpl implements StockService {
                             NonFuelStockResponse::getProductCategory,
                             Collectors.groupingBy(
                                     NonFuelStockResponse::getProductType,
-                                    Collectors.mapping(r -> new NonFuelProductResponse(
-                                            r.getId(),
-                                            r.getProductName(),
-                                            r.getProductCategory(),
-                                            r.getProductType(),
-                                            r.getQuantity(),
-                                            r.getExpiryDay(),
-                                            r.getPrice()
+                                    Collectors.mapping(response -> new NonFuelProductResponse(
+                                            response.getId(),
+                                            response.getProductName(),
+                                            response.getProductCategory(),
+                                            response.getProductType(),
+                                            response.getQuantity(),
+                                            response.getExpiryDay(),
+                                            response.getPrice()
                                     ), Collectors.toList())
                             )
                     ));

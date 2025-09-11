@@ -55,7 +55,6 @@ public class ProfitAndLossServiceImpl implements ProfitAndLossService {
             profitLossRequiredDataResponse.setNonFuelResponseForProfitLoss(nonFuelResponseForProfitLosses);
             profitLossRequiredDataResponse.setFuelResponseForProfitLoss(fuelResponseForProfitLosses);
             profitLossRequiredDataResponse.setExpenseResponseForProfitLoss(expenseResponseForProfitLosses);
-            System.err.println(fuelResponseForProfitLosses.size());
             return Map.of(EfuelConstants.MESSAGE, "all required data for profit and loss", "data", profitLossRequiredDataResponse, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on getting required details for profit and loss: {}", e.getMessage());
