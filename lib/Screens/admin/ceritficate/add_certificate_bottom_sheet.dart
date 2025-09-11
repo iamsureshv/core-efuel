@@ -264,6 +264,16 @@ class _AddCertificateBottomSheetState
               Constant.CONTAINER_SIZE_20,
             ),
           ),
+          // SizedBox(height: Constant.CONTAINER_SIZE_10,),
+          //      Text(
+          //   "Upload Certificates of Petrol Pump and Tank Truck",
+          //   style: AppStyles.customTextStyle(
+          //     context,
+          //     Constant.BLACK_PRIMARY,
+          //     FontWeight.w600,
+          //     Constant.CONTAINER_SIZE_20,
+          //   ),
+          // ),
         ],
       ),
     );

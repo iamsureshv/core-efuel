@@ -158,6 +158,8 @@ class LeaveRequestBottomSheetState
         ),
          SizedBox(height: Constant.CONTAINER_SIZE_10),
         CommonTextFieldWidget(
+            maxLength :500,
+          maxLines: 5,
           header: "${StringsUtil.PURPOSE_OF_LEAVE}*",
           placeholder: StringsUtil.ENTER_TEXT,
           errorText: validationState.thirdFieldError,
@@ -187,6 +189,8 @@ class LeaveRequestBottomSheetState
         ),
          SizedBox(height: Constant.CONTAINER_SIZE_16),
         CommonTextFieldWidget(
+          maxLength :500,
+          maxLines: 5,
           header: "${StringsUtil.PURPOSE_OF_LEAVE}*",
           placeholder: StringsUtil.ENTER_TEXT,
           errorText: validationState.thirdFieldError,
@@ -283,7 +287,7 @@ class LeaveRequestBottomSheetState
 
           setState(() => _isLoading = false);
 
-          if (statusCode == Constant.STATUS_CODE_200) {
+          if (statusCode == 200) {
             ref.invalidate(getShiftLitProvider);
             NavUtil.onBackPressed(context);
           }

@@ -71,7 +71,7 @@ class _DealerMarginBottomSheetState
                   return Padding(
                     padding: const EdgeInsets.all(20.0),
                     child: Text(
-                      "No Fuel Types Available",
+                      "No Data Available",
                       style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_SECONDARY,
@@ -99,13 +99,15 @@ class _DealerMarginBottomSheetState
                   width: double.infinity,
                   child: Padding(
                     padding: EdgeInsets.all(Constant.CONTAINER_SIZE_20),
-                    child: Text(
-                      "Error: $err",
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_SECONDARY,
-                        FontWeight.w500,
-                        Constant.CONTAINER_SIZE_16,
+                    child: Center(
+                      child: Text(
+                        "$err",
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_SECONDARY,
+                          FontWeight.w500,
+                          Constant.CONTAINER_SIZE_16,
+                        ),
                       ),
                     ),
                   ),
