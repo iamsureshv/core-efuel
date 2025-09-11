@@ -67,36 +67,7 @@ class _SummaryReportBottomSheetState
         }
 
         try {
-          // final hasPermission = await Utils.requestStoragePermission();
-
-          // if (!hasPermission) {
-          //   Utils.printLog("Storage permission denied");
-          //   return;
-          // }
-
-          // final Directory downloadsDir =
-          //     Directory('/storage/emulated/0/Download');
-
-          // if (!downloadsDir.existsSync()) {
-          //   downloadsDir.createSync(recursive: true);
-          // }
-
-          // final filePath =
-          //     '${downloadsDir.path}/sales_data_${DateTime.now().millisecondsSinceEpoch}.txt';
-          // final file = File(filePath);
-          // final jsonString =
-          //     const JsonEncoder.withIndent('  ').convert(savedData.toJson());
-          // await file.writeAsString(jsonString);
-
-          // Utils.printLog("Android file saved at: $filePath");
-          // Utils.showToasts(
-          //   "File downloaded successfully",
-          //   // ignore: use_build_context_synchronously
-          //   context,
-          //   ToastGravity.CENTER,
-          // );
-
-          // Utils.printLog('Saved file to: $filePath');
+         
           setState(() => _isLoading = true);
 
           final params = {
@@ -447,6 +418,8 @@ class _SummaryReportBottomSheetState
       ],
     );
   }
+
+  // ToDO create one Util
 
   Widget _buildKeyValueRow(String key, String value,
       {bool isHighlighted = false}) {

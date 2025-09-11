@@ -164,7 +164,6 @@ class _CreateNonFuelSaleBottomSheetState
 
           Utils.showToasts(
               message ?? "Something went wrong",
-              // ignore: use_build_context_synchronously
               context,
               ToastGravity.CENTER);
 
@@ -309,7 +308,7 @@ class _CreateNonFuelSaleBottomSheetState
               _updateProduct();
             },
           ),
-        ),
+        ),  
         SizedBox(width: Constant.SIZE_10),
         Expanded(
           child: CommonTextFieldWidget(
@@ -326,39 +325,7 @@ class _CreateNonFuelSaleBottomSheetState
           ),
           // ),
         ),
-        // Expanded(
-        //   child: Column(
-        //     crossAxisAlignment: CrossAxisAlignment.start,
-        //     children: [
-        //       Text("Amount*",
-        //           style: AppStyles.customTextStyle(
-        //             context,
-        //             Constant.BLACK_PRIMARY,
-        //             FontWeight.w400,
-        //             Constant.CONTAINER_SIZE_14,
-        //           )),
-        //       SizedBox(height: Constant.SIZE_06),
-        //       Container(
-        //         padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
-        //         width: double.infinity,
-        //         decoration: BoxDecoration(
-        //           border: Border.all(color: Colors.grey),
-        //           borderRadius: BorderRadius.circular(Constant.SIZE_06),
-        //           color: Colors.grey[200],
-        //         ),
-        //         child: Text(
-        //           product?.total?.toStringAsFixed(2) ?? "0.00",
-        //           style: AppStyles.customTextStyle(
-        //             context,
-        //             Constant.BLACK_PRIMARY,
-        //             FontWeight.w400,
-        //             Constant.CONTAINER_SIZE_14,
-        //           ),
-        //         ),
-        //       ),
-        //     ],
-        //   ),
-        // ),
+       
       ],
     );
   }

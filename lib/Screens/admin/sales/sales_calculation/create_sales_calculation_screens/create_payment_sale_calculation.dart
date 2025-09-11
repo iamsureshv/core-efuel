@@ -182,11 +182,7 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
     ref.read(totalCarryForwardAmountProvider.notifier).state =
         double.parse(totalCarryForward.toStringAsFixed(2));
 
-    debugPrint(
-        '📲 Sales Payment Inputs as JSON:\n${payments.map((e) => e.toJson()).toList()}');
-    debugPrint("💰 Total Payment Amount: ₹${totalAmount.toStringAsFixed(2)}");
-    debugPrint(
-        "🔄 Total Carry Forward Amount: ₹${totalCarryForward.toStringAsFixed(2)}");
+
   }
 
   @override
@@ -343,8 +339,7 @@ class PaymentCard extends ConsumerWidget {
                       controller:
                           carryForwardController ?? TextEditingController(),
                       onChanged: (val) async {
-                        debugPrint(
-                            "🔄 ITPS carry forward changed: ${carryForwardController?.text}");
+                     
                         // Update both local and global state
                         ref.read(itpscarryForward.notifier).state =
                             carryForwardController?.text ?? "";
