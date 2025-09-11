@@ -168,9 +168,7 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                     const SizedBox(height: 10),
                     ...List.generate(nozzles.length, (index) {
                       final item = nozzles[index];
-                      debugPrint("Parsed nozzle: ${item.nozzleId}, "
-                          "cumulative: ${item.toJson()}, "
-                          "saleVolume: ${item.saleVolume}");
+                   
                       return Column(
                         children: [
                           _buildNozzleSection(
@@ -413,6 +411,8 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
       ),
     );
   }
+
+  // TODO  , Shreedhar , make one util , Utilizein all screen
 
   Widget _buildRow(BuildContext context, String label, dynamic value) {
     return Padding(

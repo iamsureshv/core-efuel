@@ -70,8 +70,9 @@ class _PreviewSalesPaymentScreenState
     );
   }
 }
+// TODO  shreedhar ,change to consumer widget
 
-class PreviewPaymentCard extends StatelessWidget {
+class PreviewPaymentCard extends ConsumerWidget {
   final String title;
   final bool showTwoFields;
   final String? imageFile;
@@ -90,7 +91,7 @@ class PreviewPaymentCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context ,WidgetRef ref) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: AppStyles.cardContainerDecoration(context),
@@ -159,6 +160,8 @@ class PreviewPaymentCard extends StatelessWidget {
       ),
     );
   }
+
+    // TODO  , Shreedhar , make one util , Utilizein all screen
 
   Widget _buildRow(BuildContext context, String label, dynamic value) {
     return Padding(

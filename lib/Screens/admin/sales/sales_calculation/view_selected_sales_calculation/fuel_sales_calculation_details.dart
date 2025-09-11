@@ -89,11 +89,7 @@ class _FuelSalescalculationDetailsState
                   );
 
               final state = ref.read(salesCalculationCacheProvider);
-              debugPrint(
-                  "salesCalculationCacheProvider updated unitResponses: ${state.unitResponses.length}");
-
-              debugPrint(
-                  "salesCalculationCacheProvider updated unitTabs: ${state.unitTabs.length}");
+           
             }
           });
 
@@ -127,7 +123,6 @@ class _FuelSalescalculationDetailsState
         },
         loading: () => Scaffold(body: Center(child: ColorLoader3())),
         error: (e, _) {
-          Utils.printLog("");
           return Scaffold(
             body: Center(
               child: Text(e.toString(),
@@ -231,6 +226,7 @@ class _FuelSalescalculationDetailsState
                               ),
                             );
                           } else {
+                            // TODO use Utils Toast
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                   content: Text('Image not available')),

@@ -143,26 +143,7 @@ class _FuelAndExpenseScreenState extends ConsumerState<FuelAndExpenseScreen> {
                     _buildNoDataText("No expense data available."),
                   ]),
 
-        // Advance Salary Section
-        // _buildCard(
-        //     context,
-        //     "Advance Salary",
-        //     salaries.isNotEmpty
-        //         ? salaries.map((salary) {
-        //             return Column(
-        //               crossAxisAlignment: CrossAxisAlignment.start,
-        //               children: [
-        //                 _buildInfoRow(
-        //                   salary.userName ?? "Employee",
-        //                   salary.requestedAmount?.toStringAsFixed(2) ?? '0',
-        //                   isCurrency: true,
-        //                 ),
-        //               ],
-        //             );
-        //           }).toList()
-        //         : [
-        //             _buildNoDataText("No advance salary data available."),
-        //           ]),
+        
       ],
     );
   }

@@ -664,7 +664,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
           loading: () => Center(child: ColorLoader3()),
           error: (err, stack) => Center(
               child: Text(
-            "$err",
+            err.toString().replaceAll("Exception:", "").trim(),
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,

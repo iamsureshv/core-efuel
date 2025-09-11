@@ -517,7 +517,7 @@ class _TransactionDetailsScreenState
             Expanded(
               child: OutlinedButton(
                 onPressed: () {
-                  ref.invalidate(addExpensesProvider);
+                  ref.invalidate(commonFormFieldsValidationProvider);
                   Utils.showAnimatedBottomDialog(
                     context: context,
                     header: "Confirm Payment",

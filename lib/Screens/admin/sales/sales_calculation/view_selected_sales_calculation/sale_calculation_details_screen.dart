@@ -318,15 +318,7 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
             NavUtil.onBackPressed(context);
           }
 
-          // final message = response.message?.isNotEmpty == true
-          //     ? response.message
-          //     : response.error ?? StringsUtil.SOMETHING_WENT_WRONG;
-
-          // // ignore: use_build_context_synchronously
-          // Utils.showToasts(message!, context, ToastGravity.CENTER);
-          // ref.invalidate(getSalesCalculationApprovalProvider);
-          // // ignore: use_build_context_synchronously
-          // NavUtil.onBackPressed(context);
+         
         } catch (e) {
           Utils.printLog('Approval error: $e');
           Utils.showToasts(
