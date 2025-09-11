@@ -19,8 +19,8 @@ class NonFuelStockSection extends ConsumerWidget {
       'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.allNonFuelStockUrl,
     });
-    final screenHeight = constraints.maxHeight; // 👈 use constraints
-    final screenWidth = constraints.maxWidth; // 👈 use constraints
+    final screenHeight = constraints.maxHeight;
+    final screenWidth = constraints.maxWidth; 
 
     // Responsive measurements
     final horizontalPadding = screenWidth * 0.04;

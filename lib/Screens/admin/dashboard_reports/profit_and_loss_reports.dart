@@ -18,6 +18,7 @@ class _ProfitAndLossReportsScreenState
   int loginUserId = 0;
   int petrolPumpId = 0;
   String? selectedMonth;
+  bool _isInitialized = false;
 
   @override
   void initState() {
@@ -36,11 +37,16 @@ class _ProfitAndLossReportsScreenState
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
+
     final params = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'year': selectedYear ?? "2025",

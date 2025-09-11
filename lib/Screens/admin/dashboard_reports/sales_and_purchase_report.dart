@@ -27,7 +27,8 @@ class _SalesAndPurchaseReportsScreenState
   int loginUserId = 0;
   int petrolPumpId = 0;
 
-  bool isInitialized = false;
+  bool _isInitialized = false;
+
   String? selectedMonth;
 
   @override
@@ -48,6 +49,7 @@ class _SalesAndPurchaseReportsScreenState
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
@@ -67,6 +69,10 @@ class _SalesAndPurchaseReportsScreenState
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
+
     final params = getDashboardParams(
       tab: selectedStockTab,
       petrolPumpId: petrolPumpId,

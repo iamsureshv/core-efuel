@@ -20,6 +20,7 @@ class _CreditAndPaymentReportsScreenState
 
   String? selectedCustomerName;
   String? selectedCustomerId;
+  bool _isInitialized = false;
 
   int loginUserId = 0;
   int petrolPumpId = 0;
@@ -38,11 +39,16 @@ class _CreditAndPaymentReportsScreenState
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
+
     final params = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.dboardCreditAndPaymentUrl,

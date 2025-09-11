@@ -23,7 +23,6 @@ class _DashboardReportsScreenState
           surfaceTintColor: Constant.transparent,
           backgroundColor: Constant.WHITE_SECONDARY,
           centerTitle: true,
-          // leading: Opacity(opacity: 0, child: Container()),
           title: Center(
             child: Text(
               "Dashboard",
