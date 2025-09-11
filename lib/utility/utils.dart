@@ -1412,7 +1412,7 @@ class Utils {
             ),
           ),
         ],
-        icon: const Icon(Icons.more_vert),
+        icon:SvgPicture.asset(ImageAndSvgUtils.BACKGROUND_WITH_MENU_ICON)
       ),
     );
   }

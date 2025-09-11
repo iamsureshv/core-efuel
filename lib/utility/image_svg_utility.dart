@@ -70,4 +70,6 @@ class ImageAndSvgUtils {
   static const TRANSACTION_SVG = "assets/svgs/transaction.svg";
   static const TRASH_BIN_SVG = "assets/svgs/trash.svg";
   static const UPLOAD_SVG = "assets/svgs/upload.svg";
+  static const BACKGROUND_WITH_MENU_ICON =
+      "assets/svgs/menu_pop_with_white_background.svg";
 }
