@@ -278,6 +278,14 @@ class _AdminNotificationScreenState
           ),
         );
         break;
+         case "Leave Request Approved":
+        NavUtil.navigateToPushScreen(
+          context,
+          const AdminApprovalScreen(
+            selectedTab: ApprovalTab.advanceSalary,
+          ),
+        );
+        break;
       case "New Credit Request - FUEL":
       case "New Credit Request - NON_FUEL":
         NavUtil.navigateToPushScreen(
