@@ -125,6 +125,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
 
                               ref.invalidate(selectedFilterProvider);
                               ref.invalidate(selectedStatusProvider);
+                              ref.invalidate(getExpansesListProvider);
                               setState(() {
                                 selectedTab = StockTab.others;
                                 selectedMonth = null;
