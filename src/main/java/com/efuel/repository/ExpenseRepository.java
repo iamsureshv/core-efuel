@@ -4,6 +4,7 @@ import com.efuel.model.ExpenseDetails;
 import com.efuel.response.DGFuelingResponse;
 import com.efuel.response.ExpenseDetailsResponse;
 import com.efuel.response.ExpenseResponseForProfitLoss;
+import com.efuel.response.OtherExpenseResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -153,4 +154,11 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
     """, nativeQuery = true)
     List<Object[]> findExpensesForDates(@Param("petrolPumpId") Integer petrolPumpId,
                                         @Param("dates") List<LocalDate> dates);
+
+    @Query("SELECT new com.efuel.response.OtherExpenseResponse(" +
+            "e.title, e.totalAmount, e.status, e.id, e.expenseDate, e.rejectionReason) " +
+            "FROM ExpenseDetails e " +
+            "WHERE e.petrolPumpId = :petrolPumpId AND e.expenseType = :expenseType")
+    List<OtherExpenseResponse> findOtherExpensesByPump(@Param("petrolPumpId") Integer petrolPumpId,
+                                                       @Param("expenseType") String expenseType);
 }

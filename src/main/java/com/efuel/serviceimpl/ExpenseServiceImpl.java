@@ -67,6 +67,11 @@ public class ExpenseServiceImpl implements ExpenseService {
     @Override
     public void saveDGFuelling(DGFuelingInput dgFuellingInput, MultipartFile receiptImage) {
         try {
+            Optional<User> optionalUser = userRepository.findById(dgFuellingInput.getUserId());
+            if (optionalUser.isEmpty()) {
+                throw new RuntimeException("User not found with ID: " + dgFuellingInput.getUserId());
+            }
+
             ExpenseDetails expenseDetails = new ExpenseDetails();
             expenseDetails.setVolume(dgFuellingInput.getLitre());
             expenseDetails.setUserId(dgFuellingInput.getUserId());
@@ -74,11 +79,6 @@ public class ExpenseServiceImpl implements ExpenseService {
             expenseDetails.setTotalAmount(dgFuellingInput.getTotalAmount());
             expenseDetails.setIsActive(EfuelConstants.STATUS_ACTIVE);
             expenseDetails.setExpenseType(EfuelConstants.DG_FUEL);
-
-            Optional<User> optionalUser = userRepository.findById(dgFuellingInput.getUserId());
-            if (optionalUser.isEmpty()) {
-                throw new RuntimeException("User not found with ID: " + dgFuellingInput.getUserId());
-            }
 
             User user = optionalUser.get();
             Integer roleId = user.getRole().getId();
@@ -388,16 +388,14 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     public List<MonthlyOtherExpenseResponse> getOtherExpenseList(Integer petrolPumpId) {
-        List<ExpenseDetails> allExpenses = expenseRepository.findAllOtherExpense()
-                .stream()
-                .filter(exp -> exp.getPetrolPumpId() != null && exp.getPetrolPumpId().equals(petrolPumpId))
-                .toList();
+        List<OtherExpenseResponse> expenses =
+                expenseRepository.findOtherExpensesByPump(petrolPumpId, EfuelConstants.OTHERS);
 
         DateTimeFormatter formatter1 = DateTimeFormatter.ofPattern("dd/MM/yyyy[ HH:mm]");
         DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("dd-MM-yyyy[ HH:mm]");
         DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
-        Map<String, List<OtherExpenseResponse>> groupedByMonth = allExpenses.stream()
+        Map<String, List<OtherExpenseResponse>> groupedByMonth = expenses.stream()
                 .map(exp -> {
                     String expenseDateStr = exp.getExpenseDate();
 
@@ -408,14 +406,22 @@ public class ExpenseServiceImpl implements ExpenseService {
                     LocalDate date = null;
                     try {
                         try {
-                            TemporalAccessor accessor = formatter1.parseBest(expenseDateStr, LocalDateTime::from, LocalDate::from);
+                            TemporalAccessor accessor = formatter1.parseBest(
+                                    expenseDateStr,
+                                    LocalDateTime::from,
+                                    LocalDate::from
+                            );
                             if (accessor instanceof LocalDateTime ldt) {
                                 date = ldt.toLocalDate();
                             } else if (accessor instanceof LocalDate ld) {
                                 date = ld;
                             }
                         } catch (Exception e1) {
-                            TemporalAccessor accessor = formatter2.parseBest(expenseDateStr, LocalDateTime::from, LocalDate::from);
+                            TemporalAccessor accessor = formatter2.parseBest(
+                                    expenseDateStr,
+                                    LocalDateTime::from,
+                                    LocalDate::from
+                            );
                             if (accessor instanceof LocalDateTime ldt) {
                                 date = ldt.toLocalDate();
                             } else if (accessor instanceof LocalDate ld) {
@@ -430,9 +436,9 @@ public class ExpenseServiceImpl implements ExpenseService {
 
                     return new OtherExpenseResponse(
                             exp.getTitle(),
-                            exp.getTotalAmount(),
+                            exp.getAmount(),        // ✅ already from DTO
                             exp.getStatus(),
-                            exp.getId(),
+                            exp.getExpenseId(),
                             formattedDate,
                             exp.getRejectionReason()
                     );
@@ -451,6 +457,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                 .map(entry -> new MonthlyOtherExpenseResponse(entry.getKey(), entry.getValue()))
                 .collect(Collectors.toList());
     }
+
 
     @Override
     public MediaExpenseResponse getMediaExpense(Integer expenseId, Integer petrolPumpId) throws Exception {
