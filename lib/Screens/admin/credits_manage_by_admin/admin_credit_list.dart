@@ -20,6 +20,8 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
   int loginUserId = 0;
   int petrolPumpId = 0;
   String userRole = '';
+  bool _isInitialized = false;
+
   fetchLoginUserDetails() async {
     final userId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
@@ -31,7 +33,9 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+
       userRole = role;
+      _isInitialized = true;
     });
   }
 
@@ -43,6 +47,9 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     return WillPopScope(
       onWillPop: () async {
         NavUtil.navigateToPushScreen(context, const DashboardScreen());

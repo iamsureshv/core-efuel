@@ -1,19 +1,4 @@
-import 'dart:convert';
-
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/model/view_non_fuel_credit_approval_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:efuelsoft/widgets/preview_image_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 class ViewApprovedNonFuelCreditApproval extends ConsumerStatefulWidget {
   final int id;
@@ -72,13 +57,13 @@ class CreditPendingApprovalState
   Widget build(BuildContext context) {
     var params = jsonEncode({
       'id': widget.id.toString(),
-      'creditIds': widget.creditIds.join(','),
+      'creditIds': widget.creditIds,
       'name': widget.status,
       'partUrl': "efuel/credit/getcreditdetailsafterapprove?",
       'createdDate': _formatApiDate(widget.approveddate),
       'creditReqType': "NON_FUEL"
     });
-    final productDetials = ref.watch(getNonFuelApprovalCreditDetails(params));
+    final productDetials = ref.watch(getNonFuelCreditDetailsProvider(params));
     return WillPopScope(
       onWillPop: () async {
         NavUtil.onBackPressed(context);

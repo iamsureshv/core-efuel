@@ -256,7 +256,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         NavUtil.navigateToPushScreen(context, const SalesListTabScreen());
         break;
       default:
-        NavUtil.navigateToPushScreen(context, const AdminApprovalScreen());
+        {
+          ref.invalidate(getCreditAndSalaryApprovalListProvider);
+          NavUtil.navigateToPushScreen(context, const AdminApprovalScreen());
+        }
     }
   }
 

@@ -9,7 +9,6 @@ class CreateDensityRegisterPage extends ConsumerStatefulWidget {
     super.key,
     required this.isEdit,
     this.densityDetails,
-    // this.date,
     required this.selectedDate,
   });
   final bool isEdit;
@@ -377,24 +376,19 @@ class CreateDensityRegisterState
     notifier.addOrUpdateFullModel(fuelType, newModel);
   }
 
-  void populateTankNumberControllers(
-      String fuelType, List<TankFuelList> tankList) {
-    tankNumberMap[fuelType] = tankList.map((tank) {
-      final tankNo = tank.tankNumber ?? '';
-      return TextEditingController(text: tankNo.toString());
-    }).toList();
-  }
-
   void navigateToNextScreen() {
     updateNotifierData(selectedTabName);
 
     final entries = ref.read(densityRegisterProvider);
-    final dropdownData = ref.read(dropdownProvider);
 
-    final fuelTypes = Utils.getDropdownItems("fuel_type", dropdownData)
-        .where((item) => item != "Others")
+    // ✅ Fuel types from API (not dropdown)
+    final fuelTypes = entries
+        .map((entry) => entry.fuelType)
+        .where((f) => f != null && f.isNotEmpty)
+        .cast<String>()
         .toList();
 
+    if (fuelTypes.isEmpty) return;
     if (selectedTabIndex >= fuelTypes.length) return;
 
     final currentFuelType = fuelTypes[selectedTabIndex];
@@ -599,23 +593,9 @@ class CreateDensityRegisterState
       return Center(child: ColorLoader3());
     }
 
-    var params1 = jsonEncode({
-      'petrolPumpId': petrolPumpId,
-      'partUrl': NetworkUrl.allFuelTypesUrl,
-    });
-
-    final fuelTypes = ref.watch(getFuelTypeListProvider(params1));
-
-    fuelTypes.whenData((data) {
-      final list = data.fuelList ?? [];
-      if (list.isNotEmpty) {
-        selectedTabName = list.first;
-      }
-    });
-
     final params = jsonEncode({
       'partUrl':
-          "efuel/salesCalculation/getTankAndFuelType?petrolPumpId=$petrolPumpId&fuelType=$selectedTabName",
+          "efuel/salesCalculation/getTankAndFuelType?petrolPumpId=$petrolPumpId",
     });
 
     final densityResponse = ref.watch(getTankAndFuleDensityDetails(params));
@@ -655,38 +635,54 @@ class CreateDensityRegisterState
                     Constant.CONTAINER_SIZE_20),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(left: 8.0),
-              child: _buildTabButtons(fuelTypes),
-            ),
             Expanded(
               child: densityResponse.when(
                 loading: () => Center(child: ColorLoader3()),
-                error: (e, _) => Center(child: Text('Error: $e')),
+                error: (e, _) => Center(child: Text("Error: $e")),
                 data: (tankData) {
-                  final tankList = tankData.tankFuelList
-                          ?.where((tank) => tank.fuelType == selectedTabName)
+                  final fuelTabs = tankData.tankFuelList
+                          ?.map((e) => e.fuelType ?? "")
+                          .where((f) => f.isNotEmpty)
                           .toList() ??
                       [];
 
-                  if (tankList.isEmpty) {
-                    return const Center(child: Text("No tank data available"));
+                  if (fuelTabs.isEmpty) {
+                    return const Center(child: Text("No fuel types available"));
                   }
 
-                  initializeTankControllers(selectedTabName, tankList.length);
-                  populateTankNumberControllers(selectedTabName, tankList);
+                  // set default tab if not set
+                  selectedTabName = selectedTabName.isEmpty
+                      ? (fuelTabs.first ?? "")
+                      : selectedTabName;
 
-                  return SingleChildScrollView(
-                    child: Column(
-                      children: [
-                        _buildMorningDensitySection(selectedTabName, tankList),
-                        _buildReceiptSection(selectedTabName),
-                        _buildPreDecantationSection(selectedTabName),
-                        _buildPostDecantationSection(selectedTabName),
-                        _buildRemarksSection(selectedTabName),
-                        _buildImageUploadSection(selectedTabName),
-                      ],
-                    ),
+                  final selectedTankData = tankData.tankFuelList
+                      ?.firstWhere((f) => f.fuelType == selectedTabName);
+
+                  final tankList = selectedTankData?.tanks ?? [];
+
+                  return Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(10.0, 10, 10, 5),
+                        child: _buildTabButtons(fuelTabs),
+                      ),
+                      SizedBox(height: 5),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            children: [
+                              _buildMorningDensitySection(
+                                  selectedTabName, tankList),
+                              _buildReceiptSection(selectedTabName),
+                              _buildPreDecantationSection(selectedTabName),
+                              _buildPostDecantationSection(selectedTabName),
+                              _buildRemarksSection(selectedTabName),
+                              _buildImageUploadSection(selectedTabName),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   );
                 },
               ),
@@ -714,13 +710,39 @@ class CreateDensityRegisterState
     );
   }
 
-  Widget _buildMorningDensitySection(
-      String fuelType, List<TankFuelList> tankList) {
-    final tankNameList = tankNumberMap[fuelType]!;
+  void populateTankNumberControllers(String fuelType, List<TankFuel> tanks) {
+    tankNumberMap[fuelType] = tanks.map((tank) {
+      final tankNo = tank.tankNumber ?? 0;
+      return TextEditingController(text: tankNo.toString());
+    }).toList();
 
-    final observedList = observedDensityMap[fuelType]!;
-    final tempList = observedTempMap[fuelType]!;
-    final correctedList = correctedDensityMap[fuelType]!;
+    observedDensityMap[fuelType] =
+        List.generate(tanks.length, (_) => TextEditingController());
+
+    observedTempMap[fuelType] =
+        List.generate(tanks.length, (_) => TextEditingController());
+
+    correctedDensityMap[fuelType] =
+        List.generate(tanks.length, (_) => TextEditingController());
+  }
+
+  Widget _buildMorningDensitySection(String fuelType, List<TankFuel> tankList) {
+    // Ensure controllers are initialized if not already
+    if (!(tankNumberMap.containsKey(fuelType) &&
+        observedDensityMap.containsKey(fuelType) &&
+        observedTempMap.containsKey(fuelType) &&
+        correctedDensityMap.containsKey(fuelType))) {
+      populateTankNumberControllers(fuelType, tankList);
+    }
+
+    final tankNameList = tankNumberMap[fuelType] ?? [];
+    final observedList = observedDensityMap[fuelType] ?? [];
+    final tempList = observedTempMap[fuelType] ?? [];
+    final correctedList = correctedDensityMap[fuelType] ?? [];
+
+    if (tankNameList.isEmpty) {
+      return const SizedBox.shrink();
+    }
 
     return _buildCard(
       "Morning Density Check",
@@ -728,13 +750,16 @@ class CreateDensityRegisterState
         final tank = tankList[index];
         final tankNo = tank.tankNumber ?? index + 1;
 
+        // Update provider once tank number is set
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          ref.read(densityRegisterProvider.notifier).updateFieldAndClearError(
-                fuelType: fuelType,
-                index: index,
-                fieldName: "tankNumber",
-                newValue: tankNo.toString(),
-              );
+          if (mounted) {
+            ref.read(densityRegisterProvider.notifier).updateFieldAndClearError(
+                  fuelType: fuelType,
+                  index: index,
+                  fieldName: "tankNumber",
+                  newValue: tankNo.toString(),
+                );
+          }
         });
 
         return Padding(
@@ -742,30 +767,48 @@ class CreateDensityRegisterState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text("Tank ${tankNameList[index].text}",
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      Constant.FONT_WEIGHT_500,
-                      Constant.CONTAINER_SIZE_16)),
+              Text(
+                "Tank ${tankNameList[index].text}",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_500,
+                  Constant.CONTAINER_SIZE_16,
+                ),
+              ),
               const SizedBox(height: 6),
               Row(
                 children: [
                   Expanded(
-                      child: _buildCustomTextField(observedList[index],
-                          "Observed Density*", fuelType, index)),
+                    child: _buildCustomTextField(
+                      observedList[index],
+                      "Observed Density*",
+                      fuelType,
+                      index,
+                    ),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
-                      child: _buildCustomTextField(
-                          tempList[index], "Observed Temp*", fuelType, index)),
+                    child: _buildCustomTextField(
+                      tempList[index],
+                      "Observed Temp*",
+                      fuelType,
+                      index,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
-                      child: _buildCustomTextField(correctedList[index],
-                          "Density at 15°C*", fuelType, index)),
+                    child: _buildCustomTextField(
+                      correctedList[index],
+                      "Density at 15°C*",
+                      fuelType,
+                      index,
+                    ),
+                  ),
                   const Expanded(child: SizedBox()),
                 ],
               ),
@@ -775,6 +818,95 @@ class CreateDensityRegisterState
       }),
     );
   }
+
+  // Widget _buildMorningDensitySection(String fuelType, List<TankFuel> tankList) {
+  //   final tankNameList = tankNumberMap[fuelType] ?? [];
+  //   final observedList = observedDensityMap[fuelType] ?? [];
+  //   final tempList = observedTempMap[fuelType] ?? [];
+  //   final correctedList = correctedDensityMap[fuelType] ?? [];
+
+  //   // 🔒 Prevent index errors if lists are not initialized correctly
+  //   if (tankNameList.isEmpty ||
+  //       observedList.isEmpty ||
+  //       tempList.isEmpty ||
+  //       correctedList.isEmpty) {
+  //     return const SizedBox.shrink();
+  //   }
+
+  //   return _buildCard(
+  //     "Morning Density Check",
+  //     children: List.generate(tankList.length, (index) {
+  //       final tank = tankList[index];
+  //       final tankNo = tank.tankNumber ?? index + 1;
+
+  //       // ✅ Update provider safely
+  //       WidgetsBinding.instance.addPostFrameCallback((_) {
+  //         if (mounted) {
+  //           ref.read(densityRegisterProvider.notifier).updateFieldAndClearError(
+  //                 fuelType: fuelType,
+  //                 index: index,
+  //                 fieldName: "tankNumber",
+  //                 newValue: tankNo.toString(),
+  //               );
+  //         }
+  //       });
+
+  //       return Padding(
+  //         padding: const EdgeInsets.only(left: 8.0, right: 8.0, bottom: 12.0),
+  //         child: Column(
+  //           crossAxisAlignment: CrossAxisAlignment.start,
+  //           children: [
+  //             Text(
+  //               "Tank ${tankNameList[index].text}",
+  //               style: AppStyles.customTextStyle(
+  //                 context,
+  //                 Constant.BLACK_PRIMARY,
+  //                 Constant.FONT_WEIGHT_500,
+  //                 Constant.CONTAINER_SIZE_16,
+  //               ),
+  //             ),
+  //             const SizedBox(height: 6),
+  //             Row(
+  //               children: [
+  //                 Expanded(
+  //                   child: _buildCustomTextField(
+  //                     observedList[index],
+  //                     "Observed Density*",
+  //                     fuelType,
+  //                     index,
+  //                   ),
+  //                 ),
+  //                 const SizedBox(width: 10),
+  //                 Expanded(
+  //                   child: _buildCustomTextField(
+  //                     tempList[index],
+  //                     "Observed Temp*",
+  //                     fuelType,
+  //                     index,
+  //                   ),
+  //                 ),
+  //               ],
+  //             ),
+  //             const SizedBox(height: 10),
+  //             Row(
+  //               children: [
+  //                 Expanded(
+  //                   child: _buildCustomTextField(
+  //                     correctedList[index],
+  //                     "Density at 15°C*",
+  //                     fuelType,
+  //                     index,
+  //                   ),
+  //                 ),
+  //                 const Expanded(child: SizedBox()),
+  //               ],
+  //             ),
+  //           ],
+  //         ),
+  //       );
+  //     }),
+  //   );
+  // }
 
   Widget _buildCustomTextField(
     TextEditingController controller,
@@ -923,6 +1055,16 @@ class CreateDensityRegisterState
   }
 
   Widget _buildReceiptSection(String fuelType) {
+    // Initialize if not already present
+    receiptQuantityControllerMap.putIfAbsent(
+        fuelType, () => TextEditingController());
+    challanDensityControllerMap.putIfAbsent(
+        fuelType, () => TextEditingController());
+    chamberControllerMap.putIfAbsent(
+      fuelType,
+      () => List.generate(4, (_) => TextEditingController()),
+    );
+
     final receiptQtyCtrl = receiptQuantityControllerMap[fuelType]!;
     final challanCtrl = challanDensityControllerMap[fuelType]!;
     final chambers = chamberControllerMap[fuelType]!;
@@ -979,6 +1121,10 @@ class CreateDensityRegisterState
   }
 
   Widget _buildPreDecantationSection(String fuelType) {
+    preObsDensityMap.putIfAbsent(fuelType, () => TextEditingController());
+    preObsTempMap.putIfAbsent(fuelType, () => TextEditingController());
+    preDensity15Map.putIfAbsent(fuelType, () => TextEditingController());
+
     final preObsDensity = preObsDensityMap[fuelType]!;
     final preObsTemp = preObsTempMap[fuelType]!;
     final preDensity15 = preDensity15Map[fuelType]!;
@@ -1008,6 +1154,10 @@ class CreateDensityRegisterState
   }
 
   Widget _buildPostDecantationSection(String fuelType) {
+    postObsDensityMap.putIfAbsent(fuelType, () => TextEditingController());
+    postObsTempMap.putIfAbsent(fuelType, () => TextEditingController());
+    postDensity15Map.putIfAbsent(fuelType, () => TextEditingController());
+
     final postObsDensity = postObsDensityMap[fuelType]!;
     final postObsTemp = postObsTempMap[fuelType]!;
     final postDensity15 = postDensity15Map[fuelType]!;
@@ -1038,11 +1188,8 @@ class CreateDensityRegisterState
       Row(
         children: [
           Expanded(
-            child: _buildStandaloneTextField(
-              postDensity15,
-              "Density at 15°C",
-            ),
-          ),
+              child:
+                  _buildStandaloneTextField(postDensity15, "Density at 15°C")),
           Expanded(child: Container()),
         ],
       ),
@@ -1051,7 +1198,7 @@ class CreateDensityRegisterState
 
   Widget _buildCard(String title, {required List<Widget> children}) {
     return Padding(
-      padding: const EdgeInsets.all(8.0),
+      padding: const EdgeInsets.only(bottom: 8.0, left: 8.0, right: 8.0),
       child: Container(
         margin: EdgeInsets.all(Constant.SIZE_05),
         decoration: AppStyles.cardContainerDecoration(context),
@@ -1077,118 +1224,39 @@ class CreateDensityRegisterState
     );
   }
 
-  // Widget _buildTabButtons() {
-  //   var params = jsonEncode({
-  //     'petrolPumpId': petrolPumpId,
-  //     'partUrl': NetworkUrl.allFuelTypesUrl,
-  //   });
+  Widget _buildTabButtons(List<String> fuelTabs) {
+    return Row(
+      children: List.generate(fuelTabs.length, (index) {
+        final fuelType = fuelTabs[index];
+        final isSelected = selectedTabIndex == index;
 
-  //   final fuelTypes = ref.watch(getFuelTypeListProvider(params));
-
-  //   return fuelTypes.whenOrNull(
-  //     data: (data) {
-  //       final fuelType = fuelTypes.fuelList;
-
-  //       return SingleChildScrollView(
-  //         scrollDirection: Axis.horizontal,
-  //         child: Row(
-  //           children: List.generate(fuelType.length, (index) {
-  //             return Padding(
-  //               padding: const EdgeInsets.only(right: 8.0),
-  //               child: _buildTabButton(fuelType[index], index),
-  //             );
-  //           }),
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
-
-  Widget _buildTabButtons(AsyncValue<FuelTypeListModel> fuelTypes) {
-    return fuelTypes.when(
-      data: (data) {
-        final fuelType = data.fuelList ?? [];
-
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: List.generate(fuelType.length, (index) {
-              return Padding(
-                padding: const EdgeInsets.only(right: 8.0),
-                child: _buildTabButton(fuelType[index], index),
-              );
-            }),
+        return GestureDetector(
+          onTap: () {
+            setState(() {
+              selectedTabIndex = index;
+              selectedTabName = fuelType;
+            });
+          },
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: isSelected ? Constant.BLACK_PRIMARY : Constant.transparent,
+              borderRadius: BorderRadius.circular(Constant.SIZE_10),
+              border: Border.all(color: Constant.GREYISH_BLUE, width: 0.5),
+            ),
+            child: Text(
+              fuelType,
+              style: AppStyles.customTextStyle(
+                context,
+                isSelected ? Constant.WHITE_PRIMARY : Constant.BLACK_PRIMARY,
+                FontWeight.w400,
+                Constant.CONTAINER_SIZE_14,
+              ),
+            ),
           ),
         );
-      },
-      loading: () => const SizedBox.shrink(),
-      error: (err, stack) => const SizedBox.shrink(),
-    );
-  }
-
-  // Widget _buildTabButtons() {
-  //   var params = jsonEncode({
-  //     'petrolPumpId': petrolPumpId,
-  //     'partUrl': NetworkUrl.allFuelTypesUrl,
-  //   });
-
-  //   final fuelTypes = ref.watch(getFuelTypeListProvider(params));
-
-  //   return fuelTypes.whenOrNull(
-  //     data: (data) {
-  //       // ✅ use data.fuelList instead of fuelTypes.fuelList
-  //       final fuelType = data.fuelList;
-
-  //       return SingleChildScrollView(
-  //         scrollDirection: Axis.horizontal,
-  //         child: Row(
-  //           children: List.generate(fuelType?.length, (index) {
-  //             return Padding(
-  //               padding: const EdgeInsets.only(right: 8.0),
-  //               child: _buildTabButton(fuelType[index], index),
-  //             );
-  //           }),
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
-
-  Widget _buildTabButton(String title, int index) {
-    final isSelected = selectedTabIndex == index;
-
-    return GestureDetector(
-      onTap: () {
-        // Allow backward navigation only
-        if (index <= selectedTabIndex) {
-          updateNotifierData(selectedTabName);
-
-          setState(() {
-            selectedTabIndex = index;
-            selectedTabName = title;
-          });
-        }
-      },
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: Constant.CONTAINER_SIZE_13,
-          vertical: Constant.SIZE_08,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected ? Constant.BLACK_PRIMARY : Constant.transparent,
-          borderRadius: BorderRadius.circular(Constant.SIZE_10),
-          border: Border.all(color: Constant.GREYISH_BLUE, width: 0.5),
-        ),
-        child: Text(
-          title,
-          style: AppStyles.customTextStyle(
-            context,
-            isSelected ? Constant.WHITE_PRIMARY : Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-      ),
+      }),
     );
   }
 

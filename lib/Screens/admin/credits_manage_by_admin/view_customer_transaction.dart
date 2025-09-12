@@ -3,7 +3,6 @@ import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/view_customer_de
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/view_received_payment_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/get_all_givien_credit_model.dart';
-import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
 
 enum PaymentTab { givenCredit, paymentReceived }
 
@@ -186,16 +185,10 @@ class _TransactionDetailsScreenState
           children: [
             Column(
               children: [
-                // Always show the customer card
                 _buildCustomerCard(creditCustomerData),
                 SizedBox(height: Constant.CONTAINER_SIZE_12),
-
-                // Conditionally show either the customer details or the full transaction UI
                 if (viewSelected)
-                  // Show only customer details (maybe a more detailed container)
-                  CustomerDetailsScreen(
-                      creditCustomerData:
-                          creditCustomerData) // you can define this
+                  CustomerDetailsScreen(creditCustomerData: creditCustomerData)
                 else ...[
                   _buildActionButtons(),
                   SizedBox(height: Constant.CONTAINER_SIZE_16),
@@ -421,7 +414,26 @@ class _TransactionDetailsScreenState
             ],
           );
         },
-        loading: () => Center(child: ColorLoader3()),
+        loading: () => Center(
+          child: Stack(
+            children: [
+              // 🔹 Background image
+              Positioned.fill(
+                child: ClipRRect(
+                  borderRadius:
+                      BorderRadius.circular(Constant.CONTAINER_SIZE_16),
+                  child: Image.asset(
+                    ImageAndSvgUtils.CREDIT_CARD,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+
+              // 🔹 Foreground customer details
+              Positioned.fill(child: ColorLoader3()),
+            ],
+          ),
+        ),
         error: (error, _) => Center(
           child: Text(
             "Error loading data",
@@ -667,7 +679,9 @@ class _TransactionDetailsScreenState
                     child: SizedBox(
                       height: 10,
                       width: 10,
-                      child: SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG),
+                      child: SvgPicture.asset(
+                        ImageAndSvgUtils.ARROW_DOWN_SVG,
+                      ),
                     ),
                   )
           ],
