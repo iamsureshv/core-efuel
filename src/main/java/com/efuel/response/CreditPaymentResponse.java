@@ -13,4 +13,5 @@ public class CreditPaymentResponse {
 
     private String name;
     private Double amount;
+    private String paymentType;
 }
