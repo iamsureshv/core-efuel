@@ -24,4 +24,6 @@ public class PetrolPumpDropDown {
     @Column(name = "petrol_pump_id")
     private Integer petrolPumpId;
 
+
+
 }
