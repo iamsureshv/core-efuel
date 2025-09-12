@@ -1,17 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
 
-// Model
-// class FuelPriceModel {
-//   final String fuelType;
-//   final TextEditingController price;
-
-//   FuelPriceModel({
-//     required this.fuelType,
-//     String? initialPrice,
-//   }) : price = TextEditingController(text: initialPrice ?? '');
-
-//   void dispose() => price.dispose();
-// }
 
 class FuelPriceModel {
   final String fuelType;
@@ -27,26 +15,7 @@ class FuelPriceModel {
   void dispose() => price.dispose();
 }
 
-// class FuelPriceNotifier extends StateNotifier<List<FuelPriceModel>> {
-//   FuelPriceNotifier() : super([]);
 
-//   void initialize(List<String> fuelTypes) {
-//     state = fuelTypes.map((type) => FuelPriceModel(fuelType: type)).toList();
-//   }
-
-//   void updatePriceByFuelType(String fuelType, String price) {
-//     final model = state.firstWhereOrNull((m) => m.fuelType == fuelType);
-//     model?.price.text = price;
-//   }
-
-//   @override
-//   void dispose() {
-//     for (final model in state) {
-//       model.dispose();
-//     }
-//     super.dispose();
-//   }
-// }
 
 class FuelPriceNotifier extends StateNotifier<List<FuelPriceModel>> {
   FuelPriceNotifier() : super([]);
@@ -65,31 +34,49 @@ class FuelPriceNotifier extends StateNotifier<List<FuelPriceModel>> {
     }
   }
 
+  // bool validateAll() {
+  //   bool isValid = true;
+  //   final updatedList = [...state];
+
+  //   for (int i = 0; i < updatedList.length; i++) {
+  //     final model = updatedList[i];
+  //     if (model.price.text.trim().isEmpty) {
+  //       updatedList[i] = FuelPriceModel(
+  //         fuelType: model.fuelType,
+  //         initialPrice: model.price.text,
+  //         errorText: 'Price is required',
+  //       );
+  //       isValid = false;
+  //     } else {
+  //       updatedList[i] = FuelPriceModel(
+  //         fuelType: model.fuelType,
+  //         initialPrice: model.price.text,
+  //         errorText: null,
+  //       );
+  //     }
+  //   }
+
+  //   state = updatedList;
+  //   return isValid;
+  // }
   bool validateAll() {
-    bool isValid = true;
-    final updatedList = [...state];
+  bool isValid = true;
+  final updatedList = [...state];
 
-    for (int i = 0; i < updatedList.length; i++) {
-      final model = updatedList[i];
-      if (model.price.text.trim().isEmpty) {
-        updatedList[i] = FuelPriceModel(
-          fuelType: model.fuelType,
-          initialPrice: model.price.text,
-          errorText: 'Price is required',
-        );
-        isValid = false;
-      } else {
-        updatedList[i] = FuelPriceModel(
-          fuelType: model.fuelType,
-          initialPrice: model.price.text,
-          errorText: null,
-        );
-      }
+  for (int i = 0; i < updatedList.length; i++) {
+    final model = updatedList[i];
+    if (model.price.text.trim().isEmpty) {
+      model.errorText = 'Price is required';
+      isValid = false;
+    } else {
+      model.errorText = null;
     }
-
-    state = updatedList;
-    return isValid;
   }
+
+  state = updatedList;
+  return isValid;
+}
+
 
   void clear() {
     for (final model in state) {

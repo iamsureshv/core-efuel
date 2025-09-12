@@ -280,7 +280,7 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                               if (docList == null || docList.isEmpty) {
                                 return Center(
                                   child: Text(
-                                    "No attendance data available.",
+                                    "Haven’t worked yet",
                                     style: AppStyles.customTextStyle(
                                       context,
                                       Constant.BLACK_PRIMARY,
@@ -412,7 +412,7 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
         dense: true,
         contentPadding: EdgeInsets.zero,
         title: Text(
-          name,
+        Utils.toSlashDateFormat(name??"")    ,
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,

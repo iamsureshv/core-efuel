@@ -140,21 +140,40 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
       isValid = false;
     }
 
+    final fuelPriceState = ref.read(fuelPriceProvider);
     final validFuelPrice = ref.read(fuelPriceProvider.notifier).validateAll();
-    if (!validFuelPrice) {
+    final enteredFuelPriceCount = fuelPriceState
+        .where((model) => model.price.text.trim().isNotEmpty)
+        .length;
+    Utils.printLog(" validFuelPrice ::;:;;;;;;;;;;;;;;; $validFuelPrice");
+    Utils.printLog(
+        " validFuelPrice ::;:;;;;;;;;;;;;;;; $enteredFuelPriceCount");
+    if (!validFuelPrice || enteredFuelPriceCount < 1) {
       invalidSteps.add(6);
       isValid = false;
     }
 
-    final validDealerMargin =
-        ref.read(dealerMarginProvider.notifier).validateAll();
-    if (!validDealerMargin) {
+    final dealerMargins = ref.read(dealerMarginProvider);
+
+// Check if all margins are valid
+    final validDealerMargin = dealerMargins.margins.values.every(
+      (margin) => margin.trim().isNotEmpty,
+    );
+
+    // final validDealerMargin =
+    //     ref.read(dealerMarginProvider.notifier).validateAll();
+    if (!validDealerMargin || enteredFuelPriceCount < 1) {
       invalidSteps.add(7);
       isValid = false;
     }
 
     final transactions = ref.read(approvalProvider);
     final hasTransactions = transactions.selectedTransaction.isNotEmpty;
+    final hasApprovals = transactions.selectedApproval.isNotEmpty;
+    if (!hasApprovals) {
+      invalidSteps.add(8);
+      isValid = false;
+    }
     if (!hasTransactions) {
       invalidSteps.add(9);
       isValid = false;
@@ -201,7 +220,8 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
   Widget build(BuildContext context) {
     final expandedIndex = ref.watch(expandedIndexProvider);
     final pumpDetails = ref.watch(pumpDetailsProvider);
-
+    final fuelPriceState = ref.read(fuelPriceProvider);
+    Utils.printLog(" fuelPriceState :::: $fuelPriceState");
     return WillPopScope(
       onWillPop: () async {
         Utils.showExitConfirmationDialog(context);
@@ -327,20 +347,67 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
                                     if (!isValid) invalidSteps.add(4);
                                   }
 
-                                  if (index > 6 && isValid) {
-                                    final isValid = ref
-                                        .read(fuelPriceProvider.notifier)
-                                        .validateAll();
+                                  final fuelPriceState =
+                                      ref.read(fuelPriceProvider);
+                                  final validFuelPrice = ref
+                                      .read(fuelPriceProvider.notifier)
+                                      .validateAll();
+                                  final enteredFuelPriceCount = fuelPriceState
+                                      .where((model) =>
+                                          model.price.text.trim().isNotEmpty)
+                                      .length;
+                                  Utils.printLog(
+                                      " validFuelPrice ::;:;;;;;;;;;;;;;;; $validFuelPrice");
+                                  Utils.printLog(
+                                      " validFuelPrice ::;:;;;;;;;;;;;;;;; $enteredFuelPriceCount");
 
+                                  if (index > 6 && (isValid)) {
+                                    bool validation = true;
+                                    if (!validFuelPrice ||
+                                        enteredFuelPriceCount < 1) {
+                                      validation = false;
+                                    } else {
+                                      validation = true;
+                                    }
+                                    isValid = validation;
                                     if (!isValid) invalidSteps.add(6);
                                   }
 
                                   if (index > 7 && isValid) {
-                                    final isValid = ref
-                                        .read(dealerMarginProvider.notifier)
-                                        .validateAll();
 
+                                      final dealerMargins = ref.read(dealerMarginProvider);
+
+// Check if all margins are valid
+    final validDealerMargin = dealerMargins.margins.values.every(
+      (margin) => margin.trim().isNotEmpty,
+    );
+                                    bool validation = true;
+                                    if (!validDealerMargin ||
+                                        enteredFuelPriceCount < 1) {
+                                      validation = false;
+                                    } else {
+                                      validation = true;
+                                    }
+                                    isValid = validation;
                                     if (!isValid) invalidSteps.add(7);
+                                  }
+
+                                  if (index > 8 && isValid) {
+                                    final transactions =
+                                        ref.read(approvalProvider);
+                                    // final hasTransactions = transactions
+                                    //     .selectedTransaction.isNotEmpty;
+                                     isValid = transactions
+                                        .selectedApproval.isNotEmpty;
+
+                                        //   isValid = transactions
+                                        // .selectedTransaction.isNotEmpty;
+
+                                    if (!isValid) invalidSteps.add(8);
+                                    // if (!hasTransactions) {
+                                    //   invalidSteps.add(8);
+                                    //   isValid = false;
+                                    // }
                                   }
 
                                   if (!isValid) {
@@ -379,9 +446,10 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
                                 child: ClipRect(
                                   child: isExpanded
                                       ? Container(
-                                          margin:  EdgeInsets.symmetric(
-                                              vertical: Constant.CONTAINER_SIZE_16,
-                                            ), 
+                                          margin: EdgeInsets.symmetric(
+                                            vertical:
+                                                Constant.CONTAINER_SIZE_16,
+                                          ),
                                           padding: EdgeInsets.symmetric(
                                               horizontal:
                                                   Constant.CONTAINER_SIZE_12),

@@ -110,7 +110,7 @@ class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
                     ),
                   ),
                   Text(
-                    leave.startTime,
+               Utils.toSlashDateFormat(leave.startTime??"")     ,
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_SECONDARY,

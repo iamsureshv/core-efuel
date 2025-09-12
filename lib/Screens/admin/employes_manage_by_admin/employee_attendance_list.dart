@@ -255,45 +255,7 @@ class EmployeeAttendanceListState
                     ),
                   ),
 
-                  // Expanded(
-                  //   child: employeeAttendanceList.when(
-                  //     data: (data) {
-                  //       final docList = data.attendanceList;
-
-                  //       if (docList == null || docList.isEmpty) {
-                  //         return Center(
-                  //           child: Text(
-                  //             "No attendance data available.",
-                  //             style: AppStyles.customTextStyle(
-                  //               context,
-                  //               Constant.BLACK_PRIMARY,
-                  //               FontWeight.w500,
-                  //               Constant.CONTAINER_SIZE_16,
-                  //             ),
-                  //           ),
-                  //         );
-                  //       }
-
-                  //       return ListView.builder(
-                  //         itemCount: docList.length,
-                  //         itemBuilder: (context, index) =>
-                  //             _buildEmployeeCard(docList[index]),
-                  //       );
-                  //     },
-                  //     loading: () => Center(child: ColorLoader3()),
-                  //     error: (err, _) => Center(
-                  //       child: Text(
-                  //         "$err",
-                  //         style: AppStyles.customTextStyle(
-                  //           context,
-                  //           Constant.BLACK_PRIMARY,
-                  //           FontWeight.w500,
-                  //           Constant.CONTAINER_SIZE_16,
-                  //         ),
-                  //       ),
-                  //     ),
-                  //   ),
-                  // ),
+                 
                 ],
               ),
             ),
@@ -410,7 +372,7 @@ class EmployeeAttendanceListState
           dense: true,
           contentPadding: EdgeInsets.zero,
           title: Text(
-            name,
+        Utils.toSlashDateFormat(name??"")    ,
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
@@ -450,26 +412,39 @@ class EmployeeAttendanceListState
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
-                decoration: BoxDecoration(
-                  color: shiftStatus != 'OffShift'
-                      ? Constant.TINT_COLOR
-                      : Constant.WHITE_SECONDARY_2,
-                  borderRadius: BorderRadius.circular(5),
-                ),
-                child: Text(
-                  shiftStatus,
-                  style: AppStyles.customTextStyle(
-                    context,
-                    shiftStatus != 'OffShift'
-                        ? Constant.WHITE_PRIMARY
-                        : Constant.BLACK_PRIMARY,
-                    FontWeight.w400,
-                    Constant.CONTAINER_SIZE_12,
-                  ),
-                ),
-              ),
+           Text(
+  shiftStatus,
+  style: AppStyles.customTextStyle(
+    context,
+    shiftStatus == 'Present'
+        ? Constant.GREEN_PRIMARY
+        : shiftStatus == 'Leave'
+            ? Constant.RED_PRIMARY
+            : Constant.BLACK_PRIMARY, 
+    Constant.FONT_WEIGHT_500,
+    Constant.CONTAINER_SIZE_14,
+  ),
+),
+              //  Container(
+              //   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
+              //   decoration: BoxDecoration(
+              //     color: shiftStatus != 'OffShift'
+              //         ? Constant.TINT_COLOR
+              //         : Constant.WHITE_SECONDARY_2,
+              //     borderRadius: BorderRadius.circular(5),
+              //   ),
+              //   child: Text(
+              //     shiftStatus,
+              //     style: AppStyles.customTextStyle(
+              //       context,
+              //       shiftStatus != 'OffShift'
+              //           ? Constant.WHITE_PRIMARY
+              //           : Constant.BLACK_PRIMARY,
+              //       FontWeight.w400,
+              //       Constant.CONTAINER_SIZE_12,
+              //     ),
+              //   ),
+              // ),
               const SizedBox(width: 15),
               SvgPicture.asset(
                 ImageAndSvgUtils.ARROW_FORWARD_IOS,

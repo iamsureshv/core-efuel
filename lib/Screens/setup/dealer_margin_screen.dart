@@ -70,33 +70,36 @@ class _DealerMarginScreenState extends ConsumerState<DealerMarginScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: Constant.CONTAINER_SIZE_12,
-            runSpacing: Constant.CONTAINER_SIZE_12,
-            children: _availableFuelTypes.map((fuelType) {
-              final controller = _controllers[fuelType];
-              final errorText = dealerMargins.getError(fuelType);
-
-              return SizedBox(
-                width: (MediaQuery.of(context).size.width -
-                        Constant.CONTAINER_SIZE_30 -
-                        Constant.CONTAINER_SIZE_12) /
-                    Constant.SIZE_02,
-                child: CommonTextFieldWidget(
-                  header: fuelType,
-                  placeholder: "Enter Number",
-                  controller: controller ?? TextEditingController(),
-                  errorText: errorText,
-                  onChanged: (value) {
-                    ref
-                        .read(dealerMarginProvider.notifier)
-                        .update(fuelType, value);
-                  },
-                  isDecimalEnable: true,
-                  isTransparent: true,
-                ),
-              );
-            }).toList(),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Wrap(
+              spacing: Constant.CONTAINER_SIZE_12,
+              runSpacing: Constant.CONTAINER_SIZE_12,
+              children: _availableFuelTypes.map((fuelType) {
+                final controller = _controllers[fuelType];
+                final errorText = dealerMargins.getError(fuelType);
+            
+                return SizedBox(
+                  width: (MediaQuery.of(context).size.width -
+                          Constant.CONTAINER_SIZE_30 -
+                          Constant.CONTAINER_SIZE_12) /
+                      Constant.SIZE_02,
+                  child: CommonTextFieldWidget(
+                    header: fuelType,
+                    placeholder: "Enter Number",
+                    controller: controller ?? TextEditingController(),
+                    errorText: errorText,
+                    onChanged: (value) {
+                      ref
+                          .read(dealerMarginProvider.notifier)
+                          .update(fuelType, value);
+                    },
+                    isDecimalEnable: true,
+                    isTransparent: true,
+                  ),
+                );
+              }).toList(),
+            ),
           ),
           SizedBox(height: Constant.CONTAINER_SIZE_20),
         ],

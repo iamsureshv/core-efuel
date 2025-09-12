@@ -231,123 +231,56 @@ class _CustomerAttendentDashboardScreenState
                           ),
                         ),
                       ),
-
-                      
                       Container(
-  decoration: AppStyles.cardContainerDecoration(context),
-  margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
-  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-  child: Column(
-    children: [
-      _buildLegend(context),
-      const SizedBox(height: 5),
-      _buildCustomHeader(),
-      const SizedBox(height: 5),
-      attendanceDetailsAsync.when(
-        data: (attendanceData) {
-          final data = attendanceData.data;
+                        decoration: AppStyles.cardContainerDecoration(context),
+                        margin: const EdgeInsets.symmetric(
+                            horizontal: 16.0, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 10),
+                        child: Column(
+                          children: [
+                            _buildLegend(context),
+                            const SizedBox(height: 5),
+                            _buildCustomHeader(),
+                            const SizedBox(height: 5),
+                            attendanceDetailsAsync.when(
+                              data: (attendanceData) {
+                                final data = attendanceData.data;
 
-          presentDays.clear();
-          leaveDays.clear();
-          approvedLeaveDays.clear();
+                                presentDays.clear();
+                                leaveDays.clear();
+                                approvedLeaveDays.clear();
 
-          final now = DateTime.now();
-          final today = DateTime(now.year, now.month, now.day); // normalize current day
+                                for (var status in data!.statusList!) {
+                                  final parsedDate =
+                                      DateTime.tryParse(status.date ?? '');
+                                  if (parsedDate != null) {
+                                    if (status.status == "Present") {
+                                      presentDays.add(parsedDate);
+                                      Utils.printLog(
+                                          "presentDays ::: ${presentDays}");
+                                    } else if (status.status == "Leave") {
+                                      if (parsedDate.isAfter(DateTime.now())) {
+                                        approvedLeaveDays.add(parsedDate);
+                                      }
+                                      if (parsedDate.isBefore(DateTime.now())) {
+                                        leaveDays.add(parsedDate);
+                                      }
+                                    } else if (status.status ==
+                                        "Approved Leave") {
+                                      approvedLeaveDays.add(parsedDate);
+                                    }
+                                  }
+                                }
 
-          for (var status in data!.statusList!) {
-            final parsedDate = DateTime.tryParse(status.date ?? '');
-            if (parsedDate != null) {
-              final normalizedDate =
-                  DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
-
-              switch (status.status) {
-                case "Present":
-                  presentDays.add(normalizedDate);
-                  Utils.printLog("presentDays ::: $presentDays");
-                  break;
-
-                case "Leave":
-                  // Show leave days that are before or on today as leaveDays
-                  if (normalizedDate.isBefore(today) || normalizedDate == today) {
-                    leaveDays.add(normalizedDate);
-                  } else {
-                    approvedLeaveDays.add(normalizedDate);
-                  }
-                  break;
-
-                case "Approved Leave":
-                  approvedLeaveDays.add(normalizedDate);
-                  break;
-
-                case "Leave Applied":
-                  // Ignore Leave Applied status as requested
-                  break;
-
-                default:
-                  break;
-              }
-            }
-          }
-
-          return _buildCalendar();
-        },
-        loading: () => Center(child: ColorLoader3()),
-        error: (err, stack) => Text('Error: $err'),
-      )
-    ],
-  ),
-),
-
-                      // Container(
-                      //   decoration: AppStyles.cardContainerDecoration(context),
-                      //   margin: const EdgeInsets.symmetric(
-                      //       horizontal: 16.0, vertical: 10),
-                      //   padding: const EdgeInsets.symmetric(
-                      //       horizontal: 16, vertical: 10),
-                      //   child: Column(
-                      //     children: [
-                      //       _buildLegend(context),
-                      //       const SizedBox(height: 5),
-                      //       _buildCustomHeader(),
-                      //       const SizedBox(height: 5),
-                      //       attendanceDetailsAsync.when(
-                      //         data: (attendanceData) {
-                      //           final data = attendanceData.data;
-
-                      //           presentDays.clear();
-                      //           leaveDays.clear();
-                      //           approvedLeaveDays.clear();
-
-                      //           for (var status in data!.statusList!) {
-                      //             final parsedDate =
-                      //                 DateTime.tryParse(status.date ?? '');
-                      //             if (parsedDate != null) {
-                      //               if (status.status == "Present") {
-                      //                 presentDays.add(parsedDate);
-                      //                 Utils.printLog(
-                      //                     "presentDays ::: ${presentDays}");
-                      //               } else if (status.status == "Leave") {
-                      //                 if (parsedDate.isAfter(DateTime.now())) {
-                      //                   approvedLeaveDays.add(parsedDate);
-                      //                 }
-                      //                 if (parsedDate.isBefore(DateTime.now())) {
-                      //                   leaveDays.add(parsedDate);
-                      //                 }
-                      //               } else if (status.status ==
-                      //                   "Approved Leave") {
-                      //                 approvedLeaveDays.add(parsedDate);
-                      //               }
-                      //             }
-                      //           }
-
-                      //           return _buildCalendar();
-                      //         },
-                      //         loading: () => Center(child: ColorLoader3()),
-                      //         error: (err, stack) => Text('Error: $err'),
-                      //       )
-                      //     ],
-                      //   ),
-                      // ),
+                                return _buildCalendar();
+                              },
+                              loading: () => Center(child: ColorLoader3()),
+                              error: (err, stack) => Text('Error: $err'),
+                            )
+                          ],
+                        ),
+                      ),
                       Align(
                         alignment: Alignment.topLeft,
                         child: Padding(
