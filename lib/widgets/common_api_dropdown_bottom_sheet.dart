@@ -82,12 +82,30 @@ class _CommonDropdownBottomSheetState
         .where((item) => item.toLowerCase().contains(searchQuery))
         .toList();
 
-    final double contentHeight = filteredData.isEmpty
-        ? ((filteredData.length * 50).toDouble() + 200.0)
-        : ((filteredData.length * 50).toDouble() + 150.0);
+    // final double contentHeight = filteredData.isEmpty
+    //     ? ((filteredData.length * 50).toDouble() + 200.0)
+    //     : ((filteredData.length * 50).toDouble() + 150.0);
+
+    // Screen half height
+    final double maxAllowedHeight = MediaQuery.of(context).size.height * 0.8;
+
+    // Calculate dynamic height
+    double calculatedHeight;
+    if (filteredData.isEmpty) {
+      calculatedHeight = 200.0; // default height if no data
+    } else {
+      calculatedHeight = (filteredData.length * 45).toDouble() + 150.0;
+    }
+
+    // Ensure height does not exceed half screen
+    final double finalHeight = calculatedHeight > maxAllowedHeight
+        ? maxAllowedHeight
+        : calculatedHeight;
 
     return Container(
-      height: contentHeight,
+      // height: contentHeight,
+      height: finalHeight,
+
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Constant.WHITE_PRIMARY,
@@ -208,49 +226,50 @@ class _CommonDropdownBottomSheetState
             },
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                vertical: 8.0,
+                vertical: 12.0,
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  CustomRadioButton(
-                    value: index.toString(),
-                    groupValue: selectedIndex.toString(),
-                    onChanged: (value) {
-                      final parsedIndex = int.tryParse(value ?? "");
-                      if (parsedIndex != null &&
-                          parsedIndex < filteredData.length) {
-                        setState(() {
-                          selectedIndex = parsedIndex;
-                          tempSelectedValue =
-                              filteredData[parsedIndex].split('#')[0];
-                        });
-                      }
-                    },
-                    borderWidth: 1.5,
-                    size: Constant.CONTAINER_SIZE_24,
-                    selectedColor: Constant.GREEN_PRIMARY,
-                    unselectedColor: Constant.BLACK_PRIMARY,
-                  ),
-
-                  const SizedBox(width: 12),
-
-                  /// Title (Expanded so it takes available space)
-                  Expanded(
-                    child: Text(
-                      item,
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        FontWeight.w400,
-                        Constant.CONTAINER_SIZE_16,
+              child: Container(
+                // color: Constant.RED_PRIMARY,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    CustomRadioButton(
+                      value: index.toString(),
+                      groupValue: selectedIndex.toString(),
+                      onChanged: (value) {
+                        final parsedIndex = int.tryParse(value ?? "");
+                        if (parsedIndex != null &&
+                            parsedIndex < filteredData.length) {
+                          setState(() {
+                            selectedIndex = parsedIndex;
+                            tempSelectedValue =
+                                filteredData[parsedIndex].split('#')[0];
+                          });
+                        }
+                      },
+                      borderWidth: 1.5,
+                      size: Constant.CONTAINER_SIZE_24,
+                      selectedColor: Constant.GREEN_PRIMARY,
+                      unselectedColor: Constant.BLACK_PRIMARY,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        item,
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          FontWeight.w400,
+                          Constant.CONTAINER_SIZE_16,
+                        ),
                       ),
                     ),
-                  ),
-
-                  if (showEdit && isEditable)
-                    _buildEditDeleteIcons(context, item),
-                ],
+                    if (showEdit && isEditable)
+                      Container(
+                          // color: Constant.GREEN_PRIMARY,
+                          child: _buildEditDeleteIcons(context, item)),
+                  ],
+                ),
               ),
             ),
           );
@@ -266,9 +285,8 @@ class _CommonDropdownBottomSheetState
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
-          onPressed: () async {
+        InkWell(
+          onTap: () async {
             ref.invalidate(commonFormFieldsValidationProvider);
             Utils.showAnimatedBottomDialog(
               context: context,
@@ -281,11 +299,18 @@ class _CommonDropdownBottomSheetState
               ),
             );
           },
+          child: Padding(
+            padding: const EdgeInsets.all(6.0), // small tappable area
+            child: SvgPicture.asset(
+              ImageAndSvgUtils.EDIT_SVG,
+              height: 16,
+              width: 16,
+            ),
+          ),
         ),
-        const SizedBox(width: 4),
-        IconButton(
-          icon: SvgPicture.asset(ImageAndSvgUtils.TRASH_BIN_SVG),
-          onPressed: () async {
+        const SizedBox(width: 16),
+        InkWell(
+          onTap: () async {
             await Utils.showCustomDialogueBox(
               context: context,
               title: "Confirm Deletion",
@@ -321,10 +346,91 @@ class _CommonDropdownBottomSheetState
               },
             );
           },
+          child: Padding(
+            padding: const EdgeInsets.all(6.0),
+            child: SvgPicture.asset(
+              ImageAndSvgUtils.TRASH_BIN_SVG,
+              height: 16,
+              width: 16,
+            ),
+          ),
         ),
       ],
     );
   }
+
+  // Widget _buildEditDeleteIcons(BuildContext context, String item) {
+  //   final title = widget.title;
+  //   final type = widget.selectedType;
+
+  //   return Row(
+  //     mainAxisSize: MainAxisSize.min,
+  //     // padding: EdgeInsets.zero,
+  //     children: [
+  //       IconButton(
+  //         iconSize: 10,
+  //         padding: EdgeInsets.zero,
+  //         icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
+  //         onPressed: () async {
+  //           ref.invalidate(commonFormFieldsValidationProvider);
+  //           Utils.showAnimatedBottomDialog(
+  //             context: context,
+  //             header: "",
+  //             child: AddProductTypeAndNameBottomSheet(
+  //               header: "Edit Custom ${widget.title}",
+  //               isEdit: true,
+  //               selectedValue: item,
+  //               selectedType: widget.selectedType,
+  //             ),
+  //           );
+  //         },
+  //       ),
+  //       const SizedBox(width: 4),
+  //       IconButton(
+  //                   iconSize: 10,
+
+  //         padding: EdgeInsets.zero,
+  //         icon: SvgPicture.asset(ImageAndSvgUtils.TRASH_BIN_SVG),
+  //         onPressed: () async {
+  //           await Utils.showCustomDialogueBox(
+  //             context: context,
+  //             title: "Confirm Deletion",
+  //             message: "Are you sure you want to delete this $title?",
+  //             onConfirm: () async {
+  //               setState(() => _isLoading = true);
+
+  //               final params = {
+  //                 'partUrl':
+  //                     "${NetworkUrl.deleteDropdownUrl}?key=$type&value=$item&pumpId=$petrolPumpId"
+  //               };
+  //               final response =
+  //                   await ref.read(deleteAuditReportProvider(params).future);
+  //               final message = response.message?.isNotEmpty == true
+  //                   ? response.message
+  //                   : response.error;
+  //               ref.read(dropdownProvider.notifier).removeItem(type, item);
+  //               setState(() {
+  //                 _isLoading = false;
+  //                 tempSelectedValue = '';
+  //               });
+  //               if (mounted && message != null && message.isNotEmpty) {
+  //                 if (message.trim() == "Failed to delete dropdown value.") {
+  //                   Utils.showToasts(
+  //                       "Deleted Successfully", context, ToastGravity.CENTER);
+  //                   NavUtil.onBackPressed(context);
+  //                   setState(() => _isLoading = false);
+  //                 } else {
+  //                   Utils.showToasts(message, context, ToastGravity.CENTER);
+  //                   NavUtil.onBackPressed(context);
+  //                 }
+  //               }
+  //             },
+  //           );
+  //         },
+  //       ),
+  //     ],
+  //   );
+  // }
 
   Widget _buildActionButton(BuildContext context) {
     return SizedBox(
