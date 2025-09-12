@@ -155,10 +155,13 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
     List<Object[]> findExpensesForDates(@Param("petrolPumpId") Integer petrolPumpId,
                                         @Param("dates") List<LocalDate> dates);
 
-    @Query("SELECT new com.efuel.response.OtherExpenseResponse(" +
-            "e.title, e.totalAmount, e.status, e.id, e.expenseDate, e.rejectionReason) " +
+    @Query(value = "SELECT new com.efuel.response.OtherExpenseResponse(" +
+            "e.title, e.totalAmount, e.status, e.id, e.expenseDate, u.fullName, e.rejectionReason) " +
             "FROM ExpenseDetails e " +
-            "WHERE e.petrolPumpId = :petrolPumpId AND e.expenseType = :expenseType")
+            "LEFT JOIN User u on u.id = e.userId " +
+            "WHERE e.userId = u.id " +
+            "AND e.petrolPumpId = :petrolPumpId " +
+            "AND e.expenseType = :expenseType")
     List<OtherExpenseResponse> findOtherExpensesByPump(@Param("petrolPumpId") Integer petrolPumpId,
                                                        @Param("expenseType") String expenseType);
 

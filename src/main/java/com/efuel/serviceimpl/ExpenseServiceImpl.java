@@ -442,6 +442,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                             exp.getStatus(),
                             exp.getExpenseId(),
                             formattedDate,
+                            exp.getCreatedBy(),
                             exp.getRejectionReason()
                     );
                 })
@@ -471,7 +472,6 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         ExpenseDetails expense = optional.get();
         String base64Receipt = null;
-        String base64Video = null;
 
         if (expense.getDgFuelReceipt() != null) {
             base64Receipt = retrieveImageHelper.getDecryptedImageAsBase64(expense.getDgFuelReceipt());
