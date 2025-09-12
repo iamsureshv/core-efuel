@@ -1540,35 +1540,97 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				.collect(Collectors.toList());
 	}
 
-	@Override
-	public Map<String, Object> getAllFuelTypeAndTank(Integer petrolPumpId, String fuelType) {
+//	@Override
+//	public Map<String, Object> getAllFuelTypeAndTank(Integer petrolPumpId, String fuelType) {
+//        try {
+//			if (petrolPumpId == null){
+//				throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//			}
+//			List<TankFuelTypeResponse> responses = tankRepository.getAllTankAndFuelType(petrolPumpId);
+//			if (CollectionUtils.isNotEmpty(responses)){
+//				if (fuelType != null && !fuelType.isBlank()) {
+//					responses = responses.stream()
+//							.filter(t -> t.getFuelType() != null && t.getFuelType().equalsIgnoreCase(fuelType))
+//							.toList();
+//				}
+//
+//				if (responses.isEmpty()) {
+//					return Map.of(
+//							EfuelConstants.MESSAGE, "No tank found for fuel type: " + fuelType,
+//							EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+//					);
+//				}
+//
+//				return Map.of(EfuelConstants.MESSAGE,EfuelConstants.ALL_TANK_FUEL_TYPE_LIST, EfuelConstants.TANK_FUEL_LIST, responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+//			}
+//			return Map.of(EfuelConstants.MESSAGE,EfuelConstants.NO_TANK_FUEL_LIST_FOUND,EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+//        } catch (Exception e) {
+//			log.error("Error onm getting fuelType and tank details: {}", e.getMessage());
+//            throw e;
+//        }
+//    }
+
+    @Override
+    public Map<String, Object> getAllFuelTypeAndTank(Integer petrolPumpId, String fuelType) {
         try {
-			if (petrolPumpId == null){
-				throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-			}
-			List<TankFuelTypeResponse> responses = tankRepository.getAllTankAndFuelType(petrolPumpId);
-			if (CollectionUtils.isNotEmpty(responses)){
-				if (fuelType != null && !fuelType.isBlank()) {
-					responses = responses.stream()
-							.filter(t -> t.getFuelType() != null && t.getFuelType().equalsIgnoreCase(fuelType))
-							.toList();
-				}
+            if (petrolPumpId == null) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
 
-				if (responses.isEmpty()) {
-					return Map.of(
-							EfuelConstants.MESSAGE, "No tank found for fuel type: " + fuelType,
-							EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
-					);
-				}
+            List<TankFuelTypeResponse> responses = tankRepository.getAllTankAndFuelType(petrolPumpId);
 
-				return Map.of(EfuelConstants.MESSAGE,EfuelConstants.ALL_TANK_FUEL_TYPE_LIST, EfuelConstants.TANK_FUEL_LIST, responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-			}
-			return Map.of(EfuelConstants.MESSAGE,EfuelConstants.NO_TANK_FUEL_LIST_FOUND,EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            if (CollectionUtils.isNotEmpty(responses)) {
+                // filter by fuelType if provided
+                if (fuelType != null && !fuelType.isBlank()) {
+                    responses = responses.stream()
+                            .filter(t -> t.getFuelType() != null && t.getFuelType().equalsIgnoreCase(fuelType))
+                            .toList();
+                }
+
+                if (responses.isEmpty()) {
+                    return Map.of(
+                            EfuelConstants.MESSAGE, "No tank found for fuel type: " + fuelType,
+                            EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+                    );
+                }
+
+                // Group tanks by fuelType
+                Map<String, List<TankFuelTypeResponse>> groupedByFuelType = responses.stream()
+                        .filter(t -> t.getFuelType() != null)
+                        .collect(Collectors.groupingBy(
+                                t -> t.getFuelType().trim(),
+                                LinkedHashMap::new,
+                                Collectors.toList()
+                        ));
+
+                // Transform into desired format
+                List<Map<String, Object>> tankFuelList = groupedByFuelType.entrySet().stream()
+                        .map(entry -> {
+                            Map<String, Object> fuelGroup = new LinkedHashMap<>();
+                            fuelGroup.put("fuelType", entry.getKey());
+                            fuelGroup.put("tanks", entry.getValue());
+                            return fuelGroup;
+                        })
+                        .toList();
+
+                return Map.of(
+                        EfuelConstants.MESSAGE, EfuelConstants.ALL_TANK_FUEL_TYPE_LIST,
+                        EfuelConstants.TANK_FUEL_LIST, tankFuelList,
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+                );
+            }
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, EfuelConstants.NO_TANK_FUEL_LIST_FOUND,
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+            );
+
         } catch (Exception e) {
-			log.error("Error onm getting fuelType and tank details: {}", e.getMessage());
+            log.error("Error on getting fuelType and tank details: {}", e.getMessage(), e);
             throw e;
         }
     }
+
 
     @Override
 	public List<FuelTypeGroupedResponse> getFuelTyoeAndTankNumbersByPetrolPumpId(Integer petrolPumpId) {
@@ -1595,8 +1657,4 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				})
 				.collect(Collectors.toList());
 	}
-
-
-
-
 }
