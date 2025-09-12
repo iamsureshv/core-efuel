@@ -443,7 +443,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                             exp.getExpenseId(),
                             formattedDate,
                             exp.getCreatedBy(),
-                            exp.getRejectionReason()
+                            exp.getRejectedReason()
                     );
                 })
                 .collect(Collectors.groupingBy(resp -> {
