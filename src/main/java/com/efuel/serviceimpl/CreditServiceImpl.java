@@ -1960,7 +1960,7 @@ public class CreditServiceImpl implements CreditService {
         User user = null;
         if (userId != null) {
             user = userRepository.findById(userId)
-                    .orElseThrow(() -> new ResourceNotFoundException(EfuelConstants.USER_NOT_FOUND));
+                    .orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
         }
 
         List<CreditDetails> creditDetailsList = creditRepository.findByCustomerIdAndCreditRequestType(
@@ -2011,9 +2011,8 @@ public class CreditServiceImpl implements CreditService {
         }
 
         if (creditDetailsList.isEmpty()) {
-            return (List<Map<String, Object>>) Collections.emptyMap();
+            return Collections.emptyList();
         }
-
 // Group results using Date directly
         SimpleDateFormat groupFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm");
         Map<String, List<CreditDetails>> groupedCreditDetailsMap = creditDetailsList.stream()
