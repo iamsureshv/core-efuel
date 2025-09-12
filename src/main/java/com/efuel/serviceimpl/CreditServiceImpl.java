@@ -1254,20 +1254,22 @@ public class CreditServiceImpl implements CreditService {
     }
 
     public List<ApprovedMonthResponse> getApprovedRequests(Integer petrolPumpId) {
-        List<ApprovedResponse> approvedCredits = creditRepository.findApprovedResponses(EfuelConstants.APPROVED, petrolPumpId);
+        List<ApprovedResponse> approvedCredits =
+                creditRepository.findApprovedResponses(EfuelConstants.APPROVED, petrolPumpId);
+
         log.info("Fetched approved credits: {}", approvedCredits.size());
 
         DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MMMM-yyyy");
+        ZoneId zone = ZoneId.of("Asia/Kolkata");
 
         Map<String, List<ApprovedResponse>> groupedByMonth = approvedCredits.stream()
                 .collect(Collectors.groupingBy(response -> {
                     try {
                         if (response.getApprovedDate() != null) {
-                            // Convert java.util.Date to LocalDate
-                            LocalDate date = response.getApprovedDate().toInstant()
-                                    .atZone(ZoneId.systemDefault())
-                                    .toLocalDate();
-                            return date.format(monthFormatter); // Group by month-year
+                            YearMonth ym = YearMonth.from(
+                                    response.getApprovedDate().toInstant().atZone(zone).toLocalDate()
+                            );
+                            return ym.format(monthFormatter);
                         }
                     } catch (Exception e) {
                         log.error("Error formatting date: {}", response.getApprovedDate(), e);
@@ -1314,7 +1316,10 @@ public class CreditServiceImpl implements CreditService {
 
 
         List<Integer> pendingCreditIds = new ArrayList<>();
-        List<Integer> completedCreditIds = new ArrayList<>();
+//        List<Integer> completedCreditIds = new ArrayList<>();
+        List<Integer> completedFuelCreditIds = new ArrayList<>();
+        List<Integer> completedNonFuelCreditIds = new ArrayList<>();
+
         List<Integer> unchangedCreditIds = new ArrayList<>();
 
         for (CreditCompleteInput creditCompleteInput : inputList) {
@@ -1414,20 +1419,13 @@ public class CreditServiceImpl implements CreditService {
             } else if (isCompleted) {
                 creditDetails.setIsApprovedRequest(false);
                 creditDetails.setStatus(EfuelConstants.COMPLETED);
-                completedCreditIds.add(creditCompleteInput.getCreditId());
-                if (creditCompleteInput.getTotalAmount() != null && creditDetails.getPetrolPumpId() != null) {
-                    CreditAmount existingCreditAmount = creditAmountRepository
-                            .findTopByCustomerIdAndPetrolPumpIdOrderByUpdatedDateDesc(customerId, creditDetails.getPetrolPumpId())
-                            .orElse(null);
 
-                    if (existingCreditAmount != null) {
-                        existingCreditAmount.setTotalCreditGivenAmount(creditCompleteInput.getTotalAmount());
-                        existingCreditAmount.setStatus(EfuelConstants.COMPLETED);
-                        existingCreditAmount.setUpdatedDate(LocalDateTime.now());
-
-                        creditAmountRepository.save(existingCreditAmount);
-                    }
+                if (creditDetails.getCreditRequestType() == CreditRequestType.FUEL) {
+                    completedFuelCreditIds.add(creditCompleteInput.getCreditId());
+                } else {
+                    completedNonFuelCreditIds.add(creditCompleteInput.getCreditId());
                 }
+
                 if (creditCompleteInput.getTotalAmount() != null) {
                     Customer customer = customerRepository.findById(customerId)
                             .orElseThrow(() -> new ResourceNotFoundException("Customer not found for ID: " + customerId));
@@ -1505,9 +1503,13 @@ public class CreditServiceImpl implements CreditService {
         if (!pendingCreditIds.isEmpty()) {
             statusMessage.append("Credit requests updated successfully: ");
         }
-        if (!completedCreditIds.isEmpty()) {
-            statusMessage.append("Credit requests marked as Completed: ");
+        if (!completedFuelCreditIds.isEmpty()) {
+            statusMessage.append("The fuel has been successfully dispensed on credit: ");
         }
+        if (!completedNonFuelCreditIds.isEmpty()) {
+            statusMessage.append("TNon-fuel has been successfully delivered to the customer: ");
+        }
+
         if (!unchangedCreditIds.isEmpty()) {
             statusMessage.append("No changes detected for creditIds: ");
         }
@@ -1530,7 +1532,7 @@ public class CreditServiceImpl implements CreditService {
             throw new IllegalArgumentException("Invalid Base64 format for " + fileType + " photo for creditId: " + creditId, e);
         }
         String timestamp = new SimpleDateFormat("yyyyMMdd_HHmm").format(new Date());
-        String fileName = fileType + "_" + creditId + "_" + timestamp + ".jpg";
+        String fileName = fileType + "_" + creditId + "_" + timestamp;
         Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
         Path filePath = directoryPath.resolve(fileName).normalize();
 
@@ -1543,7 +1545,7 @@ public class CreditServiceImpl implements CreditService {
     }
 
     private String saveMultipartFile(MultipartFile file, String fileType, Integer customerId) throws IOException {
-        String fileName = fileType + "_" + customerId + "_" + System.currentTimeMillis() + ".png";
+        String fileName = fileType + "_" + customerId + "_" + System.currentTimeMillis() ;
         Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
         Path filePath = directoryPath.resolve(fileName).normalize();
 
@@ -1578,34 +1580,34 @@ public class CreditServiceImpl implements CreditService {
 //    }
 
 
-    private String saveBase64File(String base64Data, String fileName) throws IOException {
-        byte[] decodedBytes = Base64.getDecoder().decode(base64Data);
-        Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
-        Path filePath = directoryPath.resolve(fileName).normalize();
-
-        Files.createDirectories(directoryPath);
-        Files.write(filePath, decodedBytes);
-
-        log.info("File saved at: {}", filePath.toString());
-
-        return fileName;
-    }
-
-
-    private String generateFileName(String fileType, Integer creditId) {
-        String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
-        return fileType + "_" + creditId + "_" + timestamp + ".jpg";
-    }
-
-    private boolean isBase64Encoded(String base64Data) {
-        try {
-            Base64.getDecoder().decode(base64Data);
-            return true;
-        } catch (IllegalArgumentException | NullPointerException e) {
-            log.error("Invalid Base64 data: {}", e.getMessage());
-            return false;
-        }
-    }
+//    private String saveBase64File(String base64Data, String fileName) throws IOException {
+//        byte[] decodedBytes = Base64.getDecoder().decode(base64Data);
+//        Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
+//        Path filePath = directoryPath.resolve(fileName).normalize();
+//
+//        Files.createDirectories(directoryPath);
+//        Files.write(filePath, decodedBytes);
+//
+//        log.info("File saved at: {}", filePath.toString());
+//
+//        return fileName;
+//    }
+//
+//
+//    private String generateFileName(String fileType, Integer creditId) {
+//        String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
+//        return fileType + "_" + creditId + "_" + timestamp + ".jpg";
+//    }
+//
+//    private boolean isBase64Encoded(String base64Data) {
+//        try {
+//            Base64.getDecoder().decode(base64Data);
+//            return true;
+//        } catch (IllegalArgumentException | NullPointerException e) {
+//            log.error("Invalid Base64 data: {}", e.getMessage());
+//            return false;
+//        }
+//    }
 
 
     @Override
