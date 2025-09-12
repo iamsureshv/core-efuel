@@ -16,7 +16,7 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
   ExpenseTab selectedTab = ExpenseTab.expanse;
 
   String? selectedMonth;
-  String? selectedStatus = "Pending";
+  String? selectedStatus;
 
   final List<String> statusList = ["Approved", "Pending", "Rejected"];
 

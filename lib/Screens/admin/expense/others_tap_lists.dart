@@ -235,14 +235,36 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
                   ),
                 ],
               ),
-              Text(
-                Utils.toSlashDateFormat(expense.expenseDate ?? ""),
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_SECONDARY,
-                  Constant.FONT_WEIGHT_400,
-                  Constant.CONTAINER_SIZE_14,
-                ),
+              Row(
+                children: [
+                  Text(
+                    expense.createdBy??"",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_SECONDARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_14,
+                    ),
+                  ),
+                  Text(
+                   " | ",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_SECONDARY,
+                      Constant.FONT_WEIGHT_400,
+                      Constant.CONTAINER_SIZE_14,
+                    ),
+                  ),
+                  Text(
+                    Utils.toSlashDateFormat(expense.expenseDate ?? ""),
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_SECONDARY,
+                      Constant.FONT_WEIGHT_400,
+                      Constant.CONTAINER_SIZE_14,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

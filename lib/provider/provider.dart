@@ -4601,7 +4601,7 @@ final selectedCreditStockProvider =
 final selectedFilterProvider = StateProvider.autoDispose<String>((ref) => '');
 final selectedStatusProvider = StateProvider.autoDispose<String>((ref) => '');
 final selectedExpensesStatusProvider =
-    StateProvider.autoDispose<String>((ref) => 'Pending');
+    StateProvider.autoDispose<String>((ref) => '');
 final selectedsearchData = StateProvider.autoDispose<String>((ref) => '');
 
 final selectedPendingCreditProvider =
