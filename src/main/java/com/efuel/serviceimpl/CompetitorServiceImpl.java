@@ -61,7 +61,7 @@ public class CompetitorServiceImpl implements CompetitorService {
                 List<String> skippedFuels = new ArrayList<>();
                 List<String> addedFuels = new ArrayList<>();
 
-                for (var fuelInput : competitorInput.getFuelPurchaseVolumeInputs()) {
+                for (FuelPurchaseVolumeInput fuelInput : competitorInput.getFuelPurchaseVolumeInputs()) {
                     if (existingFuels.contains(fuelInput.getFuel())) {
                         skippedFuels.add(fuelInput.getFuel());
                         continue; // skip this one

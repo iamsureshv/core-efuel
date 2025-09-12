@@ -1360,9 +1360,39 @@ public class CreditServiceImpl implements CreditService {
 
             if (creditDetails.getCreditRequestType() == CreditRequestType.FUEL) {
                 if (creditCompleteInput.getRequestedLitres() != null) {
+                    VehicleDetails vehicleDetails = vehicleRepository.findById(creditDetails.getVehicleDetails().getId())
+                            .orElseThrow(() -> new ResourceNotFoundException(
+                                    "Vehicle not found for ID: " + creditDetails.getVehicleDetails().getId()));
+
+                    String fuelType = vehicleDetails.getFuelType().toString();
+
+                    List<FuelStock> fuelStocks = fuelStockRepository.findByPetrolPumpIdAndFuelType(
+                            creditDetails.getPetrolPumpId(), fuelType);
+
+                    if (fuelStocks.isEmpty()) {
+                        throw new ResourceNotFoundException("Fuel stock not found for petrolPumpId: "
+                                + creditDetails.getPetrolPumpId() + " and fuelType: " + fuelType);
+                    }
+                    double totalAvailableStock = 0.0;
+                    for (FuelStock fuelStock : fuelStocks) {
+                        FuelStockLog fuelStockLog = fuelStockLogRepository.findByFuelStockId(fuelStock.getId())
+                                .orElseThrow(() -> new ResourceNotFoundException(
+                                        "Fuel stock log not found for fuelStockId: " + fuelStock.getId()));
+
+                        totalAvailableStock += fuelStockLog.getCurrentStock();
+                    }
+
+                    if (totalAvailableStock < creditCompleteInput.getRequestedLitres()) {
+                        throw new IllegalArgumentException("Insufficient stock for fuelType: " + fuelType +
+                                ". Current stock: " + totalAvailableStock +
+                                ", Requested: " + creditCompleteInput.getRequestedLitres());
+                    }
+
+                    // ✅ Only update if stock is sufficient
                     creditDetails.getVehicleDetails().setRequestedLitres(creditCompleteInput.getRequestedLitres());
                     isEdited = true;
                 }
+
                 if (creditCompleteInput.getVehicleId() == null) {
                     throw new IllegalArgumentException("VehicleId is required for Fuel credit request during editing...");
                 }
@@ -1406,6 +1436,15 @@ public class CreditServiceImpl implements CreditService {
 
                         creditAmountRepository.save(existingCreditAmount);
                     }
+                }
+                if (creditCompleteInput.getTotalAmount() != null) {
+                    Customer customer = customerRepository.findById(customerId)
+                            .orElseThrow(() -> new ResourceNotFoundException("Customer not found for ID: " + customerId));
+
+                    double currentDue = customer.getDueAmount() != null ? customer.getDueAmount() : 0.0;
+                    customer.setDueAmount(currentDue + creditCompleteInput.getTotalAmount());
+
+                    customerRepository.save(customer);
                 }
             }
 
