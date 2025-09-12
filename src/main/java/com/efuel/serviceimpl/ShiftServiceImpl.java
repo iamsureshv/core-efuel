@@ -926,46 +926,113 @@ public class ShiftServiceImpl implements ShiftService {
                 .build();
     }
 
+
+
     public Map<String, Object> getValuesByKey(String key, Integer petrolPumpId) {
         Map<String, Object> result = new LinkedHashMap<>();
         Set<String> combinedValues = new LinkedHashSet<>();
 
-        if (key == null || key.trim().isEmpty()) {
-            List<Dropdown> dropdowns = dropDownRepository.findAll();
-            for (Dropdown dropdown : dropdowns) {
-                result.put(dropdown.getKey(), cleanValue(dropdown.getValue()));
+        try {
+            // Case 1: If no key provided → return all global + pump dropdowns
+            if (key == null || key.trim().isEmpty()) {
+                List<Dropdown> dropdowns = dropDownRepository.findAll();
+                if (dropdowns.isEmpty()) {
+                    throw new RuntimeException("No dropdown values found in the system");
+                }
+
+                for (Dropdown dropdown : dropdowns) {
+                    Set<String> merged = new LinkedHashSet<>();
+
+                    // Add global values
+                    String[] globalVals = cleanValue(dropdown.getValue()).split(",");
+                    Arrays.stream(globalVals).map(String::trim).forEach(merged::add);
+
+                    // Add pump-specific values if petrolPumpId provided
+                    if (petrolPumpId != null) {
+                        petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(dropdown.getKey(), petrolPumpId)
+                                .ifPresent(pump -> {
+                                    String[] pumpVals = cleanValue(pump.getValue()).split(",");
+                                    Arrays.stream(pumpVals).map(String::trim).forEach(merged::add);
+                                });
+                    }
+
+                    result.put(dropdown.getKey(), String.join(",", merged));
+                }
+                return result;
             }
-        } else {
-            if ("paymentType".equalsIgnoreCase(key)) {
-                petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, petrolPumpId).ifPresentOrElse(pump -> {
-                    result.put("key", key);
-                    result.put("values", cleanValue(pump.getValue()));
-                }, () -> {
-                    throw new RuntimeException("Payment types not found for petrol pump ID: " + petrolPumpId);
-                });
 
-            } else {
-                dropDownRepository.findByKey(key).ifPresent(global -> {
-                    String[] values = cleanValue(global.getValue()).split(",");
-                    Arrays.stream(values).map(String::trim).forEach(combinedValues::add);
-                });
+            // Case 2: Key provided → merge global + pump-specific
+            dropDownRepository.findByKey(key).ifPresent(global -> {
+                String[] values = cleanValue(global.getValue()).split(",");
+                Arrays.stream(values).map(String::trim).forEach(combinedValues::add);
+            });
 
+            if (petrolPumpId != null) {
                 petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, petrolPumpId).ifPresent(pump -> {
                     String[] values = cleanValue(pump.getValue()).split(",");
                     Arrays.stream(values).map(String::trim).forEach(combinedValues::add);
                 });
-
-                if (combinedValues.isEmpty()) {
-                    throw new RuntimeException("Key not found in any dropdown table");
-                }
-
-                result.put("key", key);
-                result.put("values", String.join(",", combinedValues));
             }
-        }
 
-        return result;
+            if (combinedValues.isEmpty()) {
+                throw new RuntimeException("Key '" + key + "' not found in any dropdown table");
+            }
+
+            result.put("key", key);
+            result.put("values", String.join(",", combinedValues));
+            return result;
+
+        } catch (RuntimeException ex) {
+            result.put("error", ex.getMessage());
+            return result;
+        } catch (Exception ex) {
+            result.put("error", "Unexpected error occurred. Please try again later.");
+            return result;
+        }
     }
+
+
+//    @Override
+//    public Map<String, Object> getValuesByKey(String key, Integer petrolPumpId) {
+//        Map<String, Object> result = new LinkedHashMap<>();
+//        Set<String> combinedValues = new LinkedHashSet<>();
+//
+//        if (key == null || key.trim().isEmpty()) {
+//            List<Dropdown> dropdowns = dropDownRepository.findAll();
+//            for (Dropdown dropdown : dropdowns) {
+//                result.put(dropdown.getKey(), cleanValue(dropdown.getValue()));
+//            }
+//        } else {
+//            if ("payment_type".equalsIgnoreCase(key)) {
+//                petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, petrolPumpId).ifPresentOrElse(pump -> {
+//                    result.put("key", key);
+//                    result.put("values", cleanValue(pump.getValue()));
+//                }, () -> {
+//                    throw new RuntimeException("Payment types not found for petrol pump ID: " + petrolPumpId);
+//                });
+//
+//            } else {
+//                dropDownRepository.findByKey(key).ifPresent(global -> {
+//                    String[] values = cleanValue(global.getValue()).split(",");
+//                    Arrays.stream(values).map(String::trim).forEach(combinedValues::add);
+//                });
+//
+//                petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, petrolPumpId).ifPresent(pump -> {
+//                    String[] values = cleanValue(pump.getValue()).split(",");
+//                    Arrays.stream(values).map(String::trim).forEach(combinedValues::add);
+//                });
+//
+//                if (combinedValues.isEmpty()) {
+//                    throw new RuntimeException("Key not found in any dropdown table");
+//                }
+//
+//                result.put("key", key);
+//                result.put("values", String.join(",", combinedValues));
+//            }
+//        }
+//
+//        return result;
+//    }
 
     private String cleanValue(String value) {
         return value == null ? "" : value.replace("\n", "").replace("\r", "").trim();
