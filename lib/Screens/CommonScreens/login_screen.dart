@@ -561,8 +561,11 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         if (responseData.token?.isNotEmpty == true) {
           await _saveUserData(responseData);
 
-          _navigateBasedOnRole(responseData.role, responseData.isInitialSetupComplete,
-              responseData.isFirstTimeLogin, responseData.userId!);
+          _navigateBasedOnRole(
+              responseData.role,
+              responseData.isInitialSetupComplete,
+              responseData.isFirstTimeLogin,
+              responseData.userId!);
 
           setState(() => _isLoading = false);
           // ignore: use_build_context_synchronously
@@ -610,8 +613,11 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         if (responseData.token?.isNotEmpty == true) {
           await _saveUserData(responseData);
 
-          _navigateBasedOnRole(responseData.role, responseData.isInitialSetupComplete,
-              responseData.isFirstTimeLogin, responseData.userId!);
+          _navigateBasedOnRole(
+              responseData.role,
+              responseData.isInitialSetupComplete,
+              responseData.isFirstTimeLogin,
+              responseData.userId!);
 
           setState(() => _isLoading = false);
           // ignore: use_build_context_synchronously
@@ -645,6 +651,8 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         StringsUtil.USERNAME, response.name);
     await SharedPreferenceUtils.saveDataInSF(
         StringsUtil.USERROLE, response.role);
+    await SharedPreferenceUtils.saveDataInSF(
+        StringsUtil.USERROLEID, response.roleId);
     await SharedPreferenceUtils.saveDataInSF(
         StringsUtil.ISSUBCRIBED, response.isSubscribed);
     await SharedPreferenceUtils.saveDataInSF(
