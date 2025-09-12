@@ -140,9 +140,9 @@ public class ShiftController {
     public ResponseEntity<?> getShiftDetails(
             @RequestParam Integer userId,
             @RequestParam String startDate,
-            @RequestParam String endDate) {
+            @RequestParam(required = false) String endDate) {
         try {
-            List<ShiftResponse> response = shiftService.getShiftDetailsByDate(userId, startDate, endDate);
+            List<ShiftResponse> response = shiftService.getShiftDetailsByDate(userId, startDate);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

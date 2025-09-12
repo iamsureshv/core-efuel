@@ -44,4 +44,12 @@ public interface ShiftRepository extends JpaRepository<Shift, Integer> {
             "WHERE s.petrolPumpId = :petrolPumpId " +
             "AND s.status = 'Ongoing'")
     List<Shift> findActiveShiftsByPetrolPumpId(Integer petrolPumpId);
+
+    @Query("SELECT s FROM Shift s WHERE s.user.id = :userId " +
+            "AND s.shiftStartTime >= :startLocalDateTime")
+    List<Shift> findShiftsByUserAndStartDate(Integer userId, LocalDateTime startLocalDateTime);
+
+    @Query("SELECT s FROM Shift s WHERE s.user.id = :userId "+
+            "AND s.shiftDate = :startDate")
+    List<Shift> findByStartDateAndUserId(Integer userId, String startDate);
 }
