@@ -1,5 +1,6 @@
 import 'package:efuelsoft/Screens/admin/expense/expense_tabs_list.dart';
 import 'package:efuelsoft/Screens/admin/expense/view_expenses_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/expense/view_rejected_dg_fuelling.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/view_selected_sales_calculation/rejected_sales_calculation_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
@@ -29,7 +30,7 @@ class DgFuelingTabListScreenState
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-              _isInitialized = true;
+    _isInitialized = true;
 
     setState(() {});
   }
@@ -200,6 +201,7 @@ class DgFuelingTabListScreenState
                                   ref.invalidate(viewExpansesListProvider);
 
                                   if (request.status == "Rejected") {
+                                    Utils.printLog("Rejected reason : ${request.rejectionReason}");
                                     showModalBottomSheet(
                                       context: context,
                                       isScrollControlled: true,
@@ -210,9 +212,9 @@ class DgFuelingTabListScreenState
                                       ),
                                       backgroundColor: Constant.WHITE_SECONDARY,
                                       builder: (context) {
-                                        return ViewRejectedSalesCalculationBottomSheet(
-                                            shiftList:
-                                                request.rejectionReason ?? "");
+                                        return ViewRejectedDGFuellingBottomSheet(
+                                            expenseList:
+                                                request);
                                       },
                                     );
                                   } else {
@@ -224,9 +226,11 @@ class DgFuelingTabListScreenState
                                         fuelType: '',
                                         child: ViewDGFuellingBottomSheet(
                                           id: request.expenseId ?? 0,
+                                          createdBy: request.createdBy??"",
+                                          date: request.createdDate??"",
                                           header: request.status == "Approved"
-                                              ? "DG Fueling Details"
-                                              : "Pending Approval DG Fueling",
+                                              ? "Approved DG Fuelling Details"
+                                              : "Pending  DG Fuelling",
                                           status: request.status ?? "",
                                         ),
                                       ),
