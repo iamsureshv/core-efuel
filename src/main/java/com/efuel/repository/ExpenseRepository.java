@@ -157,7 +157,8 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
 
     @Query(value = "SELECT new com.efuel.response.OtherExpenseResponse(" +
             "e.title, e.totalAmount, e.status, e.id, e.expenseDate, u.fullName, e.rejectionReason) " +
-            "FROM ExpenseDetails e, User u " +
+            "FROM ExpenseDetails e " +
+            "LEFT JOIN User u on u.id = e.userId " +
             "WHERE e.userId = u.id " +
             "AND e.petrolPumpId = :petrolPumpId " +
             "AND e.expenseType = :expenseType")
