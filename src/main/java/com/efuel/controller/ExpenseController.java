@@ -167,23 +167,12 @@ public class ExpenseController {
 
 
     @DeleteMapping("/expensedelete")
-    public ResponseEntity<Map<String, String>> deleteExpense(@RequestParam Integer expenseId) {
+    public ResponseEntity<?> deleteExpense(@RequestParam Integer expenseId, @RequestParam Integer roleId) {
         try {
-            expenseService.deleteExpenseById(expenseId);
-
-            Map<String, String> response = new HashMap<>();
-            response.put("message", "Record deleted successfully");
-
+            Map<String, Object> response  = expenseService.deleteExpenseById(expenseId, roleId);
             return ResponseEntity.ok(response);
-
-        } catch (EntityNotFoundException e) {
-            Map<String, String> response = new HashMap<>();
-            response.put("message", "Expense not found with ID: " + expenseId);
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         } catch (Exception e) {
-            Map<String, String> response = new HashMap<>();
-            response.put("message", "Error deleting expense: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
         }
     }
 

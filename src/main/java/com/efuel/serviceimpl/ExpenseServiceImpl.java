@@ -489,16 +489,28 @@ public class ExpenseServiceImpl implements ExpenseService {
 
 
     @Transactional
-    public void deleteExpenseById(Integer expenseId) {
+    public Map<String, Object> deleteExpenseById(Integer expenseId, Integer roleId) {
         ExpenseDetails expense = expenseRepository.findById(expenseId)
                 .orElseThrow(() -> new EntityNotFoundException("Expense not found with ID: " + expenseId));
-
-        if (!EfuelConstants.PENDING.equalsIgnoreCase(expense.getStatus()) ||
-                !EfuelConstants.STATUS_ACTIVE.equalsIgnoreCase(expense.getIsActive())) {
-            throw new IllegalStateException("Only Pending and Active expenses can be deleted");
+        if (roleId == 3){
+            expense.setIsActive(EfuelConstants.STATUS_INACTIVE);
+            expenseRepository.save(expense);
+            return Map.of(EfuelConstants.MESSAGE, "Expense deleted successfully",
+                    EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+        } else if (roleId == 1) {
+            if (!EfuelConstants.PENDING.equalsIgnoreCase(expense.getStatus()) ||
+                    !EfuelConstants.STATUS_ACTIVE.equalsIgnoreCase(expense.getIsActive())) {
+                return Map.of(EfuelConstants.MESSAGE, "Only pending expenses can be deleted by managers",
+                        EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+            }
+            expense.setIsActive(EfuelConstants.STATUS_INACTIVE);
+            expenseRepository.save(expense);
+            return Map.of(EfuelConstants.MESSAGE, "Expense deleted successfully",
+                    EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+        }else {
+            return Map.of(EfuelConstants.MESSAGE, "Only admins and managers can delete expenses",
+                    EfuelConstants.STATUS, EfuelConstants.SUCCESS);
         }
-        expense.setIsActive(EfuelConstants.STATUS_INACTIVE);
-        expenseRepository.save(expense);
     }
 
     @Override
@@ -545,33 +557,77 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     public void updateOtherExpenses(Integer expenseId, AddOtherExpensesInput otherExpensesInput, List<MultipartFile> billImage) throws Exception {
+
+        if (expenseId == null || expenseId <= 0) {
+            throw new IllegalArgumentException("Invalid expense ID");
+        }
+        if (otherExpensesInput == null) {
+            throw new IllegalArgumentException("Input data cannot be null");
+        }
+        if (otherExpensesInput.getRoleId() == null) {
+            throw new IllegalArgumentException("Role ID is required for updating expenses");
+        }
+        if (otherExpensesInput.getRoleId() != 1 && otherExpensesInput.getRoleId() != 3) {
+            throw new IllegalArgumentException("Only admins and managers can update expenses");
+        }
         ExpenseDetails existingExpense = expenseRepository.findById(expenseId)
                 .orElseThrow(() -> new RuntimeException("Expense not found for ID: " + expenseId));
 
-        existingExpense.setPetrolPumpId(otherExpensesInput.getPetrolPumpId());
-        existingExpense.setUserId(otherExpensesInput.getUserId());
-        existingExpense.setExpenseDate(otherExpensesInput.getExpenseDate());
-        existingExpense.setTitle(otherExpensesInput.getTitle());
-        existingExpense.setExpenseType(EfuelConstants.OTHERS);
-        existingExpense.setTotalAmount(otherExpensesInput.getAmount());
-        existingExpense.setStatus(EfuelConstants.APPROVED_PENDING);
-        existingExpense.setDescription(otherExpensesInput.getDescription());
-        existingExpense.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
+        if (otherExpensesInput.getRoleId() == 1){
+            if (existingExpense.getStatus().equalsIgnoreCase(EfuelConstants.PENDING)){
+                // Allow update
+                existingExpense.setPetrolPumpId(otherExpensesInput.getPetrolPumpId());
+                existingExpense.setUserId(otherExpensesInput.getUserId());
+                existingExpense.setExpenseDate(otherExpensesInput.getExpenseDate());
+                existingExpense.setTitle(otherExpensesInput.getTitle());
+                existingExpense.setExpenseType(EfuelConstants.OTHERS);
+                existingExpense.setTotalAmount(otherExpensesInput.getAmount());
+                existingExpense.setStatus(EfuelConstants.PENDING);
+                existingExpense.setDescription(otherExpensesInput.getDescription());
+                existingExpense.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
+                if (billImage != null && !billImage.isEmpty()) {
+                    MultipleImageResponse receiptUploadResponse = uploadImageHelper.uploadImages(billImage);
 
-        if (billImage != null && !billImage.isEmpty()) {
-            MultipleImageResponse receiptUploadResponse = uploadImageHelper.uploadImages(billImage);
+                    if (EfuelConstants.SUCCESS.equals(receiptUploadResponse.getStatus()) &&
+                            !receiptUploadResponse.getFileNames().isEmpty()) {
 
-            if (EfuelConstants.SUCCESS.equals(receiptUploadResponse.getStatus()) &&
-                    !receiptUploadResponse.getFileNames().isEmpty()) {
-
-                String uploadedImageName = receiptUploadResponse.getFileNames().get(0);
-                existingExpense.setBillImage(uploadedImageName);
+                        String uploadedImageName = receiptUploadResponse.getFileNames().get(0);
+                        existingExpense.setBillImage(uploadedImageName);
+                    } else {
+                        throw new RuntimeException("Failed to upload bill image");
+                    }
+                }
+                expenseRepository.save(existingExpense);
             } else {
-                throw new RuntimeException("Failed to upload bill image");
+                throw new RuntimeException("Managers can only update expenses with PENDING status");
             }
-        }
+        }else if (otherExpensesInput.getRoleId() == 3){
+            // Admin can update any expense
+            existingExpense.setPetrolPumpId(otherExpensesInput.getPetrolPumpId());
+            existingExpense.setUserId(otherExpensesInput.getUserId());
+            existingExpense.setExpenseDate(otherExpensesInput.getExpenseDate());
+            existingExpense.setTitle(otherExpensesInput.getTitle());
+            existingExpense.setExpenseType(EfuelConstants.OTHERS);
+            existingExpense.setTotalAmount(otherExpensesInput.getAmount());
+            existingExpense.setStatus(EfuelConstants.APPROVED);
+            existingExpense.setDescription(otherExpensesInput.getDescription());
+            existingExpense.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
+            if (billImage != null && !billImage.isEmpty()) {
+                MultipleImageResponse receiptUploadResponse = uploadImageHelper.uploadImages(billImage);
 
-        expenseRepository.save(existingExpense);
+                if (EfuelConstants.SUCCESS.equals(receiptUploadResponse.getStatus()) &&
+                        !receiptUploadResponse.getFileNames().isEmpty()) {
+
+                    String uploadedImageName = receiptUploadResponse.getFileNames().get(0);
+                    existingExpense.setBillImage(uploadedImageName);
+                } else {
+                    throw new RuntimeException("Failed to upload bill image");
+                }
+            }
+            expenseRepository.save(existingExpense);
+        } else {
+            throw new RuntimeException("Only admins and managers can update expenses");
+        }
 
     }
 

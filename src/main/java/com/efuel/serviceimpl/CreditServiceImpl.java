@@ -256,15 +256,6 @@ public class CreditServiceImpl implements CreditService {
                 .stream()
                 .collect(Collectors.toMap(fs -> fs.getFuelType().toUpperCase(), fs -> fs, (a, b) -> a));
 
-//        Map<String, Double> latestCapacityMap = fuelStockLogRepository
-//                .findLatestLogs(petrolPumpId, fuelTypes)
-//                .stream()
-//                .collect(Collectors.toMap(
-//                        log -> log.getFuelStock().getFuelType().toUpperCase(),
-//                        FuelStockLog::getCurrentStock,
-//                        (a, b) -> a
-//                ));
-
         Map<String, Double> latestCapacityMap = fuelStockLogRepository
                 .findLatestLogs(petrolPumpId, fuelTypes)
                 .stream()

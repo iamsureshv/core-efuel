@@ -443,7 +443,7 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
                     monthData.put("product", products);
                     return monthData;
                 })
-                .toList();  // <- Java 8 compatible
+                .toList();
 
         return Map.of(
                 "status", "success",

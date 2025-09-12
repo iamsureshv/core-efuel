@@ -175,6 +175,7 @@ public class AuthController {
 		response.setName(user.getFullName());
 		response.setUserId(user.getId());
 		response.setRole(user.getRole().getRoleName().name());
+        response.setRoleId(user.getRole().getId());
 		response.setPetrolpumpId(userPumpResp.getPetrolPumpId());
 		response.setIsFirstTimeLogin(user.getFirstTimeLogin());
         response.setIsInitialSetupComplete(user.getIsInitialSetUp());

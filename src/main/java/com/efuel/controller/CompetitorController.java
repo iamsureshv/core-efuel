@@ -26,7 +26,7 @@ public class CompetitorController {
     /*
        This api for add CompetitorDetails  details of a petrol pump
    */
-    @PostMapping("addcompetitor")
+    @PostMapping("/addcompetitor")
     public ResponseEntity<?> addCompetitorDetails(@RequestBody CompetitorInput competitorInput){
         try {
             Map<String, Object> response = competitorService.addCompetitor(competitorInput);
@@ -45,7 +45,7 @@ public class CompetitorController {
     /*
          This api for get Competitor names details of a petrol pump
     */
-    @GetMapping("getcompetitornames")
+    @GetMapping("/getcompetitornames")
     public ResponseEntity<?> getCompetitorNames(@RequestParam Integer petrolPumpId){
         try {
             Map<String, Object> response = competitorService.getAllCompetitor(petrolPumpId);
@@ -65,7 +65,7 @@ public class CompetitorController {
     /*
          This api for get Competitor performance details of a petrol pump
     */
-    @GetMapping("getcompetitorperformance")
+    @GetMapping("/getcompetitorperformance")
     public ResponseEntity<?> getCompetitorPerformance(@RequestParam Integer petrolPumpId, @RequestParam String primaryCompetitorName, @RequestParam String secondaryCompetitorName){
         try {
             Map<String, Object> response = competitorService.getPerformance(petrolPumpId, primaryCompetitorName, secondaryCompetitorName);
@@ -85,7 +85,7 @@ public class CompetitorController {
     /*
          This api for get Competitor fuel purchase volume details of a petrol pump
     */
-    @GetMapping("getcompetitorfuelpurchasevolume")
+    @GetMapping("/getcompetitorfuelpurchasevolume")
     public ResponseEntity<?> getCompetitorFuelPurchaseVolume(@RequestParam Integer petrolPumpId, @RequestParam String competitorName, @RequestParam String monthYear){
         try {
             Map<String, Object> response = competitorService.getCompetitorFuelPurchaseVolume(petrolPumpId, competitorName, monthYear);
@@ -106,7 +106,7 @@ public class CompetitorController {
     /*
          This api for delete Competitor details of a petrol pump
     */
-    @DeleteMapping("removecompetitor")
+    @DeleteMapping("/removecompetitor")
     public ResponseEntity<?> removeCompetitor(@RequestBody List<String> competitorName){
         try {
             Map<String, Object> response = competitorService.removeCompetitor(competitorName);
@@ -126,7 +126,7 @@ public class CompetitorController {
     /*
        This api for edit CompetitorDetails  details of a petrol pump
    */
-    @PutMapping("editcompetitor")
+    @PutMapping("/editcompetitor")
     public ResponseEntity<?> editCompetitorDetails(@RequestBody List<FuelPurchaseVolumeInput> fuelPurchaseVolumeInputs){
         try {
             Map<String, Object> response = competitorService.editCompetitor(fuelPurchaseVolumeInputs);
