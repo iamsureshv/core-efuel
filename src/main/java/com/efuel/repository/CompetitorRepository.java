@@ -45,4 +45,6 @@ public interface CompetitorRepository extends JpaRepository<Competitor, Integer>
             @Param("competitorName") String competitorName,
             @Param("month") String month
     );
+
+    List<Competitor> findByCompetitorNameAndPetrolPumpIdAndMonth(String competitorName, Integer petrolPumpId, String month);
 }

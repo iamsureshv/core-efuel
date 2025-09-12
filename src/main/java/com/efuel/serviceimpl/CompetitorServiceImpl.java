@@ -15,10 +15,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -31,32 +29,84 @@ public class CompetitorServiceImpl implements CompetitorService {
     @Override
     public Map<String, Object> addCompetitor(CompetitorInput competitorInput) {
         try {
-            if (!ObjectUtils.isEmpty(competitorInput)){
+            if (!ObjectUtils.isEmpty(competitorInput)) {
                 List<Competitor> competitors = new ArrayList<>();
-                String date = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10);
-                String month = EfuelUtil.getMonthNameFromDate(date);
+                String date = EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0, 10);
+
+                // 1. Fetch already existing competitors for this month, pump, and competitor
+                List<Competitor> existingRecords = competitorRepository
+                        .findByCompetitorNameAndPetrolPumpIdAndMonth(
+                                competitorInput.getCompetitorName(),
+                                competitorInput.getPetrolPumpId(),
+                                competitorInput.getMonth()
+                        );
+
+                Set<String> existingFuels = existingRecords.stream()
+                        .map(Competitor::getFuel)
+                        .collect(Collectors.toSet());
+
+                // 2. Check duplicates inside request
+                Set<String> fuelSet = new HashSet<>();
+                for (var fuelInput : competitorInput.getFuelPurchaseVolumeInputs()) {
+                    if (!fuelSet.add(fuelInput.getFuel())) {
+                        return Map.of(
+                                EfuelConstants.MESSAGE, "Duplicate fuel type in request: " + fuelInput.getFuel(),
+                                EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+                        );
+                    }
+                }
+
+                // 3. Build new records only if not present already
                 List<Competitor> competitorList = new ArrayList<>();
-                for (int i =0; i< competitorInput.getFuelPurchaseVolumeInputs().size(); i++){
+                List<String> skippedFuels = new ArrayList<>();
+                List<String> addedFuels = new ArrayList<>();
+
+                for (FuelPurchaseVolumeInput fuelInput : competitorInput.getFuelPurchaseVolumeInputs()) {
+                    if (existingFuels.contains(fuelInput.getFuel())) {
+                        skippedFuels.add(fuelInput.getFuel());
+                        continue; // skip this one
+                    }
+
                     Competitor competitor = Competitor.builder()
                             .competitorName(competitorInput.getCompetitorName())
-                            .totalPurchaseVolume(competitorInput.getFuelPurchaseVolumeInputs().get(i).getTotalPurchaseVolume())
-                            .fuel(competitorInput.getFuelPurchaseVolumeInputs().get(i).getFuel())
+                            .totalPurchaseVolume(fuelInput.getTotalPurchaseVolume())
+                            .fuel(fuelInput.getFuel())
                             .petrolPumpId(competitorInput.getPetrolPumpId())
                             .date(date)
                             .month(competitorInput.getMonth())
                             .build();
                     competitorList.add(competitor);
+                    addedFuels.add(fuelInput.getFuel());
                 }
-                competitorRepository.saveAll(competitorList);
-                return Map.of(EfuelConstants.MESSAGE, "Competitor analysis data submitted successfully",EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-            }else {
-                return Map.of(EfuelConstants.MESSAGE, "please give competitor details", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+                if (!competitorList.isEmpty()) {
+                    competitorRepository.saveAll(competitorList);
+                }
+
+                StringBuilder message = new StringBuilder();
+                if (!addedFuels.isEmpty()) {
+                    message.append("Added fuels: ").append(String.join(", ", addedFuels)).append(". ");
+                }
+                if (!skippedFuels.isEmpty()) {
+                    message.append("This fuel types already exist in DB: ").append(String.join(", ", skippedFuels));
+                }
+
+                return Map.of(
+                        EfuelConstants.MESSAGE, message.toString(),
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+                );
+            } else {
+                return Map.of(
+                        EfuelConstants.MESSAGE, "please give competitor details",
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+                );
             }
         } catch (Exception e) {
             log.error("Error on adding competitor {}", e.getMessage());
             throw e;
         }
     }
+
 
     @Override
     public Map<String, Object> getAllCompetitor(Integer petrolPumpId) {
