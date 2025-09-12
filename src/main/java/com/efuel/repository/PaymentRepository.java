@@ -16,7 +16,7 @@ import java.util.Map;
 public interface PaymentRepository extends JpaRepository<Payment, Integer> {
 
 
-    @Query("SELECT new com.efuel.response.CreditPaymentResponse(c.name, p.amount) " +
+    @Query("SELECT new com.efuel.response.CreditPaymentResponse(c.name, p.amount, p.paymentType) " +
             "FROM Payment p " +
             "JOIN Customer c ON p.creditCustomerId = c.id " +
             "WHERE p.status = 'Approved' AND p.date = :date AND p.petrolPumpId = :petrolPumpId")
