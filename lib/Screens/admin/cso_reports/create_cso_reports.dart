@@ -107,7 +107,7 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
               receipt: e.receipt,
               total: e.total,
               saleStock: e.sale,
-              shortage: e.shortage ?? 0.0,
+              shortage: e.shortage,
               balance: e.balance,
             ))
         .toList();
@@ -122,9 +122,23 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
   }
 
   void _submitForm() {
-    if ((fromDateController.text.isEmpty || toDateController.text.isEmpty)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("All fields are required.")));
+    final formNotifier = ref.read(dsoReportsFormProvider.notifier);
+
+    Utils.printLog(
+        "Shortaage ::::::: ${productList.map((e) => TextEditingController(text: e.shortage?.toString() ?? "")).toList()}");
+
+    // Run validation
+    final isValid = formNotifier.validateForm(
+      serialNumber: serialNumberController.text,
+      shortageControllers: productList
+          .map((e) => TextEditingController(text: e.shortage?.toString() ?? ""))
+          .toList(),
+    );
+
+    if (!isValid) {
+      Utils.showToasts(
+          "Please fill all mandatory fields", context, ToastGravity.CENTER);
+
       return;
     }
 
@@ -214,6 +228,7 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
                     header: "From*",
                     controller: fromDateController,
                     errorText: null,
+                    isEditable: false,
                     onTaped: (_) => {},
                   ),
                 ),
@@ -223,6 +238,7 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
                     header: "To*",
                     controller: toDateController,
                     errorText: null,
+                    isEditable: false,
                     onTaped: (_) => {},
                   ),
                 ),
@@ -232,8 +248,13 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
             CommonTextFieldWidget(
               header: "Serial No*",
               placeholder: "Enter Serial No*",
-              errorText: invoice.serialNumber,
+              errorText: invoice.serialNumberError,
               controller: serialNumberController,
+              onChanged: (value) {
+                ref
+                    .read(dsoReportsFormProvider.notifier)
+                    .updateSerialNumber(value);
+              },
               isNumberEnable: true,
             ),
           ],
@@ -259,11 +280,6 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
             hasInitialized = true;
           }
 
-          // if (!hasInitialized) {
-          //   productList = List.from(fuelData);
-          //   hasInitialized = true;
-          // }
-
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -275,6 +291,7 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
                 itemBuilder: (ctx, i) => FuelFormCard(
                   fuelData: fuelData[i],
                   index: i,
+                  isEdit: widget.isEdit,
                   onUpdate: (updated) =>
                       setState(() => productList[i] = updated),
                 ),
@@ -297,6 +314,7 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
             itemBuilder: (ctx, i) => FuelFormCard(
               fuelData: productList[i],
               index: i,
+              isEdit: widget.isEdit,
               onUpdate: (updated) => setState(() => productList[i] = updated),
             ),
           ),
@@ -319,12 +337,14 @@ class _CreateCSOReportScreenState extends ConsumerState<CreateCSOReportScreen> {
 class FuelFormCard extends ConsumerStatefulWidget {
   final CsoReportRequiredData fuelData;
   final int index;
+  final bool isEdit;
   final Function(CsoReportRequiredData) onUpdate;
 
   const FuelFormCard(
       {super.key,
       required this.fuelData,
       required this.index,
+      required this.isEdit,
       required this.onUpdate});
 
   @override
@@ -348,8 +368,12 @@ class _FuelFormCardState extends ConsumerState<FuelFormCard> {
     totalController.text = widget.fuelData.total?.toStringAsFixed(2) ?? "";
     salesController.text = widget.fuelData.saleStock?.toStringAsFixed(2) ?? "";
     balanceController.text = widget.fuelData.balance?.toStringAsFixed(2) ?? "";
-    shortageController.text =
-        widget.fuelData.shortage?.toStringAsFixed(2) ?? ""; // 🧩 Added
+    if (widget.isEdit) {
+      shortageController.text =
+          widget.fuelData.shortage != null && widget.fuelData.shortage != 0.0
+              ? widget.fuelData.shortage!.toStringAsFixed(2)
+              : "";
+    }
   }
 
   void updateFuelData() {
