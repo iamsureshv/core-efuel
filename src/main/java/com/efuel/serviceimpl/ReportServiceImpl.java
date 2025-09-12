@@ -231,9 +231,9 @@ public class ReportServiceImpl implements ReportService {
             return "From and To date cannot be the same";
         }
 
-        // Rule 2: Max allowed range is 15 days
+        // Rule 2: Max allowed range is 16 days
         long daysBetween = ChronoUnit.DAYS.between(fromDate, toDate);
-        if (daysBetween >= 15) {
+        if (daysBetween > 16) {
             return "Date range cannot exceed 15 days";
         }
 

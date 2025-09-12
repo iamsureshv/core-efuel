@@ -636,25 +636,32 @@ public class ShiftServiceImpl implements ShiftService {
                 .build();
     }
 
-    public List<ShiftResponse> getShiftDetailsByDate(Integer userId, String startDate, String endDate) {
+    public List<ShiftResponse> getShiftDetailsByDate(Integer userId, String startDate) {
         try {
-            log.info("Parsing start date: " + startDate + ", end date: " + endDate);
-            DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+//            DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+//
+//            LocalDateTime startLocalDateTime = LocalDateTime.parse(startDate, inputFormatter);
+//            LocalDateTime endLocalDateTime = null;
+//
+//            if (endDate != null && !endDate.isBlank()) {
+//                endLocalDateTime = LocalDateTime.parse(endDate, inputFormatter);
+//            }
 
-            LocalDateTime startLocalDateTime = LocalDateTime.parse(startDate, inputFormatter);
-            LocalDateTime endLocalDateTime = LocalDateTime.parse(endDate, inputFormatter);
-            List<Shift> shifts = shiftRepository.findShiftsByUserAndDateRange(userId, startLocalDateTime, endLocalDateTime);
+            List<Shift> shifts = shiftRepository.findByStartDateAndUserId(userId,startDate);
+//            if (endLocalDateTime != null) {
+//                // ✅ Use start + end
+//                shifts = shiftRepository.findShiftsByUserAndDateRange(userId, startLocalDateTime, endLocalDateTime);
+//            } else {
+//                // ✅ Only start date filter
+//                shifts = shiftRepository.findShiftsByUserAndStartDate(userId, startLocalDateTime);
+//            }
 
-            log.info("Total Shifts Retrieved: " + shifts.size());
-            List<ShiftResponse> presentShifts = shifts.stream()
-                    .filter(shift -> "PRESENT".equalsIgnoreCase(shift.getStatus()))
+            return shifts.stream()
+                    .filter(shift -> "PRESENT".equalsIgnoreCase(shift.getStatus()) || "Ongoing".equalsIgnoreCase(shift.getStatus()))
                     .map(this::createShiftResponse)
                     .collect(Collectors.toList());
-                log.info("Filtered Present Shifts: " + presentShifts.size());
 
-            return presentShifts;
         } catch (DateTimeParseException e) {
-            log.info("Error parsing date: " + e.getMessage());
             throw new RuntimeException("Invalid date format. Please use 'dd-MM-yyyy HH:mm'.");
         }
     }
