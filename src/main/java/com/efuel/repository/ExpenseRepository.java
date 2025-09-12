@@ -161,7 +161,8 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
             "LEFT JOIN User u on u.id = e.userId " +
             "WHERE e.userId = u.id " +
             "AND e.petrolPumpId = :petrolPumpId " +
-            "AND e.expenseType = :expenseType")
+            "AND e.expenseType = :expenseType " +
+            "AND e.status = 'ACTIVE'")
     List<OtherExpenseResponse> findOtherExpensesByPump(@Param("petrolPumpId") Integer petrolPumpId,
                                                        @Param("expenseType") String expenseType);
 
