@@ -53,7 +53,7 @@ public class User {
 	private String address;
 
 	@Column(name = "is_initial_set_up")
-	private Boolean isInitialSetUp;
+	private Boolean isInitialSetUp = false;
 
 	@Column(name = "profile_picture")
 	private String profilePicture;
@@ -65,7 +65,7 @@ public class User {
 	private Boolean isLogin;
 
 	@Column(name = "first_time_login")
-	private Boolean firstTimeLogin;
+	private Boolean firstTimeLogin = true;
 
 	@Column(name = "device_id", nullable = true)
 	private String deviceId;
@@ -78,7 +78,7 @@ public class User {
 	private String password;
 
 	@Column(name = "is_subscribed")
-	private Boolean isSubscribed;
+	private Boolean isSubscribed = true;
 
 	@Column(name = "designation")
 	private String designation;

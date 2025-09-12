@@ -19,4 +19,5 @@ public class AddOtherExpensesInput {
     private String expenseDate;
     private Integer petrolPumpId;
     private Integer userId;
+    private Integer roleId;
 }
