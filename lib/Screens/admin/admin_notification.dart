@@ -279,10 +279,11 @@ class _AdminNotificationScreenState
         );
         break;
          case "Leave Request Approved":
+         ref.invalidate(getShiftLitProvider);
         NavUtil.navigateToPushScreen(
           context,
-          const AdminApprovalScreen(
-            selectedTab: ApprovalTab.advanceSalary,
+          const OnShiftScreen(
+           
           ),
         );
         break;

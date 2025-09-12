@@ -47,8 +47,12 @@ class Login {
       profilePicture: json["profilePicture"],
       subscriptionEndDate: json["subscriptionEndDate"],
       role: json["role"],
-      isSubscribed: json["isSubscribed"],
-      isFirstTimeLogin: json["isFirstTimeLogin"],
+
+      isSubscribed: json["isSubscribed"]??false,
+      isFirstTimeLogin: json["isFirstTimeLogin"]??false,
+
+   
+
       isInitialSetupComplete: json["isInitialSetupComplete"]??false,
       mobileNumber: json["mobileNumber"],
       alreadyLoggedInDeviceId: json["alreadyLoggedInDeviceId"]??"",
