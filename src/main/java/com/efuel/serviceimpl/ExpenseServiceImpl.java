@@ -273,6 +273,11 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     public void saveOtherExpenses(AddOtherExpensesInput otherExpensesInput, List<MultipartFile> billImage) throws Exception {
+
+        Optional<User> optionalUser = userRepository.findById(otherExpensesInput.getUserId());
+        if (optionalUser.isEmpty()) {
+            throw new RuntimeException("User not found with ID: " + otherExpensesInput.getUserId());
+        }
         ExpenseDetails expenseDetails = new ExpenseDetails();
 
         expenseDetails.setPetrolPumpId(otherExpensesInput.getPetrolPumpId());
@@ -286,10 +291,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         expenseDetails.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
         expenseDetails.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
 
-        Optional<User> optionalUser = userRepository.findById(otherExpensesInput.getUserId());
-        if (optionalUser.isEmpty()) {
-            throw new RuntimeException("User not found with ID: " + otherExpensesInput.getUserId());
-        }
+
 
         User user = optionalUser.get();
         Integer roleId = user.getRole().getId();
@@ -388,16 +390,14 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     public List<MonthlyOtherExpenseResponse> getOtherExpenseList(Integer petrolPumpId) {
-        List<ExpenseDetails> allExpenses = expenseRepository.findAllOtherExpense()
-                .stream()
-                .filter(exp -> exp.getPetrolPumpId() != null && exp.getPetrolPumpId().equals(petrolPumpId))
-                .toList();
+        List<OtherExpenseResponse> expenses =
+                expenseRepository.findOtherExpensesByPump(petrolPumpId, EfuelConstants.OTHERS);
 
         DateTimeFormatter formatter1 = DateTimeFormatter.ofPattern("dd/MM/yyyy[ HH:mm]");
         DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("dd-MM-yyyy[ HH:mm]");
         DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
-        Map<String, List<OtherExpenseResponse>> groupedByMonth = allExpenses.stream()
+        Map<String, List<OtherExpenseResponse>> groupedByMonth = expenses.stream()
                 .map(exp -> {
                     String expenseDateStr = exp.getExpenseDate();
 
@@ -408,14 +408,22 @@ public class ExpenseServiceImpl implements ExpenseService {
                     LocalDate date = null;
                     try {
                         try {
-                            TemporalAccessor accessor = formatter1.parseBest(expenseDateStr, LocalDateTime::from, LocalDate::from);
+                            TemporalAccessor accessor = formatter1.parseBest(
+                                    expenseDateStr,
+                                    LocalDateTime::from,
+                                    LocalDate::from
+                            );
                             if (accessor instanceof LocalDateTime ldt) {
                                 date = ldt.toLocalDate();
                             } else if (accessor instanceof LocalDate ld) {
                                 date = ld;
                             }
                         } catch (Exception e1) {
-                            TemporalAccessor accessor = formatter2.parseBest(expenseDateStr, LocalDateTime::from, LocalDate::from);
+                            TemporalAccessor accessor = formatter2.parseBest(
+                                    expenseDateStr,
+                                    LocalDateTime::from,
+                                    LocalDate::from
+                            );
                             if (accessor instanceof LocalDateTime ldt) {
                                 date = ldt.toLocalDate();
                             } else if (accessor instanceof LocalDate ld) {
@@ -430,9 +438,9 @@ public class ExpenseServiceImpl implements ExpenseService {
 
                     return new OtherExpenseResponse(
                             exp.getTitle(),
-                            exp.getTotalAmount(),
+                            exp.getAmount(),        // ✅ already from DTO
                             exp.getStatus(),
-                            exp.getId(),
+                            exp.getExpenseId(),
                             formattedDate,
                             exp.getRejectionReason()
                     );
@@ -451,6 +459,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                 .map(entry -> new MonthlyOtherExpenseResponse(entry.getKey(), entry.getValue()))
                 .collect(Collectors.toList());
     }
+
 
     @Override
     public MediaExpenseResponse getMediaExpense(Integer expenseId, Integer petrolPumpId) throws Exception {
@@ -530,33 +539,19 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     public ExpenseDetailsResponse getExpenseDetails(Integer expenseId, Integer petrolPumpId) {
-        ExpenseDetails expense = expenseRepository.findByIdAndPetrolPumpId(expenseId, petrolPumpId)
+        ExpenseDetailsResponse response = expenseRepository.findExpenseDetails(expenseId, petrolPumpId)
                 .orElseThrow(() -> new RuntimeException(
                         "Expense not found for ID: " + expenseId + " and Petrol Pump ID: " + petrolPumpId));
 
-        String base64Image = null;
-
-        if (expense.getBillImage() != null) {
+        if (response.getBillImage() != null) {
             try {
-
-                base64Image = retrieveImageHelper.getDecryptedImageAsBase64(expense.getBillImage());
+                String base64Image = retrieveImageHelper.getDecryptedImageAsBase64(response.getBillImage());
+                response.setBillImageBase64(base64Image);
             } catch (Exception e) {
                 throw new RuntimeException("Failed to decrypt and load the image for expense ID: " + expenseId, e);
             }
         }
-        return new ExpenseDetailsResponse(
-                expense.getId(),
-                expense.getExpenseType(),
-                expense.getTitle(),
-                expense.getTotalAmount(),
-                expense.getDescription(),
-                expense.getExpenseDate(),
-                base64Image,
-                expense.getBillImage(),
-                null,
-                null,
-                null
-        );
+        return response;
     }
 
 
