@@ -186,19 +186,45 @@ class DispensingUnitFormNotifier extends StateNotifier<CsoReportsState> {
   }
 
   void updateShortageAt(int index, String value) {
-    // Utils.ptint
-    final updatedErrors = List<String?>.from(state.shortageErrors);
-    if (updatedErrors.length <= index) {
-      updatedErrors.length = index + 1;
-    }
-
-    updatedErrors[index] = value.trim().isEmpty ? "Shortage is required" : null;
-
-    state = state.copyWith(
-      shortageErrors: updatedErrors,
-      overrideShortageErrors: true,
-    );
+  final updatedErrors = List<String?>.from(state.shortageErrors);
+  if (updatedErrors.length <= index) {
+    updatedErrors.length = index + 1;
   }
+
+  String trimmedValue = value.trim();
+  String? error;
+
+  if (trimmedValue.isEmpty) {
+    error = "Shortage is required";
+  } else if (trimmedValue == "0" || trimmedValue == "0.0") {
+    error = "Shortage cannot be 0";
+  } else {
+    error = null;
+  }
+
+  updatedErrors[index] = error;
+
+  state = state.copyWith(
+    shortageErrors: updatedErrors,
+    overrideShortageErrors: true,
+  );
+}
+
+
+  // void updateShortageAt(int index, String value) {
+  //   // Utils.ptint
+  //   final updatedErrors = List<String?>.from(state.shortageErrors);
+  //   if (updatedErrors.length <= index) {
+  //     updatedErrors.length = index + 1;
+  //   }
+
+  //   updatedErrors[index] = value.trim().isEmpty ? "Shortage is required" : null;
+
+  //   state = state.copyWith(
+  //     shortageErrors: updatedErrors,
+  //     overrideShortageErrors: true,
+  //   );
+  // }
 
   void updateReceiptAt(int index, String value) {
     final updatedErrors = List<String?>.from(state.receiptErrors);

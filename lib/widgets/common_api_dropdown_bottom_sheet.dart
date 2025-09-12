@@ -101,7 +101,7 @@ class _CommonDropdownBottomSheetState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (showEdit) SizedBox(height: Constant.SIZE_10),
-              _buildHeader(context),
+              _buildHeader(context, dropdownItems),
               if (showEdit) SizedBox(height: Constant.SIZE_10),
               if (widget.selectedType == "product_name") ...[
                 const SizedBox(height: 12),
@@ -119,7 +119,7 @@ class _CommonDropdownBottomSheetState
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, List<String> dropdownItems) {
     return Row(
       children: [
         Expanded(
@@ -138,8 +138,11 @@ class _CommonDropdownBottomSheetState
         if (widget.isAddShow && !showEdit)
           Row(
             children: [
+              // if (["product_type", "product_category", "product_name"]
+              //     .contains(widget.selectedType))
               if (["product_type", "product_category", "product_name"]
-                  .contains(widget.selectedType))
+                      .contains(widget.selectedType) &&
+                  dropdownItems.isNotEmpty)
                 IconButton(
                   icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG,
                       height: 18, color: Constant.BLACK_PRIMARY),
