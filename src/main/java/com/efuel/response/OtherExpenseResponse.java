@@ -18,5 +18,5 @@ public class OtherExpenseResponse {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy")
     private String expenseDate;
     private String createdBy;
-    private String rejectionReason;
+    private String rejectedReason;
 }

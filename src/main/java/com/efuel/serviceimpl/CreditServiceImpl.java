@@ -1556,26 +1556,26 @@ public class CreditServiceImpl implements CreditService {
     }
 
 
-    private void validateAndSaveBase64Photo(String base64Data, String fileType, CreditDetails creditDetails) throws IOException {
-        if (base64Data == null || base64Data.trim().isEmpty()) {
-            log.error("{} Base64 data is missing for creditId: {}", fileType, creditDetails.getId());
-            throw new IllegalArgumentException(fileType + " Base64 data cannot be null or empty for creditId: " + creditDetails.getId());
-        }
-        if (!isBase64Encoded(base64Data)) {
-            log.error("Invalid Base64 format for {} photo for creditId: {}", fileType, creditDetails.getId());
-            throw new IllegalArgumentException("Invalid Base64 format for " + fileType + " photo for creditId: " + creditDetails.getId());
-        }
-        String fileName = generateFileName(fileType, creditDetails.getId());
-        log.info("Generated File Name for {}: {}", fileType, fileName);
-
-        String filePath = saveBase64File(base64Data, fileName);
-
-        if (EfuelConstants.DRIVER.equals(fileType)) {
-            creditDetails.setDriverPhoto(filePath);
-        } else if (EfuelConstants.RECEIPT.equals(fileType)) {
-            creditDetails.setReceiptPhoto(filePath);
-        }
-    }
+//    private void validateAndSaveBase64Photo(String base64Data, String fileType, CreditDetails creditDetails) throws IOException {
+//        if (base64Data == null || base64Data.trim().isEmpty()) {
+//            log.error("{} Base64 data is missing for creditId: {}", fileType, creditDetails.getId());
+//            throw new IllegalArgumentException(fileType + " Base64 data cannot be null or empty for creditId: " + creditDetails.getId());
+//        }
+//        if (!isBase64Encoded(base64Data)) {
+//            log.error("Invalid Base64 format for {} photo for creditId: {}", fileType, creditDetails.getId());
+//            throw new IllegalArgumentException("Invalid Base64 format for " + fileType + " photo for creditId: " + creditDetails.getId());
+//        }
+//        String fileName = generateFileName(fileType, creditDetails.getId());
+//        log.info("Generated File Name for {}: {}", fileType, fileName);
+//
+//        String filePath = saveBase64File(base64Data, fileName);
+//
+//        if (EfuelConstants.DRIVER.equals(fileType)) {
+//            creditDetails.setDriverPhoto(filePath);
+//        } else if (EfuelConstants.RECEIPT.equals(fileType)) {
+//            creditDetails.setReceiptPhoto(filePath);
+//        }
+//    }
 
 
     private String saveBase64File(String base64Data, String fileName) throws IOException {

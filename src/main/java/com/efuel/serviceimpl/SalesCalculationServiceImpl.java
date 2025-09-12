@@ -237,7 +237,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 																					 Integer petrolPumpId, String date) {
 		List<SalesCalculationNozzleResponse> nozzleDetails = dispensingUnitRepository
 				.getSalesCalculationNozzleDataByDispensingUnitId(dispensingUnitId, petrolPumpId);
-		nozzleDetails.stream().forEach(sc->System.err.println(sc));
+		nozzleDetails.stream().forEach(System.err::println);
 		System.err.println("SalesCalculationNozzleResponse get successfully");
 
 		List<Integer> nozzleIds = nozzleDetails.stream().map(SalesCalculationNozzleResponse::getNozzleId)
