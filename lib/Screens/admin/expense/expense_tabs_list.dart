@@ -150,29 +150,6 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                           margin: EdgeInsets.only(bottom: Constant.SIZE_10),
                           child: _buildSelectionField(
                             context: context,
-                            title: "Select Month",
-                            items: ListUtil.monthList,
-                            selectedValue: selectedMonth,
-                            selectedFilter:
-                                selectedMonth != null ? true : false,
-                            onItemSelected: (value) {
-                              Utils.printLog("Selected Montsh $value");
-                              ref.read(selectedFilterProvider.notifier).state =
-                                  value;
-                              setState(() {
-                                selectedMonth = value;
-                              });
-                            },
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: Constant.SIZE_10),
-                      Expanded(
-                        child: Container(
-                          height: Constant.CONTAINER_SIZE_40,
-                          margin: EdgeInsets.only(bottom: Constant.SIZE_10),
-                          child: _buildSelectionField(
-                            context: context,
                             title: "Status",
                             items: statusList,
                             selectedValue: selectedStatus,
@@ -188,6 +165,29 @@ class _ExpanseTabsScreenState extends ConsumerState<ExpanseTabsScreen> {
                                   selectedStatus = value;
                                 },
                               );
+                            },
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: Constant.SIZE_10),
+                      Expanded(
+                        child: Container(
+                          height: Constant.CONTAINER_SIZE_40,
+                          margin: EdgeInsets.only(bottom: Constant.SIZE_10),
+                          child: _buildSelectionField(
+                            context: context,
+                            title: "Select Month",
+                            items: ListUtil.monthList,
+                            selectedValue: selectedMonth,
+                            selectedFilter:
+                                selectedMonth != null ? true : false,
+                            onItemSelected: (value) {
+                              Utils.printLog("Selected Montsh $value");
+                              ref.read(selectedFilterProvider.notifier).state =
+                                  value;
+                              setState(() {
+                                selectedMonth = value;
+                              });
                             },
                           ),
                         ),
