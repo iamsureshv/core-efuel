@@ -73,6 +73,13 @@ class _ViewOtherExpensesBottomSheetState
                 const SizedBox(height: 16),
                 _buildHeader(context, data),
                 const SizedBox(height: 20),
+                _buildInfoRow(
+                  context,
+                  label: "Title",
+                  value: data.title ?? "",
+                ),
+                const SizedBox(height: 8),
+                const DividerWidget(),
                 _buildInfoRow(context,
                     label: "Money",
                     value: data.amount.toString(),
@@ -83,6 +90,13 @@ class _ViewOtherExpensesBottomSheetState
                 _buildInfoRow(context,
                     label: "Date",
                     value: Utils.toSlashDateFormat(data.expenseDate ?? "")),
+                const SizedBox(height: 8),
+                const DividerWidget(),
+                _buildInfoRow(
+                  context,
+                  label: "Created By",
+                  value: data.createdBy ?? "",
+                ),
                 const SizedBox(height: 8),
                 const DividerWidget(),
                 const SizedBox(height: 8),
@@ -113,7 +127,9 @@ class _ViewOtherExpensesBottomSheetState
       children: [
         Expanded(
           child: Text(
-            data.title ?? "",
+            (widget.status.toLowerCase() == 'Approved')
+                ? "Approved Expense Details"
+                : "Pending Expense Details",
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
