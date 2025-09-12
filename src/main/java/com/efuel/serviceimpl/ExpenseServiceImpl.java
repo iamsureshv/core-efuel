@@ -393,6 +393,8 @@ public class ExpenseServiceImpl implements ExpenseService {
         List<OtherExpenseResponse> expenses =
                 expenseRepository.findOtherExpensesByPump(petrolPumpId, EfuelConstants.OTHERS);
 
+        System.err.println(expenses.size());
+
         DateTimeFormatter formatter1 = DateTimeFormatter.ofPattern("dd/MM/yyyy[ HH:mm]");
         DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("dd-MM-yyyy[ HH:mm]");
         DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");

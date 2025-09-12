@@ -3027,6 +3027,14 @@ public class CreditServiceImpl implements CreditService {
                 List<NonFuelCreditResponse> nonFuelCreditResponses = creditRepository.getNonFuelCreditDetails(response.getCustomerId(), petrolPumpId, formattedDate);
                 response.setFUEL(fuelCreditResponses);
                 response.setNon_Fuel(nonFuelCreditResponses);
+                double totalFuelCreditAmount = fuelCreditResponses.stream()
+                        .mapToDouble(FuelCreditResponse::getCreditAmount)
+                        .sum();
+                double totalNonFuelCreditAmount = nonFuelCreditResponses.stream()
+                        .mapToDouble(NonFuelCreditResponse::getCreditAmount)
+                        .sum();
+                double totalCreditAmount = totalFuelCreditAmount + totalNonFuelCreditAmount;
+                response.setAmount(totalCreditAmount);
             }
             List<AdvanceSalaryResponse> advanceSalaryResponses = new ArrayList<>();
 
