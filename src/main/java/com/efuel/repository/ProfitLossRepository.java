@@ -52,23 +52,67 @@ public interface ProfitLossRepository extends JpaRepository<ProfitLoss, Integer>
 ////    );
 
 
-    @Query(""" 
-            SELECT new com.efuel.response.ProfitAndLossResponse(
+//    @Query("""
+//            SELECT new com.efuel.response.ProfitAndLossResponse(
+//            pl.id,
+//            pl.dealerMargin,
+//            pl.profitAndLoss,
+//            pl.miscellaneous,
+//            pl.totalFuelRevenue,
+//            pl.totalNonFuelRevenue,
+//            pl.totalExpense,
+//            null,
+//            null,
+//            null
+//        )
+//        FROM ProfitLoss pl
+//        WHERE pl.petrolPumpId = :petrolPumpId AND pl.monthYear = :monthYear
+//    """)
+//        ProfitAndLossResponse getProfitAndLoss(@Param("petrolPumpId") Integer petrolPumpId, @Param("monthYear") String monthYear);
+
+@Query(value = """
+        SELECT
             pl.id,
-            pl.dealerMargin,
-            pl.profitAndLoss,
+            pl.dealer_margin AS dealerMargin,
+            pl.profit_and_loss AS profitAndLoss,
             pl.miscellaneous,
-            pl.totalFuelRevenue,
-            pl.totalNonFuelRevenue,
-            pl.totalExpense,
-            null,
-            null,
-            null
-        )
-        FROM ProfitLoss pl 
-        WHERE pl.petrolPumpId = :petrolPumpId AND pl.monthYear = :monthYear
-    """)
-        ProfitAndLossResponse getProfitAndLoss(@Param("petrolPumpId") Integer petrolPumpId, @Param("monthYear") String monthYear);
+            pl.total_fuel_revenue AS totalFuelRevenue,
+            pl.total_non_fuel_revenue AS totalNonFuelRevenue,
+            pl.total_expense AS totalExpense,
+            COALESCE(
+                (SELECT json_agg(json_build_object(
+                    'id', fr.id,
+                    'fuelType', fr.fue_type,
+                    'saleVolume', fr.sales_volume,
+                    'sellerMargin', fr.sales_margin
+                )) 
+                FROM fuel_revenue fr 
+                WHERE fr.profit_loss_id = pl.id), '[]'
+            ) AS fuelResponseForProfitLosses,
+            COALESCE(
+                (SELECT json_agg(json_build_object(
+                    'id', nf.id,
+                    'productCategory', nf.product_type,
+                    'totalPrice', nf.amount
+                )) 
+                FROM non_fuel_revenue nf 
+                WHERE nf.profit_loss_id = pl.id), '[]'
+            ) AS nonFuelResponseForProfitLosses,
+            COALESCE(
+                (SELECT json_agg(json_build_object(
+                    'id', ex.id,
+                    'expenseType', ex.expense_type,
+                    'totalAmount', ex.expense_amount
+                )) 
+                FROM profit_loss_expense ex 
+                WHERE ex.profit_loss_id = pl.id), '[]'
+            ) AS expenseResponseForProfitLosses
+        FROM profit_and_loss pl
+        WHERE pl.petrol_pump_id = :petrolPumpId
+          AND pl.month_year = :monthYear
+        """, nativeQuery = true)
+Map<String, Object> getProfitAndLossNative(@Param("petrolPumpId") Integer petrolPumpId,
+                                           @Param("monthYear") String monthYear);
 
     @Query(value = """
     SELECT p.month_year AS monthYear,

@@ -23,7 +23,7 @@ public interface ExpenseService {
 
     MediaExpenseResponse getMediaExpense(Integer expenseId, Integer petrolPumpId) throws Exception;
 
-    void deleteExpenseById(Integer expenseId);
+    Map<String, Object> deleteExpenseById(Integer expenseId, Integer roleId);
 
     void updateDGFuelling(Integer expenseId, DGFuelingInput dgFuellingInput, MultipartFile receiptImage) throws Exception;
 

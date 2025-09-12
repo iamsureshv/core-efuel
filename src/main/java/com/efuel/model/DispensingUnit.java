@@ -43,7 +43,7 @@ public class DispensingUnit {
     @Column(name = "updated_time")
     private LocalDateTime updatedTime;
 
-    @OneToMany(mappedBy = "dispensingUnit", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "dispensingUnit", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Nozzle> nozzles;
 
     @PrePersist

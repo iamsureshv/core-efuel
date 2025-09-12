@@ -22,6 +22,7 @@ public class AuthResponse {
 	private String subscriptionEndDate;
 //	private 
 	private String role;
+    private Integer roleId;
     private Boolean isSubscribed;
 	private Boolean isFirstTimeLogin;
 	private String mobileNumber;
