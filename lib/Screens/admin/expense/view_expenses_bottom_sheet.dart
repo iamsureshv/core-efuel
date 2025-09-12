@@ -271,7 +271,7 @@ class _ViewDGFuellingBottomSheetState
                   builder: (_) => FuelInputDialog(
                     fuelType: '',
                     child: AddDGFuellingBottomSheet(
-                      header: "Edit DG fuel",
+                      header: "Edit DG Fuelling",
                       isEdit: true,
                       data: data,
                     ),

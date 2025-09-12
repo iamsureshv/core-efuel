@@ -39,6 +39,7 @@ class StringsUtil {
   static const TOKEN = 'TOKEN';
   static const USERNAME = 'USERNAME';
   static const USERROLE = 'USERROLE';
+  static const USERROLEID ='USERROLEID';
   static const ISSUBCRIBED = 'ISSUBCRIBED';
   static const ISFIRSTTIME = 'ISFIRSTTIME';
   static const USERPROFILE = 'USERPROFILE';

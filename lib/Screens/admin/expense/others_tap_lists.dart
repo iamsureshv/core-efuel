@@ -1,10 +1,12 @@
+import 'package:efuelsoft/Screens/admin/expense/expense_tabs_list.dart';
 import 'package:efuelsoft/Screens/admin/expense/view_other_expenses_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/view_selected_sales_calculation/rejected_sales_calculation_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class OthersTabListsScreen extends ConsumerStatefulWidget {
-  const OthersTabListsScreen({super.key});
+  const OthersTabListsScreen({super.key, required this.selectedTab});
 
+  final ExpenseTab selectedTab;
   @override
   ConsumerState<OthersTabListsScreen> createState() =>
       _OthersTabListsScreenState();
@@ -13,6 +15,7 @@ class OthersTabListsScreen extends ConsumerStatefulWidget {
 class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
   int loginUserId = 0;
   int petrolPumpId = 0;
+  bool _isInitialized = false;
 
   @override
   void initState() {
@@ -25,11 +28,16 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    _isInitialized = true;
+
     setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final selectedMonth = ref.watch(selectedFilterProvider);
     final selectedStatus = ref.watch(selectedStatusProvider);
 
@@ -52,11 +60,43 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
           error: (_, __) => _buildNoDataText(context),
         ),
       ),
+      floatingActionButton: expenseList.maybeWhen(
+        data: (data) {
+          final dispensingUnit = data;
+          if (dispensingUnit == null || dispensingUnit.isEmpty) return null;
+          return Padding(
+            padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
+            child: FloatingActionButton(
+              backgroundColor: Constant.GREEN_PRIMARY,
+              foregroundColor: Constant.WHITE_PRIMARY,
+              onPressed: () {
+                ref.invalidate(commonFormFieldsValidationProvider);
+                showDialog(
+                  context: context,
+                  barrierDismissible: false,
+                  barrierColor: Colors.black54,
+                  builder: (context) => const FuelInputDialog(
+                    fuelType: '',
+                    child: AddOtherDGFuellingBottomSheet(
+                        header: "Add Expense", isEdit: false),
+                  ),
+                );
+              },
+              shape: const CircleBorder(),
+              child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
+            ),
+          );
+        },
+        orElse: () => null,
+      ),
     );
   }
 
   Widget _buildExpenseList(
       List<ExpansesList> data, String? selectedMonth, String? selectedStatus) {
+    if (data.isEmpty) {
+      return Center(child: _buildEmptyState(context));
+    }
     final useOriginalMonth =
         selectedMonth == null || selectedMonth.trim().isEmpty;
     final useOriginalStatus =
@@ -269,6 +309,62 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
           Constant.BLACK_SECONDARY,
           Constant.FONT_WEIGHT_500,
           Constant.CONTAINER_SIZE_20,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Text(
+                "No Expenses Added Yet",
+                textAlign: TextAlign.center,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_600,
+                  Constant.CONTAINER_SIZE_20,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  ref.invalidate(commonFormFieldsValidationProvider);
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    barrierColor: Colors.black54,
+                    builder: (context) => const FuelInputDialog(
+                      fuelType: '',
+                      child: AddOtherDGFuellingBottomSheet(
+                          header: "Add Expense", isEdit: false),
+                    ),
+                  );
+                },
+                style: AppStyles.alertBoxButtonStyle(),
+                icon: const Icon(Icons.add, color: Constant.WHITE_PRIMARY),
+                label: Text(
+                  "Add Expense",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.WHITE_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
