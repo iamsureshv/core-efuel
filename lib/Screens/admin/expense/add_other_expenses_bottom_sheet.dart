@@ -28,6 +28,7 @@ class _AddOtherDGFuellingBottomSheetState
 
   File? receiptImage;
   String? receiptImageFile;
+  int roleId = 0;
 
   int loginUserId = 0;
   int petrolPumpId = 0;
@@ -48,6 +49,7 @@ class _AddOtherDGFuellingBottomSheetState
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    roleId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERROLEID);
     setState(() {});
   }
 
@@ -128,6 +130,7 @@ class _AddOtherDGFuellingBottomSheetState
         "expenseDate": dateController.text,
         "petrolPumpId": petrolPumpId,
         "userId": loginUserId,
+        "roleId": roleId,
       };
 
   void _handleSubmit() async {

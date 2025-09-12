@@ -1625,8 +1625,9 @@ final deleteExpansesProvider =
     try {
       var loginService = ref.read(loginApiProvider);
       int id = params['selectedId'] as int;
+      int roleId = params['roleId'] as int;
       String partUrl = params['partUrl'] as String;
-      String url = '${NetworkUrl.BASE_URL}$partUrl?expenseId=$id';
+      String url = '${NetworkUrl.BASE_URL}$partUrl?expenseId=$id&roleId=$roleId';
 
       var responseData = await loginService.deleteIdByIdServices(url, '');
       return responseData;
@@ -4599,7 +4600,8 @@ final selectedCreditStockProvider =
 
 final selectedFilterProvider = StateProvider.autoDispose<String>((ref) => '');
 final selectedStatusProvider = StateProvider.autoDispose<String>((ref) => '');
-final selectedExpensesStatusProvider = StateProvider.autoDispose<String>((ref) => 'Pending');
+final selectedExpensesStatusProvider =
+    StateProvider.autoDispose<String>((ref) => 'Pending');
 final selectedsearchData = StateProvider.autoDispose<String>((ref) => '');
 
 final selectedPendingCreditProvider =

@@ -25,6 +25,7 @@ class _ViewDGFuellingBottomSheetState
   bool _isInitialized = false;
   int petrolPumpId = 0;
   String userRole = '';
+  int roleId = 0;
   @override
   void initState() {
     super.initState();
@@ -36,6 +37,8 @@ class _ViewDGFuellingBottomSheetState
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
     userRole =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
+    roleId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERROLEID);
 
     _isInitialized = true;
 
@@ -316,6 +319,7 @@ class _ViewDGFuellingBottomSheetState
         setState(() => _isLoading = true);
 
         final params = {
+          'roleId':roleId,
           'selectedId': expenseId,
           'partUrl': NetworkUrl.deleteExpensesUrl,
         };

@@ -121,13 +121,14 @@ class _AddStockLevelBottomSheetState
       productType = nonFuelStock.productType;
       _uomQuantityController.text = nonFuelStock.quantity?.toString() ?? "";
       _priceController.text = nonFuelStock.price.toString();
-      _fromDateController.text = nonFuelStock.expiryDay ?? "";
+      _fromDateController.text = Utils.StockformatDate(nonFuelStock.expiryDay);
 
       // Save initial values
       _initialProductName = nonFuelStock.productName ?? "";
       _initialUomQuantity = nonFuelStock.quantity?.toString() ?? "";
       _initialPrice = nonFuelStock.price.toString();
-      _initialExpiryDate = nonFuelStock.expiryDay ?? "";
+      _initialExpiryDate = Utils.StockformatDate(nonFuelStock.expiryDay);
+
       _initialProductCategory = nonFuelStock.productCategory;
       _initialProductType = nonFuelStock.productType;
     }

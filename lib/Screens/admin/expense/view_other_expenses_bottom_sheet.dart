@@ -22,6 +22,7 @@ class _ViewOtherExpensesBottomSheetState
   int petrolPumpId = 0;
   bool _isInitialized = false;
   String userRole = '';
+  int roleId = 0;
   @override
   void initState() {
     super.initState();
@@ -33,7 +34,7 @@ class _ViewOtherExpensesBottomSheetState
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
     userRole =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
-
+    roleId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERROLEID);
     _isInitialized = true;
     setState(() {});
   }
@@ -298,6 +299,7 @@ class _ViewOtherExpensesBottomSheetState
         setState(() => _isLoading = true);
 
         final params = {
+          'roleId': roleId,
           'selectedId': expenseId,
           'partUrl': NetworkUrl.deleteExpensesUrl,
         };
