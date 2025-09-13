@@ -155,7 +155,6 @@ public class StockServiceImpl implements StockService {
                 FuelStock saveFuelStock = fuelStockRepository.save(newFuelStock);
                 FuelStockLog fuelStockLog = new FuelStockLog();
                 fuelStockLog.setCurrentStock(fuelStockInput.getCurrentStock());
-                fuelStockLog.setClosingStock(fuelStockInput.getClosingStock());
                 fuelStockLog.setOpeningStock(fuelStockInput.getOpeningStock());
                 fuelStockLog.setTankNumber(saveFuelStock.getTankNumber());
                 fuelStockLog.setFuelStockId(saveFuelStock.getId());
@@ -1102,7 +1101,7 @@ public class StockServiceImpl implements StockService {
                                 .collect(Collectors.groupingBy(log -> log.getFuelStock().getFuelType(),
                                         Collectors.mapping(log -> TankStockResponse.builder()
                                                 .tank(log.getTankNumber())
-                                                .currentStock(log.getCurrentStock())
+                                                .currentStock(log.getCurrentStock()+log.getReceipt())
                                                 .build(), Collectors.toList())));
 
                         List<Map<String, Object>> fuelDetailsList = fuelTypeMap.entrySet().stream()
@@ -1138,6 +1137,12 @@ public class StockServiceImpl implements StockService {
 
     @Override
     public Map<String, Object> getGroupedFuelStockLogResponse(Integer petrolPumpId, String date) {
+
+        List<NozzleReading> nozzleReadings = nozzleReadingRepository.fetchByPetrolPumpIdAndDate(petrolPumpId, date);
+        if (nozzleReadings == null || nozzleReadings.isEmpty()) {
+            return Map.of(EfuelConstants.MESSAGE, "No nozzle reading data found for the given date and petrol pump.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        }
+
         List<FuelStockLog> logs = fuelStockLogRepository.findByPetrolPumpIdAndCreatedTimeLike(petrolPumpId, date + "%");
 
         Map<String, List<FuelStockLog>> groupedByFuelType = logs.stream()
@@ -1146,9 +1151,50 @@ public class StockServiceImpl implements StockService {
 
         List<FuelStockLogGrResponse> result = new ArrayList<>();
 
+//        for (Map.Entry<String, List<FuelStockLog>> entry : groupedByFuelType.entrySet()) {
+//            String fuelType = entry.getKey();
+//            List<FuelStockLog> fuelLogs = entry.getValue();
+//
+//            List<FuelOpeningDetailResponse> openingDetails = new ArrayList<>();
+//            List<ClosingAndVariationResponse> closingDetails = new ArrayList<>();
+//
+//            for (FuelStockLog log : fuelLogs) {
+//                double totalStock = (log.getOpeningStock() != null ? log.getOpeningStock() : 0.0)
+//                        + (log.getReceipt() != null ? log.getReceipt() : 0.0);
+//
+//                openingDetails.add(new FuelOpeningDetailResponse(
+//                        log.getTankNumber(),
+//                        log.getCurrentStock(),
+//                        log.getReceipt(),
+//                        totalStock
+//                ));
+//
+//                double variation = totalStock -(log.getCurrentStock() != null ? log.getCurrentStock() : 0.0);
+//
+//                closingDetails.add(new ClosingAndVariationResponse(
+//                        log.getTankNumber(),
+//                        log.getClosingStock(),
+//                        variation
+//                ));
+//            }
+//
+//            result.add(new FuelStockLogGrResponse(fuelType, openingDetails, closingDetails));
+//        }
+
         for (Map.Entry<String, List<FuelStockLog>> entry : groupedByFuelType.entrySet()) {
             String fuelType = entry.getKey();
             List<FuelStockLog> fuelLogs = entry.getValue();
+
+            // Filter nozzle readings by same fuelType
+            List<NozzleReading> relevantNozzles = nozzleReadings.stream()
+                    .filter(nr -> nr.getNozzle() != null
+                            && nr.getNozzle().getFuelType() != null
+                            && nr.getNozzle().getFuelType().equals(fuelType))
+                    .toList();
+
+            double totalSaleVolume = relevantNozzles.stream()
+                    .mapToDouble(nr -> nr.getSaleVolume() != null ? nr.getSaleVolume() : 0.0)
+                    .sum();
 
             List<FuelOpeningDetailResponse> openingDetails = new ArrayList<>();
             List<ClosingAndVariationResponse> closingDetails = new ArrayList<>();
@@ -1164,7 +1210,8 @@ public class StockServiceImpl implements StockService {
                         totalStock
                 ));
 
-                double variation = (log.getClosingStock() != null ? log.getClosingStock() : 0.0) - totalStock;
+                // ✅ New variation formula
+                double variation = totalStock - totalSaleVolume;
 
                 closingDetails.add(new ClosingAndVariationResponse(
                         log.getTankNumber(),
@@ -1175,6 +1222,7 @@ public class StockServiceImpl implements StockService {
 
             result.add(new FuelStockLogGrResponse(fuelType, openingDetails, closingDetails));
         }
+
 
         return Map.of("data", result);
     }

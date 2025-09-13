@@ -450,6 +450,11 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             Certificate certificate = certificateRepository.findById(certificateId).orElseThrow(() -> new RuntimeException(EfuelConstants.CERTIFICATE_NOT_FOUNND));
+            //delete from file system
+            if (certificate.getCertificatePdf() != null) {
+                String fileName = certificate.getCertificatePdf();
+                EfuelUtil.deleteImageFromFileSystem(imagePath + File.separator + fileName.trim());
+            }
             certificateRepository.delete(certificate);
             return Map.of(EfuelConstants.MESSAGE, "Certificate deleted successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
