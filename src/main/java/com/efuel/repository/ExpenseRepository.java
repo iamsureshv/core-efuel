@@ -155,7 +155,7 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
     List<Object[]> findExpensesForDates(@Param("petrolPumpId") Integer petrolPumpId,
                                         @Param("dates") List<LocalDate> dates);
 
-    @Query(value = "SELECT new com.efuel.response.OtherExpenseResponse(" +
+    @Query("SELECT new com.efuel.response.OtherExpenseResponse(" +
             "e.title, e.totalAmount, e.status, e.id, e.expenseDate, u.fullName, e.rejectionReason) " +
             "FROM ExpenseDetails e " +
             "LEFT JOIN User u on u.id = e.userId " +
@@ -167,8 +167,9 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
 
     @Query("SELECT new com.efuel.response.ExpenseDetailsResponse(" +
             "e.id, e.expenseType, e.title, e.totalAmount, e.description, e.expenseDate, " +
-            "e.billImage, null, e.dgFuelReceipt, null, null) " +
-            "FROM ExpenseDetails e " +
-            "WHERE e.id = :id AND e.petrolPumpId = :petrolPumpId AND e.isActive = 'ACTIVE'")
+            "e.billImage, null, e.dgFuelReceipt, null, u.fullName) " +
+            "FROM ExpenseDetails e, User u " +
+            "WHERE e.userId = u.id " +
+            "AND e.id = :id AND e.petrolPumpId = :petrolPumpId AND e.isActive = 'ACTIVE'")
     Optional<ExpenseDetailsResponse> findExpenseDetails(@Param("id") Integer id,
                                                            @Param("petrolPumpId") Integer petrolPumpId);}
