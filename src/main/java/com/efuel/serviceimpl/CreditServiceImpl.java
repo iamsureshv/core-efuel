@@ -2528,12 +2528,13 @@ public class CreditServiceImpl implements CreditService {
                     keyMap.put(EfuelConstants.CUSTOMER_NAME, cd.getCustomer() != null ? cd.getCustomer().getName() : "Unknown Name");
                     keyMap.put(EfuelConstants.CREATED_BY, cd.getCreatedBy() != null ? cd.getCreatedBy() : "Unknown Creator");
                     keyMap.put(EfuelConstants.COMPANY_NAME, cd.getCustomer() != null ? cd.getCustomer().getCompanyName() : "Unknown Company");
+//                    keyMap.put(EfuelConstants.REJECTED_REMARK,cd.getGivenRemarks())
                     keyMap.put(EfuelConstants.APPROVED_DATE, cd.getApprovedDate() != null
                             ? cd.getApprovedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().format(formatter)
                             : "Not Approved");
                     keyMap.put(EfuelConstants.CREATED_DATE, cd.getCreatedDate() != null
                             ? cd.getCreatedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().format(formatter)
-                            : "01-01-1970 00:00");
+                            : "null");
                     keyMap.put("creditReqType", cd.getCreditRequestType() != null
                             ? formatCreditRequestType(cd.getCreditRequestType().name())
                             : "Unknown Request Type");

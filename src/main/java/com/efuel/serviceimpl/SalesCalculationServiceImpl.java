@@ -453,6 +453,31 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	@Transactional(rollbackOn = Exception.class)
 	public String saveSalesCalculation(Integer petrolPumpId, Integer userId, SalesCalculationInput salesCalculationInput) {
 
+		if (petrolPumpId == null || petrolPumpId <= 0) {
+			throw new IllegalArgumentException("Petrol pump ID must not be null or zero.");
+		}
+		if (userId == null || userId <= 0) {
+			throw new IllegalArgumentException("User ID must not be null or zero.");
+		}
+
+		if (salesCalculationInput == null) {
+			throw new IllegalArgumentException("Sales calculation input cannot be null.");
+		}
+		if (salesCalculationInput.getFuelSaleRequests() == null || salesCalculationInput.getFuelSaleRequests().isEmpty()) {
+			throw new IllegalArgumentException("Fuel sale requests cannot be null or empty.");
+		}
+		if (salesCalculationInput.getTotalAmount() == null || salesCalculationInput.getTotalAmount() < 0) {
+			throw new IllegalArgumentException("Total amount must not be null or negative.");
+		}
+
+		FuelSaleRequest firstFuelSale = salesCalculationInput.getFuelSaleRequests().get(0);
+		if (firstFuelSale.getDate() == null || firstFuelSale.getDate().isBlank()) {
+			throw new IllegalArgumentException("Fuel sale request date cannot be null or empty.");
+		}
+		if (firstFuelSale.getTime() == null || firstFuelSale.getTime().isBlank()) {
+			throw new IllegalArgumentException("Fuel sale request time cannot be null or empty.");
+		}
+
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
 		Integer userRoleId = user.getRole().getId();
