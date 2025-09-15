@@ -393,6 +393,8 @@ public class ExpenseServiceImpl implements ExpenseService {
         List<OtherExpenseResponse> expenses =
                 expenseRepository.findOtherExpensesByPump(petrolPumpId, EfuelConstants.OTHERS);
 
+        System.err.println(expenses.size());
+
         DateTimeFormatter formatter1 = DateTimeFormatter.ofPattern("dd/MM/yyyy[ HH:mm]");
         DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("dd-MM-yyyy[ HH:mm]");
         DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
@@ -442,7 +444,8 @@ public class ExpenseServiceImpl implements ExpenseService {
                             exp.getStatus(),
                             exp.getExpenseId(),
                             formattedDate,
-                            exp.getRejectionReason()
+                            exp.getCreatedBy(),
+                            exp.getRejectedReason()
                     );
                 })
                 .collect(Collectors.groupingBy(resp -> {
@@ -471,7 +474,6 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         ExpenseDetails expense = optional.get();
         String base64Receipt = null;
-        String base64Video = null;
 
         if (expense.getDgFuelReceipt() != null) {
             base64Receipt = retrieveImageHelper.getDecryptedImageAsBase64(expense.getDgFuelReceipt());

@@ -155,7 +155,6 @@ public class StockServiceImpl implements StockService {
                 FuelStock saveFuelStock = fuelStockRepository.save(newFuelStock);
                 FuelStockLog fuelStockLog = new FuelStockLog();
                 fuelStockLog.setCurrentStock(fuelStockInput.getCurrentStock());
-                fuelStockLog.setClosingStock(fuelStockInput.getClosingStock());
                 fuelStockLog.setOpeningStock(fuelStockInput.getOpeningStock());
                 fuelStockLog.setTankNumber(saveFuelStock.getTankNumber());
                 fuelStockLog.setFuelStockId(saveFuelStock.getId());
@@ -1102,7 +1101,7 @@ public class StockServiceImpl implements StockService {
                                 .collect(Collectors.groupingBy(log -> log.getFuelStock().getFuelType(),
                                         Collectors.mapping(log -> TankStockResponse.builder()
                                                 .tank(log.getTankNumber())
-                                                .currentStock(log.getCurrentStock())
+                                                .currentStock(log.getCurrentStock()+log.getReceipt())
                                                 .build(), Collectors.toList())));
 
                         List<Map<String, Object>> fuelDetailsList = fuelTypeMap.entrySet().stream()
@@ -1138,6 +1137,12 @@ public class StockServiceImpl implements StockService {
 
     @Override
     public Map<String, Object> getGroupedFuelStockLogResponse(Integer petrolPumpId, String date) {
+
+        List<NozzleReading> nozzleReadings = nozzleReadingRepository.fetchByPetrolPumpIdAndDate(petrolPumpId, date);
+        if (nozzleReadings == null || nozzleReadings.isEmpty()) {
+            return Map.of(EfuelConstants.MESSAGE, "No nozzle reading data found for the given date and petrol pump.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+        }
+
         List<FuelStockLog> logs = fuelStockLogRepository.findByPetrolPumpIdAndCreatedTimeLike(petrolPumpId, date + "%");
 
         Map<String, List<FuelStockLog>> groupedByFuelType = logs.stream()
@@ -1146,9 +1151,50 @@ public class StockServiceImpl implements StockService {
 
         List<FuelStockLogGrResponse> result = new ArrayList<>();
 
+//        for (Map.Entry<String, List<FuelStockLog>> entry : groupedByFuelType.entrySet()) {
+//            String fuelType = entry.getKey();
+//            List<FuelStockLog> fuelLogs = entry.getValue();
+//
+//            List<FuelOpeningDetailResponse> openingDetails = new ArrayList<>();
+//            List<ClosingAndVariationResponse> closingDetails = new ArrayList<>();
+//
+//            for (FuelStockLog log : fuelLogs) {
+//                double totalStock = (log.getOpeningStock() != null ? log.getOpeningStock() : 0.0)
+//                        + (log.getReceipt() != null ? log.getReceipt() : 0.0);
+//
+//                openingDetails.add(new FuelOpeningDetailResponse(
+//                        log.getTankNumber(),
+//                        log.getCurrentStock(),
+//                        log.getReceipt(),
+//                        totalStock
+//                ));
+//
+//                double variation = totalStock -(log.getCurrentStock() != null ? log.getCurrentStock() : 0.0);
+//
+//                closingDetails.add(new ClosingAndVariationResponse(
+//                        log.getTankNumber(),
+//                        log.getClosingStock(),
+//                        variation
+//                ));
+//            }
+//
+//            result.add(new FuelStockLogGrResponse(fuelType, openingDetails, closingDetails));
+//        }
+
         for (Map.Entry<String, List<FuelStockLog>> entry : groupedByFuelType.entrySet()) {
             String fuelType = entry.getKey();
             List<FuelStockLog> fuelLogs = entry.getValue();
+
+            // Filter nozzle readings by same fuelType
+            List<NozzleReading> relevantNozzles = nozzleReadings.stream()
+                    .filter(nr -> nr.getNozzle() != null
+                            && nr.getNozzle().getFuelType() != null
+                            && nr.getNozzle().getFuelType().equals(fuelType))
+                    .toList();
+
+            double totalSaleVolume = relevantNozzles.stream()
+                    .mapToDouble(nr -> nr.getSaleVolume() != null ? nr.getSaleVolume() : 0.0)
+                    .sum();
 
             List<FuelOpeningDetailResponse> openingDetails = new ArrayList<>();
             List<ClosingAndVariationResponse> closingDetails = new ArrayList<>();
@@ -1164,7 +1210,8 @@ public class StockServiceImpl implements StockService {
                         totalStock
                 ));
 
-                double variation = (log.getClosingStock() != null ? log.getClosingStock() : 0.0) - totalStock;
+                // ✅ New variation formula
+                double variation = totalStock - totalSaleVolume;
 
                 closingDetails.add(new ClosingAndVariationResponse(
                         log.getTankNumber(),
@@ -1176,9 +1223,91 @@ public class StockServiceImpl implements StockService {
             result.add(new FuelStockLogGrResponse(fuelType, openingDetails, closingDetails));
         }
 
+
         return Map.of("data", result);
     }
 
+
+//    @Override
+//    public ByteArrayInputStream generateFuelStockLogExcel(Integer petrolPumpId, String fromDate, String toDate) throws IOException {
+//        try {
+//            // ✅ Fetch fuel stock logs
+//            List<FuelStockLog> fuelStockLogs =
+//                    fuelStockLogRepository.findByPetrolPumpIdAndCreatedTimeBetween(petrolPumpId, fromDate, toDate);
+//
+//            if (CollectionUtils.isEmpty(fuelStockLogs)) {
+//                throw new RuntimeException(EfuelConstants.NO_FUEL_STOCK_LOG_DATA_FOUND_FOR_THE_GIVEN_DATE_AND_PETROL_PUMP);
+//            }
+//
+//            Workbook workbook = new XSSFWorkbook();
+//            ByteArrayOutputStream out = new ByteArrayOutputStream();
+//
+//            // ✅ Create sheet
+//            Sheet sheet = workbook.createSheet("Fuel Stock Logs");
+//
+//            int rowIdx = 0;
+//
+//            // ✅ Create header style
+//            CellStyle headerStyle = workbook.createCellStyle();
+//            Font headerFont = workbook.createFont();
+//            headerFont.setBold(true);
+//            headerStyle.setFont(headerFont);
+//            headerStyle.setAlignment(HorizontalAlignment.CENTER);
+//
+//            // ✅ Header Row
+//            Row headerRow = sheet.createRow(rowIdx++);
+//            headerRow.createCell(0).setCellValue("Date");
+//            headerRow.createCell(1).setCellValue("Fuel Type");
+//            headerRow.createCell(2).setCellValue("Tank No");
+//            headerRow.createCell(3).setCellValue("Opening Volume");
+//            headerRow.createCell(4).setCellValue("Receipt");
+//            headerRow.createCell(5).setCellValue("Total Stock");
+//            headerRow.createCell(6).setCellValue("Closing Volume");
+//            headerRow.createCell(7).setCellValue("Variation");
+//
+//
+//            for (int i = 0; i <= 7; i++) {
+//                headerRow.getCell(i).setCellStyle(headerStyle);
+//            }
+//
+//            // ✅ Populate rows with safe null handling
+//            for (FuelStockLog log : fuelStockLogs) {
+//                Row row = sheet.createRow(rowIdx++);
+//
+//                String fuelType = log.getFuelStock() != null ? log.getFuelStock().getFuelType() : "N/A";
+//                Integer tankNo = log.getTankNumber() != null ? log.getTankNumber() : 0;
+//
+//                double openingStock = log.getOpeningStock() != null ? log.getOpeningStock() : 0.0;
+//                double receipt = log.getReceipt() != null ? log.getReceipt() : 0.0;
+//                double closingStock = log.getClosingStock() != null ? log.getClosingStock() : 0.0;
+//                double currentStock = log.getCurrentStock() != null ? log.getCurrentStock() : 0.0;
+//
+//                double totalStock = currentStock + receipt;
+//                double variation = closingStock - currentStock;
+//
+//                row.createCell(0).setCellValue(log.getCreatedTime() != null ? log.getCreatedTime() : "N/A");
+//                row.createCell(1).setCellValue(fuelType);
+//                row.createCell(2).setCellValue(tankNo);
+//                row.createCell(3).setCellValue(openingStock);
+//                row.createCell(4).setCellValue(receipt);
+//                row.createCell(5).setCellValue(totalStock);
+//                row.createCell(6).setCellValue(closingStock);
+//                row.createCell(7).setCellValue(variation);
+//
+//            }
+//
+//            // ✅ Auto-size columns
+//            for (int i = 0; i <= 7; i++) {
+//                sheet.autoSizeColumn(i);
+//            }
+//
+//            workbook.write(out);
+//            return new ByteArrayInputStream(out.toByteArray());
+//
+//        } catch (RuntimeException e) {
+//            throw e;
+//        }
+//    }
 
     @Override
     public ByteArrayInputStream generateFuelStockLogExcel(Integer petrolPumpId, String fromDate, String toDate) throws IOException {
@@ -1190,6 +1319,10 @@ public class StockServiceImpl implements StockService {
             if (CollectionUtils.isEmpty(fuelStockLogs)) {
                 throw new RuntimeException(EfuelConstants.NO_FUEL_STOCK_LOG_DATA_FOUND_FOR_THE_GIVEN_DATE_AND_PETROL_PUMP);
             }
+
+            // ✅ Fetch nozzle readings for same date range
+            List<NozzleReading> nozzleReadings =
+                    nozzleReadingRepository.fetchByPetrolPumpIdAndDateRange(petrolPumpId, fromDate, toDate);
 
             Workbook workbook = new XSSFWorkbook();
             ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -1214,15 +1347,14 @@ public class StockServiceImpl implements StockService {
             headerRow.createCell(3).setCellValue("Opening Volume");
             headerRow.createCell(4).setCellValue("Receipt");
             headerRow.createCell(5).setCellValue("Total Stock");
-            headerRow.createCell(6).setCellValue("Closing Volume");
+            headerRow.createCell(6).setCellValue("Sale Volume");
             headerRow.createCell(7).setCellValue("Variation");
-
 
             for (int i = 0; i <= 7; i++) {
                 headerRow.getCell(i).setCellStyle(headerStyle);
             }
 
-            // ✅ Populate rows with safe null handling
+            // ✅ Populate rows
             for (FuelStockLog log : fuelStockLogs) {
                 Row row = sheet.createRow(rowIdx++);
 
@@ -1232,20 +1364,29 @@ public class StockServiceImpl implements StockService {
                 double openingStock = log.getOpeningStock() != null ? log.getOpeningStock() : 0.0;
                 double receipt = log.getReceipt() != null ? log.getReceipt() : 0.0;
                 double closingStock = log.getClosingStock() != null ? log.getClosingStock() : 0.0;
-                double currentStock = log.getCurrentStock() != null ? log.getCurrentStock() : 0.0;
 
-                double totalStock = currentStock + receipt;
-                double variation = closingStock - currentStock;
+                // ✅ Total Stock = Opening + Receipt
+                double totalStock = openingStock + receipt;
 
-                row.createCell(0).setCellValue(log.getCreatedTime() != null ? log.getCreatedTime() : "N/A");
+                // ✅ Get saleVolume for this fuel type
+                double totalSaleVolume = nozzleReadings.stream()
+                        .filter(nr -> nr.getNozzle() != null
+                                && nr.getNozzle().getFuelType() != null
+                                && nr.getNozzle().getFuelType().equals(fuelType))
+                        .mapToDouble(nr -> nr.getSaleVolume() != null ? nr.getSaleVolume() : 0.0)
+                        .sum();
+
+                // ✅ Variation = Total Stock - Sale Volume
+                double variation = totalStock - totalSaleVolume;
+
+                row.createCell(0).setCellValue(log.getCreatedTime() != null ? log.getCreatedTime().toString() : "N/A");
                 row.createCell(1).setCellValue(fuelType);
                 row.createCell(2).setCellValue(tankNo);
                 row.createCell(3).setCellValue(openingStock);
                 row.createCell(4).setCellValue(receipt);
                 row.createCell(5).setCellValue(totalStock);
-                row.createCell(6).setCellValue(closingStock);
+                row.createCell(6).setCellValue(totalSaleVolume);
                 row.createCell(7).setCellValue(variation);
-
             }
 
             // ✅ Auto-size columns

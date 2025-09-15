@@ -317,7 +317,6 @@ public class ReportServiceImpl implements ReportService {
         }
     }
 
-
     @Override
     public CSOReportResponse getCsoReportByPumpAndSerialNo(Integer petrolPumpId, String serialNo) {
         List<CSOReport> reports = reportRepository.findBySerialNo(serialNo);

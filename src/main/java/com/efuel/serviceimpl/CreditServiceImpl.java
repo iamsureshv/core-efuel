@@ -1254,20 +1254,22 @@ public class CreditServiceImpl implements CreditService {
     }
 
     public List<ApprovedMonthResponse> getApprovedRequests(Integer petrolPumpId) {
-        List<ApprovedResponse> approvedCredits = creditRepository.findApprovedResponses(EfuelConstants.APPROVED, petrolPumpId);
+        List<ApprovedResponse> approvedCredits =
+                creditRepository.findApprovedResponses(EfuelConstants.APPROVED, petrolPumpId);
+
         log.info("Fetched approved credits: {}", approvedCredits.size());
 
         DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MMMM-yyyy");
+        ZoneId zone = ZoneId.of("Asia/Kolkata");
 
         Map<String, List<ApprovedResponse>> groupedByMonth = approvedCredits.stream()
                 .collect(Collectors.groupingBy(response -> {
                     try {
                         if (response.getApprovedDate() != null) {
-                            // Convert java.util.Date to LocalDate
-                            LocalDate date = response.getApprovedDate().toInstant()
-                                    .atZone(ZoneId.systemDefault())
-                                    .toLocalDate();
-                            return date.format(monthFormatter); // Group by month-year
+                            YearMonth ym = YearMonth.from(
+                                    response.getApprovedDate().toInstant().atZone(zone).toLocalDate()
+                            );
+                            return ym.format(monthFormatter);
                         }
                     } catch (Exception e) {
                         log.error("Error formatting date: {}", response.getApprovedDate(), e);
@@ -1314,7 +1316,10 @@ public class CreditServiceImpl implements CreditService {
 
 
         List<Integer> pendingCreditIds = new ArrayList<>();
-        List<Integer> completedCreditIds = new ArrayList<>();
+//        List<Integer> completedCreditIds = new ArrayList<>();
+        List<Integer> completedFuelCreditIds = new ArrayList<>();
+        List<Integer> completedNonFuelCreditIds = new ArrayList<>();
+
         List<Integer> unchangedCreditIds = new ArrayList<>();
 
         for (CreditCompleteInput creditCompleteInput : inputList) {
@@ -1414,20 +1419,13 @@ public class CreditServiceImpl implements CreditService {
             } else if (isCompleted) {
                 creditDetails.setIsApprovedRequest(false);
                 creditDetails.setStatus(EfuelConstants.COMPLETED);
-                completedCreditIds.add(creditCompleteInput.getCreditId());
-                if (creditCompleteInput.getTotalAmount() != null && creditDetails.getPetrolPumpId() != null) {
-                    CreditAmount existingCreditAmount = creditAmountRepository
-                            .findTopByCustomerIdAndPetrolPumpIdOrderByUpdatedDateDesc(customerId, creditDetails.getPetrolPumpId())
-                            .orElse(null);
 
-                    if (existingCreditAmount != null) {
-                        existingCreditAmount.setTotalCreditGivenAmount(creditCompleteInput.getTotalAmount());
-                        existingCreditAmount.setStatus(EfuelConstants.COMPLETED);
-                        existingCreditAmount.setUpdatedDate(LocalDateTime.now());
-
-                        creditAmountRepository.save(existingCreditAmount);
-                    }
+                if (creditDetails.getCreditRequestType() == CreditRequestType.FUEL) {
+                    completedFuelCreditIds.add(creditCompleteInput.getCreditId());
+                } else {
+                    completedNonFuelCreditIds.add(creditCompleteInput.getCreditId());
                 }
+
                 if (creditCompleteInput.getTotalAmount() != null) {
                     Customer customer = customerRepository.findById(customerId)
                             .orElseThrow(() -> new ResourceNotFoundException("Customer not found for ID: " + customerId));
@@ -1505,9 +1503,13 @@ public class CreditServiceImpl implements CreditService {
         if (!pendingCreditIds.isEmpty()) {
             statusMessage.append("Credit requests updated successfully: ");
         }
-        if (!completedCreditIds.isEmpty()) {
-            statusMessage.append("Credit requests marked as Completed: ");
+        if (!completedFuelCreditIds.isEmpty()) {
+            statusMessage.append("The fuel has been successfully dispensed on credit: ");
         }
+        if (!completedNonFuelCreditIds.isEmpty()) {
+            statusMessage.append("TNon-fuel has been successfully delivered to the customer: ");
+        }
+
         if (!unchangedCreditIds.isEmpty()) {
             statusMessage.append("No changes detected for creditIds: ");
         }
@@ -1530,7 +1532,7 @@ public class CreditServiceImpl implements CreditService {
             throw new IllegalArgumentException("Invalid Base64 format for " + fileType + " photo for creditId: " + creditId, e);
         }
         String timestamp = new SimpleDateFormat("yyyyMMdd_HHmm").format(new Date());
-        String fileName = fileType + "_" + creditId + "_" + timestamp + ".jpg";
+        String fileName = fileType + "_" + creditId + "_" + timestamp;
         Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
         Path filePath = directoryPath.resolve(fileName).normalize();
 
@@ -1543,7 +1545,7 @@ public class CreditServiceImpl implements CreditService {
     }
 
     private String saveMultipartFile(MultipartFile file, String fileType, Integer customerId) throws IOException {
-        String fileName = fileType + "_" + customerId + "_" + System.currentTimeMillis() + ".png";
+        String fileName = fileType + "_" + customerId + "_" + System.currentTimeMillis() ;
         Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
         Path filePath = directoryPath.resolve(fileName).normalize();
 
@@ -1556,56 +1558,56 @@ public class CreditServiceImpl implements CreditService {
     }
 
 
-    private void validateAndSaveBase64Photo(String base64Data, String fileType, CreditDetails creditDetails) throws IOException {
-        if (base64Data == null || base64Data.trim().isEmpty()) {
-            log.error("{} Base64 data is missing for creditId: {}", fileType, creditDetails.getId());
-            throw new IllegalArgumentException(fileType + " Base64 data cannot be null or empty for creditId: " + creditDetails.getId());
-        }
-        if (!isBase64Encoded(base64Data)) {
-            log.error("Invalid Base64 format for {} photo for creditId: {}", fileType, creditDetails.getId());
-            throw new IllegalArgumentException("Invalid Base64 format for " + fileType + " photo for creditId: " + creditDetails.getId());
-        }
-        String fileName = generateFileName(fileType, creditDetails.getId());
-        log.info("Generated File Name for {}: {}", fileType, fileName);
-
-        String filePath = saveBase64File(base64Data, fileName);
-
-        if (EfuelConstants.DRIVER.equals(fileType)) {
-            creditDetails.setDriverPhoto(filePath);
-        } else if (EfuelConstants.RECEIPT.equals(fileType)) {
-            creditDetails.setReceiptPhoto(filePath);
-        }
-    }
-
-
-    private String saveBase64File(String base64Data, String fileName) throws IOException {
-        byte[] decodedBytes = Base64.getDecoder().decode(base64Data);
-        Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
-        Path filePath = directoryPath.resolve(fileName).normalize();
-
-        Files.createDirectories(directoryPath);
-        Files.write(filePath, decodedBytes);
-
-        log.info("File saved at: {}", filePath.toString());
-
-        return fileName;
-    }
+//    private void validateAndSaveBase64Photo(String base64Data, String fileType, CreditDetails creditDetails) throws IOException {
+//        if (base64Data == null || base64Data.trim().isEmpty()) {
+//            log.error("{} Base64 data is missing for creditId: {}", fileType, creditDetails.getId());
+//            throw new IllegalArgumentException(fileType + " Base64 data cannot be null or empty for creditId: " + creditDetails.getId());
+//        }
+//        if (!isBase64Encoded(base64Data)) {
+//            log.error("Invalid Base64 format for {} photo for creditId: {}", fileType, creditDetails.getId());
+//            throw new IllegalArgumentException("Invalid Base64 format for " + fileType + " photo for creditId: " + creditDetails.getId());
+//        }
+//        String fileName = generateFileName(fileType, creditDetails.getId());
+//        log.info("Generated File Name for {}: {}", fileType, fileName);
+//
+//        String filePath = saveBase64File(base64Data, fileName);
+//
+//        if (EfuelConstants.DRIVER.equals(fileType)) {
+//            creditDetails.setDriverPhoto(filePath);
+//        } else if (EfuelConstants.RECEIPT.equals(fileType)) {
+//            creditDetails.setReceiptPhoto(filePath);
+//        }
+//    }
 
 
-    private String generateFileName(String fileType, Integer creditId) {
-        String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
-        return fileType + "_" + creditId + "_" + timestamp + ".jpg";
-    }
-
-    private boolean isBase64Encoded(String base64Data) {
-        try {
-            Base64.getDecoder().decode(base64Data);
-            return true;
-        } catch (IllegalArgumentException | NullPointerException e) {
-            log.error("Invalid Base64 data: {}", e.getMessage());
-            return false;
-        }
-    }
+//    private String saveBase64File(String base64Data, String fileName) throws IOException {
+//        byte[] decodedBytes = Base64.getDecoder().decode(base64Data);
+//        Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
+//        Path filePath = directoryPath.resolve(fileName).normalize();
+//
+//        Files.createDirectories(directoryPath);
+//        Files.write(filePath, decodedBytes);
+//
+//        log.info("File saved at: {}", filePath.toString());
+//
+//        return fileName;
+//    }
+//
+//
+//    private String generateFileName(String fileType, Integer creditId) {
+//        String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
+//        return fileType + "_" + creditId + "_" + timestamp + ".jpg";
+//    }
+//
+//    private boolean isBase64Encoded(String base64Data) {
+//        try {
+//            Base64.getDecoder().decode(base64Data);
+//            return true;
+//        } catch (IllegalArgumentException | NullPointerException e) {
+//            log.error("Invalid Base64 data: {}", e.getMessage());
+//            return false;
+//        }
+//    }
 
 
     @Override
@@ -1960,7 +1962,7 @@ public class CreditServiceImpl implements CreditService {
         User user = null;
         if (userId != null) {
             user = userRepository.findById(userId)
-                    .orElseThrow(() -> new ResourceNotFoundException(EfuelConstants.USER_NOT_FOUND));
+                    .orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
         }
 
         List<CreditDetails> creditDetailsList = creditRepository.findByCustomerIdAndCreditRequestType(
@@ -2011,9 +2013,8 @@ public class CreditServiceImpl implements CreditService {
         }
 
         if (creditDetailsList.isEmpty()) {
-            return (List<Map<String, Object>>) Collections.emptyMap();
+            return Collections.emptyList();
         }
-
 // Group results using Date directly
         SimpleDateFormat groupFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm");
         Map<String, List<CreditDetails>> groupedCreditDetailsMap = creditDetailsList.stream()
@@ -2527,12 +2528,13 @@ public class CreditServiceImpl implements CreditService {
                     keyMap.put(EfuelConstants.CUSTOMER_NAME, cd.getCustomer() != null ? cd.getCustomer().getName() : "Unknown Name");
                     keyMap.put(EfuelConstants.CREATED_BY, cd.getCreatedBy() != null ? cd.getCreatedBy() : "Unknown Creator");
                     keyMap.put(EfuelConstants.COMPANY_NAME, cd.getCustomer() != null ? cd.getCustomer().getCompanyName() : "Unknown Company");
+//                    keyMap.put(EfuelConstants.REJECTED_REMARK,cd.getGivenRemarks())
                     keyMap.put(EfuelConstants.APPROVED_DATE, cd.getApprovedDate() != null
                             ? cd.getApprovedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().format(formatter)
                             : "Not Approved");
                     keyMap.put(EfuelConstants.CREATED_DATE, cd.getCreatedDate() != null
                             ? cd.getCreatedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().format(formatter)
-                            : "01-01-1970 00:00");
+                            : "null");
                     keyMap.put("creditReqType", cd.getCreditRequestType() != null
                             ? formatCreditRequestType(cd.getCreditRequestType().name())
                             : "Unknown Request Type");
@@ -3026,6 +3028,14 @@ public class CreditServiceImpl implements CreditService {
                 List<NonFuelCreditResponse> nonFuelCreditResponses = creditRepository.getNonFuelCreditDetails(response.getCustomerId(), petrolPumpId, formattedDate);
                 response.setFUEL(fuelCreditResponses);
                 response.setNon_Fuel(nonFuelCreditResponses);
+                double totalFuelCreditAmount = fuelCreditResponses.stream()
+                        .mapToDouble(FuelCreditResponse::getCreditAmount)
+                        .sum();
+                double totalNonFuelCreditAmount = nonFuelCreditResponses.stream()
+                        .mapToDouble(NonFuelCreditResponse::getCreditAmount)
+                        .sum();
+                double totalCreditAmount = totalFuelCreditAmount + totalNonFuelCreditAmount;
+                response.setAmount(totalCreditAmount);
             }
             List<AdvanceSalaryResponse> advanceSalaryResponses = new ArrayList<>();
 

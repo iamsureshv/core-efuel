@@ -156,16 +156,20 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
                                         @Param("dates") List<LocalDate> dates);
 
     @Query("SELECT new com.efuel.response.OtherExpenseResponse(" +
-            "e.title, e.totalAmount, e.status, e.id, e.expenseDate, e.rejectionReason) " +
+            "e.title, e.totalAmount, e.status, e.id, e.expenseDate, u.fullName, e.rejectionReason) " +
             "FROM ExpenseDetails e " +
-            "WHERE e.petrolPumpId = :petrolPumpId AND e.expenseType = :expenseType")
+            "LEFT JOIN User u on u.id = e.userId " +
+            "WHERE e.petrolPumpId = :petrolPumpId " +
+            "AND e.expenseType = :expenseType " +
+            "AND e.isActive = 'ACTIVE'")
     List<OtherExpenseResponse> findOtherExpensesByPump(@Param("petrolPumpId") Integer petrolPumpId,
                                                        @Param("expenseType") String expenseType);
 
     @Query("SELECT new com.efuel.response.ExpenseDetailsResponse(" +
             "e.id, e.expenseType, e.title, e.totalAmount, e.description, e.expenseDate, " +
-            "e.billImage, null, e.dgFuelReceipt, null, null) " +
-            "FROM ExpenseDetails e " +
-            "WHERE e.id = :id AND e.petrolPumpId = :petrolPumpId AND e.isActive = 'ACTIVE'")
+            "e.billImage, null, e.dgFuelReceipt, null, u.fullName) " +
+            "FROM ExpenseDetails e, User u " +
+            "WHERE e.userId = u.id " +
+            "AND e.id = :id AND e.petrolPumpId = :petrolPumpId AND e.isActive = 'ACTIVE'")
     Optional<ExpenseDetailsResponse> findExpenseDetails(@Param("id") Integer id,
                                                            @Param("petrolPumpId") Integer petrolPumpId);}

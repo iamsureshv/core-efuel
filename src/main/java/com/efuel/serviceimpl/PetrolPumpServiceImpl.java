@@ -125,6 +125,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 					.designation(EfuelConstants.ADMIN)
 					.address(dto.getAddress())
 					.firstTimeLogin(Boolean.TRUE)
+					.isInitialSetUp(Boolean.FALSE)
 					.role(adminRole)
 					.status(EfuelConstants.STATUS_ACTIVE)
 					.password(encoder.encode("1234567"))
