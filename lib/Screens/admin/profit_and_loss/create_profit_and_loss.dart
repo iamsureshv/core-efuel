@@ -473,63 +473,69 @@ class _CreatetProfitAndLossScreenState
                                 ),
 
                                 // Non-Fuel Revenue Section
-                                Container(
-                                  margin:
-                                      const EdgeInsets.symmetric(vertical: 8),
-                                  padding: const EdgeInsets.all(10),
-                                  width: double.infinity,
-                                  decoration: AppStyles.cardContainerDecoration(
-                                      context),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        "Non-fuel Revenue",
-                                        style: AppStyles.customTextStyle(
-                                            context,
-                                            Constant.BLACK_PRIMARY,
-                                            FontWeight.w600,
-                                            Constant.CONTAINER_SIZE_20),
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Wrap(
-                                        spacing: 12,
-                                        runSpacing: 12,
-                                        children: profitAndLossData
-                                            .nonFuelResponseForProfitLoss!
-                                            .map((fuelType) {
-                                          return SizedBox(
-                                            width: (MediaQuery.of(context)
-                                                        .size
-                                                        .width -
-                                                    16 * 2 -
-                                                    35) /
-                                                2,
-                                            child: Consumer(
-                                              builder: (context, ref, _) {
-                                                return CommonTextFieldWidget(
-                                                  header: fuelType
-                                                          .productCategory ??
-                                                      "",
-                                                  placeholder: "Enter Number",
-                                                  errorText: null,
-                                                  controller: _controllers[
-                                                          fuelType
-                                                              .productCategory] ??
-                                                      TextEditingController(),
-                                                  onChanged: (value) => {},
-                                                  isNumberEnable: true,
-                                                  isReadOnly: true,
-                                                );
-                                              },
+                                (profitAndLossData
+                                        .nonFuelResponseForProfitLoss!.isEmpty)
+                                    ? Container()
+                                    : Container(
+                                        margin: const EdgeInsets.symmetric(
+                                            vertical: 8),
+                                        padding: const EdgeInsets.all(10),
+                                        width: double.infinity,
+                                        decoration:
+                                            AppStyles.cardContainerDecoration(
+                                                context),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              "Non-fuel Revenue",
+                                              style: AppStyles.customTextStyle(
+                                                  context,
+                                                  Constant.BLACK_PRIMARY,
+                                                  FontWeight.w600,
+                                                  Constant.CONTAINER_SIZE_20),
                                             ),
-                                          );
-                                        }).toList(),
+                                            const SizedBox(height: 12),
+                                            Wrap(
+                                              spacing: 12,
+                                              runSpacing: 12,
+                                              children: profitAndLossData
+                                                  .nonFuelResponseForProfitLoss!
+                                                  .map((fuelType) {
+                                                return SizedBox(
+                                                  width: (MediaQuery.of(context)
+                                                              .size
+                                                              .width -
+                                                          16 * 2 -
+                                                          35) /
+                                                      2,
+                                                  child: Consumer(
+                                                    builder: (context, ref, _) {
+                                                      return CommonTextFieldWidget(
+                                                        header: fuelType
+                                                                .productCategory ??
+                                                            "",
+                                                        placeholder:
+                                                            "Enter Number",
+                                                        errorText: null,
+                                                        controller: _controllers[
+                                                                fuelType
+                                                                    .productCategory] ??
+                                                            TextEditingController(),
+                                                        onChanged: (value) =>
+                                                            {},
+                                                        isNumberEnable: true,
+                                                        isReadOnly: true,
+                                                      );
+                                                    },
+                                                  ),
+                                                );
+                                              }).toList(),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ],
-                                  ),
-                                ),
 
                                 // Expense Section
                                 Container(
