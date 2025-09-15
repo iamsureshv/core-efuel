@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:efuelsoft/Screens/admin/approval_screens/credit_request_approvals/reject_approval_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/view_customer_transaction.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/customappbar.dart';
@@ -278,12 +279,13 @@ class NonFuelApprovedRequestFuelDetailsState
                         ],
                       ),
                       SizedBox(height: Constant.SIZE_10),
-                      _buildTotalAmountCard(data.first.price ?? 0.0),
+                      _buildTotalAmountCard(data.first.totalAmount ?? 0.0),
                       SizedBox(height: Constant.SIZE_10),
                       _buildVehicleCard(
                         data.first.driverName ?? '',
                         data.first.vehicleNumber ?? '',
                       ),
+                      SizedBox(height: Constant.SIZE_08),
                       Expanded(
                         child: SingleChildScrollView(
                           child: Column(
@@ -300,7 +302,7 @@ class NonFuelApprovedRequestFuelDetailsState
                                       request.creditId.toString(),
                                       () => TextEditingController());
                                   return Container(
-                                    decoration:
+                                    decoration: 
                                         AppStyles.cardContainerDecoration(
                                             context),
                                     margin:
@@ -309,8 +311,10 @@ class NonFuelApprovedRequestFuelDetailsState
                                       data: Theme.of(context).copyWith(
                                           dividerColor: Constant.transparent),
                                       child: ExpansionTile(
-                                        tilePadding: EdgeInsets.symmetric(horizontal: 16),
-                                        childrenPadding: EdgeInsets.all(0),
+                                        tilePadding: const EdgeInsets.symmetric(
+                                            horizontal: 16),
+                                        childrenPadding:
+                                            const EdgeInsets.all(0),
                                         key: Key(request.productName ?? ""),
                                         initiallyExpanded: selectedVehicle ==
                                             request.productName,
@@ -322,77 +326,90 @@ class NonFuelApprovedRequestFuelDetailsState
                                           });
                                         },
                                         title: Padding(
-                                        padding:  EdgeInsets.symmetric(vertical:Constant.SIZE_00),
+                                          padding: EdgeInsets.symmetric(
+                                              vertical: Constant.SIZE_00),
                                           child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                                mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisSize: MainAxisSize.min,
                                             children: [
                                               Text(
                                                 "${index + 1}. ${request.productCategory}",
-                                                style: AppStyles.customTextStyle(
-                                                    context,
-                                                    Constant.BLACK_PRIMARY,
-                                                    FontWeight.w500,
-                                                    Constant.CONTAINER_SIZE_18),
+                                                style:
+                                                    AppStyles.customTextStyle(
+                                                        context,
+                                                        Constant.BLACK_PRIMARY,
+                                                        FontWeight.w500,
+                                                        Constant
+                                                            .CONTAINER_SIZE_18),
                                               ),
-                                               
                                             ],
                                           ),
                                         ),
                                         children: [
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal:    16.0),
-                                          child: Align(
-                                            alignment: Alignment.centerLeft,
-                                            child: Text(
-                                                  " ${request.productType}",
-                                                  style: AppStyles.customTextStyle(
-                                                      context,
-                                                      Constant.BLACK_PRIMARY,
-                                                      FontWeight.w500,
-                                                      Constant.CONTAINER_SIZE_16),
-                                                ),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 16.0),
+                                            child: Align(
+                                              alignment: Alignment.centerLeft,
+                                              child: Text(
+                                                " ${request.productType}",
+                                                style:
+                                                    AppStyles.customTextStyle(
+                                                        context,
+                                                        Constant.BLACK_PRIMARY,
+                                                        FontWeight.w500,
+                                                        Constant
+                                                            .CONTAINER_SIZE_16),
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                        SizedBox(height: Constant.SIZE_05,),
-                                             Padding(
-                                               padding: const EdgeInsets.symmetric(horizontal:    16.0),
-                                               child: Align(
-                                                 alignment: Alignment.centerLeft,
-                                                 child: Text(
-                                                  " ${request.productName}",
-                                                  style: AppStyles.customTextStyle(
-                                                      context,
-                                                      Constant.BLACK_PRIMARY,
-                                                      FontWeight.w400,
-                                                      Constant.CONTAINER_SIZE_14),
-                                                                                             ),
-                                               ),
-                                             ),
-                                         
+                                          SizedBox(
+                                            height: Constant.SIZE_05,
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 16.0),
+                                            child: Align(
+                                              alignment: Alignment.centerLeft,
+                                              child: Text(
+                                                " ${request.productName}",
+                                                style:
+                                                    AppStyles.customTextStyle(
+                                                        context,
+                                                        Constant.BLACK_PRIMARY,
+                                                        FontWeight.w400,
+                                                        Constant
+                                                            .CONTAINER_SIZE_14),
+                                              ),
+                                            ),
+                                          ),
                                           SizedBox(height: Constant.SIZE_10),
-                                         const Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal:  16.0 ),
-                                            child: Divider(height: 0.5,),
+                                          const Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 16.0,
+                                            ),
+                                            child: DividerWidget(),
                                           ),
-                                           SizedBox(height: Constant.SIZE_10),
-                                     
-                                            buildRowsKeyValue("UOM/Qty",
-                                              request.approvedQuantity),
-
-
-    SizedBox(height: Constant.SIZE_10),
-                                         const Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal:  16.0 ,vertical: 8),
-                                            child: Divider(height: 0.5,),
+                                          SizedBox(height: Constant.SIZE_10),
+                                          buildRowsKeyValue("UOM/Qty",
+                                              request.requestedQuantity),
+                                          SizedBox(height: Constant.SIZE_10),
+                                          const Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 16.0,
+                                            ),
+                                            child: DividerWidget(),
                                           ),
-                                            buildRowsKeyValue("Product Amount",
-                                              request.amount),
-                                              SizedBox(height: Constant.SIZE_10),
-                                         const Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal:  16.0 ,vertical: 8),
-                                            child: Divider(height: 0.5,),
-                                          ),  
+                                          buildRowsKeyValue(
+                                              "Product Amount", request.price),
+                                          SizedBox(height: Constant.SIZE_10),
+                                          const Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 16.0,
+                                            ),
+                                            child: DividerWidget(),
+                                          ),
                                           Padding(
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 16),
@@ -444,9 +461,7 @@ class NonFuelApprovedRequestFuelDetailsState
                                   );
                                 },
                               ),
-                              SizedBox(
-                                height: Constant.SIZE_10,
-                              ),
+                              SizedBox(height: Constant.SIZE_08),
                               Container(
                                 decoration:
                                     AppStyles.cardContainerDecoration(context),
@@ -608,14 +623,7 @@ class NonFuelApprovedRequestFuelDetailsState
               SizedBox(width: Constant.SIZE_10),
               Expanded(
                 child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Constant.GREEN_PRIMARY,
-                    minimumSize:
-                        Size(double.infinity, Constant.CONTAINER_SIZE_50),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(Constant.SIZE_10),
-                    ),
-                  ),
+                  style: AppStyles.alertBoxButtonStyle(),
                   onPressed: () async {
                     FocusScope.of(context).requestFocus(FocusNode());
 

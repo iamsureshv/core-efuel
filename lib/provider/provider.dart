@@ -1627,7 +1627,8 @@ final deleteExpansesProvider =
       int id = params['selectedId'] as int;
       int roleId = params['roleId'] as int;
       String partUrl = params['partUrl'] as String;
-      String url = '${NetworkUrl.BASE_URL}$partUrl?expenseId=$id&roleId=$roleId';
+      String url =
+          '${NetworkUrl.BASE_URL}$partUrl?expenseId=$id&roleId=$roleId';
 
       var responseData = await loginService.deleteIdByIdServices(url, '');
       return responseData;
@@ -2081,7 +2082,7 @@ final getNonFuelApprovalCreditDetails =
   String date = decodedParams['createdDate'] ?? '';
 
   String url =
-      '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&creditIds=$creditIds';
+      '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&approvedDate=$date';
   Utils.printLog("URL Get Credit Details :::::  $url");
 
   if (networkConnected) {
@@ -2107,7 +2108,6 @@ final getNonFuelCreditDetailsProvider =
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String requestType = decodedParams['creditReqType'] ?? '';
-  String creditId = decodedParams['creditId'] ?? '';
   String date = decodedParams['createdDate'] ?? '';
   String name = decodedParams['name'] ?? '';
 
@@ -2125,9 +2125,18 @@ final getNonFuelCreditDetailsProvider =
 
   String url = "";
   if (name.toString() == "Completed") {
+    Utils.printLog("Completed  ID :::::  $name");
+
     url =
         '${NetworkUrl.BASE_URL}efuel/credit/nonfuelcreditapproveddetails?customerId=$id&creditIds=$creditIdsQuery';
+  } else if (name.toString() == "Approved") {
+    Utils.printLog("Approved ID :::::  $name");
+
+    url =
+        '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&approvedDate=$date';
   } else {
+    Utils.printLog("Approveal ID :::::  $name");
+
     url =
         '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&createdDate=$date';
   }

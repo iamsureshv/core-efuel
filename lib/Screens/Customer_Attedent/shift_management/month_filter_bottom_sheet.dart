@@ -58,7 +58,7 @@ Future<void> showSelectionBottomSheet({
                         children: [
                           Expanded(
                             child: Text(
-                              title,
+                              title.replaceAll("*", ""),
                               style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_PRIMARY,
@@ -178,6 +178,7 @@ Future<void> showSelectionBottomSheet({
                         child: ElevatedButton(
                           onPressed: tempSelectedValue != null
                               ? () {
+                                  FocusScope.of(context).unfocus();
                                   onItemSelected(tempSelectedValue!);
                                   NavUtil.onBackPressed(context);
                                 }

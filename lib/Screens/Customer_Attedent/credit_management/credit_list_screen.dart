@@ -580,6 +580,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                               case "Non Fuel":
                                 Utils.printLog(
                                     "I'm in Approved/Completed Non Fuel;");
+
                                 NavUtil.navigateToPushScreen(
                                   context,
                                   ViewApprovedNonFuelCreditApproval(
@@ -618,6 +619,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                               case "Non Fuel":
                                 Utils.printLog(
                                     "I'm in Approved/Completed Non Fuel;");
+                                ref.invalidate(getNonFuelCreditDetailsProvider);
                                 NavUtil.navigateToPushScreen(
                                   context,
                                   ViewApprovedNonFuelCreditApproval(

@@ -428,7 +428,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                             child: Column(
                               children: [
                                 _buildUploadSection(
-                                  title: "Aadhar Card*",
+                                  title: "Aadhar Card",
                                   hint:
                                       "Upload the employee's Aadhar card for verification",
                                   controller: _aadharController,

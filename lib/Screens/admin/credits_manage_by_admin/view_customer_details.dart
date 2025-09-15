@@ -202,14 +202,6 @@ class CustomerDetailsScreen extends ConsumerWidget {
     );
   }
 
-  // Widget _sectionTitle(BuildContext context, String title, {phoneNumber}) {
-  //   return Text(
-  //     title,
-  //     style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-  //         Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20),
-  //   );
-  // }
-
   Widget _infoRow(BuildContext context, String label, String value,
       {Widget? trailing}) {
     return Padding(

@@ -8,7 +8,7 @@ class ViewNonFuelCreditPendingApprovalModel {
   String? driverPhoto;
   String? receiptPhoto;
   String? vehicleNumber;
-  double? price;
+  double? totalAmount;
   List<ProductDetails>? productDetails;
 
   ViewNonFuelCreditPendingApprovalModel({
@@ -22,7 +22,7 @@ class ViewNonFuelCreditPendingApprovalModel {
     this.receiptPhoto,
     this.vehicleNumber,
     this.productDetails,
-    this.price,
+    this.totalAmount,
   });
 
   ViewNonFuelCreditPendingApprovalModel.fromJson(Map<String, dynamic> json) {
@@ -35,7 +35,7 @@ class ViewNonFuelCreditPendingApprovalModel {
     driverPhoto = json['driverPhoto'] ?? "";
     receiptPhoto = json['receiptPhoto'] ?? "";
     vehicleNumber = json['vehicleNumber'] ?? "";
-    price = json['price'] ?? 0.0;
+    totalAmount = json['totalAmount'] ?? 0.0;
     if (json['productDetails'] != null) {
       productDetails = <ProductDetails>[];
       json['productDetails'].forEach((v) {
