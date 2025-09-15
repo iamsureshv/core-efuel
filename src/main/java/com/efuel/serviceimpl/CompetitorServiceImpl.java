@@ -209,7 +209,18 @@ public class CompetitorServiceImpl implements CompetitorService {
             if (CollectionUtils.isNotEmpty(fuelPurchaseVolumeInputs)){
 
                 for (FuelPurchaseVolumeInput input : fuelPurchaseVolumeInputs){
-                    Competitor competitor = competitorRepository.findById(input.getId()).orElseThrow(() -> new RuntimeException("Competitor Not found"));
+                    Competitor competitor;
+
+                    if (input.getId() != null) {
+                        // ✅ Update existing
+                        competitor = competitorRepository.findById(input.getId())
+                                .orElseThrow(() -> new RuntimeException("Competitor not found with ID: " + input.getId()));
+                    } else {
+                        // ✅ Create new competitor if ID is null
+                        competitor = new Competitor();
+                        competitor.setPetrolPumpId(input.getPetrolPumpId()); // make sure to set pumpId
+                    }
+
                     competitor.setFuel(input.getFuel());
                     competitor.setTotalPurchaseVolume(input.getTotalPurchaseVolume());
                     competitorRepository.save(competitor);
