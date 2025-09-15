@@ -1,4 +1,5 @@
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/view_shift_details_bottom_sheet.dart';
+import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/view__shift_details_bottomsheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class EmployeeAttendanceListScreen extends ConsumerStatefulWidget {
@@ -403,7 +404,7 @@ class EmployeeAttendanceListState
                   padding: EdgeInsets.only(
                     bottom: MediaQuery.of(context).viewInsets.bottom,
                   ),
-                  child: ViewShiftBottomSheet(
+                  child: Viewemployeebottomsheet(
                       id: id, startDate: startDate, endDate: endDate),
                 );
               },

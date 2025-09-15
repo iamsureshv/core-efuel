@@ -59,7 +59,7 @@ class ExpenseList {
     expenseId = json['expenseId'];
     createdBy = json['createdBy'];
     status = json['status'] ?? "";
-    rejectionReason = json['rejectionReason'] ?? "";
+    rejectionReason = json['rejectedReason'] ?? "";
 
     title = json['title'] ?? "";
     amount = json['amount'] ?? 0.0;
@@ -72,7 +72,7 @@ class ExpenseList {
     data['expenseId'] = this.expenseId;
     data['createdBy'] = this.createdBy;
     data['status'] = this.status;
-    data['rejectionReason'] = this.rejectionReason;
+    data['rejectedReason'] = this.rejectionReason;
 
     data['title'] = this.title;
     data['amount'] = this.amount;

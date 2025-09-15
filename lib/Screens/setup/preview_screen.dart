@@ -1,5 +1,6 @@
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/nonfuel_stockDetails_model.dart';
+import 'package:efuelsoft/model/pump_detail_model.dart';
 import 'package:efuelsoft/model/shift_time.dart';
 
 class InitialSetupPreviewScreen extends ConsumerStatefulWidget {
@@ -41,8 +42,7 @@ class InitialSetupPreviewState
     final fuelPriceList = ref.read(fuelPriceProvider);
     final dealerMargins = ref.read(dealerMarginProvider);
     final approvalState = ref.read(approvalProvider);
-    final latitude = ref.watch(latitudeProvider);
-    final longitude = ref.watch(longitudeProvider);
+
     return Scaffold(
       appBar: CustomAppBar(
         title: "Preview",
@@ -160,39 +160,38 @@ class InitialSetupPreviewState
                   //         // const DividerWidget(),
                   //       ],
                   //     )
-                      
-                      
-                      
+
                   //     ),
 
-
                   ...fuelStorageState.asMap().entries.map((entry) {
-  final index = entry.key;
-  final tank = entry.value;
-  final isLast = index == fuelStorageState.length - 1;
+                    final index = entry.key;
+                    final tank = entry.value;
+                    final isLast = index == fuelStorageState.length - 1;
 
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      infoTile(context, "Fuel Type", tank.fuelType),
-      const DividerWidget(),
-      infoTile(context, "Tank No", tank.tankNo.toString()),
-      const DividerWidget(),
-      infoTile(context, "Tank Capacity", tank.tankCapacity),
-      const DividerWidget(),
-      infoTile(context, "Available Fuel in tank", tank.availableFuel),
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        infoTile(context, "Fuel Type", tank.fuelType),
+                        const DividerWidget(),
+                        infoTile(context, "Tank No", tank.tankNo.toString()),
+                        const DividerWidget(),
+                        infoTile(context, "Tank Capacity", tank.tankCapacity),
+                        const DividerWidget(),
+                        infoTile(context, "Available Fuel in tank",
+                            tank.availableFuel),
 
-      // ⬇️ Add spacing and divider between tanks (not after the last one)
-      if (!isLast) ...[
-        const SizedBox(height: 10),
-        // const DividerWidget(),
-        Divider(color:Constant.BLACK_PRIMARY ,), 
-        const SizedBox(height: 10),
-      ]
-    ],
-  );
-}),
-
+                        // ⬇️ Add spacing and divider between tanks (not after the last one)
+                        if (!isLast) ...[
+                          const SizedBox(height: 10),
+                          // const DividerWidget(),
+                          Divider(
+                            color: Constant.BLACK_PRIMARY,
+                          ),
+                          const SizedBox(height: 10),
+                        ]
+                      ],
+                    );
+                  }),
                 ]),
                 buildSectionCard("5. Non-Fuel Stock Details", [
                   Text(
@@ -231,50 +230,56 @@ class InitialSetupPreviewState
                   //         // const DividerWidget(),
                   //       ],
                   //     )
-                      
-                      
+
                   //     ),
                   ...nonFuelStockItems.asMap().entries.map((entry) {
-  final index = entry.key;
-  final item = entry.value;
-  final isLast = index == nonFuelStockItems.length - 1;
+                    final index = entry.key;
+                    final item = entry.value;
+                    final isLast = index == nonFuelStockItems.length - 1;
 
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      infoTile(context, "Product Category", item.selectedCategory ?? 'N/A'),
-      const DividerWidget(),
-      infoTile(context, "Product Name", item.selectedBrand ?? 'N/A'),
-      const DividerWidget(),
-      infoTile(context, "Product Type", item.productType),
-      const DividerWidget(),
-      infoTile(context, "Current Stock Level", item.stockQuantity),
-      const DividerWidget(),
-      infoTile(
-        context,
-        "Expiration Date",
-        item.expirationDate?.toLocal().toString().split(' ')[0] ?? 'N/A',
-      ),
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        infoTile(context, "Product Category",
+                            item.selectedCategory ?? 'N/A'),
+                        const DividerWidget(),
+                        infoTile(context, "Product Name",
+                            item.selectedBrand ?? 'N/A'),
+                        const DividerWidget(),
+                        infoTile(context, "Product Type", item.productType),
+                        const DividerWidget(),
+                        infoTile(
+                            context, "Current Stock Level", item.stockQuantity),
+                        const DividerWidget(),
+                        infoTile(
+                          context,
+                          "Expiration Date",
+                          item.expirationDate
+                                  ?.toLocal()
+                                  .toString()
+                                  .split(' ')[0] ??
+                              'N/A',
+                        ),
 
-      // Add spacing + divider if not the last item
-      if (!isLast) ...[
-        const SizedBox(height: 10),
-         Divider(color:Constant.BLACK_PRIMARY ,), 
-        const SizedBox(height: 10),
-      ],
-    ],
-  );
-}),
-
+                        // Add spacing + divider if not the last item
+                        if (!isLast) ...[
+                          const SizedBox(height: 10),
+                          Divider(
+                            color: Constant.BLACK_PRIMARY,
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                      ],
+                    );
+                  }),
                 ]),
-
                 buildSectionCard("6. Operational Hours", [
                   ...shiftTimes.asMap().entries.map((entry) {
                     final index = entry.key;
                     final shift = entry.value;
                     final start = shift.startTime?.format(context) ?? "N/A";
                     final end = shift.endTime?.format(context) ?? "N/A";
-                 int lengthvalue=   shiftTimes.length;
+                    int lengthvalue = shiftTimes.length;
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -321,13 +326,12 @@ class InitialSetupPreviewState
                             ),
                           ],
                         ),
-                     if(index<2)   const DividerWidget(),
+                        if (index < 2) const DividerWidget(),
                         const SizedBox(height: 12),
                       ],
                     );
                   }),
                 ]),
-
                 SizedBox(
                   width: double.infinity,
                   child: buildSectionCard(
@@ -350,65 +354,51 @@ class InitialSetupPreviewState
                     ],
                   ),
                 ),
-
-               
-
                 SizedBox(
-  width: double.infinity,
-  child: buildSectionCard(
-    "8. Sales Margins",
-    _buildSalesMargins(context, dealerMargins.margins),
-  ),
-),
-
-               
-
-
+                  width: double.infinity,
+                  child: buildSectionCard(
+                    "8. Sales Margins",
+                    _buildSalesMargins(context, dealerMargins.margins),
+                  ),
+                ),
                 SizedBox(
-  width: double.infinity,
-  child: buildSectionCard("9. Admin Approvals", [
-    Text(
-      "Select whether approval is mandatory for these tasks",
-      style: AppStyles.customTextStyle(
-        context,
-        Constant.BLACK_SECONDARY,
-        Constant.FONT_WEIGHT_400,
-        Constant.CONTAINER_SIZE_14,
-      ),
-    ),
-    const SizedBox(height: 10),
-    ..._buildAdminApprovalList(context, [
-      ...approvalState.selectedApproval,
-      ...approvalState.selectedCustomApproval,
-    ]),
-  ]),
-),
-
-
-                
-
-
+                  width: double.infinity,
+                  child: buildSectionCard("9. Admin Approvals", [
+                    Text(
+                      "Select whether approval is mandatory for these tasks",
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    ..._buildAdminApprovalList(context, [
+                      ...approvalState.selectedApproval,
+                      ...approvalState.selectedCustomApproval,
+                    ]),
+                  ]),
+                ),
                 SizedBox(
-  width: double.infinity,
-  child: buildSectionCard("10. Transactions", [
-    Text(
-      "Which payment methods do you want to enable for transactions?",
-      style: AppStyles.customTextStyle(
-        context,
-        Constant.BLACK_SECONDARY,
-        Constant.FONT_WEIGHT_400,
-        Constant.CONTAINER_SIZE_14,
-      ),
-    ),
-    const SizedBox(height: 10),
-    ..._buildTransactionList(context, [
-      ...approvalState.selectedTransaction,
-      ...approvalState.selectedCustomTransaction,
-    ]),
-  ]),
-),
-
-
+                  width: double.infinity,
+                  child: buildSectionCard("10. Transactions", [
+                    Text(
+                      "Which payment methods do you want to enable for transactions?",
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    ..._buildTransactionList(context, [
+                      ...approvalState.selectedTransaction,
+                      ...approvalState.selectedCustomTransaction,
+                    ]),
+                  ]),
+                ),
                 const SizedBox(height: 30),
               ],
             ),
@@ -429,95 +419,13 @@ class InitialSetupPreviewState
               ),
             ),
             onPressed: () async {
-              setState(() {
-                _isLoading = true;
-              });
-              try {
-                final fuelState = ref.read(fuelSelectionProvider);
-                final fuelStorageState = ref.read(fuelTankProvider);
-                final nonFuelStockItems = ref.read(nonFuelStockProvider);
-                final shiftTimes = ref.watch(shiftTimeProvider);
-                final fuelPriceList = ref.read(fuelPriceProvider);
-                final dealerMargins = ref.read(dealerMarginProvider);
-                final approvalState = ref.read(approvalProvider);
-
-                final operationHours =
-                    _buildOperationHours(shiftTimes, context);
-                final fuelStorage = _buildFuelStorage(fuelStorageState);
-                final nonFuelStock = _buildNonFuelStock(nonFuelStockItems);
-                final fuelPrices = _buildFuelPrices(fuelPriceList);
-                final dealerMarginList =
-                    _buildDealerMargins(dealerMargins.margins);
-
-                final body = {
-                  "request": {
-                    "petrolPumpName": pumpDetails.pumpName,
-                    "petrolPumpId": petrolPumpId,
-                    "OMC": pumpDetails.omc ?? "",
-                    "longitude": longitude ?? "",
-                    "latitude": latitude ?? "",
-                    "address": pumpDetails.address,
-                    "state": pumpDetails.state,
-                    "city": pumpDetails.city,
-                    "zipCode": pumpDetails.zipCode,
-                    "companyEmail": pumpDetails.email,
-                    "userId": loginUserId,
-                  },
-                  "fuelTypes": fuelState.selectedFuelItems.join(','),
-                  "nonFuelProducts": fuelState.selectedNonFuelItems.join(','),
-                  "fuelStorage": fuelStorage,
-                  "nonFuelStock": nonFuelStock,
-                  "operationHours": [operationHours],
-                  "fuelPrice": fuelPrices,
-                  "dealerMargin": dealerMarginList,
-                  "adminApprovals": [
-                    ...approvalState.selectedApproval,
-                    ...approvalState.selectedCustomApproval,
-                  ].join(','),
-                  "paymentMethod": [
-                    ...approvalState.selectedTransaction,
-                    ...approvalState.selectedCustomTransaction,
-                  ].join(','),
-                };
-
-                Utils.printLog("Submitting JSON data: $body");
-
-                final params = {
-                  "jsonData": body,
-                  "url": NetworkUrl.createInitialSetup,
-                };
-
-                final response =
-                    await ref.read(initialSetupRequestProvider(params).future);
-
-                if ((response.message ?? '').isNotEmpty ||
-                    (response.error ?? '').isNotEmpty) {
-                  Utils.showToasts(
-                    response.message ?? response.error ?? "",
-                    // ignore: use_build_context_synchronously
-                    context,
-                    ToastGravity.CENTER,
-                  );
-                  setState(() {
-                    _isLoading = false;
-                  });
-
-                  NavUtil.clearAndNavigateTo(
-                    // ignore: use_build_context_synchronously
-                    context,
-                    const DispensingUnitListScreen(isFirstTime: true),
-                  );
-                }
-              } catch (e, stackTrace) {
-                debugPrint("Error during submission: $e");
-                debugPrintStack(stackTrace: stackTrace);
-                setState(() {
-                  _isLoading = false;
-                });
-
-                Utils.showToast(
-                    "Something went wrong. Please check your entries.");
-              }
+              Utils.showCustomDialogueBox(
+                context: context,
+                title: "Confirm Submission",
+                message:
+                    "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
+                onConfirm: _handleSubmit(pumpDetails),
+              );
             },
             child: Text(
               "Submit",
@@ -534,100 +442,184 @@ class InitialSetupPreviewState
     );
   }
 
+  _handleSubmit(PumpDetails pumpDetails) async {
+    final latitude = ref.watch(latitudeProvider);
+    final longitude = ref.watch(longitudeProvider);
+    setState(() {
+      _isLoading = true;
+    });
+    try {
+      final fuelState = ref.read(fuelSelectionProvider);
+      final fuelStorageState = ref.read(fuelTankProvider);
+      final nonFuelStockItems = ref.read(nonFuelStockProvider);
+      final shiftTimes = ref.watch(shiftTimeProvider);
+      final fuelPriceList = ref.read(fuelPriceProvider);
+      final dealerMargins = ref.read(dealerMarginProvider);
+      final approvalState = ref.read(approvalProvider);
 
-  List<Widget> _buildTransactionList(
-    BuildContext context, List<String> transactions) {
-  List<Widget> widgets = [];
+      final operationHours = _buildOperationHours(shiftTimes, context);
+      final fuelStorage = _buildFuelStorage(fuelStorageState);
+      final nonFuelStock = _buildNonFuelStock(nonFuelStockItems);
+      final fuelPrices = _buildFuelPrices(fuelPriceList);
+      final dealerMarginList = _buildDealerMargins(dealerMargins.margins);
 
-  for (int i = 0; i < transactions.length; i++) {
-    final isLast = i == transactions.length - 1;
-    widgets.add(
-      Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          border: isLast
-              ? null
-              : const Border(
-                  bottom: BorderSide(
-                    width: 0.5,
-                    color: Color(0xFFC6C6C6),
-                  ),
-                ),
-        ),
-        child: Text(
-          transactions[i],
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            Constant.FONT_WEIGHT_500,
-            Constant.CONTAINER_SIZE_16,
-          ),
-        ),
-      ),
-    );
-  }
+      final body = {
+        "request": {
+          "petrolPumpName": pumpDetails.pumpName,
+          "petrolPumpId": petrolPumpId,
+          "OMC": pumpDetails.omc ?? "",
+          "longitude": longitude ?? "",
+          "latitude": latitude ?? "",
+          "address": pumpDetails.address,
+          "state": pumpDetails.state,
+          "city": pumpDetails.city,
+          "zipCode": pumpDetails.zipCode,
+          "companyEmail": pumpDetails.email,
+          "userId": loginUserId,
+        },
+        "fuelTypes": fuelState.selectedFuelItems.join(','),
+        "nonFuelProducts": fuelState.selectedNonFuelItems.join(','),
+        "fuelStorage": fuelStorage,
+        "nonFuelStock": nonFuelStock,
+        "operationHours": [operationHours],
+        "fuelPrice": fuelPrices,
+        "dealerMargin": dealerMarginList,
+        "adminApprovals": [
+          ...approvalState.selectedApproval,
+          ...approvalState.selectedCustomApproval,
+        ].join(','),
+        "paymentMethod": [
+          ...approvalState.selectedTransaction,
+          ...approvalState.selectedCustomTransaction,
+        ].join(','),
+      };
 
-  return widgets;
-}
+      Utils.printLog("Submitting JSON data: $body");
 
+      final params = {
+        "jsonData": body,
+        "url": NetworkUrl.createInitialSetup,
+      };
 
+      final response =
+          await ref.read(initialSetupRequestProvider(params).future);
 
-  List<Widget> _buildSalesMargins(
-    BuildContext context, Map<String, String> margins) {
-  final validMargins = margins.entries
-      .where((entry) => entry.value.isNotEmpty)
-      .toList();
+      if ((response.message ?? '').isNotEmpty ||
+          (response.error ?? '').isNotEmpty) {
+        Utils.showToasts(
+          response.message ?? response.error ?? "",
+          // ignore: use_build_context_synchronously
+          context,
+          ToastGravity.CENTER,
+        );
+        setState(() {
+          _isLoading = false;
+        });
 
-  List<Widget> widgets = [];
-  for (int i = 0; i < validMargins.length; i++) {
-    final entry = validMargins[i];
-    widgets.add(infoTile(context, entry.key, entry.value));
-    if (i != validMargins.length - 1) {
-      widgets.add(const DividerWidget());
+        NavUtil.clearAndNavigateTo(
+          // ignore: use_build_context_synchronously
+          context,
+          const DispensingUnitListScreen(isFirstTime: true),
+        );
+      }
+    } catch (e, stackTrace) {
+      debugPrint("Error during submission: $e");
+      debugPrintStack(stackTrace: stackTrace);
+      setState(() {
+        _isLoading = false;
+      });
+
+      Utils.showToast("Something went wrong. Please check your entries.");
     }
   }
-  return widgets;
-}
 
+  List<Widget> _buildTransactionList(
+      BuildContext context, List<String> transactions) {
+    List<Widget> widgets = [];
 
-List<Widget> _buildAdminApprovalList(
-    BuildContext context, List<String> approvals) {
-  List<Widget> widgets = [];
-
-  for (int i = 0; i < approvals.length; i++) {
-    final isLast = i == approvals.length - 1;
-    widgets.add(
-      Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          border: isLast
-              ? null
-              : const Border(
-                  bottom: BorderSide(
-                    width: 0.5,
-                    color: Color(0xFFC6C6C6),
+    for (int i = 0; i < transactions.length; i++) {
+      final isLast = i == transactions.length - 1;
+      widgets.add(
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            border: isLast
+                ? null
+                : const Border(
+                    bottom: BorderSide(
+                      width: 0.5,
+                      color: Color(0xFFC6C6C6),
+                    ),
                   ),
-                ),
-        ),
-        child: Text(
-          approvals[i],
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            Constant.FONT_WEIGHT_500,
-            Constant.CONTAINER_SIZE_16,
+          ),
+          child: Text(
+            transactions[i],
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              Constant.FONT_WEIGHT_500,
+              Constant.CONTAINER_SIZE_16,
+            ),
           ),
         ),
-      ),
-    );
+      );
+    }
+
+    return widgets;
   }
 
-  return widgets;
-}
+  List<Widget> _buildSalesMargins(
+      BuildContext context, Map<String, String> margins) {
+    final validMargins =
+        margins.entries.where((entry) => entry.value.isNotEmpty).toList();
 
+    List<Widget> widgets = [];
+    for (int i = 0; i < validMargins.length; i++) {
+      final entry = validMargins[i];
+      widgets.add(infoTile(context, entry.key, entry.value));
+      if (i != validMargins.length - 1) {
+        widgets.add(const DividerWidget());
+      }
+    }
+    return widgets;
+  }
 
+  List<Widget> _buildAdminApprovalList(
+      BuildContext context, List<String> approvals) {
+    List<Widget> widgets = [];
+
+    for (int i = 0; i < approvals.length; i++) {
+      final isLast = i == approvals.length - 1;
+      widgets.add(
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            border: isLast
+                ? null
+                : const Border(
+                    bottom: BorderSide(
+                      width: 0.5,
+                      color: Color(0xFFC6C6C6),
+                    ),
+                  ),
+          ),
+          child: Text(
+            approvals[i],
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              Constant.FONT_WEIGHT_500,
+              Constant.CONTAINER_SIZE_16,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return widgets;
+  }
 
   Map<String, dynamic> _buildOperationHours(
       List<ShiftTime> shiftTimes, BuildContext context) {

@@ -1288,6 +1288,25 @@ class Utils {
     return formatter.format(amount);
   }
 
+  static String StockformatDate(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return "";
+
+    try {
+      // Try ISO 8601 first
+      DateTime dt = DateTime.parse(dateStr);
+      return DateFormat('yyyy-MM-dd').format(dt);
+    } catch (e) {
+      try {
+        // Try dd/MM/yyyy
+        DateTime dt = DateFormat('dd/MM/yyyy').parse(dateStr);
+        return DateFormat('yyyy-MM-dd').format(dt);
+      } catch (e) {
+        // If still fails, return raw string or ""
+        return "";
+      }
+    }
+  }
+
   static Widget buildPopupMenus({
     required BuildContext context,
     required List<PopupMenuEntryData> menuItems,

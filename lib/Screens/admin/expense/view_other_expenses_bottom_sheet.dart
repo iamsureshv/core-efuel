@@ -22,6 +22,7 @@ class _ViewOtherExpensesBottomSheetState
   int petrolPumpId = 0;
   bool _isInitialized = false;
   String userRole = '';
+  int roleId = 0;
   @override
   void initState() {
     super.initState();
@@ -33,7 +34,7 @@ class _ViewOtherExpensesBottomSheetState
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
     userRole =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
-
+    roleId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERROLEID);
     _isInitialized = true;
     setState(() {});
   }
@@ -86,7 +87,7 @@ class _ViewOtherExpensesBottomSheetState
                 const DividerWidget(),
                 const SizedBox(height: 8),
                 _buildDescriptionSection(context, data.description ?? ""),
-                if (data.billImage != null) ...[
+                if (data.billImage != null && data.billImage!.isNotEmpty) ...[
                   const DividerWidget(),
                   const SizedBox(height: 24),
                   _buildImagePreview(context, data),
@@ -212,7 +213,7 @@ class _ViewOtherExpensesBottomSheetState
     return GestureDetector(
       onTap: () => NavUtil.navigateToPushScreen(
         context,
-        ImagePreviewPage(imageUrls: [data.billImage]),
+        ImagePreviewPage(imageUrls: [data.billImageBase64]),
       ),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -226,7 +227,7 @@ class _ViewOtherExpensesBottomSheetState
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                data.billImageBase64 ?? "",
+                data.billImage ?? "",
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,
@@ -298,6 +299,7 @@ class _ViewOtherExpensesBottomSheetState
         setState(() => _isLoading = true);
 
         final params = {
+          'roleId': roleId,
           'selectedId': expenseId,
           'partUrl': NetworkUrl.deleteExpensesUrl,
         };

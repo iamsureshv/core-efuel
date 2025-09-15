@@ -29,6 +29,7 @@ class _AddDGFuellingBottomSheetState
   int loginUserId = 0;
   int petrolPumpId = 0;
   int expanceId = 0;
+
   bool isLoading = false;
   bool isModified = true;
 
@@ -46,6 +47,7 @@ class _AddDGFuellingBottomSheetState
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+   
     setState(() {});
   }
 

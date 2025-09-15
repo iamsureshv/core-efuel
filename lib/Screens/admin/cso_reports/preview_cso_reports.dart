@@ -105,20 +105,29 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildDetailRow(
-                                  'Fuel Type', item['fuelType'] ?? 'N/A'),
-                              const DividerWidget(),
+                              Text(
+                                item['fuelType'],
+                                style: AppStyles.customTextStyle(
+                                    context,
+                                    Constant.BLACK_PRIMARY,
+                                    Constant.FONT_WEIGHT_500,
+                                    Constant.CONTAINER_SIZE_20),
+                              ),
+                              SizedBox(height: 10.0,),
+                              // _buildDetailRow(
+                              //     'Fuel Type', item['fuelType'] ?? 'N/A'),
+                             // const DividerWidget(),
                               _buildDetailRow('Opening Stock',
                                   item['openingStock'].toString()),
                               const DividerWidget(),
                               _buildDetailRow(
-                                  'Receipt', item['receipt'].toString()),
+                                  'Receipt During the \n Period', item['receipt'].toString()),
                               const DividerWidget(),
                               _buildDetailRow(
                                   'Total', item['total'].toString()),
                               const DividerWidget(),
                               _buildDetailRow(
-                                  'Sale Stock', item['saleStock'].toString()),
+                                  'Sale During the Period', item['saleStock'].toString()),
                               const DividerWidget(),
                               _buildDetailRow(
                                   'Balance', item['balance'].toString()),
@@ -157,8 +166,9 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
               await Utils.showCustomDialogueBox(
                 context: context,
                 title: widget.isEdit ? 'Confirm Update' : 'Confirm Submission?',
-                message:widget.isEdit ? "Do you want to update this data? Make sure all fields are filled accurately before proceeding":
-                    'Do you want to submit this data? Make sure all fields are filled accurately before proceeding',
+                message: widget.isEdit
+                    ? "Do you want to update this data? Make sure all fields are filled accurately before proceeding"
+                    : 'Do you want to submit this data? Make sure all fields are filled accurately before proceeding',
                 onConfirm: () async {
                   final networkConnected = await ref
                       .read(networkProvider.notifier)

@@ -39,7 +39,7 @@ class AdminApprovalsScreenState extends ConsumerState<AdminApprovalsScreen> {
         Text(
           isApproval
               ? 'Select whether approval is mandatory for these tasks'
-              : 'Select the accepted payment methods',
+              : 'Which payment methods do you want to enable for transactions?',
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,

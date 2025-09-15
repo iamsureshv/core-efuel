@@ -4,12 +4,16 @@ class ViewDGFuellingBottomSheet extends ConsumerStatefulWidget {
   final String header;
   final int id;
   final String status;
+  final String createdBy;
+  final String date;
 
   const ViewDGFuellingBottomSheet(
       {super.key,
       required this.header,
       required this.id,
-      required this.status});
+      required this.status,
+      required this.createdBy,
+      required this.date});
 
   @override
   ConsumerState<ViewDGFuellingBottomSheet> createState() =>
@@ -25,6 +29,7 @@ class _ViewDGFuellingBottomSheetState
   bool _isInitialized = false;
   int petrolPumpId = 0;
   String userRole = '';
+  int roleId = 0;
   @override
   void initState() {
     super.initState();
@@ -36,6 +41,7 @@ class _ViewDGFuellingBottomSheetState
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
     userRole =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
+    roleId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERROLEID);
 
     _isInitialized = true;
 
@@ -80,7 +86,7 @@ class _ViewDGFuellingBottomSheetState
                 _buildHeader(context, data),
                 const SizedBox(height: 20),
                 widget.status != "Approved"
-                    ? _buildFuelDetailsForm(context)
+                    ? _buildFuelDetailsInListForm(context)
                     : _buildFuelDetailsInListForm(context),
                 if (data.dgFuelReceiptFile != null) ...[
                   const SizedBox(height: 24),
@@ -164,6 +170,10 @@ class _ViewDGFuellingBottomSheetState
   Widget _buildFuelDetailsInListForm(BuildContext context) {
     return Column(
       children: [
+        _buildRow("Date", widget.date??"-"),
+        const DividerWidget(),
+        _buildRow("Created By", widget.createdBy??"-"),
+        const DividerWidget(),
         _buildRow("Volume", litresController.text),
         const DividerWidget(),
         _buildRow("Total Amount", baseValueController.text, showIcon: true),
@@ -271,7 +281,7 @@ class _ViewDGFuellingBottomSheetState
                   builder: (_) => FuelInputDialog(
                     fuelType: '',
                     child: AddDGFuellingBottomSheet(
-                      header: "Edit DG Fuelling",
+                      header: "Edit DG fuel",
                       isEdit: true,
                       data: data,
                     ),
@@ -316,6 +326,7 @@ class _ViewDGFuellingBottomSheetState
         setState(() => _isLoading = true);
 
         final params = {
+          'roleId': roleId,
           'selectedId': expenseId,
           'partUrl': NetworkUrl.deleteExpensesUrl,
         };
