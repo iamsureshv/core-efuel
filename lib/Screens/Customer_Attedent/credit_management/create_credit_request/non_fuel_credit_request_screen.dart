@@ -485,7 +485,7 @@ class _NonFuelCreditRequestScreenState
       );
 
   Widget _buildBottomBar() => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 8),
         decoration: const BoxDecoration(
           color: Constant.WHITE_SECONDARY,
           boxShadow: [
@@ -509,7 +509,7 @@ class _NonFuelCreditRequestScreenState
                     ),
                   ),
                    Text(
-                    ' : ',
+                    '  :  ',
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
@@ -518,9 +518,8 @@ class _NonFuelCreditRequestScreenState
                     ),
                   ),
                   SvgPicture.asset(
-                    width: 13,
-                    height: 18,
-                    ImageAndSvgUtils.RUPEE_SVG,
+                   
+                    ImageAndSvgUtils.RUPEE_ICON_SVG,
                     
                   ),
                   const SizedBox(width: 4),
@@ -530,7 +529,7 @@ class _NonFuelCreditRequestScreenState
                       context,
                       Constant.BLACK_PRIMARY,
                       Constant.FONT_WEIGHT_600,
-                      Constant.CONTAINER_SIZE_16,
+                      Constant.CONTAINER_SIZE_24,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),

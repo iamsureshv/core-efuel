@@ -72,4 +72,5 @@ class ImageAndSvgUtils {
   static const UPLOAD_SVG = "assets/svgs/upload.svg";
   static const BACKGROUND_WITH_MENU_ICON =
       "assets/svgs/menu_pop_with_white_background.svg";
+  static const RUPEE_ICON_SVG = "assets/svgs/rupee_icon.svg";
 }
