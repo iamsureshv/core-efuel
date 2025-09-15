@@ -437,7 +437,7 @@ class _AddCreditCustomerScreenState
                                         Expanded(
                                           child: buildDropdownField(
                                             context,
-                                            label: "Fuel Type*",
+                                            label: "Fuel Type",
                                             selectedValue:
                                                 vehicleList[i].fuelType ??
                                                     "Please Select",
