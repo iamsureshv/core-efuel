@@ -33,6 +33,7 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
   void initState() {
     super.initState();
     selectedTab = widget.selectedTab;
+    Utils.printLog("Message : ${widget.serialNo}");
     fetchLoginUserDetails();
   }
 
@@ -90,8 +91,9 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
               fuelTypes.whenOrNull(data: (data) {
                 DateTime? fromDate = _parseDate(data.fromDate);
                 DateTime? toDate = _parseDate(data.toDate);
+                Utils.printLog(
+                    "message fuel serial number : ${data.serialNumber ?? ""}");
 
-                // Check which half has data
                 bool isFirstHalfData = toDate != null && toDate.day <= 15;
                 bool isSecondHalfData = fromDate != null && fromDate.day >= 16;
 
@@ -239,7 +241,7 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
                     if (data == null) {
                       return _buildNoData(context);
                     }
-
+                    Utils.printLog("serialNo : ${data.serialNumber??""}");
                     // Parse dates from response
                     DateTime? fromDate = _parseDate(data.fromDate);
                     DateTime? toDate = _parseDate(data.toDate);
@@ -295,6 +297,7 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
   }
 
   Widget _buildReportDetails(BuildContext context, ViewCsoListModel data) {
+    Utils.printLog("data is ${data.serialNumber}");
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
       children: [
