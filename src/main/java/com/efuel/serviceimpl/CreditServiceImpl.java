@@ -1181,12 +1181,6 @@ public class CreditServiceImpl implements CreditService {
                 vehicleDetailsTableRepository.saveAll(vehicles);
                 return savedCustomer;
             }
-//            CreditDetails creditDetails = new CreditDetails();
-//            creditDetails.setCustomer(savedCustomer);
-//            if (!vehicles.isEmpty()) {
-//                creditDetails.setVehicleNumber(vehicles.get(0).getVehicleNumber());
-//            }
-//            creditRepository.save(creditDetails);
 
         }else {
             Customer customer = new Customer();
@@ -1227,14 +1221,6 @@ public class CreditServiceImpl implements CreditService {
                 }
             }
             vehicleDetailsTableRepository.saveAll(vehicles);
-
-            CreditDetails creditDetails = new CreditDetails();
-            creditDetails.setCustomer(savedCustomer);
-            if (!vehicles.isEmpty()) {
-                creditDetails.setVehicleNumber(vehicles.get(0).getVehicleNumber());
-            }
-            creditRepository.save(creditDetails);
-
             return savedCustomer;
         }
     }
