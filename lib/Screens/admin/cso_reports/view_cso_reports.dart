@@ -348,7 +348,7 @@ class _ViewCsoReportScreenState extends ConsumerState<ViewCsoReportScreen> {
                     const Divider(color: Color(0xFFC6C6C6), thickness: 0.5),
                     _buildDetailRow('Total', item.total.toString()),
                     const Divider(color: Color(0xFFC6C6C6), thickness: 0.5),
-                    _buildDetailRow('Sale Stock', item.sale.toString()),
+                    _buildDetailRow('Sale Stock', item.sale.toString()??"-"),
                     const Divider(color: Color(0xFFC6C6C6), thickness: 0.5),
                     _buildDetailRow('Balance', item.balance.toString()),
                     const Divider(color: Color(0xFFC6C6C6), thickness: 0.5),

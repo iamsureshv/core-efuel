@@ -182,8 +182,10 @@ class _CommonDropdownBottomSheetState
   }
 
   Widget _buildSearchField(BuildContext context) {
+    String cleanedTitle = widget.title.replaceAll('*', '').trim();
+    String label = "Search by $cleanedTitle";
     return SearchBarWidget(
-      placeholder: "Search by ${widget.title}",
+      placeholder: label,
       controller: _searchWord,
     );
   }

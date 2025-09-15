@@ -54,7 +54,7 @@ class CsoDetailResponse {
     fuelType = json['fuelType'];
     openingStock = json['openingStock'];
     receipt = json['receipt'];
-    sale = json['sale'];
+    sale = json['sale']??0.0;
     balance = json['balance'];
     shortage = json['shortage'];
     total = json['total'];
