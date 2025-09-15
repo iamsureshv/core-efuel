@@ -10,7 +10,7 @@ class ViewCsoListModel {
   ViewCsoListModel.fromJson(Map<String, dynamic> json) {
     fromDate = json['fromDate'];
     toDate = json['toDate'];
-    serialNumber = json['serialNumber'];
+    serialNumber = json['serialNo'];
     if (json['csoDetailResponse'] != null) {
       csoDetailResponse = <CsoDetailResponse>[];
       json['csoDetailResponse'].forEach((v) {
@@ -23,7 +23,7 @@ class ViewCsoListModel {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['fromDate'] = this.fromDate;
     data['toDate'] = this.toDate;
-    data['serialNumber'] = this.serialNumber;
+    data['serialNo'] = this.serialNumber;
     if (this.csoDetailResponse != null) {
       data['csoDetailResponse'] =
           this.csoDetailResponse!.map((v) => v.toJson()).toList();
@@ -54,7 +54,7 @@ class CsoDetailResponse {
     fuelType = json['fuelType'];
     openingStock = json['openingStock'];
     receipt = json['receipt'];
-    sale = json['sale'];
+    sale = json['sale']??0.0;
     balance = json['balance'];
     shortage = json['shortage'];
     total = json['total'];

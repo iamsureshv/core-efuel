@@ -453,21 +453,27 @@ class _AutoVerticalScrollListState extends State<_AutoVerticalScrollList> {
             padding: const EdgeInsets.only(bottom: 00),
             child: Row(
               children: [
-                Text(
-                  (tank.currentStock ?? 0).toStringAsFixed(2),
-                  style: TextStyle(
-                    color: widget.fuelColor,
-                    fontWeight: Constant.FONT_WEIGHT_400,
-                    fontSize: 14,
+                Expanded(
+                  child: Text(
+                    (tank.currentStock ?? 0).toStringAsFixed(2),
+                    style: TextStyle(
+                      color: widget.fuelColor,
+                      fontWeight: Constant.FONT_WEIGHT_400,
+                      fontSize: 14,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 SizedBox(width: Constant.SIZE_02),
-                Text(
-                  "T${tank.tank}",
-                  style: TextStyle(
-                    color: Constant.BLACK_PRIMARY,
-                    fontWeight: Constant.FONT_WEIGHT_400,
-                    fontSize: Constant.CONTAINER_SIZE_10,
+                Expanded(
+                  child: Text(
+                    "T${tank.tank}",
+                    style: TextStyle(
+                      color: Constant.BLACK_PRIMARY,
+                      fontWeight: Constant.FONT_WEIGHT_400,
+                      fontSize: Constant.CONTAINER_SIZE_10,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],

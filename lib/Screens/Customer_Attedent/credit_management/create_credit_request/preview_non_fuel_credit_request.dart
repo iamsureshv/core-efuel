@@ -89,7 +89,7 @@ class PreviewNonFuelCreditState
 
   Widget _buildBody() {
     final driverName = widget.vehicleDetails.driverFullName;
-    final vehicleNumber = widget.vehicleDetails.vehicleNumber;
+    final vehicleNumber = (widget.vehicleDetails.vehicleNumber.isNotEmpty)?widget.vehicleDetails.vehicleNumber:"-";
 
     return SingleChildScrollView(
       child: Column(
