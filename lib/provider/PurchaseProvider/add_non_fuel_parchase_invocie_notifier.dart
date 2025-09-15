@@ -44,15 +44,6 @@ class InvoiceFormNotifier extends StateNotifier<InvoiceFormState> {
     );
   }
 
-//   void setSchemeDiscount(String value) {
-//     final error = value.trim().isNotEmpty && double.tryParse(value) == null
-//         ? "Enter valid discount"
-//         : null;
-//         if (schemeDiscount > grossAmount) {
-//   invoiceNotifier.setSchemeDiscountError("Cannot exceed gross amount");
-// }
-//     state = state.copyWith(schemeDiscount: value, schemeDiscountError: error);
-//   }
 
   void setTaxableAmount(String value) {
     final error = value.trim().isEmpty
