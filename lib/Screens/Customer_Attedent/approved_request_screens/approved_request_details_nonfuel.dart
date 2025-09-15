@@ -162,6 +162,7 @@ class ApprovedRequestDetailsState
             ),
         ],
       ),
+      backgroundColor:  Constant.WHITE_SECONDARY,
       body: Container(
         width: double.infinity,
         color: Constant.WHITE_SECONDARY,
@@ -1085,8 +1086,20 @@ class ApprovedRequestDetailsState
       ),
       bottomNavigationBar: Container(
         margin: const EdgeInsets.all(0),
-        color: Constant.WHITE_PRIMARY,
-        height: Constant.CONTAINER_SIZE_50,
+        // color: Constant.WHITE_PRIMARY,
+         decoration: BoxDecoration(
+    color: Constant.WHITE_SECONDARY,
+    borderRadius: BorderRadius.circular(0),
+    boxShadow: [
+      BoxShadow(
+        color: Constant.BLACK_PRIMARY.withOpacity(0.1),
+        spreadRadius: 3,
+        blurRadius: 8,
+        offset: Offset(0, -4),
+      ),
+    ],
+  ),
+        height: Constant.CONTAINER_SIZE_60,
         child: Padding(
           padding: EdgeInsets.symmetric(
               horizontal: Constant.CONTAINER_SIZE_16, vertical: 4),

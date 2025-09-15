@@ -18,6 +18,7 @@ class _AdminNotificationScreenState
   void initState() {
     super.initState();
     fetchLoginUserDetails();
+  
   }
 
   int loginUserId = 0;
@@ -32,7 +33,7 @@ class _AdminNotificationScreenState
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
     final role =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
-
+    ref.invalidate(getAllAdminNotificationListProvider);
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
@@ -43,6 +44,7 @@ class _AdminNotificationScreenState
 
   @override
   Widget build(BuildContext context) {
+  
     if (!_isInitialized) {
       return Center(child: ColorLoader3());
     }
@@ -279,6 +281,7 @@ class _AdminNotificationScreenState
         );
         break;
          case "Leave Request Approved":
+         case "Leave Request Rejected":
          ref.invalidate(getShiftLitProvider);
         NavUtil.navigateToPushScreen(
           context,

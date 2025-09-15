@@ -102,7 +102,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
 
       ref
           .read(salesCalculationProvider.notifier)
-          .setTotalAmount(double.parse(totalSale.toStringAsFixed(2)));
+          .setTotalAmount(double.parse(totalAmount));
     });
   }
 
