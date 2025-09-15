@@ -407,6 +407,7 @@ public class DashboardServiceImpl implements DashboardService {
             monthlyResponses.add(new MonthWiseNonFuleSalesAndPurchaseResponse(
                     formattedMonth,
                     productType,
+                    null,
                     sales,
                     purchase
             ));

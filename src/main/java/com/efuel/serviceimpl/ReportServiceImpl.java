@@ -333,7 +333,7 @@ public class ReportServiceImpl implements ReportService {
         CSOReportResponse response = new CSOReportResponse();
         response.setFromDate(base.getFromDate());
         response.setToDate(base.getToDate());
-        response.setSerialNumber(base.getSerialNo());
+        response.setSerialNo(base.getSerialNo());
 
         List<CSODetailResponse> detailList = filteredReports.stream().map(r -> {
             CSODetailResponse detail = new CSODetailResponse();
