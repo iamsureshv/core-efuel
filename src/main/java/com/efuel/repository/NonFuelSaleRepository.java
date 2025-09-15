@@ -142,4 +142,5 @@ NonFuelSaleRepository extends JpaRepository<NonFuelSale, Integer> {
     @Query("SELECT n FROM NonFuelSale n WHERE n.petrolPumpId = :petrolPumpId AND FUNCTION('TO_DATE', n.soldDate, 'DD-MM-YYYY') IN :dates")
     List<NonFuelSale> findNonFuelSalesByPumpAndDates(@Param("petrolPumpId") Integer petrolPumpId, @Param("dates") List<LocalDate> dates);
 
+    List<NonFuelSale> findByPetrolPumpId(Integer petrolPumpId);
 }

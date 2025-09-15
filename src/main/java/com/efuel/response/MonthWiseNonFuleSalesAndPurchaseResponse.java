@@ -12,6 +12,7 @@ import lombok.Setter;
 public class MonthWiseNonFuleSalesAndPurchaseResponse {
     private String month;
     private String productType;
+    private String productCategory;
     private double salesQuantity;
     private double purchaseQuantity;
 }

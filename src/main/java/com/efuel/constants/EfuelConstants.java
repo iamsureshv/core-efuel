@@ -151,7 +151,8 @@ public class EfuelConstants {
     public static final String APPROVED_AMOUNT ="approvedAmount" ;
 	public static final String ONLINE_PAYMENT ="Online Payment" ;
 	public static final String ADMIN ="Admin" ;
-	public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
+    public static final String NON_FUEL_DASHBOARD = "nonFuelDashboard";
+    public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
 	public static final String DG_FUELLING ="DG Fueling" ;
 	public static final String OTHER_EXPENSE ="Other Expense" ;
     public static final String LOGIN_SUCCESSFUL ="Login successful" ;

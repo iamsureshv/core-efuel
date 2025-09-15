@@ -23,6 +23,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -213,83 +214,107 @@ public class ReportServiceImpl implements ReportService {
 
     @Override
     public String createReport(CSOReportInput requestInput) {
-        if (requestInput == null
-                || requestInput.getFromDate() == null || requestInput.getFromDate().isBlank()
-                || requestInput.getToDate() == null || requestInput.getToDate().isBlank()
-                || requestInput.getSerialNumber() == null || requestInput.getSerialNumber().isBlank()
-                || requestInput.getCsoReportDetails() == null || requestInput.getCsoReportDetails().isEmpty()
-                || requestInput.getPetrolPumpId() == null) {
-            return "Invalid input data";
-        }
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        LocalDate fromDate = LocalDate.parse(requestInput.getFromDate(), formatter);
-        LocalDate toDate = LocalDate.parse(requestInput.getToDate(), formatter);
-
-        // Rule 1: fromDate and toDate should not be same
-        if (fromDate.isEqual(toDate)) {
-            return "From and To date cannot be the same";
-        }
-
-        // Rule 2: Max allowed range is 16 days
-        long daysBetween = ChronoUnit.DAYS.between(fromDate, toDate);
-        if (daysBetween > 16) {
-            return "Date range cannot exceed 15 days";
-        }
-
-        // Rule 3: Must be in same month and fall within 1-15 or 16-end
-        if (fromDate.getMonthValue() != toDate.getMonthValue() ||
-                fromDate.getYear() != toDate.getYear()) {
-            return "From and To dates must be in the same month and year";
-        }
-
-        int startDay = fromDate.getDayOfMonth();
-        int endDay = toDate.getDayOfMonth();
-
-        if (!((startDay >= 1 && endDay <= 15) || (startDay >= 16 && endDay <= fromDate.lengthOfMonth()))) {
-            return "Date range must be within either 1st–15th or 16th–end of the month";
-        }
-
-        // Check for existing report
-        List<CSOReport> existingReports = reportRepository.findByPetrolPumpIdAndFromDateBetween(
-                requestInput.getPetrolPumpId(), requestInput.getFromDate(), requestInput.getToDate());
-
-        if (existingReports != null && !existingReports.isEmpty()) {
-            return "CSO report already submitted for this date range";
-        }
-
-        List<CSOReport> reports = new ArrayList<>();
-        for (CSOReportDetailsInput details : requestInput.getCsoReportDetails()) {
-            if (details.getFuelType() == null || details.getFuelType().isBlank()
-                    || details.getShortage() == null || details.getShortage() < 0) {
-                return "Invalid fuel type or shortage value";
+        try {
+            // ✅ Validate input
+            if (requestInput == null
+                    || requestInput.getFromDate() == null || requestInput.getFromDate().isBlank()
+                    || requestInput.getToDate() == null || requestInput.getToDate().isBlank()
+                    || requestInput.getSerialNumber() == null || requestInput.getSerialNumber().isBlank()
+                    || requestInput.getCsoReportDetails() == null || requestInput.getCsoReportDetails().isEmpty()
+                    || requestInput.getPetrolPumpId() == null) {
+                return "Invalid input data";
             }
 
-            CSOReport report = new CSOReport();
-            report.setFromDate(requestInput.getFromDate());
-            report.setToDate(requestInput.getToDate());
-            report.setSerialNo(requestInput.getSerialNumber());
-            report.setOpeningStock(details.getOpeningStock());
-            report.setFuelType(details.getFuelType());
-            report.setSales(details.getSales());
-            report.setReceipt(details.getReceipt());
-            report.setShortage(details.getShortage());
-            report.setBalance(details.getBalance());
-            report.setTotal(details.getTotal());
-            report.setPetrolPumpId(requestInput.getPetrolPumpId());
-            reports.add(report);
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            LocalDate fromDate = LocalDate.parse(requestInput.getFromDate(), formatter);
+            LocalDate toDate = LocalDate.parse(requestInput.getToDate(), formatter);
+
+            // ✅ Rule 1: fromDate and toDate should not be same
+            if (fromDate.isEqual(toDate)) {
+                return "From and To date cannot be the same";
+            }
+
+            // ✅ Rule 2: Max allowed range is 15 days
+            long daysBetween = ChronoUnit.DAYS.between(fromDate, toDate);
+            if (daysBetween >= 15) {
+                return "Date range cannot exceed 15 days";
+            }
+
+            // ✅ Rule 3: Must be in same month & year
+            if (fromDate.getMonthValue() != toDate.getMonthValue() ||
+                    fromDate.getYear() != toDate.getYear()) {
+                return "From and To dates must be in the same month and year";
+            }
+
+            int startDay = fromDate.getDayOfMonth();
+            int endDay = toDate.getDayOfMonth();
+
+            boolean isFirstHalf = (startDay >= 1 && endDay <= 15);
+            boolean isSecondHalf = (startDay >= 16 && endDay <= fromDate.lengthOfMonth());
+
+            if (!(isFirstHalf || isSecondHalf)) {
+                return "Date range must be within either 1st–15th or 16th–end of the month";
+            }
+
+            // ✅ Check if report already uploaded for this half
+            List<CSOReport> existingReports = reportRepository.findByPetrolPumpIdAndMonthAndYear(
+                    requestInput.getPetrolPumpId(), fromDate.getMonthValue(), fromDate.getYear());
+
+            boolean alreadyUploadedThisHalf = existingReports.stream().anyMatch(r -> {
+                LocalDate existingFrom = LocalDate.parse(r.getFromDate(), formatter);
+                LocalDate existingTo = LocalDate.parse(r.getToDate(), formatter);
+
+                boolean existingFirstHalf = (existingFrom.getDayOfMonth() >= 1 && existingTo.getDayOfMonth() <= 15);
+                boolean existingSecondHalf = (existingFrom.getDayOfMonth() >= 16 && existingTo.getDayOfMonth() <= existingFrom.lengthOfMonth());
+
+                return (isFirstHalf && existingFirstHalf) || (isSecondHalf && existingSecondHalf);
+            });
+
+            if (alreadyUploadedThisHalf) {
+                return "CSO report already submitted for this half of the month";
+            }
+
+            // ✅ Save reports
+            List<CSOReport> reports = new ArrayList<>();
+            for (CSOReportDetailsInput details : requestInput.getCsoReportDetails()) {
+                if (details.getFuelType() == null || details.getFuelType().isBlank()
+                        || details.getShortage() == null || details.getShortage() < 0) {
+                    return "Invalid fuel type or shortage value";
+                }
+
+                CSOReport report = new CSOReport();
+                report.setFromDate(requestInput.getFromDate());
+                report.setToDate(requestInput.getToDate());
+                report.setSerialNo(requestInput.getSerialNumber());
+                report.setOpeningStock(details.getOpeningStock());
+                report.setFuelType(details.getFuelType());
+                report.setSales(details.getSales());
+                report.setReceipt(details.getReceipt());
+                report.setShortage(details.getShortage());
+                report.setBalance(details.getBalance());
+                report.setTotal(details.getTotal());
+                report.setPetrolPumpId(requestInput.getPetrolPumpId());
+                reports.add(report);
+            }
+
+            List<CSOReport> savedReports = reportRepository.saveAll(reports);
+
+            for (CSOReport report : savedReports) {
+                ReportPetrolPump mapping = new ReportPetrolPump();
+                mapping.setReportId(report.getId());
+                mapping.setPetrolPumpId(requestInput.getPetrolPumpId());
+                reportPetrolPumpRepository.save(mapping);
+            }
+
+            return "CSO report created successfully";
+
+        } catch (DateTimeParseException e) {
+            return "Invalid date format. Expected format is dd/MM/yyyy";
+        } catch (RuntimeException e) {
+            return e.getMessage();
+        } catch (Exception e) {
+            return "Unexpected error occurred. Please try again later."+e.getMessage();
         }
-
-        List<CSOReport> savedReports = reportRepository.saveAll(reports);
-
-        for (CSOReport report : savedReports) {
-            ReportPetrolPump mapping = new ReportPetrolPump();
-            mapping.setReportId(report.getId());
-            mapping.setPetrolPumpId(requestInput.getPetrolPumpId());
-            reportPetrolPumpRepository.save(mapping);
-        }
-
-        return "CSO report created successfully";
     }
 
     @Override

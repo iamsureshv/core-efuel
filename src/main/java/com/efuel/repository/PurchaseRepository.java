@@ -148,4 +148,6 @@ public interface PurchaseRepository extends JpaRepository<PurchaseDetails,Intege
     List<PurchaseDetails> getRecordsByCreatedDateAndPetrolPumpId(@Param("start") LocalDateTime start,
                                                                  @Param("end") LocalDateTime end,
                                                                  @Param("petrolPumpId") Integer petrolPumpId);
+
+    List<PurchaseDetails> findByPetrolPumpId(Integer petrolPumpId);
 }
