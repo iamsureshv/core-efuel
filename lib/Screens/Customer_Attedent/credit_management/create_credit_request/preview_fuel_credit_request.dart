@@ -225,6 +225,8 @@ class PreviewScreenState extends ConsumerState<PreviewScreen> {
               dividerColor: Colors.transparent,
             ),
             child: ExpansionTile(
+              showTrailingIcon: false,
+               tilePadding: EdgeInsets.all(0),
               key: ValueKey(vehicleNumber),
               initiallyExpanded: isSelected,
               onExpansionChanged: (expanded) {
@@ -232,27 +234,45 @@ class PreviewScreenState extends ConsumerState<PreviewScreen> {
                   selectedVehicle = expanded ? vehicleNumber : null;
                 });
               },
-              title: Text(
-                "${index + 1}. ${vehicleNumber.trim().isNotEmpty ? vehicleNumber : (vehicle.driverFullName ?? '-')}",
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_500,
-                  Constant.CONTAINER_SIZE_18,
+              title: Padding(
+                padding: const EdgeInsets.only( right:   8.0 , left: 12 ),
+                child: Row(
+                  children: [
+         
+                    Expanded(
+                      child: Text(
+                        "${index + 1}. ${vehicleNumber.trim().isNotEmpty ? vehicleNumber : (vehicle.driverFullName ?? '-')}",
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_500,
+                          Constant.CONTAINER_SIZE_18,
+                        ),
+                      ),
+                    ),
+                
+               
+                    Icon(
+                      isSelected ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                      color: Constant.BLACK_PRIMARY,
+                      size: Constant.CONTAINER_SIZE_28,
+                    ),
+                  ],
                 ),
               ),
-              trailing: Icon(
-                isSelected
-                    ? Icons.keyboard_arrow_up
-                    : Icons.keyboard_arrow_down,
-                color: Constant.BLACK_PRIMARY,
-                size: Constant.CONTAINER_SIZE_28,
-              ),
+
+           
               children: [
                 _buildRow("Fuel Type", vehicle.fuelType),
-                const DividerWidget(),
+                 const Padding(
+                    padding:  EdgeInsets.symmetric(horizontal:   8.0),
+                    child:  DividerWidget(),
+                  ),
                 _buildRow("Fill Type", vehicle.fillType),
-                const DividerWidget(),
+                const Padding(
+                    padding:  EdgeInsets.symmetric(horizontal:   8.0),
+                    child:  DividerWidget(),
+                  ),
                 vehicle.fullTank
                     ? _buildRow("Liters", "Full Tank")
                     : _buildRow(
@@ -260,7 +280,10 @@ class PreviewScreenState extends ConsumerState<PreviewScreen> {
                         vehicle.requestedLiters,
                       ),
                 if (vehicle.price != null && !vehicle.fullTank) ...[
-                  const DividerWidget(),
+                 const Padding(
+                    padding:  EdgeInsets.symmetric(horizontal:   8.0),
+                    child:  DividerWidget(),
+                  ),
                   _buildRow("Amount", vehicle.price),
                 ],
                 SizedBox(height: Constant.CONTAINER_SIZE_14),
