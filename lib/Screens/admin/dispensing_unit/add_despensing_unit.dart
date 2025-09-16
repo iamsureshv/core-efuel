@@ -371,9 +371,9 @@ class _DispensingUnitFormScreenState
       backgroundColor: Constant.WHITE_SECONDARY,
       resizeToAvoidBottomInset: false,
       appBar: CustomAppBar(
-        isCenter: true,
+        isCenter:widget.isFirstTime==true? true:false,
         title: widget.isEdit ? "Edit Dispensing Unit" : "Dispensing Unit",
-        leading: IconButton(
+        leading: widget.isFirstTime != true ? IconButton(
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
           onPressed: () {
             if (!widget.isEdit) {
@@ -382,7 +382,7 @@ class _DispensingUnitFormScreenState
               _onEditBackPressed(context);
             }
           },
-        ),
+        ):null,
         backgroundColor: Constant.WHITE_SECONDARY,
         actions: [
           widget.isEdit
