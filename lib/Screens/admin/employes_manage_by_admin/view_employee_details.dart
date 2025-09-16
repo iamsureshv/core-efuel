@@ -412,7 +412,7 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
         dense: true,
         contentPadding: EdgeInsets.zero,
         title: Text(
-        Utils.toSlashDateFormat(name??"")    ,
+          Utils.toSlashDateFormat(name ?? ""),
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
