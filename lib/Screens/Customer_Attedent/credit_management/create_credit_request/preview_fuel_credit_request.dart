@@ -94,19 +94,28 @@ class PreviewScreenState extends ConsumerState<PreviewScreen> {
 
         // Bottom button
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: _buildContinueButton(),
+        // floatingActionButton: _buildContinueButton(),
+        bottomNavigationBar: _buildContinueButton(),
       ),
     );
   }
 
   Widget _buildContinueButton() {
-    return SizedBox(
-      width: double.infinity,
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: Constant.CONTAINER_SIZE_15,
-          vertical: Constant.SIZE_08,
+    return Container(
+         decoration: BoxDecoration(
+      color: Constant.WHITE_SECONDARY,
+      borderRadius: BorderRadius.circular(0),
+      boxShadow: [
+        BoxShadow(
+    color: Constant.BLACK_PRIMARY.withOpacity(0.1),
+    spreadRadius: 3,
+    blurRadius: 8,
+    offset: Offset(0, -4),
         ),
+      ],
+    ),
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
         child: ElevatedButton(
           onPressed: _isLoading ? null : _handleContinuePressed,
           style: ElevatedButton.styleFrom(

@@ -62,7 +62,8 @@ class PreviewNonFuelCreditState
           ],
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: _buildBottomBar(),
+        // floatingActionButton: _buildBottomBar(),
+        bottomNavigationBar: _buildBottomBar(),
       ),
     );
   }
@@ -262,42 +263,57 @@ class PreviewNonFuelCreditState
   }
 
   Widget _buildBottomBar() {
-    return Container(
+    return SizedBox(
+      height: 60,
+      child: Container(
+        // color: Constant.WHITE_SECONDARY,
+         decoration: BoxDecoration(
       color: Constant.WHITE_SECONDARY,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              'Total Amount: ₹ ${widget.total}',
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                Constant.FONT_WEIGHT_500,
-                Constant.CONTAINER_SIZE_16,
+      borderRadius: BorderRadius.circular(0),
+      boxShadow: [
+        BoxShadow(
+          color: Constant.BLACK_PRIMARY.withOpacity(0.1),
+          spreadRadius: 3,
+          blurRadius: 8,
+          offset: Offset(0, -4),
+        ),
+      ],
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Total Amount: ₹ ${widget.total}',
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_500,
+                  Constant.CONTAINER_SIZE_16,
+                ),
               ),
             ),
-          ),
-          ElevatedButton(
-            onPressed: _submitCreditRequest,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Constant.GREEN_PRIMARY,
-              foregroundColor: Constant.WHITE_PRIMARY,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.SIZE_10),
+            ElevatedButton(
+              onPressed: _submitCreditRequest,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Constant.GREEN_PRIMARY,
+                foregroundColor: Constant.WHITE_PRIMARY,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(Constant.SIZE_10),
+                ),
+              ),
+              child: Text(
+                "Send Request",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.WHITE_PRIMARY,
+                  FontWeight.w500,
+                  Constant.CONTAINER_SIZE_16,
+                ),
               ),
             ),
-            child: Text(
-              "Send Request",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.WHITE_PRIMARY,
-                FontWeight.w500,
-                Constant.CONTAINER_SIZE_16,
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

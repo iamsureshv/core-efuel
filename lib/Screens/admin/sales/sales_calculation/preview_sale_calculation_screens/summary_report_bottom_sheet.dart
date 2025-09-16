@@ -204,7 +204,7 @@ class _SummaryReportBottomSheetState
     Text("Fuel Sales: $fuelSales");
     Text("Credit Received: $totalReceived");
     Text("Advance Salary: $totalAdvance");
-
+Utils.printLog("opening balance bottom shreeef :: $openingBalance");
     final totalDgFuel = ref.watch(totalDgFuelAmountProvider);
     final otherexpense = ref.watch(totalExpenseAmountProvider);
     final advanceSalaryExpense = ref.watch(totalAdvanceSalaryExpenseProvider);
@@ -219,6 +219,7 @@ class _SummaryReportBottomSheetState
       0.0,
       (prev, fuel) => prev + (fuel.salesAmount ?? 0.0),
     );
+      double openingBalancess=double.tryParse(widget.openingBalance??"0.0")??0.0;
 
     Utils.printLog(" totalfuelSales : $totalfuelSales");
     final totalNonFuelSales = nonfuelSaleDetails?.nonFuelSales
@@ -227,8 +228,9 @@ class _SummaryReportBottomSheetState
             .fold<double>(
                 0.0, (sum, product) => sum + (product.total ?? 0.0)) ??
         0.0;
+        
     final totalSale =
-        (totalfuelSales + totalNonFuelSales + totalReceived + openingBalance) -
+        (totalfuelSales + totalNonFuelSales + totalReceived + openingBalancess) -
             (totalGiven + grandtotalExpanse +advanceSalaryExpense);
 
     Utils.printLog(" totalExpanse : $grandtotalExpanse");

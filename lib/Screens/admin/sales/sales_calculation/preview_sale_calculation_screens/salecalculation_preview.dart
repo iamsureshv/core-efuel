@@ -66,7 +66,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
       Text("Credit Given: $totalGiven");
       Text("Credit Received: $totalReceived");
       Text("Advance Salary: $totalAdvance");
-
+Utils.printLog("openingBalance :: $openingBalance");
       final totalDgFuel = ref.watch(totalDgFuelAmountProvider);
       final otherexpense = ref.watch(totalExpenseAmountProvider);
       final advanceSalaryExpense = ref.watch(totalAdvanceSalaryExpenseProvider);
@@ -88,14 +88,17 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
               .fold<double>(
                   0.0, (sum, product) => sum + (product.total ?? 0.0)) ??
           0.0;
+          double openingBalances=double.tryParse(widget.openingBalance)??0.0;
       final totalSale = (totalfuelSales +
               totalNonFuelSales +
               totalReceived +
-              openingBalance) -
+             openingBalances ) -
           (totalGiven + GrandtotalExpanse);
       setState(() {
         totalAmount = (totalSale - grandaTotalPayment).toStringAsFixed(2);
       });
+
+      Utils.printLog("Opening balanc ${widget.openingBalance}");
       ref
           .read(salesCalculationProvider.notifier)
           .setOpeningBalance(double.tryParse(widget.openingBalance) ?? 0.0);
