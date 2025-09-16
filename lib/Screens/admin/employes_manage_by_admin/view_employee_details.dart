@@ -309,23 +309,26 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                                             Constant.CONTAINER_SIZE_24,
                                           ),
                                         ),
-                                        GestureDetector(
-                                          onTap: () {
-                                            NavUtil.navigateToPushScreen(
+                                        Padding(
+                                          padding: const EdgeInsets.only(  right:  14.0),
+                                          child: GestureDetector(
+                                            onTap: () {
+                                              NavUtil.navigateToPushScreen(
+                                                  context,
+                                                  EmployeeAttendanceListScreen(
+                                                    employeeDetail:
+                                                        widget.employeeDetail,
+                                                  ));
+                                            },
+                                            child: Text(
+                                              StringsUtil.VIEW_ALL,
+                                              style: AppStyles
+                                                  .customUnderLinedTextStyle(
                                                 context,
-                                                EmployeeAttendanceListScreen(
-                                                  employeeDetail:
-                                                      widget.employeeDetail,
-                                                ));
-                                          },
-                                          child: Text(
-                                            StringsUtil.VIEW_ALL,
-                                            style: AppStyles
-                                                .customUnderLinedTextStyle(
-                                              context,
-                                              Constant.GREEN_PRIMARY,
-                                              FontWeight.w400,
-                                              Constant.CONTAINER_SIZE_14,
+                                                Constant.GREEN_PRIMARY,
+                                                FontWeight.w400,
+                                                Constant.CONTAINER_SIZE_14,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -430,39 +433,60 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
           ),
         ),
         onTap: () {},
+        // trailing:
+        //  Row(
+        //   mainAxisSize: MainAxisSize.min,
+        //   children: [
+        //     Container(
+        //       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
+        //       decoration: BoxDecoration(
+        //         color: shiftStatus != 'OffShift'
+        //             ? Constant.TINT_COLOR
+        //             : Constant.WHITE_SECONDARY_2,
+        //         borderRadius: BorderRadius.circular(5),
+        //       ),
+        //       child: Text(
+        //         shiftStatus,
+        //         style: AppStyles.customTextStyle(
+        //           context,
+        //           shiftStatus != 'OffShift'
+        //               ? Constant.WHITE_PRIMARY
+        //               : Constant.BLACK_PRIMARY,
+        //           FontWeight.w400,
+        //           Constant.CONTAINER_SIZE_12,
+        //         ),
+        //       ),
+        //     ),
+        //     const SizedBox(width: 15),
+        //     SvgPicture.asset(
+        //       ImageAndSvgUtils.ARROW_FORWARD_IOS,
+        //       height: 14,
+        //       width: 14,
+        //       color: Constant.BLACK_SECONDARY,
+        //     ),
+        //     const SizedBox(width: 10),
+        //   ],
+        // ),
         trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
-              decoration: BoxDecoration(
-                color: shiftStatus != 'OffShift'
-                    ? Constant.TINT_COLOR
-                    : Constant.WHITE_SECONDARY_2,
-                borderRadius: BorderRadius.circular(5),
-              ),
-              child: Text(
-                shiftStatus,
-                style: AppStyles.customTextStyle(
-                  context,
-                  shiftStatus != 'OffShift'
-                      ? Constant.WHITE_PRIMARY
-                      : Constant.BLACK_PRIMARY,
-                  FontWeight.w400,
-                  Constant.CONTAINER_SIZE_12,
-                ),
-              ),
-            ),
-            const SizedBox(width: 15),
-            SvgPicture.asset(
-              ImageAndSvgUtils.ARROW_FORWARD_IOS,
-              height: 14,
-              width: 14,
-              color: Constant.BLACK_SECONDARY,
-            ),
-            const SizedBox(width: 10),
-          ],
-        ),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+           Text(
+  shiftStatus,
+  style: AppStyles.customTextStyle(
+    context,
+    shiftStatus == 'Present'
+        ? Constant.GREEN_PRIMARY
+        : shiftStatus == 'Leave'
+            ? Constant.RED_PRIMARY
+            : Constant.BLACK_PRIMARY, 
+    Constant.FONT_WEIGHT_500,
+    Constant.CONTAINER_SIZE_14,
+  ),
+),
+            
+             
+            ],
+          ),
       ),
     );
   }
