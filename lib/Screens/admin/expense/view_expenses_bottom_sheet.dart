@@ -183,7 +183,7 @@ class _ViewDGFuellingBottomSheetState
 
   Widget _buildRow(String label, dynamic value, {bool showIcon = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
