@@ -239,19 +239,22 @@ class _ViewSelecteUserSalaryScreenState
                               children: [
                                 SvgPicture.asset(
                                   ImageAndSvgUtils.RUPEE_SVG,
-                                  width: 12,
-                                  height: 12,
+                                  color: item.status == "Rejected"
+                                      ? Constant.RED_PRIMARY
+                                      : Constant.GREEN_PRIMARY,
+                                  width: Constant.CONTAINER_SIZE_16,
+                                  height: Constant.CONTAINER_SIZE_16,
                                 ),
-                                SizedBox(
-                                  width: 04,
-                                ),
+                                SizedBox(width: Constant.SIZE_04),
                                 Text(
                                   item.requestedAmount.toString(),
                                   style: AppStyles.customTextStyle(
                                     context,
-                                    Constant.BLACK_SECONDARY,
+                                    item.status == "Rejected"
+                                        ? Constant.RED_PRIMARY
+                                        : Constant.GREEN_PRIMARY,
                                     Constant.FONT_WEIGHT_500,
-                                    Constant.CONTAINER_SIZE_14,
+                                    Constant.CONTAINER_SIZE_18,
                                   ),
                                 ),
                               ],
