@@ -35,6 +35,7 @@ class PreviewScreenState extends ConsumerState<PreviewScreen> {
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
     if (!mounted) return;
     setState(() => userType = role ?? "");
+    Utils.printLog("user role == ${userType}");
   }
 
   @override
