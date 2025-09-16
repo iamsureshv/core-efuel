@@ -15,10 +15,9 @@ public class SummaryReportResponse {
     private  List<NonFuelSaleResponse> nonFuelSaleResponses;
     private Double creditPaymentReceived;
     private Double creditGiven;
-    private Double Expenses;
     private Double AdvanceSalary;
-    private Double total;
-    private Double onlinePayment;
-    private Double onlinePaymentWithoutTotal;
+    private Double Expenses;
+    private Double totalSale;
+    private Double totalPayment;
     private Double closingBalance;
 }

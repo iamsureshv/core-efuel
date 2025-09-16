@@ -50,6 +50,10 @@ public class SalesPayment {
     @Column(name = "petrol_pump_id")
     private Integer petrolPumpId;
 
+
+    @Column(name = "date")
+    private String date;
+
     @Column(name = "created_time", updatable = false)
     private String createdTime;
 
