@@ -141,7 +141,7 @@ class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
         ),
       ),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 10, left: 10, right: 10, top: 5),
+       // margin: const EdgeInsets.only(bottom: 10, left: 5, right: 5, top: 5),
         padding: const EdgeInsets.all(10),
         decoration: AppStyles.listCardContainerDecoration(context),
         child: Row(
@@ -169,7 +169,7 @@ class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
                     ),
                   ),
                   Text(
-                    fuel.date ?? '',
+                    Utils.toSlashDateFormat(fuel.date??""),
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_SECONDARY,
