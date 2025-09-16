@@ -16,11 +16,9 @@ import java.time.LocalDate;
 import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
+
 @Service
 public class DashboardServiceNew {
 
@@ -49,7 +47,7 @@ public class DashboardServiceNew {
             DateTimeFormatter formatterSale = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
             DateTimeFormatter formatterProduct = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
-            Month targetMonth = parseMonth(month);
+            Month targetMonth = parseMonth(month); // ✅ handles "September" -> 9
 
             // ✅ Fetch Sales (NonFuelSale)
             List<NonFuelSale> sales = saleRepo.findByPetrolPumpId(petrolPumpId).stream()
@@ -67,7 +65,7 @@ public class DashboardServiceNew {
                     })
                     .toList();
 
-            // ✅ Fetch Purchases (PurchaseDetails + Products)
+            // ✅ Fetch Purchases
             List<PurchaseDetails> purchaseDetails = purchaseDetailsRepo.findByPetrolPumpId(petrolPumpId);
             List<PurchaseProduct> purchases = purchaseDetails.stream()
                     .flatMap(pd -> pd.getProductDetails().stream()
@@ -77,7 +75,7 @@ public class DashboardServiceNew {
                             })
                     ).toList();
 
-            // ✅ Apply Product Filters
+            // ✅ Apply Filters
             if (productCategory != null && !"all".equalsIgnoreCase(productCategory)) {
                 sales = sales.stream().filter(s -> productCategory.equalsIgnoreCase(s.getProductCategory())).toList();
                 productSales = productSales.stream().filter(p -> productCategory.equalsIgnoreCase(p.getProductCategory())).toList();
@@ -92,11 +90,6 @@ public class DashboardServiceNew {
                 sales = sales.stream().filter(s -> productName.equalsIgnoreCase(s.getProductName())).toList();
                 productSales = productSales.stream().filter(p -> productName.equalsIgnoreCase(p.getProductName())).toList();
                 purchases = purchases.stream().filter(p -> productName.equalsIgnoreCase(p.getProductName())).toList();
-            }
-
-            // ✅ If no data found
-            if (sales.isEmpty() && productSales.isEmpty() && purchases.isEmpty()) {
-                throw new DashboardException("No sales or purchase data found for given filters");
             }
 
             // ✅ Monthly Aggregation
@@ -118,6 +111,7 @@ public class DashboardServiceNew {
                             Collectors.summingDouble(p -> p.getUomQuantity() != null ? p.getUomQuantity() : 0.0)
                     ));
 
+            // ✅ Merge product sales into sales
             productSalesByMonth.forEach((key, val) -> salesByMonth.merge(key, val, Double::sum));
 
             // ✅ Build Monthly Data
@@ -132,6 +126,7 @@ public class DashboardServiceNew {
                         purchaseByMonth.getOrDefault(monthValue, 0.0)
                 ));
             } else {
+                // ✅ Loop all months Jan–Dec, even if missing -> fill with 0
                 for (int m = 1; m <= 12; m++) {
                     monthlyData.add(new MonthWiseNonFuleSalesAndPurchaseResponse(
                             Month.of(m).getDisplayName(TextStyle.FULL, Locale.ENGLISH),
@@ -143,8 +138,9 @@ public class DashboardServiceNew {
                 }
             }
 
-            // ✅ Build Daily Data
+            // ✅ Build Daily Data (always available, independent of monthly data)
             List<DayWiseNonFuleSalesAndPurchaseResponse> dailyData = new ArrayList<>();
+
             dailyData.addAll(
                     sales.stream().map(s -> new DayWiseNonFuleSalesAndPurchaseResponse(
                             LocalDate.parse(s.getSoldDate(), formatterSale).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
@@ -153,6 +149,7 @@ public class DashboardServiceNew {
                             s.getUomQty()
                     )).toList()
             );
+
             dailyData.addAll(
                     productSales.stream().map(p -> new DayWiseNonFuleSalesAndPurchaseResponse(
                             LocalDate.parse(p.getSoldDate(), formatterProduct).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
@@ -161,6 +158,7 @@ public class DashboardServiceNew {
                             p.getGivenQuantity() != null ? p.getGivenQuantity() : 0.0
                     )).toList()
             );
+
             dailyData.addAll(
                     purchases.stream().map(p -> new DayWiseNonFuleSalesAndPurchaseResponse(
                             LocalDate.parse(p.getPurchaseDetails().getInvoiceDate(), DateTimeFormatter.ofPattern("dd-MM-yyyy"))
@@ -179,8 +177,8 @@ public class DashboardServiceNew {
             return new NonFuelSalesAndPurchaseResponse(
                     totalSalesQty,
                     totalPurchaseQty,
-                    monthlyData,
-                    dailyData
+                    monthlyData, // can be empty or zero
+                    dailyData    // ✅ always filled
             );
 
         } catch (DashboardException ex) {
@@ -194,12 +192,15 @@ public class DashboardServiceNew {
         if (month == null || "all".equalsIgnoreCase(month)) return null;
         String normalized = month.trim().toLowerCase();
         try {
-            return Month.from(DateTimeFormatter.ofPattern("MMMM", Locale.ENGLISH).parse(normalized));
+            // Full month name: "September"
+            return Month.valueOf(normalized.toUpperCase());
         } catch (Exception e1) {
             try {
+                // Abbreviated name: "Sep"
                 return Month.from(DateTimeFormatter.ofPattern("MMM", Locale.ENGLISH).parse(normalized));
             } catch (Exception e2) {
                 try {
+                    // Numeric: "9" or "09"
                     return Month.of(Integer.parseInt(normalized));
                 } catch (Exception e3) {
                     throw new DashboardException("Invalid month value: " + month);
@@ -208,8 +209,3 @@ public class DashboardServiceNew {
         }
     }
 }
-
-
-
-
-
