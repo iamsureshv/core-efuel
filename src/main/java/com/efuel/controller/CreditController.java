@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -98,6 +99,11 @@ public class CreditController {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                         .body(Collections.singletonMap(EfuelConstants.ERROR, message));
             }
+        }
+        catch (Exception e){
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
         }
     }
 
@@ -320,7 +326,22 @@ public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeI
             return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, successMessage));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
-        } catch (Exception e) {
+        }catch (DataIntegrityViolationException e) {
+            String rootMessage = (e.getRootCause() != null) ? e.getRootCause().getMessage() : "";
+
+            String userMessage;
+            if (rootMessage.contains("uk_oh5nd82pf3lh0synvtqcoo4kr")) {
+                userMessage = "Company name already exists";
+            } else {
+                userMessage = "Data integrity violation occurred";
+            }
+
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, userMessage));
+        }
+
+
+        catch (Exception e) {
             log.error("Error adding customer and vehicles", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
         }

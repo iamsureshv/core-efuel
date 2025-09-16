@@ -97,7 +97,7 @@ public class DashboardController {
         NonFuelSalesAndPurchaseResponse response = dashboardServiceNew.getNonFuelSalesAndPurchase(
                 petrolPumpId, year, month, productCategory, productType, productName
         );
-        return ResponseEntity.ok(Map.of(EfuelConstants.MESSAGE,"DashBoard data fetched successfully for Non fuel.",EfuelConstants.NON_FUEL_DASHBOARD,response));
+        return ResponseEntity.ok(response);
     }
 
 }

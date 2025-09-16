@@ -881,7 +881,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 	@Override
 	public List<SalesPaymentResponse> getPaymentDetails(Integer petrolPumpId, String date) {
-		List<SalesPayment> payments = salesPaymentRepository.findByPetrolPumpIdAndCreatedTime(petrolPumpId, date);
+		List<SalesPayment> payments = salesPaymentRepository.findByPetrolPumpIdAndDate(petrolPumpId, date);
 
 		return payments.stream().map(payment -> {
 			SalesPaymentResponse response = new SalesPaymentResponse();
@@ -1324,7 +1324,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		summaryReportResponse.setCreditGiven(totalCreditGiven);
 
 		// ---- Expenses ----
-		Double expenses = expenseRepository.findTotalByPetrolPumpIdAndExpenseDate(petrolPumpId, date);
+		Double expenses = expenseRepository.findTotalByPetrolPumpIdAndExpenseDate(petrolPumpId, date,EfuelConstants.APPROVED);
 		summaryReportResponse.setExpenses(expenses != null ? expenses : 0.0);
 
 		// ---- Advance Salary ----
@@ -1375,7 +1375,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 		// ---- Total Payments ----
 		double totalPayment = creditPaymentCash; // only cash
-		summaryReportResponse.setTotalPayment(totalPayment);
+		summaryReportResponse.setTotalPayment(salesPayment);
 
 		// ---- Closing Balance ----
 		double closingBalance = totalSale - totalPayment-salesPayment;
