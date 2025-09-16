@@ -64,7 +64,7 @@ class _SalesAndPurchaseReportsScreenState
       'selectedMonth': selectedMonth == "All" ? "" : selectedMonth,
       'partUrl': tab == StockTab.fuel
           ? NetworkUrl.dboardSalesAndPurchaseFuelUrl
-          : NetworkUrl.dboardSalesAndPurchaseNonFuelUrl,
+          : NetworkUrl.dboardSalesAndPurchaseNonFuelNewUrl,
     });
   }
 

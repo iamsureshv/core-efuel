@@ -25,7 +25,8 @@ class _AddCertificateBottomSheetState
   final TextEditingController _certificateController = TextEditingController();
   final TextEditingController _dateController = TextEditingController();
   final List<File> _receiptImages = [];
-  final Map<String, String> _initialValues = {};
+  final Map<String, dynamic> _initialValues = {};
+
   int _certificateId = 0;
   int _petrolPumpId = 0;
   bool _isLoading = false;
@@ -49,8 +50,10 @@ class _AddCertificateBottomSheetState
     _certificateId = data.id ?? 0;
     _certificateController.text = data.certificateName ?? '';
     _dateController.text = data.expireDate ?? '';
+
     _initialValues["certificateName"] = _certificateController.text;
     _initialValues["date"] = _dateController.text;
+    _initialValues["image"] = [];
 
     if (data.imageDetails != null && data.imageDetails!.isNotEmpty) {
       _decodeBase64Images(data.imageDetails!);
@@ -60,18 +63,21 @@ class _AddCertificateBottomSheetState
   Future<void> _decodeBase64Images(List<ImageDetails> details) async {
     List<File> images = [];
     for (var detail in details) {
-      try {
-        if (detail.certificateImages != null &&
-            detail.certificateImages!.isNotEmpty) {
-          final file = await _base64ToFile(
-              detail.certificateImages!, detail.imageName ?? 'file.png');
-          images.add(file);
-        }
-      } catch (_) {}
+      if (detail.certificateImages != null &&
+          detail.certificateImages!.isNotEmpty) {
+        final file = await _base64ToFile(
+          detail.certificateImages!,
+          detail.imageName ?? 'file.png',
+        );
+        images.add(file);
+      }
     }
 
     if (mounted) {
-      setState(() => _receiptImages.addAll(images));
+      setState(() {
+        _receiptImages.addAll(images);
+        _initialValues["image"] = images.map((f) => f.path).toList();
+      });
     }
   }
 
@@ -137,10 +143,19 @@ class _AddCertificateBottomSheetState
       return;
     }
 
-    final hasChanges = !const MapEquality().equals(_initialValues, {
+    final newValues = {
       "certificateName": _certificateController.text,
       "date": _dateController.text,
-    });
+      "image": _receiptImages.map((f) => f.path).toList(),
+    };
+
+    final hasChanges = !const DeepCollectionEquality.unordered()
+        .equals(_initialValues, newValues);
+
+    // debugPrint("---- Change Detection ----");
+    // debugPrint("Initial values: $_initialValues");
+    // debugPrint("Current values: $newValues");
+    // debugPrint("Has Changes? $hasChanges");
 
     if (widget.isEdit && !hasChanges) {
       Utils.showToasts("No changes detected", context, ToastGravity.CENTER);
@@ -174,19 +189,25 @@ class _AddCertificateBottomSheetState
               ? await ref.read(updateCertificateProvider(payload).future)
               : await ref.read(addCertificateAPiProvider(payload).future);
 
-          final msg = response.message?.isNotEmpty == true
+          final message = (response.message?.isNotEmpty ?? false)
               ? response.message
               : response.error;
-          if (msg != null && msg.isNotEmpty) {
-            // ignore: use_build_context_synchronously
-            Utils.showToasts(msg, context, ToastGravity.CENTER);
+
+          final statusCode = response.statusCode ?? 500;
+
+          if (!mounted) return;
+
+          Utils.showToasts(
+              message ?? "Something went wrong", context, ToastGravity.CENTER);
+
+          setState(() => _isLoading = false);
+
+          if (statusCode == 200) {
             ref.invalidate(getAllCertificateProvider);
-            if (mounted) {
-              setState(() => _isLoading = false);
-              NavUtil.navigateToPushScreen(context, const CertificateList());
-            }
+            NavUtil.navigateToPushScreen(context, const CertificateList());
           }
-        } catch (_) {
+        } catch (e, st) {
+          debugPrint("Error in submitForm: $e\n$st");
           setState(() => _isLoading = false);
         }
       },
