@@ -10,7 +10,7 @@ class BarChartScreen extends StatelessWidget {
   final List<String> months;
   final List<String> fuelTypes;
   final double maxY;
-  final bool isFuelTab; // true for fuel, false for product
+  final bool isFuelTab;
 
   const BarChartScreen({
     Key? key,
@@ -58,15 +58,6 @@ class BarChartScreen extends StatelessWidget {
                   height: 220,
                   child: Stack(
                     children: [
-                      // Positioned.fill(
-                      //   child: CustomPaint(
-                      //     painter: MonthGroupBackground(
-                      //       totalBars: months.length,
-                      //       itemsPerMonth: isFuelTab ? 4 : 1,
-                      //       highlightColor: Constant.GREEN_SECONDARY,
-                      //     ),
-                      //   ),
-                      // ),
                       BarChart(
                         BarChartData(
                           alignment: BarChartAlignment.spaceAround,
@@ -99,6 +90,11 @@ class BarChartScreen extends StatelessWidget {
 
                                   final currentMonth = months[index];
                                   final label = fuelTypes[index];
+                                  final displayLabel = isFuelTab
+                                      ? label
+                                      : (label.length > 5
+                                          ? label.substring(0, 5)
+                                          : label);
 
                                   final itemsPerMonth = isFuelTab ? 4 : 1;
                                   final monthIndex = index ~/ itemsPerMonth;
@@ -113,7 +109,7 @@ class BarChartScreen extends StatelessWidget {
                                       FittedBox(
                                         fit: BoxFit.scaleDown,
                                         child: Text(
-                                          label,
+                                          displayLabel,
                                           style: AppStyles.customTextStyle(
                                             context,
                                             Constant.BLACK_PRIMARY,
@@ -245,72 +241,6 @@ class MonthGroupBackground extends CustomPainter {
     }
   }
 
-  // @override
-  // void paint(Canvas canvas, Size size) {
-  //   // width for one bar
-  //   final singleBarWidth = (size.width - leftPadding) / totalBars;
-
-  //   // width for one month group
-  //   final groupWidth = itemsPerMonth * singleBarWidth;
-
-  //   for (int i = 0; i < totalBars; i += itemsPerMonth) {
-  //     final monthIndex = i ~/ itemsPerMonth;
-
-  //     if (monthIndex % 2 == 0) {
-  //       final left = leftPadding + i * singleBarWidth;
-  //       final right = left + groupWidth;
-
-  //       final rect = RRect.fromRectAndRadius(
-  //         Rect.fromLTRB(left, 0, right, size.height),
-  //         const Radius.circular(12),
-  //       );
-
-  //       final paint = Paint()..color = highlightColor.withOpacity(0.2);
-  //       canvas.drawRRect(rect, paint);
-  //     }
-  //   }
-  // }
-
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }
-
-// class MonthGroupBackground extends CustomPainter {
-//   final int totalBars;
-//   final int itemsPerMonth;
-//   final Color highlightColor;
-//   final double leftPadding;
-
-//   MonthGroupBackground({
-//     required this.totalBars,
-//     this.itemsPerMonth = 4,
-//     this.highlightColor = Constant.GREEN_SECONDARY,
-//     this.leftPadding = 28, // should match leftTitles reservedSize
-//   });
-
-//   @override
-//   void paint(Canvas canvas, Size size) {
-//     // ✅ now barWidth is based on available width excluding left padding
-//     final barWidth = (size.width - leftPadding) / totalBars;
-
-//     for (int i = 0; i < totalBars; i += itemsPerMonth) {
-//       final monthIndex = i ~/ itemsPerMonth;
-
-//       if (monthIndex % 2 == 0) {
-//         final left = leftPadding + i * barWidth; // shifted by leftPadding
-//         final right = leftPadding + (i + itemsPerMonth) * barWidth;
-
-//         final rect = RRect.fromRectAndRadius(
-//           Rect.fromLTRB(left, 0, right, size.height),
-//           const Radius.circular(12),
-//         );
-
-//         final paint = Paint()..color = highlightColor;
-//         canvas.drawRRect(rect, paint);
-//       }
-//     }
-//   }
-
-//   @override
-//   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-// }

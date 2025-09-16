@@ -57,19 +57,25 @@ class Data {
 
 class StatusList {
   String? date;
+  String? startDate;
+  String? endDate;
   String? status;
 
-  StatusList({this.date, this.status});
+  StatusList({this.date, this.status , this.endDate , this.startDate});
 
   StatusList.fromJson(Map<String, dynamic> json) {
     date = json['date'];
     status = json['status'];
+    status = json['startDate'];
+    status = json['endDate'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['date'] = this.date;
     data['status'] = this.status;
+    data['startDate'] = this.startDate;
+    data['endDate'] = this.endDate;
     return data;
   }
 }

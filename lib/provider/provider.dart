@@ -707,11 +707,6 @@ final viewShiftListProvider =
   }
 });
 
-
-
-
-
-
 final viewEmployeeAttedanceDetails =
     FutureProvider.family<List<ViewShiftDataModel>, String>(
         (ref, params) async {
@@ -724,9 +719,8 @@ final viewEmployeeAttedanceDetails =
   String semiurl = decodedParams['semiurl'] ?? '';
   // String rawEndDate = decodedParams['endDate'] ?? '';
 
-  String url =
-      '${NetworkUrl.BASE_URL}${semiurl}';  
-      Utils.printLog("Url attedance details :$url");
+  String url = '${NetworkUrl.BASE_URL}${semiurl}';
+  Utils.printLog("Url attedance details :$url");
   if (NetworkUrl.STUB_DATA) {
     return Utils.loadJsonData<ViewShiftDataModel>('stubdata.json',
         'view_present_shift_list', (json) => ViewShiftDataModel.fromJson(json));
@@ -4472,9 +4466,10 @@ final dashboardSalesAndPurchaseNonFuelProvider =
   String selectedYear = decodedParams['year'] ?? '';
   int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
   String month = decodedParams['selectedMonth'] ?? '';
+  String category = decodedParams['productCategory'] ?? '';
 
   String url =
-      '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&year=$selectedYear&months=$month';
+      '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&year=$selectedYear&month=$month&productCategory=$category';
 
   if (networkConnected) {
     try {

@@ -253,7 +253,7 @@ class _CustomerAttendentDashboardScreenState
 
                                 for (var status in data!.statusList!) {
                                   final parsedDate =
-                                      DateTime.tryParse(status.date ?? '');
+                                      DateTime.tryParse(status.startDate ?? '');
                                   if (parsedDate != null) {
                                     if (status.status == "Present") {
                                       presentDays.add(parsedDate);

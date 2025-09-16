@@ -214,7 +214,7 @@ else ...[
                 //     isHighlighted: true),
                 _buildKeyValueRow('Total Sales', formatAmount(data.totalSale),
                     isHighlighted: true),
-                _buildKeyValueRow('Online Total (Without Payment)',
+                _buildKeyValueRow('Total Payment',
                     formatAmount(data.totalPayment),
                     isHighlighted: true),
                 _buildKeyValueRow(

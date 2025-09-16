@@ -6,7 +6,8 @@ class NetworkUrl {
   static const bool STUB_DATA = false;
 
   // Base URLs
-//static const String BASE_URL = 'http://34.205.228.234:9091/'; // AWS
+// static const String BASE_URL = 'http://34.205.228.234:9091/'; // AWS
+
   static const String BASE_URL = 'http://192.168.1.4:9091/'; // Local
 
   // -------------------Auth -------------------
@@ -146,6 +147,9 @@ class NetworkUrl {
       "efuel/dashboard/salesandpurchasefuel";
   static const String dboardSalesAndPurchaseNonFuelUrl =
       "efuel/dashboard/salesandpurchasenonfuel";
+  static const String dboardSalesAndPurchaseNonFuelNewUrl =
+      "efuel/dashboard/salesandpurchasenonfuelNew";
+
   static const String dboardProfitAndLossUrl =
       "efuel/dashboard/profitlossdashboard";
   static const String dboardNonFuelSaleUrl =

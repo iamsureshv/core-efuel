@@ -69,13 +69,13 @@ class _DispensingUnitListScreenState
       child: Scaffold(
         resizeToAvoidBottomInset: false,
         appBar: CustomAppBar(
-          leading: IconButton(
+          leading:widget.isFirstTime != true ?IconButton(
             onPressed: () => widget.isFirstTime
                 ? NavUtil.navigateToPushScreen(
                     context, const InitialSetupScreen())
                 : NavUtil.navigateToPushScreen(context, const DrawerScreen()),
             icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
-          ),
+          ):null,
           actions: [
             const IconButton(
               icon: SizedBox.shrink(),
@@ -83,7 +83,7 @@ class _DispensingUnitListScreenState
             ),
           ],
           title: "Dispensing Unit",
-          isCenter: true,
+            isCenter:widget.isFirstTime==true? true:false,
           backgroundColor: Constant.WHITE_SECONDARY,
         ),
         body: Container(

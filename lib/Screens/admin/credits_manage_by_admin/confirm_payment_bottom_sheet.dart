@@ -109,7 +109,7 @@ class _ConfirmPaymentBottomSheetState
                     Expanded(
                       child: buildDropdownField(
                         context,
-                        label: "Payment Type",
+                        label: "Payment Type*",
                         selectedValue: paymentType ?? "",
                         selecedType: "creditPaymentType",
                         onSelected: (val) {
@@ -199,90 +199,92 @@ class _ConfirmPaymentBottomSheetState
                                 .validateTwoFiels(context,
                                     amountController.text, dateController.text);
                             Utils.printLog("$isValid");
-                            if (isValid) {
-                              Utils.showCustomDialogueBox(
-                                  context: context,
-                                  title: widget.isEdit
-                                      ? "Confirm Updation"
-                                      : "Confirm Submission?",
-                                  message: widget.isEdit
-                                      ? "Do you want to update this data? Make sure all fields are filled accurately before proceeding"
-                                      : "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
-                                  onConfirm: () async {
-                                    if (mounted) {
-                                      setState(() {
-                                        _isLoading = true;
-                                      });
-                                    }
-
-                                    try {
-                                      final params = {
-                                        'jsonData': getDespensingUnitJsonData(),
-                                        'url': widget.isEdit
-                                            ? "${NetworkUrl.updateConfirmPaymentUrl}?paymentId=$paymentId"
-                                            : NetworkUrl.confirmPaymentUrl,
-                                      };
-                                      Utils.printLog("Json Params $params");
-                                      final SuccessErrorMessageModel
-                                          responseData;
-                                      if (widget.isEdit) {
-                                        responseData = await ref.read(
-                                            updatePutApiProvider(params)
-                                                .future);
-                                      } else {
-                                        responseData = await ref.read(
-                                            createPostApiProvider(params)
-                                                .future);
-                                      }
-
-                                      if (!mounted) return;
-
-                                      final message = responseData.message ??
-                                          'Something went wrong';
-                                      final statusCode =
-                                          responseData.statusCode ?? 500;
-
-                                      if (!mounted) return;
-
-                                      Utils.showToasts(
-                                        message,
-                                        // ignore: use_build_context_synchronously
-                                        context,
-                                        ToastGravity.CENTER,
-                                      );
-
-                                      setState(() => _isLoading = false);
-
-                                      if (statusCode == 200) {
-                                        WidgetsBinding.instance
-                                            .addPostFrameCallback((_) {
-                                          ref.invalidate(
-                                              getAllTransactionProvider);
-                                          ref.invalidate(
-                                              getCreditCustomerDetailsProvider);
-
-                                          NavUtil.onBackPressed(context);
-                                          if (mounted) {
-                                            setState(() {
-                                              _isLoading = false;
-                                            });
-                                          }
-                                        });
-                                      }
-                                    } catch (e) {
-                                      if (mounted) {
-                                        setState(() {
-                                          _isLoading = false;
-                                        });
-                                      }
-                                    }
-                                  });
-                            } else {
+                            if (!isValid) {
                               Utils.showToasts(
                                   StringsUtil.MANDATORY_FIELDS_TEXT,
                                   context,
                                   ToastGravity.CENTER);
+                              return;
                             }
+                            if (paymentType == null || paymentType!.isEmpty) {
+                              Utils.showToasts("Please select Payment Type",
+                                  context, ToastGravity.CENTER);
+                              return;
+                            }
+                            Utils.showCustomDialogueBox(
+                                context: context,
+                                title: widget.isEdit
+                                    ? "Confirm Updation"
+                                    : "Confirm Submission?",
+                                message: widget.isEdit
+                                    ? "Do you want to update this data? Make sure all fields are filled accurately before proceeding"
+                                    : "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
+                                onConfirm: () async {
+                                  if (mounted) {
+                                    setState(() {
+                                      _isLoading = true;
+                                    });
+                                  }
+
+                                  try {
+                                    final params = {
+                                      'jsonData': getDespensingUnitJsonData(),
+                                      'url': widget.isEdit
+                                          ? "${NetworkUrl.updateConfirmPaymentUrl}?paymentId=$paymentId"
+                                          : NetworkUrl.confirmPaymentUrl,
+                                    };
+                                    Utils.printLog("Json Params $params");
+                                    final SuccessErrorMessageModel responseData;
+                                    if (widget.isEdit) {
+                                      responseData = await ref.read(
+                                          updatePutApiProvider(params).future);
+                                    } else {
+                                      responseData = await ref.read(
+                                          createPostApiProvider(params).future);
+                                    }
+
+                                    if (!mounted) return;
+
+                                    final message = responseData.message ??
+                                        'Something went wrong';
+                                    final statusCode =
+                                        responseData.statusCode ?? 500;
+
+                                    if (!mounted) return;
+
+                                    Utils.showToasts(
+                                      message,
+                                      // ignore: use_build_context_synchronously
+                                      context,
+                                      ToastGravity.CENTER,
+                                    );
+
+                                    setState(() => _isLoading = false);
+
+                                    if (statusCode == 200) {
+                                      WidgetsBinding.instance
+                                          .addPostFrameCallback((_) {
+                                        ref.invalidate(
+                                            getAllTransactionProvider);
+                                        ref.invalidate(
+                                            getCreditCustomerDetailsProvider);
+
+                                        NavUtil.onBackPressed(context);
+                                        if (mounted) {
+                                          setState(() {
+                                            _isLoading = false;
+                                          });
+                                        }
+                                      });
+                                    }
+                                  } catch (e) {
+                                    if (mounted) {
+                                      setState(() {
+                                        _isLoading = false;
+                                      });
+                                    }
+                                  }
+                                });
                           },
                           child: Text(
                             widget.isEdit ? 'Update' : 'Submit',
