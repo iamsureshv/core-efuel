@@ -1,5 +1,5 @@
 import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/view_shift_details_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/view__shift_details_bottomsheet.dart';
+import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/view_shift_details_bottomsheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class EmployeeAttendanceListScreen extends ConsumerStatefulWidget {
@@ -24,6 +24,8 @@ class EmployeeAttendanceListState
     employeeId = widget.employeeDetail.id ?? 0;
     fullName = widget.employeeDetail.fullName ?? "";
     date = widget.employeeDetail.dateOfJoining ?? "";
+
+    Utils.printLog("employeeId ::: $employeeId");
   }
 
   @override
@@ -363,7 +365,7 @@ class EmployeeAttendanceListState
     final endDate = employee.endDate ?? '';
     final shiftStatus = employee.status ?? '';
     final id = employee.id ?? 0;
-
+  Utils.printLog(" id ::::::: employee ::::: $id");
     return Container(
       decoration: AppStyles.listCardContainerDecoration(context),
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -405,7 +407,7 @@ class EmployeeAttendanceListState
                     bottom: MediaQuery.of(context).viewInsets.bottom,
                   ),
                   child: Viewemployeebottomsheet(
-                      id: id, startDate: startDate, endDate: endDate),
+                      id: employeeId, startDate: date, starttime: startDate,    endDate: endDate),
                 );
               },
             );

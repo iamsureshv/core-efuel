@@ -737,8 +737,20 @@ class ApprovedRequestFuelDetailsState
     AsyncValue<List<ViewFuelCreditPendingApprovalModel>> fuelCreditDetails,
   ) {
     return Container(
-      color: Constant.WHITE_PRIMARY,
-      height: Constant.CONTAINER_SIZE_50,
+      // color: Constant.WHITE_SECONDARY,/
+       decoration: BoxDecoration(
+    color: Constant.WHITE_SECONDARY,
+    borderRadius: BorderRadius.circular(0),
+    boxShadow: [
+      BoxShadow(
+        color: Constant.BLACK_PRIMARY.withOpacity(0.1),
+        spreadRadius: 3,
+        blurRadius: 8,
+        offset: Offset(0, -4),
+      ),
+    ],
+  ),
+      height: Constant.CONTAINER_SIZE_60,
       padding: EdgeInsets.symmetric(
         horizontal: Constant.CONTAINER_SIZE_16,
         vertical: 4,

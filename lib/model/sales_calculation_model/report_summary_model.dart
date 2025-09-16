@@ -1,92 +1,73 @@
+
 class ReportSummaryModel {
-  Data? data;
-  String? status;
+    Data? data;
+    String? status;
 
-  ReportSummaryModel({this.data, this.status});
+    ReportSummaryModel({this.data, this.status});
 
-  ReportSummaryModel.fromJson(Map<String, dynamic> json) {
-    data = json['data'] != null ? new Data.fromJson(json['data']) : null;
-    status = json['status'];
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.data != null) {
-      data['data'] = this.data!.toJson();
+    ReportSummaryModel.fromJson(Map<String, dynamic> json) {
+        data = json["data"] == null ? null : Data.fromJson(json["data"]);
+        status = json["status"];
     }
-    data['status'] = this.status;
-    return data;
-  }
+
+    Map<String, dynamic> toJson() {
+        final Map<String, dynamic> _data = <String, dynamic>{};
+        if(data != null) {
+            _data["data"] = data?.toJson();
+        }
+        _data["status"] = status;
+        return _data;
+    }
 }
 
 class Data {
-  double? openingBalance;
-  List<FuelSaleResponses>? fuelSaleResponses;
-  List<NonFuelSaleResponses>? nonFuelSaleResponses;
-  double? creditPaymentReceived;
-  double? creditGiven;
-  double? total;
-  double? onlinePayment;
-  double? onlinePaymentWithoutTotal;
-  double? closingBalance;
-  double? expenses;
+    double? openingBalance;
+    List<FuelSaleResponses>? fuelSaleResponses;
+    List<dynamic>? nonFuelSaleResponses;
+    double? creditPaymentReceived;
+    double? creditGiven;
+    double? totalSale;
+    double? totalPayment;
+    double? closingBalance;
+    double? advanceSalary;
+    double? expenses;
 
-  Data(
-      {this.openingBalance,
-      this.fuelSaleResponses,
-      this.nonFuelSaleResponses,
-      this.creditPaymentReceived,
-      this.creditGiven,
-      this.total,
-      this.onlinePayment,
-      this.onlinePaymentWithoutTotal,
-      this.closingBalance,
-      this.expenses});
+    Data({this.openingBalance, this.fuelSaleResponses, this.nonFuelSaleResponses, this.creditPaymentReceived, this.creditGiven, this.totalSale, this.totalPayment, this.closingBalance, this.advanceSalary, this.expenses});
 
-  Data.fromJson(Map<String, dynamic> json) {
-    openingBalance = json['openingBalance'];
-    if (json['fuelSaleResponses'] != null) {
-      fuelSaleResponses = <FuelSaleResponses>[];
-      json['fuelSaleResponses'].forEach((v) {
-        fuelSaleResponses!.add(new FuelSaleResponses.fromJson(v));
-      });
+    Data.fromJson(Map<String, dynamic> json) {
+        openingBalance = json["openingBalance"];
+        fuelSaleResponses = json["fuelSaleResponses"] == null ? null : (json["fuelSaleResponses"] as List).map((e) => FuelSaleResponses.fromJson(e)).toList();
+        nonFuelSaleResponses = json["nonFuelSaleResponses"] ?? [];
+        creditPaymentReceived = json["creditPaymentReceived"];
+        creditGiven = json["creditGiven"];
+        totalSale = json["totalSale"];
+        totalPayment = json["totalPayment"];
+        closingBalance = json["closingBalance"];
+        advanceSalary = json["advanceSalary"];
+        expenses = json["expenses"];
     }
-    if (json['nonFuelSaleResponses'] != null) {
-      nonFuelSaleResponses = <NonFuelSaleResponses>[];
-      json['nonFuelSaleResponses'].forEach((v) {
-        nonFuelSaleResponses!.add(new NonFuelSaleResponses.fromJson(v));
-      });
-    }
-    creditPaymentReceived = json['creditPaymentReceived'];
-    creditGiven = json['creditGiven'];
-    total = json['total'];
-    onlinePayment = json['onlinePayment'];
-    onlinePaymentWithoutTotal = json['onlinePaymentWithoutTotal'];
-    closingBalance = json['closingBalance'];
-    expenses = json['expenses'];
-  }
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['openingBalance'] = this.openingBalance;
-    if (this.fuelSaleResponses != null) {
-      data['fuelSaleResponses'] =
-          this.fuelSaleResponses!.map((v) => v.toJson()).toList();
+    Map<String, dynamic> toJson() {
+        final Map<String, dynamic> _data = <String, dynamic>{};
+        _data["openingBalance"] = openingBalance;
+        if(fuelSaleResponses != null) {
+            _data["fuelSaleResponses"] = fuelSaleResponses?.map((e) => e.toJson()).toList();
+        }
+        if(nonFuelSaleResponses != null) {
+            _data["nonFuelSaleResponses"] = nonFuelSaleResponses;
+        }
+        _data["creditPaymentReceived"] = creditPaymentReceived;
+        _data["creditGiven"] = creditGiven;
+        _data["totalSale"] = totalSale;
+        _data["totalPayment"] = totalPayment;
+        _data["closingBalance"] = closingBalance;
+        _data["advanceSalary"] = advanceSalary;
+        _data["expenses"] = expenses;
+        return _data;
     }
-    if (this.nonFuelSaleResponses != null) {
-      data['nonFuelSaleResponses'] =
-          this.nonFuelSaleResponses!.map((v) => v.toJson()).toList();
-    }
-    data['creditPaymentReceived'] = this.creditPaymentReceived;
-    data['creditGiven'] = this.creditGiven;
-    data['total'] = this.total;
-    data['onlinePayment'] = this.onlinePayment;
-    data['onlinePaymentWithoutTotal'] = this.onlinePaymentWithoutTotal;
-    data['closingBalance'] = this.closingBalance;
-    data['expenses'] = this.expenses;
-    return data;
-  }
 }
+
+
 
 class FuelSaleResponses {
   String? fuelType;

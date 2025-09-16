@@ -177,10 +177,17 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                     "No changes detected", context, ToastGravity.CENTER);
                 return;
               }
+              final jsonInvoiceData = ref.read(invoiceProvider).toJson();
 
-              if (vendorNameController.text.isEmpty ||
-                  invoiceNoController.text.isEmpty ||
-                  roundOffController.text.isEmpty) {
+              final isValidate = ref.read(invoiceProvider.notifier).validateAll(
+                  vendorName: vendorNameController.text,
+                  invoiceDate: invoiceDateController.text,
+                  // deliveryDate: deliveryDate,
+                  invoiceNo: invoiceNoController.text,
+                  roundOff: roundOffController.text,
+                );
+
+              if (isValidate == false) {
                 Utils.showToasts(StringsUtil.MANDATORY_FIELDS_TEXT, context,
                     ToastGravity.CENTER);
                 return;
@@ -199,7 +206,6 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
               }
 
               // If all validations pass
-              final jsonInvoiceData = ref.read(invoiceProvider).toJson();
               final fuelTypeData =
                   fuelList.map((entry) => entry.toJson()).toList();
 

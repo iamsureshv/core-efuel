@@ -204,15 +204,18 @@ else ...[
                 _buildKeyValueRow(
                     'Credit Given', formatAmount(data.creditGiven),
                     isHighlighted: true),
+                         _buildKeyValueRow(
+                    'Adavance Salary', formatAmount(data.advanceSalary),
+                    isHighlighted: true),
                 _buildKeyValueRow('Expenses', formatAmount(data.expenses),
                     isHighlighted: true),
-                _buildKeyValueRow(
-                    'Online Payment', formatAmount(data.onlinePayment),
-                    isHighlighted: true),
-                _buildKeyValueRow('Total Sales', formatAmount(data.total),
+                // _buildKeyValueRow(
+                //     'Online Payment', formatAmount(data.),
+                //     isHighlighted: true),
+                _buildKeyValueRow('Total Sales', formatAmount(data.totalSale),
                     isHighlighted: true),
                 _buildKeyValueRow('Online Total (Without Payment)',
-                    formatAmount(data.onlinePaymentWithoutTotal),
+                    formatAmount(data.totalPayment),
                     isHighlighted: true),
                 _buildKeyValueRow(
                     'Closing Balance', formatAmount(data.closingBalance),

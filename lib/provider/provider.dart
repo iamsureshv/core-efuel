@@ -707,6 +707,46 @@ final viewShiftListProvider =
   }
 });
 
+
+
+
+
+
+final viewEmployeeAttedanceDetails =
+    FutureProvider.family<List<ViewShiftDataModel>, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+
+  // int userId = decodedParams['userId'] ?? 0;
+
+  String semiurl = decodedParams['semiurl'] ?? '';
+  // String rawEndDate = decodedParams['endDate'] ?? '';
+
+  String url =
+      '${NetworkUrl.BASE_URL}${semiurl}';  
+      Utils.printLog("Url attedance details :$url");
+  if (NetworkUrl.STUB_DATA) {
+    return Utils.loadJsonData<ViewShiftDataModel>('stubdata.json',
+        'view_present_shift_list', (json) => ViewShiftDataModel.fromJson(json));
+  } else {
+    if (networkConnected) {
+      try {
+        var loginService = ref.read(loginApiProvider);
+
+        var responseData = await loginService.viewShiftByIdServices(url);
+
+        return responseData;
+      } catch (e) {
+        throw ('Failed to fetch data');
+      }
+    } else {
+      throw (StringsUtil.NO_CONNECTION_TEXT);
+    }
+  }
+});
+
 final getApprovedFuelCreditDetailsProvider =
     FutureProvider.family<List<ViewFuelCreditApprovedModel>, String>(
         (ref, params) async {

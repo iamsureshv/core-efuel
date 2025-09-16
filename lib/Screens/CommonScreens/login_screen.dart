@@ -653,8 +653,8 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         StringsUtil.USERROLE, response.role);
     await SharedPreferenceUtils.saveDataInSF(
         StringsUtil.USERROLEID, response.roleId);
-    await SharedPreferenceUtils.saveDataInSF(
-        StringsUtil.ISSUBCRIBED, response.isSubscribed);
+    await SharedPreferenceUtils.saveDataInSF( StringsUtil.ISSUBCRIBED, response.isSubscribed);
+    await SharedPreferenceUtils.saveDataInSF( StringsUtil.ISINITIALSETUP, response.isInitialSetupComplete);
     await SharedPreferenceUtils.saveDataInSF(
         StringsUtil.ISFIRSTTIME, response.isFirstTimeLogin);
     await SharedPreferenceUtils.saveDataInSF(

@@ -78,6 +78,10 @@ class _SummaryReportBottomSheetState
                 : "${NetworkUrl.createSalesCalculationUrl}?petrolPumpId=$petrolPumpId&userId=$loginUserId",
           };
 
+
+          Utils.printLog(" sale cal save data :::: $savedData");
+          Utils.printLog(" sale cal save data totalAmount:::: ${savedData.totalAmount}");
+
           final SuccessErrorMessageModel responseData;
           if (widget.isEdit) {
             responseData =
@@ -209,7 +213,7 @@ class _SummaryReportBottomSheetState
     final carryForward = ref.watch(totalCarryForwardAmountProvider);
     final grandaTotalPayment = totalPayment + carryForward;
 
-    final grandtotalExpanse = totalDgFuel + otherexpense + advanceSalaryExpense;
+    final grandtotalExpanse = totalDgFuel + otherexpense ;
 
     final totalfuelSales = fuelSales.fold<double>(
       0.0,
@@ -225,7 +229,7 @@ class _SummaryReportBottomSheetState
         0.0;
     final totalSale =
         (totalfuelSales + totalNonFuelSales + totalReceived + openingBalance) -
-            (totalGiven + grandtotalExpanse);
+            (totalGiven + grandtotalExpanse +advanceSalaryExpense);
 
     Utils.printLog(" totalExpanse : $grandtotalExpanse");
     Utils.printLog(" totalReceived : $totalReceived");
@@ -293,12 +297,16 @@ class _SummaryReportBottomSheetState
                         SizedBox(height: Constant.SIZE_10),
                         buildProductDetails(nonfuelSaleDetails),
                         SizedBox(height: Constant.SIZE_10),
-                        _buildKeyValueRow('Credit Payment Received',
+                        _buildKeyValueRow('Credit Payment (Cash)',
                             formatAmount(totalReceived),
                             isHighlighted: true),
                         SizedBox(height: Constant.SIZE_10),
                         _buildKeyValueRow(
                             'Credit Given', '-${formatAmount(totalGiven)}',
+                            isHighlighted: true),
+                        SizedBox(height: Constant.SIZE_10),
+                             _buildKeyValueRow(
+                            'Adavance Salary', '-${formatAmount(advanceSalaryExpense)}',
                             isHighlighted: true),
                         SizedBox(height: Constant.SIZE_10),
 
@@ -313,7 +321,7 @@ class _SummaryReportBottomSheetState
 
                         SizedBox(height: Constant.SIZE_10),
 
-                        _buildKeyValueRow('Total Online Payment / Cash in Hand',
+                        _buildKeyValueRow('Total Payment ',
                             formatAmount(grandaTotalPayment),
                             isHighlighted: true),
                         SizedBox(height: Constant.SIZE_10),
@@ -345,7 +353,7 @@ class _SummaryReportBottomSheetState
                                       ),
                                       const TextSpan(
                                           text:
-                                              ') Total Online Payment / Cash in Hand'),
+                                              ') Total  Payment '),
                                     ],
                                   ),
                                 ),
@@ -358,23 +366,28 @@ class _SummaryReportBottomSheetState
                               Expanded(
                                 child: Align(
                                   alignment: Alignment.centerRight,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
+                                  child: Column(
                                     children: [
-                                      SvgPicture.asset(
-                                          ImageAndSvgUtils.RUPEE_SVG,
-                                          width: Constant.CONTAINER_SIZE_12,
-                                          height: Constant.CONTAINER_SIZE_12),
-                                      SizedBox(width: Constant.SIZE_04),
-                                      Text(
-                                        formatAmount(
-                                            totalSale - grandaTotalPayment),
-                                        style: AppStyles.customTextStyle(
-                                          context,
-                                          Constant.BLACK_PRIMARY,
-                                          Constant.FONT_WEIGHT_500,
-                                          Constant.CONTAINER_SIZE_16,
-                                        ),
+                                      Text("Closing Balance" , style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          SvgPicture.asset(
+                                              ImageAndSvgUtils.RUPEE_SVG,
+                                              width: Constant.CONTAINER_SIZE_12,
+                                              height: Constant.CONTAINER_SIZE_12),
+                                          SizedBox(width: Constant.SIZE_04),
+                                          Text(
+                                            formatAmount(
+                                                totalSale - grandaTotalPayment),
+                                            style: AppStyles.customTextStyle(
+                                              context,
+                                              Constant.BLACK_PRIMARY,
+                                              Constant.FONT_WEIGHT_500,
+                                              Constant.CONTAINER_SIZE_16,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),

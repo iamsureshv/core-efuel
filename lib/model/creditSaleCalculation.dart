@@ -71,21 +71,25 @@ class Data {
 class CreditPaymentResponses {
   String? name;
   double? amount;
+  String? paymentType;
 
-  CreditPaymentResponses({this.name, this.amount});
+  CreditPaymentResponses({this.name, this.amount, this.paymentType});
 
   CreditPaymentResponses.fromJson(Map<String, dynamic> json) {
     name = json['name'] ?? "";
-    amount = json['amount'] ?? 0.0;
+    amount = (json['amount'] is num) ? (json['amount'] as num).toDouble() : 0.0;
+    paymentType = json['paymentType'] ?? ""; // <-- Parse new field
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['name'] = this.name;
-    data['amount'] = this.amount;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['name'] = name;
+    data['amount'] = amount;
+    data['paymentType'] = paymentType; 
     return data;
   }
 }
+
 
 class CreditResponses {
   int? customerId;

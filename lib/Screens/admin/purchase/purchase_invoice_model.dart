@@ -15,7 +15,7 @@ class InvoiceModel {
   final String? deliveryDateError;
   final String? invoiceAmountError;
 
-  InvoiceModel({
+  const InvoiceModel({
     required this.id,
     required this.vendorName,
     required this.invoiceDate,
@@ -31,6 +31,8 @@ class InvoiceModel {
     this.deliveryDateError,
   });
 
+  static const _noValue = Object();
+
   InvoiceModel copyWith({
     int? id,
     String? vendorName,
@@ -39,12 +41,12 @@ class InvoiceModel {
     String? invoiceNo,
     String? roundOff,
     double? invoiceAmount,
-    String? vendorNameError,
-    String? invoiceNumberError,
-    String? roundOffError,
-    String? invoiceAmountError,
-    String? invoiceDateError,
-    String? deliveryDateError,
+    Object? vendorNameError = _noValue,
+    Object? invoiceNumberError = _noValue,
+    Object? roundOffError = _noValue,
+    Object? invoiceAmountError = _noValue,
+    Object? invoiceDateError = _noValue,
+    Object? deliveryDateError = _noValue,
   }) {
     return InvoiceModel(
       id: id ?? this.id,
@@ -54,12 +56,24 @@ class InvoiceModel {
       invoiceNo: invoiceNo ?? this.invoiceNo,
       roundOff: roundOff ?? this.roundOff,
       invoiceAmount: invoiceAmount ?? this.invoiceAmount,
-      vendorNameError: vendorNameError ?? this.vendorNameError,
-      invoiceNumberError: invoiceNumberError ?? this.invoiceNumberError,
-      roundOffError: roundOffError ?? this.roundOffError,
-      invoiceAmountError: invoiceAmountError ?? this.invoiceAmountError,
-      deliveryDateError: deliveryDateError ?? this.deliveryDateError,
-      invoiceDateError: invoiceDateError ?? this.invoiceDateError,
+      vendorNameError: identical(vendorNameError, _noValue)
+          ? this.vendorNameError
+          : vendorNameError as String?,
+      invoiceNumberError: identical(invoiceNumberError, _noValue)
+          ? this.invoiceNumberError
+          : invoiceNumberError as String?,
+      roundOffError: identical(roundOffError, _noValue)
+          ? this.roundOffError
+          : roundOffError as String?,
+      invoiceAmountError: identical(invoiceAmountError, _noValue)
+          ? this.invoiceAmountError
+          : invoiceAmountError as String?,
+      invoiceDateError: identical(invoiceDateError, _noValue)
+          ? this.invoiceDateError
+          : invoiceDateError as String?,
+      deliveryDateError: identical(deliveryDateError, _noValue)
+          ? this.deliveryDateError
+          : deliveryDateError as String?,
     );
   }
 
@@ -86,96 +100,3 @@ class InvoiceModel {
     };
   }
 }
-
-
-
-// // invoice_model.dart
-// class InvoiceModel {
-//   final int id;
-//   final String vendorName;
-//   final String invoiceDate;
-//   final String deliveryDate;
-//   final String invoiceNo;
-//   final String roundOff;
-//   final double invoiceAmount;
-
-//   // Add validation fields
-//   final String? vendorNameError;
-//   final String? invoiceNumberError;
-//   final String? roundOffError;
-//   final String? invoiceDateError;
-//   final String? deliveryDateError;
-//   final String? invoiceAmountError;
-
-//   InvoiceModel(
-//       {required this.id,
-//       required this.vendorName,
-//       required this.invoiceDate,
-//       required this.deliveryDate,
-//       required this.invoiceNo,
-//       required this.roundOff,
-//       required this.invoiceAmount,
-//       this.vendorNameError,
-//       this.invoiceNumberError,
-//       this.roundOffError,
-//       this.invoiceAmountError,
-//       this.invoiceDateError,
-//       this.deliveryDateError});
-
-//   InvoiceModel copyWith({
-//     int? id,
-//     String? vendorName,
-//     String? invoiceDate,
-//     String? deliveryDate,
-//     String? invoiceNo,
-//     String? roundOff,
-//     double? invoiceAmount,
-//     String? vendorNameError,
-//     String? invoiceNumberError,
-//     String? roundOffError,
-//     String? invoiceAmountError,
-//     String? deliveryDateError,
-//     String? invoiceDateError,
-//   }) {
-//     return InvoiceModel(
-//       id: id ?? this.id,
-//       vendorName: vendorName ?? this.vendorName,
-//       invoiceDate: invoiceDate ?? this.invoiceDate,
-//       deliveryDate: deliveryDate ?? this.deliveryDate,
-//       invoiceNo: invoiceNo ?? this.invoiceNo,
-//       roundOff: roundOff ?? this.roundOff,
-//       // invoiceAmount: invoiceAmount ?? this.invoiceAmount,
-//       invoiceAmount: invoiceAmount ?? this.invoiceAmount,
-
-//       vendorNameError: vendorNameError,
-//       invoiceNumberError: invoiceNumberError,
-//       roundOffError: roundOffError,
-//       invoiceAmountError: invoiceAmountError,
-//       deliveryDateError: deliveryDateError,
-//       invoiceDateError: invoiceDateError,
-//     );
-//   }
-
-//   Map<String, dynamic> toUpdateJson() {
-//     return {
-//       'purchaseId': id,
-//       'vendorName': vendorName,
-//       'invoiceDate': invoiceDate,
-//       'deliveryDate': deliveryDate,
-//       'invoiceNo': invoiceNo,
-//       'roundOff': roundOff,
-//       'invoiceAmount': invoiceAmount,
-//     };
-//   }
-
-//   Map<String, dynamic> toJson() {
-//     return {
-//       'vendorName': vendorName,
-//       'invoiceDate': invoiceDate,
-//       'deliveryDate': deliveryDate,
-//       'invoiceNo': invoiceNo,
-//       'roundOff': roundOff,
-//       'invoiceAmount': invoiceAmount
-//     };
-//   }
-// }

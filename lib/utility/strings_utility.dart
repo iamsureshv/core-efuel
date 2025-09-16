@@ -41,6 +41,7 @@ class StringsUtil {
   static const USERROLE = 'USERROLE';
   static const USERROLEID ='USERROLEID';
   static const ISSUBCRIBED = 'ISSUBCRIBED';
+  static const ISINITIALSETUP = 'ISINITIALSETUP';
   static const ISFIRSTTIME = 'ISFIRSTTIME';
   static const USERPROFILE = 'USERPROFILE';
   static const USERMOBILE = 'USERMOBILE';

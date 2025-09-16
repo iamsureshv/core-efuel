@@ -23,6 +23,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
   bool _isInitialized = false;
 
   fetchLoginUserDetails() async {
+    Utils.printLog("message this is the credit of admin");
     final userId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =

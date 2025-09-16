@@ -67,6 +67,11 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
             setState(() {});
           }
+         
+              _subTabController =
+                TabController(length: 0, vsync: this);
+                
+          
         }
         ref.invalidate(nozzleIdsProvider);
         ref.invalidate(dispensingUnitsProvider);

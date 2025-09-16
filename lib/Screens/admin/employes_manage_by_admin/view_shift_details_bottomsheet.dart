@@ -5,12 +5,14 @@ class Viewemployeebottomsheet extends ConsumerStatefulWidget {
     super.key,
     required this.id,
     required this.startDate,
+    required this.starttime,
     required this.endDate,
   });
 
   final int id;
   final String? startDate;
   final String? endDate;
+  final String? starttime;
 
   @override
   ConsumerState<Viewemployeebottomsheet> createState() =>
@@ -25,6 +27,7 @@ class _ViewShiftBottomSheetState extends ConsumerState<Viewemployeebottomsheet> 
   void initState() {
     super.initState();
     _fetchLoginUserDetails();
+  
   }
 
   Future<void> _fetchLoginUserDetails() async {
@@ -41,19 +44,32 @@ class _ViewShiftBottomSheetState extends ConsumerState<Viewemployeebottomsheet> 
     if (!_isInitialized) {
       return Center(child: ColorLoader3());
     }
+     String time="";
+      // Parse the original date string
+  DateTime parsedDate = DateFormat("dd/MM/yyyy").parse(widget.startDate??"");
+
+  // Format it into the desired output format
+  String formattedDate = DateFormat("dd-MM-yyyy").format(parsedDate);
+  if(widget.starttime!=null){
+ time = widget.starttime!
+    .toLowerCase()
+    .replaceAll(RegExp(r'\s?(am|pm)'), '')
+    .trim();
+  }
+  
+    
     final params = jsonEncode({
-      'userId': loginUserId,
-      'startDate': widget.startDate ?? '',
-      'endDate': widget.endDate ?? '',
+     
+      "semiurl":"efuel/shift/present?userId=${widget.id ??0}&startDate=${formattedDate??""} ${time}"
     });
     Utils.printLog("Params : $params");
 
-    final shiftListAsync = ref.watch(viewShiftListProvider(params));
+    final shiftListAsync = ref.watch(viewEmployeeAttedanceDetails(params));
 
     return shiftListAsync.when(
       data: (shiftList) {
         if (shiftList.isEmpty) {
-          return const Center(child: Text("No shift data available"));
+          return Container(height: 350,     child: const Center(child: Text("No shift data available")));
         }
 
         final shift = shiftList.first;

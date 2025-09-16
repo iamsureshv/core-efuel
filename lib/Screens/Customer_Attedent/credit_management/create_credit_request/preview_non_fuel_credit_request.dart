@@ -350,7 +350,7 @@ class PreviewNonFuelCreditState
             ref.invalidate(getCreditListProvider);
             ref.invalidate(getNonFuelCreditDetailsProvider);
 
-            final screen = userType == "MANAGER"
+            final screen = userType != "CUSTOMER_ATTENDANT"
                 ? const AdminCreditListScreen()
                 : const CreditScreen();
 

@@ -511,7 +511,7 @@ class _NonFuelCreditRequestScreenState
                    Text(
                     '  :  ',
                     style: AppStyles.customTextStyle(
-                      context,
+                      context, 
                       Constant.BLACK_PRIMARY,
                       Constant.FONT_WEIGHT_500,
                       Constant.CONTAINER_SIZE_16,

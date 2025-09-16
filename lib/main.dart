@@ -206,6 +206,12 @@ Future<void> handleNotification(String action) async {
       );
       break;
 
+          case 'LEAVEREJECTED':
+     navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
+   
+   
+
     case 'ADVANCE SALARY REJECTED':
       navigatorKey.currentState?.pushNamed(
         '/notifictions',
