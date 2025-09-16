@@ -51,7 +51,7 @@ class _NonFuelStockGroupedViewState
       data: (response) => Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: const EdgeInsets.symmetric(vertical:    8.0  , horizontal: 16.0  ),
             child: SearchBarWidget(
               placeholder: "Search product name, type, or price",
               controller: _searchWord,
