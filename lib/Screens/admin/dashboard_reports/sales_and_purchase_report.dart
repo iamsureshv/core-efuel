@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:efuelsoft/Screens/admin/dashboard_reports/non_fuel_sales_and_purchase_chart.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/dashboard_models/sales_and_purchase_non_fuel_model.dart';
@@ -23,7 +21,7 @@ class _SalesAndPurchaseReportsScreenState
 
   String? selectedYear = "2025";
   String selectedFuelType = "";
-  String selectedProductType = "";
+  String selectedProductCategory = "";
 
   int loginUserId = 0;
   int petrolPumpId = 0;
@@ -62,6 +60,9 @@ class _SalesAndPurchaseReportsScreenState
       'year': selectedYear,
       'petrolPumpId': petrolPumpId,
       'selectedMonth': selectedMonth == "All" ? "" : selectedMonth,
+      'productCategory': selectedProductCategory,
+      // 'productType': productType,
+      // 'productName': productType,
       'partUrl': tab == StockTab.fuel
           ? NetworkUrl.dboardSalesAndPurchaseFuelUrl
           : NetworkUrl.dboardSalesAndPurchaseNonFuelNewUrl,
@@ -267,7 +268,7 @@ class _SalesAndPurchaseReportsScreenState
     print("🔍 FILTER START");
     print("➡ selectedStockTab: $selectedStockTab");
     print("➡ selectedFuelType: $selectedFuelType");
-    print("➡ selectedProductType: $selectedProductType");
+    print("➡ selectedProductType: $selectedProductCategory");
     print("➡ selectedMonth: $selectedMonth");
     print("➡ selectedSalesTab: $selectedSalesTab");
 
@@ -308,7 +309,7 @@ class _SalesAndPurchaseReportsScreenState
           }).toList() ??
           [];
     } else {
-      final String selectedType = selectedProductType.trim().toLowerCase();
+      final String selectedType = selectedProductCategory.trim().toLowerCase();
       filteredMonthly = data.monthlyData?.where((e) {
             final product = (e.productType ?? '').toLowerCase().trim();
             final typeMatch = selectedType.isEmpty || product == selectedType;
@@ -375,8 +376,9 @@ class _SalesAndPurchaseReportsScreenState
               final matchesType = selectedStockTab == StockTab.fuel
                   ? selectedFuelType.trim().isEmpty ||
                       fuelType == selectedFuelType.toLowerCase().trim()
-                  : selectedProductType.trim().isEmpty ||
-                      productType == selectedProductType.toLowerCase().trim();
+                  : selectedProductCategory.trim().isEmpty ||
+                      productType ==
+                          selectedProductCategory.toLowerCase().trim();
 
               // ✅ Month filter (normalize both sides)
               bool matchesMonth = true;
@@ -578,11 +580,11 @@ class _SalesAndPurchaseReportsScreenState
                 child: buildDropdownField(
                   context,
                   label: "Product Category",
-                  selectedValue: selectedProductType,
+                  selectedValue: selectedProductCategory,
                   selecedType: "product_category",
                   errorText: null,
                   onSelected: (val) =>
-                      setState(() => selectedProductType = val),
+                      setState(() => selectedProductCategory = val),
                 ),
               ),
         SizedBox(width: Constant.SIZE_08),
@@ -616,96 +618,267 @@ class _SalesAndPurchaseReportsScreenState
   }
 
   Widget _buildFuelChartAndList(BuildContext context, dynamic data) {
-    List<dynamic> filteredMonthly;
+  List<dynamic> filteredMonthly;
+
+  if (selectedStockTab == StockTab.fuel) {
+    final String selectedType = selectedFuelType.trim().toLowerCase();
+
+    filteredMonthly = data.monthlyData?.where((e) {
+          final bool monthMatch =
+              selectedMonth == 'All' || e.month == selectedMonth;
+          return monthMatch;
+        }).toList() ??
+        [];
+
+    if (!(selectedType.isEmpty || selectedType == "all")) {
+      filteredMonthly = filteredMonthly.where((e) {
+        final fuelType = (e.fuelType ?? '').toLowerCase().trim();
+        return fuelType == selectedType;
+      }).toList();
+    }
+  } else {
+    final String selectedType = selectedProductCategory.trim().toLowerCase();
+
+    filteredMonthly = data.monthlyData?.where((e) {
+          final productCategory = (e.productCategory ?? '').toLowerCase().trim();
+          final typeMatch = selectedType.isEmpty ||
+              selectedType == "all" ||
+              productCategory == selectedType;
+          final monthMatch = selectedMonth == null ||
+              selectedMonth == "All" ||
+              e.month == selectedMonth;
+          return typeMatch && monthMatch;
+        }).toList() ??
+        [];
+  }
+
+  final salesData = <double>[];
+  final purchaseData = <double>[];
+  final months = <String>[];
+  final fuelTypes = <String>[]; // for both fuel and product labels
+
+  for (var entry in filteredMonthly) {
+    final month = entry.month ?? '';
 
     if (selectedStockTab == StockTab.fuel) {
-      final String selectedType = selectedFuelType.trim().toLowerCase();
+      final fuel = (entry.fuelType ?? '').trim();
+      if (fuel.toLowerCase() == 'all') continue;
 
-      filteredMonthly = data.monthlyData?.where((e) {
-            final bool monthMatch =
-                selectedMonth == 'All' || e.month == selectedMonth;
-            return monthMatch;
-          }).toList() ??
-          [];
-
-      if (!(selectedType.isEmpty || selectedType == "all")) {
-        filteredMonthly = filteredMonthly.where((e) {
-          final fuelType = (e.fuelType ?? '').toLowerCase().trim();
-          return fuelType == selectedType;
-        }).toList();
-      }
+      months.add(month);
+      fuelTypes.add(fuel);
+      salesData.add(entry.salesKl ?? 0.0);
+      purchaseData.add(entry.purchaseKl ?? 0.0);
     } else {
-      final String selectedType = selectedProductType.trim().toLowerCase();
+      // ✅ use productCategory instead of productType
+      final category = (entry.productCategory ?? '').trim();
+      if (category.isEmpty) continue;
 
-      filteredMonthly = data.monthlyData?.where((e) {
-            final productType = (e.productType ?? '').toLowerCase().trim();
-            final typeMatch = selectedType.isEmpty ||
-                selectedType == "all" ||
-                productType == selectedType;
-            final monthMatch = selectedMonth == null ||
-                selectedMonth == "All" ||
-                e.month == selectedMonth;
-            return typeMatch && monthMatch;
-          }).toList() ??
-          [];
+      months.add(month);
+      fuelTypes.add(category);
+      salesData.add(entry.salesQuantity ?? 0.0);
+      purchaseData.add(entry.purchaseQuantity ?? 0.0);
     }
-
-    final salesData = <double>[];
-    final purchaseData = <double>[];
-    final months = <String>[];
-    final fuelTypes = <String>[];
-
-    for (var entry in filteredMonthly) {
-      final month = entry.month ?? '';
-
-      if (selectedStockTab == StockTab.fuel) {
-        final fuel = (entry.fuelType ?? '').trim();
-        if (fuel.toLowerCase() == 'all') continue;
-
-        months.add(month);
-        fuelTypes.add(fuel);
-        salesData.add(entry.salesKl ?? 0.0);
-        purchaseData.add(entry.purchaseKl ?? 0.0);
-      } else {
-        final product = (entry.productType ?? '').trim();
-        if (product.toLowerCase() == 'all') continue;
-
-        months.add(month);
-        fuelTypes.add(product);
-        salesData.add(entry.salesQuantity ?? 0.0);
-        purchaseData.add(entry.purchaseQuantity ?? 0.0);
-      }
-    }
-
-    final rawMaxY = [
-      ...salesData,
-      ...purchaseData,
-    ].fold<double>(0.0, (max, value) => value > max ? value : max);
-
-    final roundedMaxY = (rawMaxY / 20).ceil() * 20;
-    final maxY = roundedMaxY > 100 ? 100.0 : roundedMaxY.toDouble();
-
-    return Column(
-      children: [
-        BarChartScreen(
-          salesData: salesData,
-          purchaseData: purchaseData,
-          months: months,
-          fuelTypes: fuelTypes,
-          maxY: maxY,
-          isFuelTab: selectedStockTab == StockTab.fuel,
-        ),
-        // _buildBarChart(
-        //   context,
-        //   salesData,
-        //   purchaseData,
-        //   months,
-        //   fuelTypes,
-        //   maxY,
-        // ),
-      ],
-    );
   }
+
+  /// ✅ calculate maxY safely
+  final rawMaxY = [
+    ...salesData,
+    ...purchaseData,
+  ].fold<double>(0.0, (max, value) => value > max ? value : max);
+
+  final safeMaxY = rawMaxY == 0 ? 10 : rawMaxY;
+  final roundedMaxY = (safeMaxY / 20).ceil() * 20;
+  final maxY = roundedMaxY > 100 ? 100.0 : roundedMaxY.toDouble();
+
+  return Column(
+    children: [
+      BarChartScreen(
+        salesData: salesData,
+        purchaseData: purchaseData,
+        months: months,
+        fuelTypes: fuelTypes,
+        maxY: maxY,
+        isFuelTab: selectedStockTab == StockTab.fuel,
+      ),
+    ],
+  );
+}
+
+
+  // Widget _buildFuelChartAndList(BuildContext context, dynamic data) {
+  //   List<dynamic> filteredMonthly;
+
+  //   if (selectedStockTab == StockTab.fuel) {
+  //     final String selectedType = selectedFuelType.trim().toLowerCase();
+
+  //     filteredMonthly = data.monthlyData?.where((e) {
+  //           final bool monthMatch =
+  //               selectedMonth == 'All' || e.month == selectedMonth;
+  //           return monthMatch;
+  //         }).toList() ??
+  //         [];
+
+  //     if (!(selectedType.isEmpty || selectedType == "all")) {
+  //       filteredMonthly = filteredMonthly.where((e) {
+  //         final fuelType = (e.fuelType ?? '').toLowerCase().trim();
+  //         return fuelType == selectedType;
+  //       }).toList();
+  //     }
+  //   } else {
+  //     final String selectedType = selectedProductCategory.trim().toLowerCase();
+
+  //     filteredMonthly = data.monthlyData?.where((e) {
+  //           final productType = (e.productCategory ?? '').toLowerCase().trim();
+  //           final typeMatch = selectedType.isEmpty ||
+  //               selectedType == "all" ||
+  //               productType == selectedType;
+  //           final monthMatch = selectedMonth == null ||
+  //               selectedMonth == "All" ||
+  //               e.month == selectedMonth;
+  //           return typeMatch && monthMatch;
+  //         }).toList() ??
+  //         [];
+  //   }
+
+  //   final salesData = <double>[];
+  //   final purchaseData = <double>[];
+  //   final months = <String>[];
+  //   final fuelTypes = <String>[];
+
+  //   for (var entry in filteredMonthly) {
+  //     final month = entry.month ?? '';
+
+  //     if (selectedStockTab == StockTab.fuel) {
+  //       final fuel = (entry.fuelType ?? '').trim();
+  //       if (fuel.toLowerCase() == 'all') continue;
+
+  //       months.add(month);
+  //       fuelTypes.add(fuel);
+  //       salesData.add(entry.salesKl ?? 0.0);
+  //       purchaseData.add(entry.purchaseKl ?? 0.0);
+  //     } else {
+  //       final product = (entry.productType ?? '').trim();
+  //       if (product.toLowerCase() == 'all') continue;
+
+  //       months.add(month);
+  //       fuelTypes.add(product);
+  //       salesData.add(entry.salesQuantity ?? 0.0);
+  //       purchaseData.add(entry.purchaseQuantity ?? 0.0);
+  //     }
+  //   }
+
+  //   /// ✅ Fix: calculate maxY safely
+  //   final rawMaxY = [
+  //     ...salesData,
+  //     ...purchaseData,
+  //   ].fold<double>(0.0, (max, value) => value > max ? value : max);
+
+  //   // Ensure we never end up with 0 → fallback to 10
+  //   final safeMaxY = rawMaxY == 0 ? 10 : rawMaxY;
+
+  //   // Round up to nearest 20 for neat scaling
+  //   final roundedMaxY = (safeMaxY / 20).ceil() * 20;
+
+  //   // Cap at 100
+  //   final maxY = roundedMaxY > 100 ? 100.0 : roundedMaxY.toDouble();
+
+  //   return Column(
+  //     children: [
+  //       BarChartScreen(
+  //         salesData: salesData,
+  //         purchaseData: purchaseData,
+  //         months: months,
+  //         fuelTypes: fuelTypes,
+  //         maxY: maxY,
+  //         isFuelTab: selectedStockTab == StockTab.fuel,
+  //       ),
+  //     ],
+  //   );
+  // }
+
+  // // Widget _buildFuelChartAndList(BuildContext context, dynamic data) {
+  //   List<dynamic> filteredMonthly;
+
+  //   if (selectedStockTab == StockTab.fuel) {
+  //     final String selectedType = selectedFuelType.trim().toLowerCase();
+
+  //     filteredMonthly = data.monthlyData?.where((e) {
+  //           final bool monthMatch =
+  //               selectedMonth == 'All' || e.month == selectedMonth;
+  //           return monthMatch;
+  //         }).toList() ??
+  //         [];
+
+  //     if (!(selectedType.isEmpty || selectedType == "all")) {
+  //       filteredMonthly = filteredMonthly.where((e) {
+  //         final fuelType = (e.fuelType ?? '').toLowerCase().trim();
+  //         return fuelType == selectedType;
+  //       }).toList();
+  //     }
+  //   } else {
+  //     final String selectedType = selectedProductCategory.trim().toLowerCase();
+
+  //     filteredMonthly = data.monthlyData?.where((e) {
+  //           final productType = (e.productCategory ?? '').toLowerCase().trim();
+  //           final typeMatch = selectedType.isEmpty ||
+  //               selectedType == "all" ||
+  //               productType == selectedType;
+  //           final monthMatch = selectedMonth == null ||
+  //               selectedMonth == "All" ||
+  //               e.month == selectedMonth;
+  //           return typeMatch && monthMatch;
+  //         }).toList() ??
+  //         [];
+  //   }
+
+  //   final salesData = <double>[];
+  //   final purchaseData = <double>[];
+  //   final months = <String>[];
+  //   final fuelTypes = <String>[];
+
+  //   for (var entry in filteredMonthly) {
+  //     final month = entry.month ?? '';
+
+  //     if (selectedStockTab == StockTab.fuel) {
+  //       final fuel = (entry.fuelType ?? '').trim();
+  //       if (fuel.toLowerCase() == 'all') continue;
+
+  //       months.add(month);
+  //       fuelTypes.add(fuel);
+  //       salesData.add(entry.salesKl ?? 0.0);
+  //       purchaseData.add(entry.purchaseKl ?? 0.0);
+  //     } else {
+  //       final product = (entry.productType ?? '').trim();
+  //       if (product.toLowerCase() == 'all') continue;
+
+  //       months.add(month);
+  //       fuelTypes.add(product);
+  //       salesData.add(entry.salesQuantity ?? 0.0);
+  //       purchaseData.add(entry.purchaseQuantity ?? 0.0);
+  //     }
+  //   }
+
+  //   final rawMaxY = [
+  //     ...salesData,
+  //     ...purchaseData,
+  //   ].fold<double>(0.0, (max, value) => value > max ? value : max);
+
+  //   final roundedMaxY = (rawMaxY / 20).ceil() * 20;
+  //   final maxY = roundedMaxY > 100 ? 100.0 : roundedMaxY.toDouble();
+
+  //   return Column(
+  //     children: [
+  //       BarChartScreen(
+  //         salesData: salesData,
+  //         purchaseData: purchaseData,
+  //         months: months,
+  //         fuelTypes: fuelTypes,
+  //         maxY: maxY,
+  //         isFuelTab: selectedStockTab == StockTab.fuel,
+  //       ),
+  //     ],
+  //   );
+  // }
 
   // Widget _buildBarChart(
   //   BuildContext context,
