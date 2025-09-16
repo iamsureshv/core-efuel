@@ -91,8 +91,8 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
 
     Optional<FuelStockLog> findBySaleId(Integer fuelSaleId);
 
-    @Query("SELECT f FROM FuelStockLog f WHERE f.fuelStockId= :fuelStockId AND f.tankNumber= :tankNumber")
-    Optional<FuelStockLog> findTopByFuelStockIdAndTankNumberOrderByCreatedTimeDesc(@Param("fuelStockId") Integer fuelStockId, @Param("tankNumber") Integer tankNumber);
+    @Query("SELECT f FROM FuelStockLog f WHERE f.fuelStockId= :fuelStockId AND f.tankNumber= :tankNumber AND f.createdTime LIKE CONCAT(:date, '%') ORDER BY f.createdTime DESC")
+    Optional<FuelStockLog> findTopByFuelStockIdAndTankNumberOrderByCreatedTimeDesc(@Param("fuelStockId") Integer fuelStockId, @Param("tankNumber") Integer tankNumber, String date);
 
     @Query("SELECT f.id, f.tankNumber, f.fuelType FROM FuelStock f  WHERE f.petrolPumpId = :petrolPumpId AND f.status = 'ACTIVE'")
     List<Object[]> findTankNumberAndFuelTypeByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
@@ -144,6 +144,14 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
     @Query("SELECT f FROM FuelStockLog f WHERE f.createdTime = :createdTime AND f.fuelStockId = :fuelStockId")
     FuelStockLog findByDateAndPumpId(@Param("createdTime") String createdTime, @Param("fuelStockId") Integer fuelStockId);
 
+
+    @Query("SELECT f FROM FuelStockLog f " +
+            "WHERE f.fuelStock.petrolPumpId = :petrolPumpId " +
+            "AND f.tankNumber = :tankNumber " +
+            "AND f.fuelStock.status = 'ACTIVE' " +
+            "AND f.createdTime LIKE CONCAT(:yesterday, '%') " +
+            "ORDER BY f.createdTime DESC")
+    FuelStockLog findYesterdayClosingStock(Integer petrolPumpId, Integer tankNumber, String yesterday);
 }
 
 

@@ -1069,6 +1069,71 @@ public class StockServiceImpl implements StockService {
         return bos.toByteArray();
     }
 
+//    @Override
+//    public Map<String, Object> getMonthlyGroupedFuelStockLogs(Integer petrolPumpId) {
+//        List<FuelStockLog> logs = fuelStockLogRepository.findByPetrolPumpId(petrolPumpId);
+//
+//        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+//        DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MMMM-yyyy");
+//        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+//
+//        List<Map<String, Object>> finalList = logs.stream()
+//                .filter(log -> log.getFuelStock() != null && log.getFuelStock().getFuelType() != null)
+//                .collect(Collectors.groupingBy(log -> {
+//                    LocalDateTime date = LocalDateTime.parse(log.getCreatedTime(), inputFormatter);
+//                    return date.format(monthFormatter);
+//                }, LinkedHashMap::new, Collectors.collectingAndThen(Collectors.toList(), logsInMonth -> {
+//
+//                    Map<String, List<FuelStockLog>> dateGroup = logsInMonth.stream()
+//                            .collect(Collectors.groupingBy(log -> {
+//                                LocalDateTime date = LocalDateTime.parse(log.getCreatedTime(), inputFormatter);
+//                                return date.format(dateFormatter);
+//                            }, LinkedHashMap::new, Collectors.toList()));
+//
+//                    List<Map<String, Object>> dateWiseList = dateGroup.entrySet().stream().map(entry -> {
+//                        String date = entry.getKey();
+//                        List<FuelStockLog> logsOnDate = entry.getValue();
+//
+//                        Map<String, Object> dateEntry = new LinkedHashMap<>();
+//                        dateEntry.put("date", date);
+//
+//                        Map<String, List<TankStockResponse>> fuelTypeMap = logsOnDate.stream()
+//                                .collect(Collectors.groupingBy(log -> log.getFuelStock().getFuelType(),
+//                                        Collectors.mapping(log -> TankStockResponse.builder()
+//                                                .tank(log.getTankNumber())
+//                                                .currentStock(log.getClosingStock()+log.getReceipt())
+//                                                .build(), Collectors.toList())));
+//
+//                        List<Map<String, Object>> fuelDetailsList = fuelTypeMap.entrySet().stream()
+//                                .map(fuelEntry -> {
+//                                    Map<String, Object> fuelDetail = new LinkedHashMap<>();
+//                                    fuelDetail.put("fuelType", fuelEntry.getKey());
+//                                    fuelDetail.put("tanks", fuelEntry.getValue());
+//                                    return fuelDetail;
+//                                }).collect(Collectors.toList());
+//
+//                        dateEntry.put("fuelDetails", fuelDetailsList);
+//
+//                        return dateEntry;
+//                    }).collect(Collectors.toList());
+//
+//                    Map<String, Object> monthBlock = new LinkedHashMap<>();
+//                    monthBlock.put("monthYear", logsInMonth.isEmpty() ? "" :
+//                            LocalDateTime.parse(logsInMonth.get(0).getCreatedTime(), inputFormatter).format(monthFormatter));
+//                    monthBlock.put("stockLeveldata", dateWiseList);
+//                    return monthBlock;
+//                })))
+//                .values()
+//                .stream()
+//                .toList();
+//
+//        return Map.of(
+//                "status", "success",
+//                "message", "Monthly grouped fuel stock logs.",
+//                "data", finalList
+//        );
+//    }
+
     @Override
     public Map<String, Object> getMonthlyGroupedFuelStockLogs(Integer petrolPumpId) {
         List<FuelStockLog> logs = fuelStockLogRepository.findByPetrolPumpId(petrolPumpId);
@@ -1099,10 +1164,31 @@ public class StockServiceImpl implements StockService {
 
                         Map<String, List<TankStockResponse>> fuelTypeMap = logsOnDate.stream()
                                 .collect(Collectors.groupingBy(log -> log.getFuelStock().getFuelType(),
-                                        Collectors.mapping(log -> TankStockResponse.builder()
-                                                .tank(log.getTankNumber())
-                                                .currentStock(log.getCurrentStock()+log.getReceipt())
-                                                .build(), Collectors.toList())));
+                                        Collectors.mapping(log -> {
+
+                                            // ✅ Parse current date
+                                            LocalDateTime logDateTime = LocalDateTime.parse(log.getCreatedTime(), inputFormatter);
+                                            LocalDate yesterday = logDateTime.toLocalDate().minusDays(1);
+
+                                            // ✅ Find yesterday’s log for same pump & tank
+                                            FuelStockLog yesterdayLog = fuelStockLogRepository
+                                                    .findYesterdayClosingStock(
+                                                            petrolPumpId,
+                                                            log.getTankNumber(),
+                                                            yesterday.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) + "%"
+                                                    );
+
+                                            double yesterdayClosing = (yesterdayLog != null && yesterdayLog.getClosingStock() != null)
+                                                    ? yesterdayLog.getClosingStock() : 0.0;
+
+                                            // ✅ Formula: currentStock = yesterdayClosing + todayReceipt
+                                            double currentStock = yesterdayClosing + (log.getReceipt() != null ? log.getReceipt() : 0.0);
+
+                                            return TankStockResponse.builder()
+                                                    .tank(log.getTankNumber())
+                                                    .currentStock(currentStock)
+                                                    .build();
+                                        }, Collectors.toList())));
 
                         List<Map<String, Object>> fuelDetailsList = fuelTypeMap.entrySet().stream()
                                 .map(fuelEntry -> {
@@ -1133,6 +1219,7 @@ public class StockServiceImpl implements StockService {
                 "data", finalList
         );
     }
+
 
 
     @Override
@@ -1181,44 +1268,68 @@ public class StockServiceImpl implements StockService {
 //            result.add(new FuelStockLogGrResponse(fuelType, openingDetails, closingDetails));
 //        }
 
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        LocalDate inputDate = LocalDate.parse(date, formatter);
+        String yesterday = inputDate.minusDays(1).format(formatter);
         for (Map.Entry<String, List<FuelStockLog>> entry : groupedByFuelType.entrySet()) {
             String fuelType = entry.getKey();
             List<FuelStockLog> fuelLogs = entry.getValue();
-
-            // Filter nozzle readings by same fuelType
-            List<NozzleReading> relevantNozzles = nozzleReadings.stream()
-                    .filter(nr -> nr.getNozzle() != null
-                            && nr.getNozzle().getFuelType() != null
-                            && nr.getNozzle().getFuelType().equals(fuelType))
-                    .toList();
-
-            double totalSaleVolume = relevantNozzles.stream()
-                    .mapToDouble(nr -> nr.getSaleVolume() != null ? nr.getSaleVolume() : 0.0)
-                    .sum();
 
             List<FuelOpeningDetailResponse> openingDetails = new ArrayList<>();
             List<ClosingAndVariationResponse> closingDetails = new ArrayList<>();
 
             for (FuelStockLog log : fuelLogs) {
-                double totalStock = (log.getOpeningStock() != null ? log.getOpeningStock() : 0.0)
-                        + (log.getReceipt() != null ? log.getReceipt() : 0.0);
+
+                // Filter nozzle readings by same fuelType
+                List<NozzleReading> relevantNozzles = nozzleReadings.stream()
+                        .filter(nr -> nr.getNozzle() != null
+                                && nr.getNozzle().getFuelType() != null
+                                && nr.getNozzle().getFuelType().equals(fuelType)
+                                && nr.getNozzle().getTankNumber().equals(log.getTankNumber())
+                                )
+                        .toList();
+
+
+                double totalSaleVolume = relevantNozzles.stream()
+                        .mapToDouble(nr -> nr.getSaleVolume() != null ? nr.getSaleVolume() : 0.0)
+                        .sum();
+
+                System.err.println("Total Sale Volume: for FuelType: " +fuelType+ " " + totalSaleVolume);
+                // 🔹 Step 1: Get yesterday’s closing stock
+                System.err.println(yesterday);
+                System.err.println("Tank No: " + log.getTankNumber());
+                FuelStockLog yesterdayLog = fuelStockLogRepository
+                        .findYesterdayClosingStock(
+                                petrolPumpId, log.getTankNumber(), yesterday + "%");
+
+                double openingStock = (yesterdayLog != null && yesterdayLog.getClosingStock() != null)
+                        ? yesterdayLog.getClosingStock() : 0.0;
+
+                System.err.println(openingStock);
+
+                // 🔹 Step 2: Add receipts
+                double totalStock = openingStock + (log.getReceipt() != null ? log.getReceipt() : 0.0);
 
                 openingDetails.add(new FuelOpeningDetailResponse(
                         log.getTankNumber(),
-                        log.getCurrentStock(),
+                        openingStock,
                         log.getReceipt(),
                         totalStock
                 ));
 
-                // ✅ New variation formula
-                double variation = totalStock - totalSaleVolume;
+                // 🔹 Step 3: Apply sales & variance formula
+                double expectedClosing = totalStock - totalSaleVolume;
+                double actualClosing = (log.getClosingStock() != null ? log.getClosingStock() : 0.0);
+                double variation = expectedClosing - actualClosing;
 
                 closingDetails.add(new ClosingAndVariationResponse(
                         log.getTankNumber(),
-                        log.getClosingStock(),
+                        actualClosing,
                         variation
                 ));
             }
+
 
             result.add(new FuelStockLogGrResponse(fuelType, openingDetails, closingDetails));
         }
