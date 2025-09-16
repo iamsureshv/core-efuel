@@ -294,6 +294,6 @@ class NetworkUrl {
   static const String densitylistUrl =
       "efuel/densityDetails/getAllDatesForSubmittedOrnot?petrolPumpId=";
 
-  static const String dboardSalesAndPurchaseNonFuelNewUrl =
-      "efuel/dashboard/salesandpurchasenonfuelNew";
+//   static const String dboardSalesAndPurchaseNonFuelNewUrl =
+//       "efuel/dashboard/salesandpurchasenonfuelNew";
 }
