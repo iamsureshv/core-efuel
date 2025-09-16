@@ -178,22 +178,25 @@ class _ViewLeavePendingBottomSheetState
   }
 
   Widget _buildInfoRow(BuildContext context, String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Text(label,
-              style: AppStyles.customTextStyle(
-                  context, Constant.BLACK_SECONDARY, FontWeight.w400, 14)),
-        ),
-        const Text(":"),
-        Expanded(
-          child: Text(value,
-              textAlign: TextAlign.end,
-              style: AppStyles.customTextStyle(
-                  context, Colors.black, FontWeight.w500, 16)),
-        ),
-      ],
+    return Padding(
+      padding:  EdgeInsets.symmetric(vertical:6.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(label,
+                style: AppStyles.customTextStyle(
+                    context, Constant.BLACK_SECONDARY, FontWeight.w400, 14)),
+          ),
+          const Text(":"),
+          Expanded(
+            child: Text(value,
+                textAlign: TextAlign.end,
+                style: AppStyles.customTextStyle(
+                    context, Colors.black, FontWeight.w500, 16)),
+          ),
+        ],
+      ),
     );
   }
 

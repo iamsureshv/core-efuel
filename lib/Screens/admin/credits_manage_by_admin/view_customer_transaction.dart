@@ -905,8 +905,8 @@ class _TransactionDetailsScreenState
                                   style: AppStyles.customTextStyle(
                                     context,
                                     Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_500,
-                                    Constant.CONTAINER_SIZE_16,
+                                    Constant.FONT_WEIGHT_600,
+                                    Constant.CONTAINER_SIZE_20,
                                   ),
                                 ),
                                 Text(
