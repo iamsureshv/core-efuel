@@ -87,197 +87,200 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
                           ),
                         ),
                       )
-                    : ListView.builder(
-                        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-                        itemCount: filteredEntries.length,
-                        itemBuilder: (context, index) {
-                          final model = filteredEntries[index].model;
-                          final tanks = model.tankerDetailsRequests ?? [];
-                          final receipt = model.reciptDetailsReq;
-                          final pre = model.predecantationdensityReq;
-                          final post = model.postDecantationDensityReq;
-                          final remark = model.densityDetailsRequest?.remark;
-
-                          return Column(
-                            children: [
-                              for (int i = 0; i < tanks.length; i++)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 16),
-                                  child: _buildSectionCard(
-                                    context,
-                                    title: "Tank ${tanks[i].tankName}" ?? "",
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        _buildRow("Observed Density",
-                                            tanks[i].observedDensity ?? "0.0"),
-                                        const DividerWidget(),
-                                        _buildRow("Observed Temp",
-                                            tanks[i].observedTemp ?? "0.0"),
-                                        const DividerWidget(),
-                                        _buildRow(
-                                            "Density at 15°C",
-                                            tanks[i].densityAt15degCel ??
-                                                "0.0"),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              if (receipt != null)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 16),
-                                  child: _buildSectionCard(
-                                    context,
-                                    title: "Receipt",
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        _buildRow(
-                                            "Chamber 1", receipt.chamber1),
-                                        const DividerWidget(),
-                                        _buildRow(
-                                            "Chamber 2", receipt.chamber2),
-                                        const DividerWidget(),
-                                        _buildRow(
-                                            "Chamber 3", receipt.chamber3),
-                                        const DividerWidget(),
-                                        _buildRow(
-                                            "Chamber 4", receipt.chamber4),
-                                        const DividerWidget(),
-                                        _buildRow(
-                                            "Density 15°C (As \nPer Challan)",
-                                            receipt.density15DegCelPerChalan),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              if (pre != null)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 16),
-                                  child: _buildSectionCard(
-                                    context,
-                                    title: "Pre-Decantation",
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        _buildRow("Observed Density",
-                                            pre.observedDensity),
-                                        const DividerWidget(),
-                                        _buildRow("Observed Temp",
-                                            pre.observedTempreture),
-                                        const DividerWidget(),
-                                        _buildRow("Density at 15°C",
-                                            pre.densityAt15DegCel),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              if (post != null)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 16),
-                                  child: _buildSectionCard(
-                                    context,
-                                    title: "Post-Decantation",
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        _buildRow("Observed Density",
-                                            post.observedDensity),
-                                        const DividerWidget(),
-                                        _buildRow("Observed Temp",
-                                            post.observedTempreture),
-                                        const DividerWidget(),
-                                        _buildRow("Density at 15°C",
-                                            post.densityAt15DegCel),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              if (remark != null && remark.trim().isNotEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 16),
-                                  child: _buildSectionCard(
-                                    context,
-                                    title: "Remarks",
-                                    child: _buildRow("Remark", remark),
-                                  ),
-                                ),
-                              if (widget.fuelTypeImages[selectedTab] != null)
-                                GestureDetector(
-                                  onTap: () {
-                                    NavUtil.navigateToPushScreen(
+                    : Container(
+                      margin: EdgeInsets.only(top: 8),
+                      child: ListView.builder(
+                          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
+                          itemCount: filteredEntries.length,
+                          itemBuilder: (context, index) {
+                            final model = filteredEntries[index].model;
+                            final tanks = model.tankerDetailsRequests ?? [];
+                            final receipt = model.reciptDetailsReq;
+                            final pre = model.predecantationdensityReq;
+                            final post = model.postDecantationDensityReq;
+                            final remark = model.densityDetailsRequest?.remark;
+                      
+                            return Column(
+                              children: [
+                                for (int i = 0; i < tanks.length; i++)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 16),
+                                    child: _buildSectionCard(
                                       context,
-                                      ImagePreviewPage(
-                                        imageUrls: [
-                                          widget.fuelTypeImages[selectedTab]!
+                                      title: "Tank ${tanks[i].tankName}" ?? "",
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          _buildRow("Observed Density",
+                                              tanks[i].observedDensity ?? "0.0"),
+                                          const DividerWidget(),
+                                          _buildRow("Observed Temp",
+                                              tanks[i].observedTemp ?? "0.0"),
+                                          const DividerWidget(),
+                                          _buildRow(
+                                              "Density at 15°C",
+                                              tanks[i].densityAt15degCel ??
+                                                  "0.0"),
                                         ],
                                       ),
-                                    );
-                                  },
-                                  child: Container(
-                                    decoration:
-                                        AppStyles.cardContainerDecoration(
-                                            context),
-                                    padding: const EdgeInsets.all(16),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          "Image",
-                                          style: AppStyles.customTextStyle(
-                                            context,
-                                            Constant.BLACK_PRIMARY,
-                                            FontWeight.w600,
-                                            Constant.CONTAINER_SIZE_20,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 10),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 12, vertical: 10),
-                                          decoration: BoxDecoration(
-                                            color: Constant.WHITE_SECONDARY,
-                                            borderRadius:
-                                                BorderRadius.circular(12),
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              const Icon(Icons.image,
-                                                  color: Colors.black54),
-                                              const SizedBox(width: 10),
-                                              Expanded(
-                                                child: Text(
-                                                  widget
-                                                      .fuelTypeImages[
-                                                          selectedTab]!
-                                                      .path
-                                                      .split('/')
-                                                      .last,
-                                                  style:
-                                                      AppStyles.customTextStyle(
-                                                    context,
-                                                    Constant.BLACK_PRIMARY,
-                                                    Constant.FONT_WEIGHT_400,
-                                                    Constant.CONTAINER_SIZE_14,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
                                     ),
                                   ),
-                                ),
-                            ],
-                          );
-                        },
-                      ),
+                                if (receipt != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 16),
+                                    child: _buildSectionCard(
+                                      context,
+                                      title: "Receipt",
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          _buildRow(
+                                              "Chamber 1", receipt.chamber1),
+                                          const DividerWidget(),
+                                          _buildRow(
+                                              "Chamber 2", receipt.chamber2),
+                                          const DividerWidget(),
+                                          _buildRow(
+                                              "Chamber 3", receipt.chamber3),
+                                          const DividerWidget(),
+                                          _buildRow(
+                                              "Chamber 4", receipt.chamber4),
+                                          const DividerWidget(),
+                                          _buildRow(
+                                              "Density 15°C (As \nPer Challan)",
+                                              receipt.density15DegCelPerChalan),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                if (pre != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 16),
+                                    child: _buildSectionCard(
+                                      context,
+                                      title: "Pre-Decantation",
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          _buildRow("Observed Density",
+                                              pre.observedDensity),
+                                          const DividerWidget(),
+                                          _buildRow("Observed Temp",
+                                              pre.observedTempreture),
+                                          const DividerWidget(),
+                                          _buildRow("Density at 15°C",
+                                              pre.densityAt15DegCel),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                if (post != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 16),
+                                    child: _buildSectionCard(
+                                      context,
+                                      title: "Post-Decantation",
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          _buildRow("Observed Density",
+                                              post.observedDensity),
+                                          const DividerWidget(),
+                                          _buildRow("Observed Temp",
+                                              post.observedTempreture),
+                                          const DividerWidget(),
+                                          _buildRow("Density at 15°C",
+                                              post.densityAt15DegCel),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                if (remark != null && remark.trim().isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 16),
+                                    child: _buildSectionCard(
+                                      context,
+                                      title: "Remarks",
+                                      child: _buildRow("Remark", remark),
+                                    ),
+                                  ),
+                                if (widget.fuelTypeImages[selectedTab] != null)
+                                  GestureDetector(
+                                    onTap: () {
+                                      NavUtil.navigateToPushScreen(
+                                        context,
+                                        ImagePreviewPage(
+                                          imageUrls: [
+                                            widget.fuelTypeImages[selectedTab]!
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                    child: Container(
+                                      decoration:
+                                          AppStyles.cardContainerDecoration(
+                                              context),
+                                      padding: const EdgeInsets.all(16),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            "Image",
+                                            style: AppStyles.customTextStyle(
+                                              context,
+                                              Constant.BLACK_PRIMARY,
+                                              FontWeight.w600,
+                                              Constant.CONTAINER_SIZE_20,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 10),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 12, vertical: 10),
+                                            decoration: BoxDecoration(
+                                              color: Constant.WHITE_SECONDARY,
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                const Icon(Icons.image,
+                                                    color: Colors.black54),
+                                                const SizedBox(width: 10),
+                                                Expanded(
+                                                  child: Text(
+                                                    widget
+                                                        .fuelTypeImages[
+                                                            selectedTab]!
+                                                        .path
+                                                        .split('/')
+                                                        .last,
+                                                    style:
+                                                        AppStyles.customTextStyle(
+                                                      context,
+                                                      Constant.BLACK_PRIMARY,
+                                                      Constant.FONT_WEIGHT_400,
+                                                      Constant.CONTAINER_SIZE_14,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
+                    ),
               ),
             ],
           ),
