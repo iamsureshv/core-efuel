@@ -596,7 +596,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        item.customerName!,
+                                        item.customerName??"",
                                         style: AppStyles.customTextStyle(
                                           context,
                                           Constant.BLACK_PRIMARY,
@@ -604,16 +604,16 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                           Constant.CONTAINER_SIZE_18,
                                         ),
                                       ),
-                                      // if (item.createdBy != null)
-                                      //   Text(
-                                      //     item.createdBy!,
-                                      //     style: AppStyles.customTextStyle(
-                                      //       context,
-                                      //       Constant.BLACK_SECONDARY,
-                                      //       FontWeight.w500,
-                                      //       Constant.CONTAINER_SIZE_14,
-                                      //     ),
-                                      //   ),
+                                      if (item.createdBy != null)
+                                        Text(
+                                          item.createdBy!,
+                                          style: AppStyles.customTextStyle(
+                                            context,
+                                            Constant.BLACK_SECONDARY,
+                                            FontWeight.w500,
+                                            Constant.CONTAINER_SIZE_14,
+                                          ),
+                                        ),
                                       if (item.createdDate != null)
                                         Text(
                                           Utils.toSlashDateFormat(
@@ -625,11 +625,25 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                             Constant.CONTAINER_SIZE_14,
                                           ),
                                         ),
-                                      if (item.status != null)
+                                  
+                                    ],
+                                  ),
+                                ),
+                                if (item.creditReqType != null)
+                                  Column(
+                                    children: [
+                                      Text(
+                                        item.creditReqType!,
+                                        style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.BLACK_SECONDARY,
+                                          FontWeight.w500,
+                                          Constant.CONTAINER_SIZE_14,
+                                        ),
+                                      ),
+                                          if (item.status != null)
                                         Text(
-                                          item.status == "Pending"
-                                              ? "Customer Attendant Yet To Give"
-                                              : item.status ?? "",
+                                          item.status ??"",
                                           // item.status!,
                                           style: AppStyles.customTextStyle(
                                             context,
@@ -640,17 +654,6 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                           ),
                                         ),
                                     ],
-                                  ),
-                                ),
-                                if (item.creditReqType != null)
-                                  Text(
-                                    item.creditReqType!,
-                                    style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.BLACK_SECONDARY,
-                                      FontWeight.w500,
-                                      Constant.CONTAINER_SIZE_14,
-                                    ),
                                   ),
                                 const SizedBox(width: 20),
                                 const Icon(

@@ -66,6 +66,7 @@ class _StockLevelsScreenState extends ConsumerState<StockLevelsScreen> {
         child: Column(
           children: [
             _buildTabSelector(),
+            SizedBox(height: Constant.SIZE_08,),
             Expanded(
               child: selectedTab == StockTab.currentStock
                   ? const CurrentStockLevelsScreen()
