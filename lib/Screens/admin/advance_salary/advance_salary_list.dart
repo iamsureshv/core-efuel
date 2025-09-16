@@ -281,7 +281,7 @@ class _AdvanceSalaryListScreenState
           ref.invalidate(getApprovedAdvanceSalaryListProvider);
           NavUtil.navigateToPushScreen(
             context,
-            ViewSelecteUserSalaryScreen(employess: employee),
+            ViewSelectedUserSalaryScreen(employee: employee),
           );
         },
       ),
@@ -447,7 +447,7 @@ class _AdvanceSalaryListScreenState
                       item.status!,
                       style: AppStyles.customTextStyle(
                         context,
-                        handleColors(item.status!),
+                        Utils.handleStatusColor(item.status ?? ""),
                         Constant.FONT_WEIGHT_500,
                         Constant.CONTAINER_SIZE_14,
                       ),
@@ -502,24 +502,5 @@ class _AdvanceSalaryListScreenState
         ),
       ),
     );
-  }
-
-  Color handleColors(String status) {
-    switch (status) {
-      case "Ongoing":
-        return Constant.BLACK_PRIMARY;
-      case "Present":
-      case "Approved":
-      case "Approve":
-        return const Color(0xFF268F5D);
-      case "Pending":
-      case "Requested For Leave":
-        return const Color(0xFFFFC107);
-      case "Leave":
-      case "Rejected":
-        return const Color(0xFFF44336);
-      default:
-        return Constant.BLACK_PRIMARY;
-    }
   }
 }
