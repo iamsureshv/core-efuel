@@ -51,26 +51,23 @@ class _CertificateDetailsScreenState
       title: "Certificate Details",
       backgroundColor: Constant.WHITE_SECONDARY,
       actions: [
-        Padding(
-          padding: EdgeInsets.only(right: Constant.CONTAINER_SIZE_16),
-          child: Utils.buildPopupMenus(
-            context: context,
-            color: Constant.BLACK_PRIMARY,
-            menuItems: [
-              PopupMenuEntryData(
-                label: 'Edit',
-                iconAsset: ImageAndSvgUtils.EDIT_SVG,
-                value: 'edit',
-                onTap: _editCertificate,
-              ),
-              PopupMenuEntryData(
-                label: 'Remove',
-                iconAsset: ImageAndSvgUtils.TRASH_BIN_SVG,
-                value: 'remove',
-                onTap: _deleteCertificate,
-              ),
-            ],
-          ),
+        Utils.buildPopupMenus(
+          context: context,
+          color: Constant.BLACK_PRIMARY,
+          menuItems: [
+            PopupMenuEntryData(
+              label: 'Edit',
+              iconAsset: ImageAndSvgUtils.EDIT_SVG,
+              value: 'edit',
+              onTap: _editCertificate,
+            ),
+            PopupMenuEntryData(
+              label: 'Remove',
+              iconAsset: ImageAndSvgUtils.TRASH_BIN_SVG,
+              value: 'remove',
+              onTap: _deleteCertificate,
+            ),
+          ],
         ),
       ],
     );
@@ -95,7 +92,7 @@ class _CertificateDetailsScreenState
           ),
           SizedBox(height: Constant.SIZE_04),
           Text(
-            certificate.expireDate ?? "No Expiry Date",
+            Utils.toSlashDateFormat(certificate.expireDate ?? ""),
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_SECONDARY,
@@ -128,7 +125,7 @@ class _CertificateDetailsScreenState
         if (base64Data?.isNotEmpty == true) {
           NavUtil.navigateToPushScreen(
             context,
-            ImagePreviewPage(imageUrls: [base64Data??""]),
+            ImagePreviewPage(imageUrls: [base64Data ?? ""]),
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -139,8 +136,8 @@ class _CertificateDetailsScreenState
       child: Container(
         padding: EdgeInsets.symmetric(
             horizontal: Constant.CONTAINER_SIZE_12,
-            vertical: Constant.SIZE_10),
-        decoration: AppStyles.cardContainerDecoration(context),
+            vertical: Constant.CONTAINER_SIZE_16),
+        decoration: AppStyles.listCardContainerDecoration(context),
         child: Row(
           children: [
             SvgPicture.asset(

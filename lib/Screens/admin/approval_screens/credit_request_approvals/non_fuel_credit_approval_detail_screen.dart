@@ -302,7 +302,7 @@ class NonFuelApprovedRequestFuelDetailsState
                                       request.creditId.toString(),
                                       () => TextEditingController());
                                   return Container(
-                                    decoration: 
+                                    decoration:
                                         AppStyles.cardContainerDecoration(
                                             context),
                                     margin:
@@ -402,7 +402,8 @@ class NonFuelApprovedRequestFuelDetailsState
                                             child: DividerWidget(),
                                           ),
                                           buildRowsKeyValue(
-                                              "Product Amount", request.price),
+                                              "Product Amount", request.price,
+                                              isICon: true),
                                           SizedBox(height: Constant.SIZE_10),
                                           const Padding(
                                             padding: EdgeInsets.symmetric(
@@ -763,7 +764,7 @@ class NonFuelApprovedRequestFuelDetailsState
     );
   }
 
-  Widget buildRowsKeyValue(String label, dynamic value) {
+  Widget buildRowsKeyValue(String label, dynamic value, {bool isICon = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
       child: Row(
@@ -781,12 +782,29 @@ class NonFuelApprovedRequestFuelDetailsState
           Expanded(
             child: Align(
               alignment: Alignment.topRight,
-              child: Text(value.toString(),
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16)),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  (isICon)
+                      ? SvgPicture.asset(
+                          ImageAndSvgUtils.RUPEE_SVG,
+                          width: Constant.CONTAINER_SIZE_12,
+                          height: Constant.CONTAINER_SIZE_12,
+                        )
+                      : Container(),
+                  (isICon)
+                      ? SizedBox(
+                          width: 04,
+                        )
+                      : Container(),
+                  Text(value.toString(),
+                      style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          FontWeight.w500,
+                          Constant.CONTAINER_SIZE_16)),
+                ],
+              ),
             ),
           ),
         ],

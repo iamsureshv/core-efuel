@@ -63,25 +63,19 @@ class ViewRejectedSalesCalculationBottomSheetState
                 const DividerWidget(),
                 _buildRow("Created By", widget.expenseList.createdBy ?? "-"),
                 const DividerWidget(),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text("Remarks",
-                      style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_SECONDARY,
-                          FontWeight.w400,
-                          Constant.CONTAINER_SIZE_14)),
-                ),
+                Text("Remarks",
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        FontWeight.w400,
+                        Constant.CONTAINER_SIZE_14)),
                 const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(widget.expenseList.rejectionReason ?? "",
-                      style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_PRIMARY,
-                          Constant.FONT_WEIGHT_400,
-                          Constant.CONTAINER_SIZE_16)),
-                ),
+                Text(widget.expenseList.rejectionReason ?? "",
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_16)),
                 SizedBox(height: Constant.SIZE_10),
               ],
             ),
@@ -121,7 +115,7 @@ class ViewRejectedSalesCalculationBottomSheetState
 
   Widget _buildRow(String label, dynamic value, {bool showIcon = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
+      padding: const EdgeInsets.symmetric(vertical: 4, ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
