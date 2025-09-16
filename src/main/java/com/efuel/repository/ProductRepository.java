@@ -19,4 +19,6 @@ public interface ProductRepository extends JpaRepository<ProductDetails,Integer>
             "GROUP BY p.productType, EXTRACT(MONTH FROM TO_TIMESTAMP(p.soldDate, 'DD-MM-YYYY HH24:MI'))")
     List<Object[]> fetchProductDetailsSalesSummary(@Param("petrolPumpId") Integer petrolPumpId,
                                                    @Param("startDate") LocalDateTime startDate);
+
+    List<ProductDetails> findByPetrolPumpId(Integer petrolPumpId);
 }

@@ -703,7 +703,8 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	}
 
 
-	public String storeStockData(Integer petrolPumpId, List<ClosingVolumeInput> closingVolumeInputs) {
+    @Override
+	public String storeStockData(Integer petrolPumpId, List<ClosingVolumeInput> closingVolumeInputs, String date) {
 		for (ClosingVolumeInput input : closingVolumeInputs) {
 
 			List<Integer> fuelStockIds = input.getFuelStockIds();
@@ -746,7 +747,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				}
 
 				Optional<FuelStockLog> existingLogOpt =
-						fuelStockLogRepository.findTopByFuelStockIdAndTankNumberOrderByCreatedTimeDesc(fuelStockId, tankNumber);
+						fuelStockLogRepository.findTopByFuelStockIdAndTankNumberOrderByCreatedTimeDesc(fuelStockId, tankNumber, date);
 
 				if (existingLogOpt.isPresent()) {
 					FuelStockLog existingLog = existingLogOpt.get();
@@ -758,7 +759,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 							.fuelStockId(fuelStockId)
 							.closingStock(closingVolume)
 							.tankNumber(tankNumber)
-							.createdTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
+							.createdTime(date)
 							.updatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
 							.build();
 					fuelStockLogRepository.save(newLog);
