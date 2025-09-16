@@ -19,7 +19,8 @@ class Viewemployeebottomsheet extends ConsumerStatefulWidget {
       _ViewShiftBottomSheetState();
 }
 
-class _ViewShiftBottomSheetState extends ConsumerState<Viewemployeebottomsheet> {
+class _ViewShiftBottomSheetState
+    extends ConsumerState<Viewemployeebottomsheet> {
   int loginUserId = 0;
   bool _isInitialized = false;
 
@@ -27,7 +28,6 @@ class _ViewShiftBottomSheetState extends ConsumerState<Viewemployeebottomsheet> 
   void initState() {
     super.initState();
     _fetchLoginUserDetails();
-  
   }
 
   Future<void> _fetchLoginUserDetails() async {
@@ -44,23 +44,23 @@ class _ViewShiftBottomSheetState extends ConsumerState<Viewemployeebottomsheet> 
     if (!_isInitialized) {
       return Center(child: ColorLoader3());
     }
-     String time="";
-      // Parse the original date string
-  DateTime parsedDate = DateFormat("dd/MM/yyyy").parse(widget.startDate??"");
+    String time = "";
+    // Parse the original date string
+    DateTime parsedDate =
+        DateFormat("dd/MM/yyyy").parse(widget.startDate ?? "");
 
-  // Format it into the desired output format
-  String formattedDate = DateFormat("dd-MM-yyyy").format(parsedDate);
-  if(widget.starttime!=null){
- time = widget.starttime!
-    .toLowerCase()
-    .replaceAll(RegExp(r'\s?(am|pm)'), '')
-    .trim();
-  }
-  
-    
+    // Format it into the desired output format
+    String formattedDate = DateFormat("dd-MM-yyyy").format(parsedDate);
+    if (widget.starttime != null) {
+      time = widget.starttime!
+          .toLowerCase()
+          .replaceAll(RegExp(r'\s?(am|pm)'), '')
+          .trim();
+    }
+
     final params = jsonEncode({
-     
-      "semiurl":"efuel/shift/present?userId=${widget.id ??0}&startDate=${formattedDate??""} ${time}"
+      "semiurl":
+          "efuel/shift/present?userId=${widget.id ?? 0}&startDate=${formattedDate ?? ""} ${time}"
     });
     Utils.printLog("Params : $params");
 
@@ -69,7 +69,9 @@ class _ViewShiftBottomSheetState extends ConsumerState<Viewemployeebottomsheet> 
     return shiftListAsync.when(
       data: (shiftList) {
         if (shiftList.isEmpty) {
-          return Container(height: 350,     child: const Center(child: Text("No shift data available")));
+          return Container(
+              height: 350,
+              child: const Center(child: Text("No shift data available")));
         }
 
         final shift = shiftList.first;
@@ -86,6 +88,34 @@ class _ViewShiftBottomSheetState extends ConsumerState<Viewemployeebottomsheet> 
       error: (error, _) => SizedBox(
         height: Constant.CONTAINER_SIZE_350,
         child: Center(child: Text("Error: $error")),
+      ),
+    );
+  }
+
+  Widget _buildCloseButton(BuildContext context) {
+    return Positioned(
+      top: -Constant.CONTAINER_SIZE_50,
+      right: Constant.CONTAINER_SIZE_12,
+      child: GestureDetector(
+        onTap: () => Navigator.pop(context),
+        child: Container(
+          padding: EdgeInsets.all(Constant.SIZE_08),
+          decoration: BoxDecoration(
+            color: Constant.WHITE_PRIMARY,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Constant.BLACK_PRIMARY,
+                blurRadius: Constant.SIZE_05,
+              ),
+            ],
+          ),
+          child: Icon(
+            Icons.close,
+            size: Constant.CONTAINER_SIZE_24,
+            color: Constant.BLACK_PRIMARY,
+          ),
+        ),
       ),
     );
   }

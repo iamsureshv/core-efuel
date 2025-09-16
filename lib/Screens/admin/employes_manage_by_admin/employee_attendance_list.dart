@@ -243,7 +243,7 @@ class EmployeeAttendanceListState
                               _buildEmployeeCard(filteredList[index]),
                         );
                       },
-                      loading: () =>   Center(child: ColorLoader3()),
+                      loading: () => Center(child: ColorLoader3()),
                       error: (err, _) => Center(
                         child: Text(
                           "$err",
@@ -257,8 +257,6 @@ class EmployeeAttendanceListState
                       ),
                     ),
                   ),
-
-                 
                 ],
               ),
             ),
@@ -365,7 +363,7 @@ class EmployeeAttendanceListState
     final endDate = employee.endDate ?? '';
     final shiftStatus = employee.status ?? '';
     final id = employee.id ?? 0;
-  Utils.printLog(" id ::::::: employee ::::: $id");
+    Utils.printLog(" id ::::::: employee ::::: $id");
     return Container(
       decoration: AppStyles.listCardContainerDecoration(context),
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -375,7 +373,7 @@ class EmployeeAttendanceListState
           dense: true,
           contentPadding: EdgeInsets.zero,
           title: Text(
-        Utils.toSlashDateFormat(name??"")    ,
+            Utils.toSlashDateFormat(name ?? ""),
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
@@ -393,41 +391,80 @@ class EmployeeAttendanceListState
             ),
           ),
           onTap: () {
-            showModalBottomSheet(
+            Utils.showAnimatedBottomDialog(
               context: context,
-              isScrollControlled: true,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(Constant.CONTAINER_SIZE_20)),
+              header: "",
+              child: Viewemployeebottomsheet(
+                id: employeeId,
+                startDate: date,
+                starttime: startDate,
+                endDate: endDate,
               ),
-              backgroundColor: Constant.WHITE_SECONDARY,
-              builder: (context) {
-                return Padding(
-                  padding: EdgeInsets.only(
-                    bottom: MediaQuery.of(context).viewInsets.bottom,
-                  ),
-                  child: Viewemployeebottomsheet(
-                      id: employeeId, startDate: date, starttime: startDate,    endDate: endDate),
-                );
-              },
             );
+
+            // showModalBottomSheet(
+            //   context: context,
+            //   isScrollControlled: true,
+            //   isDismissible: false,
+            //   enableDrag: false,
+            //   shape: RoundedRectangleBorder(
+            //     borderRadius: BorderRadius.vertical(
+            //         top: Radius.circular(Constant.CONTAINER_SIZE_20)),
+            //   ),
+            //   backgroundColor: Constant.WHITE_SECONDARY,
+            //   builder: (context) {
+            //     return Padding(
+            //         padding: EdgeInsets.only(
+            //           bottom: MediaQuery.of(context).viewInsets.bottom,
+            //         ),
+            //         child: Stack(
+            //           clipBehavior: Clip.none,
+            //           children: [
+
+            //             ),
+            //             // Positioned(
+            //             //   top: -46,
+            //             //   right: 8,
+            //             //   child: GestureDetector(
+            //             //     onTap: () => Navigator.pop(context),
+            //             //     child: Container(
+            //             //       padding: EdgeInsets.all(Constant.SIZE_08),
+            //             //       decoration: BoxDecoration(
+            //             //         color: Constant.WHITE_PRIMARY,
+            //             //         shape: BoxShape.circle,
+            //             //         boxShadow: [
+            //             //           BoxShadow(
+            //             //               color: Constant.BLACK_PRIMARY,
+            //             //               blurRadius: Constant.SIZE_05),
+            //             //         ],
+            //             //       ),
+            //             //       child: Icon(Icons.close,
+            //             //           size: Constant.CONTAINER_SIZE_24,
+            //             //           color: Constant.BLACK_PRIMARY),
+            //             //     ),
+            //             //   ),
+            //             // ),
+            //           ],
+            //         ));
+            //   },
+            // );
           },
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-           Text(
-  shiftStatus,
-  style: AppStyles.customTextStyle(
-    context,
-    shiftStatus == 'Present'
-        ? Constant.GREEN_PRIMARY
-        : shiftStatus == 'Leave'
-            ? Constant.RED_PRIMARY
-            : Constant.BLACK_PRIMARY, 
-    Constant.FONT_WEIGHT_500,
-    Constant.CONTAINER_SIZE_14,
-  ),
-),
+              Text(
+                shiftStatus,
+                style: AppStyles.customTextStyle(
+                  context,
+                  shiftStatus == 'Present'
+                      ? Constant.GREEN_PRIMARY
+                      : shiftStatus == 'Leave'
+                          ? Constant.RED_PRIMARY
+                          : Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_500,
+                  Constant.CONTAINER_SIZE_14,
+                ),
+              ),
               //  Container(
               //   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
               //   decoration: BoxDecoration(
@@ -458,6 +495,29 @@ class EmployeeAttendanceListState
               const SizedBox(width: 10),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCloseButton(BuildContext context) {
+    return Positioned(
+      top: -Constant.CONTAINER_SIZE_50,
+      right: Constant.CONTAINER_SIZE_12,
+      child: GestureDetector(
+        onTap: () => Navigator.pop(context),
+        child: Container(
+          padding: EdgeInsets.all(Constant.SIZE_08),
+          decoration: BoxDecoration(
+            color: Constant.WHITE_PRIMARY,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                  color: Constant.BLACK_PRIMARY, blurRadius: Constant.SIZE_05),
+            ],
+          ),
+          child: Icon(Icons.close,
+              size: Constant.CONTAINER_SIZE_24, color: Constant.BLACK_PRIMARY),
         ),
       ),
     );
