@@ -1134,6 +1134,93 @@ public class StockServiceImpl implements StockService {
 //        );
 //    }
 
+//    @Override
+//    public Map<String, Object> getMonthlyGroupedFuelStockLogs(Integer petrolPumpId) {
+//        List<FuelStockLog> logs = fuelStockLogRepository.findByPetrolPumpId(petrolPumpId);
+//
+//        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+//        DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MMMM-yyyy");
+//        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+//
+//        List<Map<String, Object>> finalList = logs.stream()
+//                .filter(log -> log.getFuelStock() != null && log.getFuelStock().getFuelType() != null)
+//                .collect(Collectors.groupingBy(log -> {
+//                    LocalDateTime date = LocalDateTime.parse(log.getCreatedTime(), inputFormatter);
+//                    return date.format(monthFormatter);
+//                }, LinkedHashMap::new, Collectors.collectingAndThen(Collectors.toList(), logsInMonth -> {
+//
+//                    Map<String, List<FuelStockLog>> dateGroup = logsInMonth.stream()
+//                            .collect(Collectors.groupingBy(log -> {
+//                                LocalDateTime date = LocalDateTime.parse(log.getCreatedTime(), inputFormatter);
+//                                return date.format(dateFormatter);
+//                            }, LinkedHashMap::new, Collectors.toList()));
+//
+//                    List<Map<String, Object>> dateWiseList = dateGroup.entrySet().stream().map(entry -> {
+//                        String date = entry.getKey();
+//                        List<FuelStockLog> logsOnDate = entry.getValue();
+//
+//                        Map<String, Object> dateEntry = new LinkedHashMap<>();
+//                        dateEntry.put("date", date);
+//
+//                        Map<String, List<TankStockResponse>> fuelTypeMap = logsOnDate.stream()
+//                                .collect(Collectors.groupingBy(log -> log.getFuelStock().getFuelType(),
+//                                        Collectors.mapping(log -> {
+//
+//                                            // ✅ Parse current date
+//                                            LocalDateTime logDateTime = LocalDateTime.parse(log.getCreatedTime(), inputFormatter);
+//                                            LocalDate yesterday = logDateTime.toLocalDate().minusDays(1);
+//
+//                                            // ✅ Find yesterday’s log for same pump & tank
+//                                            FuelStockLog yesterdayLog = fuelStockLogRepository
+//                                                    .findYesterdayClosingStock(
+//                                                            petrolPumpId,
+//                                                            log.getTankNumber(),
+//                                                            yesterday.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) + "%"
+//                                                    );
+//
+//                                            double yesterdayClosing = (yesterdayLog != null && yesterdayLog.getCurrentStock() != null)
+//                                                    ? yesterdayLog.getCurrentStock() : 0.0;
+//
+//                                            // ✅ Formula: currentStock = yesterdayClosing + todayReceipt
+//                                            double currentStock = yesterdayClosing + (log.getReceipt() != null ? log.getReceipt() : 0.0);
+//
+//                                            return TankStockResponse.builder()
+//                                                    .tank(log.getTankNumber())
+//                                                    .variation(currentStock)
+//                                                    .build();
+//                                        }, Collectors.toList())));
+//
+//                        List<Map<String, Object>> fuelDetailsList = fuelTypeMap.entrySet().stream()
+//                                .map(fuelEntry -> {
+//                                    Map<String, Object> fuelDetail = new LinkedHashMap<>();
+//                                    fuelDetail.put("fuelType", fuelEntry.getKey());
+//                                    fuelDetail.put("tanks", fuelEntry.getValue());
+//                                    return fuelDetail;
+//                                }).collect(Collectors.toList());
+//
+//                        dateEntry.put("fuelDetails", fuelDetailsList);
+//
+//                        return dateEntry;
+//                    }).collect(Collectors.toList());
+//
+//                    Map<String, Object> monthBlock = new LinkedHashMap<>();
+//                    monthBlock.put("monthYear", logsInMonth.isEmpty() ? "" :
+//                            LocalDateTime.parse(logsInMonth.get(0).getCreatedTime(), inputFormatter).format(monthFormatter));
+//                    monthBlock.put("stockLeveldata", dateWiseList);
+//                    return monthBlock;
+//                })))
+//                .values()
+//                .stream()
+//                .toList();
+//
+//        return Map.of(
+//                "status", "success",
+//                "message", "Monthly grouped fuel stock logs.",
+//                "data", finalList
+//        );
+//    }
+
+
     @Override
     public Map<String, Object> getMonthlyGroupedFuelStockLogs(Integer petrolPumpId) {
         List<FuelStockLog> logs = fuelStockLogRepository.findByPetrolPumpId(petrolPumpId);
@@ -1151,7 +1238,7 @@ public class StockServiceImpl implements StockService {
 
                     Map<String, List<FuelStockLog>> dateGroup = logsInMonth.stream()
                             .collect(Collectors.groupingBy(log -> {
-                                LocalDateTime date = LocalDateTime.parse(log.getCreatedTime(), inputFormatter);
+                                LocalDateTime date = LocalDateTime.parse(log.getDate(), inputFormatter);
                                 return date.format(dateFormatter);
                             }, LinkedHashMap::new, Collectors.toList()));
 
@@ -1167,26 +1254,44 @@ public class StockServiceImpl implements StockService {
                                         Collectors.mapping(log -> {
 
                                             // ✅ Parse current date
-                                            LocalDateTime logDateTime = LocalDateTime.parse(log.getCreatedTime(), inputFormatter);
+                                            LocalDateTime logDateTime = LocalDateTime.parse(log.getDate(), inputFormatter);
                                             LocalDate yesterday = logDateTime.toLocalDate().minusDays(1);
 
-                                            // ✅ Find yesterday’s log for same pump & tank
-                                            FuelStockLog yesterdayLog = fuelStockLogRepository
-                                                    .findYesterdayClosingStock(
+                                            // ✅ Find yesterday’s closing stock
+                                            FuelStockLog yesterdayLog = fuelStockLogRepository.findYesterdayClosingStock(
+                                                    petrolPumpId,
+                                                    log.getTankNumber(),
+                                                    yesterday.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) + "%"
+                                            );
+
+                                            double yesterdayClosing = (yesterdayLog != null && yesterdayLog.getCurrentStock() != null)
+                                                    ? yesterdayLog.getCurrentStock() : 0.0;
+
+                                            // ✅ Fetch nozzle readings for same pump, date, tank & fuel type
+                                            List<NozzleReading> nozzleReadings = nozzleReadingRepository
+                                                    .fetchByPetrolPumpIdAndDate(
                                                             petrolPumpId,
-                                                            log.getTankNumber(),
-                                                            yesterday.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) + "%"
+                                                            logDateTime.toLocalDate().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"))
                                                     );
 
-                                            double yesterdayClosing = (yesterdayLog != null && yesterdayLog.getClosingStock() != null)
-                                                    ? yesterdayLog.getClosingStock() : 0.0;
+                                            double totalSaleVolume = nozzleReadings.stream()
+                                                    .filter(nr -> nr.getNozzle() != null
+                                                            && nr.getNozzle().getFuelType() != null
+                                                            && nr.getNozzle().getFuelType().equals(log.getFuelStock().getFuelType())
+                                                            && nr.getNozzle().getTankNumber().equals(log.getTankNumber())
+                                                    )
+                                                    .mapToDouble(nr -> nr.getSaleVolume() != null ? nr.getSaleVolume() : 0.0)
+                                                    .sum();
 
-                                            // ✅ Formula: currentStock = yesterdayClosing + todayReceipt
-                                            double currentStock = yesterdayClosing + (log.getReceipt() != null ? log.getReceipt() : 0.0);
+                                            // ✅ Stock calculations
+                                            double totalStock = yesterdayClosing + (log.getReceipt() != null ? log.getReceipt() : 0.0);
+                                            double expectedClosing = totalStock - totalSaleVolume;
+                                            double actualClosing = (log.getCurrentStock() != null ? log.getCurrentStock() : 0.0);
+                                            double variation = expectedClosing - actualClosing;
 
                                             return TankStockResponse.builder()
                                                     .tank(log.getTankNumber())
-                                                    .currentStock(currentStock)
+                                                    .variation(variation)
                                                     .build();
                                         }, Collectors.toList())));
 
@@ -1215,7 +1320,7 @@ public class StockServiceImpl implements StockService {
 
         return Map.of(
                 "status", "success",
-                "message", "Monthly grouped fuel stock logs.",
+                "message", "Monthly grouped fuel stock logs with variation.",
                 "data", finalList
         );
     }
@@ -1237,37 +1342,6 @@ public class StockServiceImpl implements StockService {
                 .collect(Collectors.groupingBy(log -> log.getFuelStock().getFuelType()));
 
         List<FuelStockLogGrResponse> result = new ArrayList<>();
-
-//        for (Map.Entry<String, List<FuelStockLog>> entry : groupedByFuelType.entrySet()) {
-//            String fuelType = entry.getKey();
-//            List<FuelStockLog> fuelLogs = entry.getValue();
-//
-//            List<FuelOpeningDetailResponse> openingDetails = new ArrayList<>();
-//            List<ClosingAndVariationResponse> closingDetails = new ArrayList<>();
-//
-//            for (FuelStockLog log : fuelLogs) {
-//                double totalStock = (log.getOpeningStock() != null ? log.getOpeningStock() : 0.0)
-//                        + (log.getReceipt() != null ? log.getReceipt() : 0.0);
-//
-//                openingDetails.add(new FuelOpeningDetailResponse(
-//                        log.getTankNumber(),
-//                        log.getCurrentStock(),
-//                        log.getReceipt(),
-//                        totalStock
-//                ));
-//
-//                double variation = totalStock -(log.getCurrentStock() != null ? log.getCurrentStock() : 0.0);
-//
-//                closingDetails.add(new ClosingAndVariationResponse(
-//                        log.getTankNumber(),
-//                        log.getClosingStock(),
-//                        variation
-//                ));
-//            }
-//
-//            result.add(new FuelStockLogGrResponse(fuelType, openingDetails, closingDetails));
-//        }
-
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
         LocalDate inputDate = LocalDate.parse(date, formatter);
@@ -1303,8 +1377,8 @@ public class StockServiceImpl implements StockService {
                         .findYesterdayClosingStock(
                                 petrolPumpId, log.getTankNumber(), yesterday + "%");
 
-                double openingStock = (yesterdayLog != null && yesterdayLog.getClosingStock() != null)
-                        ? yesterdayLog.getClosingStock() : 0.0;
+                double openingStock = (yesterdayLog != null && yesterdayLog.getCurrentStock() != null)
+                        ? yesterdayLog.getCurrentStock() : 0.0;
 
                 System.err.println(openingStock);
 
@@ -1320,7 +1394,9 @@ public class StockServiceImpl implements StockService {
 
                 // 🔹 Step 3: Apply sales & variance formula
                 double expectedClosing = totalStock - totalSaleVolume;
-                double actualClosing = (log.getClosingStock() != null ? log.getClosingStock() : 0.0);
+                System.err.println("Expected Closing: " + expectedClosing);
+                double actualClosing = (log.getCurrentStock() != null ? log.getCurrentStock() : 0.0);
+                System.err.println("Actual Closing: " + actualClosing);
                 double variation = expectedClosing - actualClosing;
 
                 closingDetails.add(new ClosingAndVariationResponse(
@@ -1337,88 +1413,6 @@ public class StockServiceImpl implements StockService {
 
         return Map.of("data", result);
     }
-
-
-//    @Override
-//    public ByteArrayInputStream generateFuelStockLogExcel(Integer petrolPumpId, String fromDate, String toDate) throws IOException {
-//        try {
-//            // ✅ Fetch fuel stock logs
-//            List<FuelStockLog> fuelStockLogs =
-//                    fuelStockLogRepository.findByPetrolPumpIdAndCreatedTimeBetween(petrolPumpId, fromDate, toDate);
-//
-//            if (CollectionUtils.isEmpty(fuelStockLogs)) {
-//                throw new RuntimeException(EfuelConstants.NO_FUEL_STOCK_LOG_DATA_FOUND_FOR_THE_GIVEN_DATE_AND_PETROL_PUMP);
-//            }
-//
-//            Workbook workbook = new XSSFWorkbook();
-//            ByteArrayOutputStream out = new ByteArrayOutputStream();
-//
-//            // ✅ Create sheet
-//            Sheet sheet = workbook.createSheet("Fuel Stock Logs");
-//
-//            int rowIdx = 0;
-//
-//            // ✅ Create header style
-//            CellStyle headerStyle = workbook.createCellStyle();
-//            Font headerFont = workbook.createFont();
-//            headerFont.setBold(true);
-//            headerStyle.setFont(headerFont);
-//            headerStyle.setAlignment(HorizontalAlignment.CENTER);
-//
-//            // ✅ Header Row
-//            Row headerRow = sheet.createRow(rowIdx++);
-//            headerRow.createCell(0).setCellValue("Date");
-//            headerRow.createCell(1).setCellValue("Fuel Type");
-//            headerRow.createCell(2).setCellValue("Tank No");
-//            headerRow.createCell(3).setCellValue("Opening Volume");
-//            headerRow.createCell(4).setCellValue("Receipt");
-//            headerRow.createCell(5).setCellValue("Total Stock");
-//            headerRow.createCell(6).setCellValue("Closing Volume");
-//            headerRow.createCell(7).setCellValue("Variation");
-//
-//
-//            for (int i = 0; i <= 7; i++) {
-//                headerRow.getCell(i).setCellStyle(headerStyle);
-//            }
-//
-//            // ✅ Populate rows with safe null handling
-//            for (FuelStockLog log : fuelStockLogs) {
-//                Row row = sheet.createRow(rowIdx++);
-//
-//                String fuelType = log.getFuelStock() != null ? log.getFuelStock().getFuelType() : "N/A";
-//                Integer tankNo = log.getTankNumber() != null ? log.getTankNumber() : 0;
-//
-//                double openingStock = log.getOpeningStock() != null ? log.getOpeningStock() : 0.0;
-//                double receipt = log.getReceipt() != null ? log.getReceipt() : 0.0;
-//                double closingStock = log.getClosingStock() != null ? log.getClosingStock() : 0.0;
-//                double currentStock = log.getCurrentStock() != null ? log.getCurrentStock() : 0.0;
-//
-//                double totalStock = currentStock + receipt;
-//                double variation = closingStock - currentStock;
-//
-//                row.createCell(0).setCellValue(log.getCreatedTime() != null ? log.getCreatedTime() : "N/A");
-//                row.createCell(1).setCellValue(fuelType);
-//                row.createCell(2).setCellValue(tankNo);
-//                row.createCell(3).setCellValue(openingStock);
-//                row.createCell(4).setCellValue(receipt);
-//                row.createCell(5).setCellValue(totalStock);
-//                row.createCell(6).setCellValue(closingStock);
-//                row.createCell(7).setCellValue(variation);
-//
-//            }
-//
-//            // ✅ Auto-size columns
-//            for (int i = 0; i <= 7; i++) {
-//                sheet.autoSizeColumn(i);
-//            }
-//
-//            workbook.write(out);
-//            return new ByteArrayInputStream(out.toByteArray());
-//
-//        } catch (RuntimeException e) {
-//            throw e;
-//        }
-//    }
 
     @Override
     public ByteArrayInputStream generateFuelStockLogExcel(Integer petrolPumpId, String fromDate, String toDate) throws IOException {

@@ -190,6 +190,7 @@ public class UserServiceImpl implements UserService {
                 nozzle.setDispensingUnitId(saveDispensingUnit.getId());
                 nozzle.setNozzleNumber(nozzleInput.getNozzleNumber());
                 nozzle.setFuelType(nozzleInput.getFuelType());
+                nozzle.setTankNumber(nozzleInput.getTankNumber());
                 nozzles.add(nozzle);
             }
 
