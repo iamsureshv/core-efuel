@@ -1082,10 +1082,9 @@ public Map<String, Object> getUserAttendanceStatusByMonth(Integer userId, Intege
                     if (!statusMap.containsKey(dateStr)) {
                         if(leave.getStatus().equalsIgnoreCase(EfuelConstants.PENDING)){
                             statusMap.put(dateStr, "Leave Applied");
-                        } else if (leave.getStatus().equalsIgnoreCase(EfuelConstants.REJECTED)) {
-                            statusMap.put(dateStr,"Rejected");
-                        } else {
-                            statusMap.put(dateStr, "Leave");
+                        }
+                        if (leave.getStatus().equalsIgnoreCase(EfuelConstants.LEAVE)) {
+                            statusMap.put(dateStr,"Leave");
                         }
                     }
                 }
