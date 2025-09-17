@@ -1238,7 +1238,7 @@ public class StockServiceImpl implements StockService {
 
                     Map<String, List<FuelStockLog>> dateGroup = logsInMonth.stream()
                             .collect(Collectors.groupingBy(log -> {
-                                LocalDateTime date = LocalDateTime.parse(log.getCreatedTime(), inputFormatter);
+                                LocalDateTime date = LocalDateTime.parse(log.getDate(), inputFormatter);
                                 return date.format(dateFormatter);
                             }, LinkedHashMap::new, Collectors.toList()));
 
@@ -1254,7 +1254,7 @@ public class StockServiceImpl implements StockService {
                                         Collectors.mapping(log -> {
 
                                             // ✅ Parse current date
-                                            LocalDateTime logDateTime = LocalDateTime.parse(log.getCreatedTime(), inputFormatter);
+                                            LocalDateTime logDateTime = LocalDateTime.parse(log.getDate(), inputFormatter);
                                             LocalDate yesterday = logDateTime.toLocalDate().minusDays(1);
 
                                             // ✅ Find yesterday’s closing stock
