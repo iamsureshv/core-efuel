@@ -24,7 +24,7 @@ public class AdvanceSalary {
 	private Integer id;
 
 	@Column(name = "requested_date")
-	private Date date;
+	private LocalDateTime date;
 
 	@Column(name = "purpose")
 	private String purpose;

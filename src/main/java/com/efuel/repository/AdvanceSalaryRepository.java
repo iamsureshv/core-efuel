@@ -21,7 +21,7 @@ public interface AdvanceSalaryRepository extends JpaRepository<AdvanceSalary,Int
         "AND a.status = 'Pending' " +
         "AND a.isActive = true")
 boolean existsByUserIdAndDate(@Param("userId") Integer userId,
-                              @Param("requestedDate") Date requestedDate);
+                              @Param("requestedDate") LocalDateTime requestedDate);
 
 
     @Query("SELECT a FROM AdvanceSalary a ORDER BY a.date DESC")

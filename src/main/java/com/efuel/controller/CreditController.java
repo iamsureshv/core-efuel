@@ -198,10 +198,6 @@ public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeI
         }
     }
 
-
-
-
-
     @DeleteMapping("/deletecredits")
     public ResponseEntity<Map<String, String>> deleteCreditsByCustomerAndIds(
             @RequestParam("customerId") Integer customerId,
