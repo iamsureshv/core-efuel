@@ -647,7 +647,9 @@ catch (IllegalArgumentException | EntityNotFoundException ex) {
 					fuelApprovalRepository.save(approval);
 
 					updatedFuelTypes.add(fuelPriceInput.getFuelType());
-				}
+                    sendNotificationOfFuelPrice(fuelPriceInput.getUserId(),fuelPriceInput.getPetrolPumpId(),fuelPriceInput.getFuelType(),fuelPriceInput.getPrice());
+
+                }
 
 				else if (user.getRole().getId() == 3) {
 					FuelApproval approval = FuelApproval.builder()

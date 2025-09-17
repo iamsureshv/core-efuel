@@ -179,6 +179,7 @@ public class UserServiceImpl implements UserService {
             newDispensingUnit.setDispensingUnitImage(
                     uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0)
             );
+            newDispensingUnit.setStatus(EfuelConstants.STATUS_ACTIVE);
 
             // Save dispensing unit
             DispensingUnit saveDispensingUnit = dispensingUnitRepository.save(newDispensingUnit);
@@ -308,7 +309,8 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             DispensingUnit dispensingUnit = dispensingUnitRepository.findById(dispensingUnitId).orElseThrow(() -> new RuntimeException("Dispensing unit not found"));
-            dispensingUnitRepository.delete(dispensingUnit);
+            dispensingUnit.setStatus(EfuelConstants.STATUS_INACTIVE);
+            dispensingUnitRepository.save(dispensingUnit);
             return Map.of(EfuelConstants.MESSAGE, "Dispensing unit deleted successfully", EfuelConstants.STATUS, EfuelConstants.SUCCESS);
         } catch (Exception e) {
             log.error("Error on deleting dispensing unit data: {}", e.getMessage());
