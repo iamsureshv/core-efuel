@@ -746,7 +746,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 				Optional<FuelStockLog> existingLogOpt =
 						fuelStockLogRepository.findTopByFuelStockIdAndTankNumberOrderByCreatedTimeDesc(fuelStockId, tankNumber, date);
-
+                
 				if (existingLogOpt.isPresent()) {
 					FuelStockLog existingLog = existingLogOpt.get();
 					existingLog.setClosingStock(closingVolume);
