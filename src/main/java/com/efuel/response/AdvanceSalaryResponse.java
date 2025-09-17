@@ -7,7 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.Date;
 
 @AllArgsConstructor
@@ -23,7 +23,7 @@ public class AdvanceSalaryResponse {
     private Double requestedAmount;
     private Double approvedAmount;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy")
-    private LocalDateTime requestedDate;
+    private LocalDate requestedDate;
     private String purpose;
     private String status;
     private String remarks;

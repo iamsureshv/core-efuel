@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
 
@@ -24,7 +25,7 @@ public class AdvanceSalary {
 	private Integer id;
 
 	@Column(name = "requested_date")
-	private LocalDateTime date;
+	private LocalDate date;
 
 	@Column(name = "purpose")
 	private String purpose;

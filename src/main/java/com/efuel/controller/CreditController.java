@@ -79,7 +79,13 @@ public class CreditController {
             creditService.initiateCreditForFuel(requests);
             return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.CREDIT_SUCCESSFULL));
 
-        } catch (RuntimeException e) {
+        }
+        catch (RuntimeException re){
+            System.err.println(re.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Collections.singletonMap(EfuelConstants.ERROR, re.getMessage()));
+        }
+        catch (Exception e) {
             String message = e.getMessage();
             System.err.println("Exception during fuel credit: " + message);
 
@@ -100,11 +106,11 @@ public class CreditController {
                         .body(Collections.singletonMap(EfuelConstants.ERROR, message));
             }
         }
-        catch (Exception e){
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
-        }
+//        catch (Exception e){
+//            e.printStackTrace();
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                    .body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
+//        }
     }
 
 

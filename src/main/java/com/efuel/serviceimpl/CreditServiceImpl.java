@@ -220,13 +220,13 @@ public class CreditServiceImpl implements CreditService {
     @Transactional
     @Override
     public String   initiateCreditForFuel(List<FuelTypeCreditInput> requests) {
-       try{
+
         long startTime = System.currentTimeMillis();
 
         if (requests == null || requests.isEmpty()) {
             throw new RuntimeException("Fuel credit request list cannot be empty.");
         }
-
+   try{
         Set<String> vehicleNumbers = new HashSet<>();
         double totalAmount = 0.0;
 
@@ -368,10 +368,10 @@ public class CreditServiceImpl implements CreditService {
         return EfuelConstants.FUEL_TYPE_CREDIT_SUCCESSFULL;
         }
 
-       catch (Exception e) {
-           e.printStackTrace(); // ✅ fixed
-           return EfuelConstants.FUEL_TYPE_CREDIT_FAILED; // ✅ always return String
-       }
+   catch (Exception e) {
+       log.error("Error in initiateCreditForFuel: {}", e.getMessage(), e);
+       throw e;  // 🔥 don’t return a String here
+   }
     }
 
 
@@ -1966,25 +1966,25 @@ public class CreditServiceImpl implements CreditService {
         // Filter by approved date if provided
         if (approvedDate != null && !approvedDate.isEmpty()) {
             String normalizedDate = approvedDate.trim().replaceAll("\\s+", " ");
-            SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy HH:mm");
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
             try {
-                // Convert input string to Date
-                Date filterDate = sdf.parse(normalizedDate);
+                // Convert input string to LocalDateTime
+                LocalDateTime filterDate = LocalDateTime.parse(normalizedDate, formatter);
 
                 creditDetailsList = creditDetailsList.stream()
                         .filter(cd -> {
                             if (cd.getApprovedDate() == null) return false;
 
-                            // Truncate both dates to minutes
-                            String entityDateFormatted = sdf.format(cd.getApprovedDate());
-                            String filterDateFormatted = sdf.format(filterDate);
+                            // Format both dates to minute precision
+                            String entityDateFormatted = cd.getApprovedDate().format(formatter);
+                            String filterDateFormatted = filterDate.format(formatter);
 
                             return entityDateFormatted.equals(filterDateFormatted);
                         })
                         .collect(Collectors.toList());
 
-            } catch (ParseException e) {
+            } catch (Exception e) {
                 throw new IllegalArgumentException(
                         "Invalid date format. Use 'dd-MM-yyyy HH:mm' with a space between date and time."
                 );
@@ -1994,13 +1994,15 @@ public class CreditServiceImpl implements CreditService {
         if (creditDetailsList.isEmpty()) {
             return Collections.emptyList();
         }
-// Group results using Date directly
-        SimpleDateFormat groupFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm");
+
+// Group results using LocalDateTime directly
+        DateTimeFormatter groupFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
         Map<String, List<CreditDetails>> groupedCreditDetailsMap = creditDetailsList.stream()
                 .collect(Collectors.groupingBy(cd -> cd.getCustomer().getName() + "|" +
                         cd.getCreatedBy() + "|" +
                         cd.getApprovedBy() + "|" +
-                        (cd.getApprovedDate() != null ? groupFormat.format(cd.getApprovedDate()) : "")));
+                        (cd.getApprovedDate() != null ? cd.getApprovedDate().format(groupFormatter) : "")
+                ));
 
         return groupedCreditDetailsMap.values().stream()
                 .map(this::mapToConsolidatedResponse)
@@ -2660,11 +2662,12 @@ public class CreditServiceImpl implements CreditService {
         salaryDetails.put(EfuelConstants.APPROVED_AMOUNT,advanceSalary.getApprovedAmount());
         salaryDetails.put(EfuelConstants.PURPOSE, advanceSalary.getPurpose());
         salaryDetails.put(EfuelConstants.PETROL_PUMP_ID,advanceSalary.getPetrolPumpId());
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
-        LocalDateTime requestedDate = advanceSalary.getDate() != null
-                ? advanceSalary.getDate().atZone(ZoneId.systemDefault()).toLocalDateTime()
-                : null;
-        salaryDetails.put(EfuelConstants.REQUESTED_DATE, requestedDate != null ? requestedDate.format(formatter) : null);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        salaryDetails.put(
+                EfuelConstants.REQUESTED_DATE,
+                advanceSalary.getDate() != null ? advanceSalary.getDate().format(formatter) : null
+        );
         return List.of(salaryDetails);
     }
 
