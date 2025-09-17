@@ -36,7 +36,7 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
     @Query("SELECT e FROM ExpenseDetails e WHERE e.petrolPumpId = :petrolPumpId AND e.isActive = 'ACTIVE' AND e.status = 'Approved' AND e.expenseDate LiKE CONCAT(:expenseDate, '%')")
     List<ExpenseDetails> findByPetrolPumpIdAndExpenseDate(Integer petrolPumpId, String expenseDate);
 
-    @Query("""
+    @Query(value = """
     SELECT new com.efuel.response.ExpenseDetailsResponse(
         e.id,
         e.expenseType,
@@ -52,7 +52,9 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
     )
     FROM ExpenseDetails e
     WHERE e.petrolPumpId = :petrolPumpId
-      AND e.expenseDate BETWEEN :startDate AND :endDate
+      AND FUNCTION('TO_DATE', e.expenseDate, 'DD-MM-YYYY')
+          BETWEEN FUNCTION('TO_DATE', :startDate, 'DD-MM-YYYY')
+          AND FUNCTION('TO_DATE', :endDate, 'DD-MM-YYYY')
       AND e.status = 'Approved'
 """)
     List<ExpenseDetailsResponse> findExpensesForExcelAndPdfExport(

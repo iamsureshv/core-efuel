@@ -282,7 +282,8 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                                     .map(n -> new NozzleResponse(
                                             n.getId(),
                                             n.getNozzleNumber(),
-                                            n.getFuelType()
+                                            n.getFuelType(),
+                                            n.getTankNumber()
                                     ))
                                     .toList()
                     );
@@ -357,7 +358,7 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                 nozzle.setNozzleNumber(input.getNozzleNumber());
                 nozzle.setFuelType(input.getFuelType());
                 nozzle.setDispensingUnitId(dispensingUnit.getId());
-
+                nozzle.setTankNumber(input.getTankNumber());
                 finalNozzles.add(nozzle);
             }
 

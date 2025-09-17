@@ -17,4 +17,6 @@ public class NozzleResponse {
 
     private String fuelType;
 
+    private Integer tankNumber;
+
 }
