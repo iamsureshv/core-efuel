@@ -66,7 +66,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
       Text("Credit Given: $totalGiven");
       Text("Credit Received: $totalReceived");
       Text("Advance Salary: $totalAdvance");
-Utils.printLog("openingBalance :: $openingBalance");
+      Utils.printLog("openingBalance :: $openingBalance");
       final totalDgFuel = ref.watch(totalDgFuelAmountProvider);
       final otherexpense = ref.watch(totalExpenseAmountProvider);
       final advanceSalaryExpense = ref.watch(totalAdvanceSalaryExpenseProvider);
@@ -88,11 +88,11 @@ Utils.printLog("openingBalance :: $openingBalance");
               .fold<double>(
                   0.0, (sum, product) => sum + (product.total ?? 0.0)) ??
           0.0;
-          double openingBalances=double.tryParse(widget.openingBalance)??0.0;
+      double openingBalances = double.tryParse(widget.openingBalance) ?? 0.0;
       final totalSale = (totalfuelSales +
               totalNonFuelSales +
               totalReceived +
-             openingBalances ) -
+              openingBalances) -
           (totalGiven + GrandtotalExpanse);
       setState(() {
         totalAmount = (totalSale - grandaTotalPayment).toStringAsFixed(2);
@@ -265,16 +265,20 @@ Utils.printLog("openingBalance :: $openingBalance");
                     ),
                     SvgPicture.asset(
                       "assets/svgs/rupee.svg",
-                      height: 18,
-                      width: 18,
-                      color: Constant.GREEN_PRIMARY,
+                      height: Constant.CONTAINER_SIZE_18,
+                      width: Constant.CONTAINER_SIZE_18,
+                      color: (double.tryParse(totalAmount) ?? 0) < 0
+                          ? Constant.RED_PRIMARY
+                          : Constant.GREEN_PRIMARY,
                     ),
                     Expanded(
                       child: Text(
                         totalAmount,
                         style: AppStyles.customTextStyle(
                             context,
-                            Constant.GREEN_PRIMARY,
+                            (double.tryParse(totalAmount) ?? 0) < 0
+                                ? Constant.RED_PRIMARY
+                                : Constant.GREEN_PRIMARY,
                             Constant.FONT_WEIGHT_600,
                             Constant.CONTAINER_SIZE_24),
                         overflow: TextOverflow.ellipsis,
@@ -301,7 +305,7 @@ Utils.printLog("openingBalance :: $openingBalance");
                   style: AppStyles.customTextStyle(
                       context,
                       Constant.WHITE_PRIMARY,
-                      FontWeight.w500,
+                      Constant.FONT_WEIGHT_500,
                       Constant.CONTAINER_SIZE_16),
                 ),
               ),

@@ -68,7 +68,9 @@ class _FuelInputDialogState extends ConsumerState<FuelInputDialog>
                 right: 16,
                 child: GestureDetector(
                   onTap: () {
+                    FocusScope.of(context).requestFocus(FocusNode());
                     Navigator.of(context).pop();
+                    FocusScope.of(context).requestFocus(FocusNode());
                   },
                   child: Container(
                     padding: const EdgeInsets.all(8),
@@ -93,5 +95,3 @@ class _FuelInputDialogState extends ConsumerState<FuelInputDialog>
     );
   }
 }
-
- 

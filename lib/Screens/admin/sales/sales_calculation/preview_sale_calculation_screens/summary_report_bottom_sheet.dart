@@ -67,7 +67,6 @@ class _SummaryReportBottomSheetState
         }
 
         try {
-         
           setState(() => _isLoading = true);
 
           final params = {
@@ -78,9 +77,9 @@ class _SummaryReportBottomSheetState
                 : "${NetworkUrl.createSalesCalculationUrl}?petrolPumpId=$petrolPumpId&userId=$loginUserId",
           };
 
-
           Utils.printLog(" sale cal save data :::: $savedData");
-          Utils.printLog(" sale cal save data totalAmount:::: ${savedData.totalAmount}");
+          Utils.printLog(
+              " sale cal save data totalAmount:::: ${savedData.totalAmount}");
 
           final SuccessErrorMessageModel responseData;
           if (widget.isEdit) {
@@ -204,7 +203,7 @@ class _SummaryReportBottomSheetState
     Text("Fuel Sales: $fuelSales");
     Text("Credit Received: $totalReceived");
     Text("Advance Salary: $totalAdvance");
-Utils.printLog("opening balance bottom shreeef :: $openingBalance");
+    Utils.printLog("opening balance bottom shreeef :: $openingBalance");
     final totalDgFuel = ref.watch(totalDgFuelAmountProvider);
     final otherexpense = ref.watch(totalExpenseAmountProvider);
     final advanceSalaryExpense = ref.watch(totalAdvanceSalaryExpenseProvider);
@@ -213,13 +212,14 @@ Utils.printLog("opening balance bottom shreeef :: $openingBalance");
     final carryForward = ref.watch(totalCarryForwardAmountProvider);
     final grandaTotalPayment = totalPayment + carryForward;
 
-    final grandtotalExpanse = totalDgFuel + otherexpense ;
+    final grandtotalExpanse = totalDgFuel + otherexpense;
 
     final totalfuelSales = fuelSales.fold<double>(
       0.0,
       (prev, fuel) => prev + (fuel.salesAmount ?? 0.0),
     );
-      double openingBalancess=double.tryParse(widget.openingBalance??"0.0")??0.0;
+    double openingBalancess =
+        double.tryParse(widget.openingBalance ?? "0.0") ?? 0.0;
 
     Utils.printLog(" totalfuelSales : $totalfuelSales");
     final totalNonFuelSales = nonfuelSaleDetails?.nonFuelSales
@@ -228,10 +228,12 @@ Utils.printLog("opening balance bottom shreeef :: $openingBalance");
             .fold<double>(
                 0.0, (sum, product) => sum + (product.total ?? 0.0)) ??
         0.0;
-        
-    final totalSale =
-        (totalfuelSales + totalNonFuelSales + totalReceived + openingBalancess) -
-            (totalGiven + grandtotalExpanse +advanceSalaryExpense);
+
+    final totalSale = (totalfuelSales +
+            totalNonFuelSales +
+            totalReceived +
+            openingBalancess) -
+        (totalGiven + grandtotalExpanse + advanceSalaryExpense);
 
     Utils.printLog(" totalExpanse : $grandtotalExpanse");
     Utils.printLog(" totalReceived : $totalReceived");
@@ -249,175 +251,214 @@ Utils.printLog("opening balance bottom shreeef :: $openingBalance");
               minHeight: 0,
               maxHeight: screenHeight * 0.7,
             ),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const DragIndicatorWidget(),
-                  SizedBox(height: Constant.CONTAINER_SIZE_12),
-                  Text(
-                    widget.header,
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_600,
-                        Constant.CONTAINER_SIZE_20),
-                  ),
-                  SizedBox(height: Constant.CONTAINER_SIZE_16),
-                  SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const DragIndicatorWidget(),
+                SizedBox(height: Constant.CONTAINER_SIZE_12),
+                Text(
+                  widget.header,
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_600,
+                      Constant.CONTAINER_SIZE_20),
+                ),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
+                // Scrollable content
+                Expanded(
+                  child: SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        _buildKeyValueRow(
-                            'Opening Balance', widget.openingBalance ?? "0.0",
-                            isHighlighted: true),
-                        SizedBox(height: Constant.SIZE_10),
-
-                        // Fuel Sales
-                        Text("Fuel Sales",
-                            style: AppStyles.customTextStyle(
-                                context,
-                                Constant.BLACK_PRIMARY,
-                                Constant.FONT_WEIGHT_500,
-                                Constant.CONTAINER_SIZE_16)),
-                        SizedBox(height: Constant.SIZE_06),
-
-                        ...List.generate(fuelSales.length, (index) {
-                          final fuel = fuelSales[index];
-                          return Column(
+                        SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildKeyValueRow(
-                                "${fuel.fuelType} (${fuel.quantity?.toStringAsFixed(2)} ltr)",
-                                formatAmount(fuel.salesAmount),
-                              ),
-                              if (index < fuelSales.length - 1)
-                                const Divider(thickness: 0.5),
-                            ],
-                          );
-                        }),
-                        SizedBox(height: Constant.SIZE_10),
-                        buildProductDetails(nonfuelSaleDetails),
-                        SizedBox(height: Constant.SIZE_10),
-                        _buildKeyValueRow('Credit Payment (Cash)',
-                            formatAmount(totalReceived),
-                            isHighlighted: true),
-                        SizedBox(height: Constant.SIZE_10),
-                        _buildKeyValueRow(
-                            'Credit Given', '-${formatAmount(totalGiven)}',
-                            isHighlighted: true),
-                        SizedBox(height: Constant.SIZE_10),
-                             _buildKeyValueRow(
-                            'Adavance Salary', '-${formatAmount(advanceSalaryExpense)}',
-                            isHighlighted: true),
-                        SizedBox(height: Constant.SIZE_10),
+                              _buildKeyValueRow('Opening Balance',
+                                  widget.openingBalance ?? "0.0",
+                                  isHighlighted: true),
+                              SizedBox(height: Constant.SIZE_10),
 
-                        _buildKeyValueRow(
-                            'Expenses', '-${formatAmount(grandtotalExpanse)}',
-                            isHighlighted: true),
-                        SizedBox(height: Constant.SIZE_10),
-
-                        _buildKeyValueRow(
-                            'Total Sales', formatAmount(totalSale),
-                            isHighlighted: true),
-
-                        SizedBox(height: Constant.SIZE_10),
-
-                        _buildKeyValueRow('Total Payment ',
-                            formatAmount(grandaTotalPayment),
-                            isHighlighted: true),
-                        SizedBox(height: Constant.SIZE_10),
-
-                        Padding(
-                          padding:
-                              EdgeInsets.symmetric(vertical: Constant.SIZE_08),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: RichText(
-                                  text: TextSpan(
-                                    style: AppStyles.customTextStyle(
+                              // Fuel Sales
+                              Text("Fuel Sales",
+                                  style: AppStyles.customTextStyle(
                                       context,
                                       Constant.BLACK_PRIMARY,
                                       Constant.FONT_WEIGHT_500,
-                                      Constant.CONTAINER_SIZE_16,
+                                      Constant.CONTAINER_SIZE_16)),
+                              SizedBox(height: Constant.SIZE_06),
+
+                              ...List.generate(fuelSales.length, (index) {
+                                final fuel = fuelSales[index];
+                                return Column(
+                                  children: [
+                                    _buildKeyValueRow(
+                                      "${fuel.fuelType} (${fuel.quantity?.toStringAsFixed(2)} ltr)",
+                                      formatAmount(fuel.salesAmount),
                                     ),
-                                    children: [
-                                      const TextSpan(text: 'Total sale ('),
-                                      TextSpan(
-                                        text: '-',
-                                        style: AppStyles.customTextStyle(
-                                          context,
-                                          Constant.RED_PRIMARY,
-                                          Constant.FONT_WEIGHT_500,
-                                          Constant.CONTAINER_SIZE_16,
+                                    if (index < fuelSales.length - 1)
+                                      const Divider(thickness: 0.5),
+                                  ],
+                                );
+                              }),
+                              SizedBox(height: Constant.SIZE_10),
+                              buildProductDetails(nonfuelSaleDetails),
+                              SizedBox(height: Constant.SIZE_10),
+                              _buildKeyValueRow('Credit Payment (Cash)',
+                                  formatAmount(totalReceived),
+                                  isHighlighted: true),
+                              SizedBox(height: Constant.SIZE_10),
+                              _buildKeyValueRow('Credit Given',
+                                  '-${formatAmount(totalGiven)}',
+                                  isHighlighted: true),
+                              SizedBox(height: Constant.SIZE_10),
+                              _buildKeyValueRow('Adavance Salary',
+                                  '-${formatAmount(advanceSalaryExpense)}',
+                                  isHighlighted: true),
+                              SizedBox(height: Constant.SIZE_10),
+
+                              _buildKeyValueRow('Expenses',
+                                  '-${formatAmount(grandtotalExpanse)}',
+                                  isHighlighted: true),
+                              SizedBox(height: Constant.SIZE_10),
+
+                              _buildKeyValueRow(
+                                  'Total Sales', formatAmount(totalSale),
+                                  isHighlighted: true),
+
+                              SizedBox(height: Constant.SIZE_10),
+
+                              _buildKeyValueRow('Total Payment ',
+                                  formatAmount(grandaTotalPayment),
+                                  isHighlighted: true),
+                              SizedBox(height: Constant.SIZE_10),
+
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                    vertical: Constant.SIZE_08),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: RichText(
+                                        text: TextSpan(
+                                          style: AppStyles.customTextStyle(
+                                            context,
+                                            Constant.BLACK_PRIMARY,
+                                            Constant.FONT_WEIGHT_500,
+                                            Constant.CONTAINER_SIZE_16,
+                                          ),
+                                          children: [
+                                            const TextSpan(
+                                                text: 'Total sale ('),
+                                            TextSpan(
+                                              text: '-',
+                                              style: AppStyles.customTextStyle(
+                                                context,
+                                                Constant.RED_PRIMARY,
+                                                Constant.FONT_WEIGHT_500,
+                                                Constant.CONTAINER_SIZE_16,
+                                              ),
+                                            ),
+                                            const TextSpan(
+                                                text: ') Total  Payment '),
+                                          ],
                                         ),
                                       ),
-                                      const TextSpan(
-                                          text:
-                                              ') Total  Payment '),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                ":",
-                                style: TextStyle(
-                                    fontSize: Constant.CONTAINER_SIZE_14),
-                              ),
-                              Expanded(
-                                child: Align(
-                                  alignment: Alignment.centerRight,
-                                  child: Column(
-                                    children: [
-                                      Text("Closing Balance" , style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY, Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),),
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          SvgPicture.asset(
-                                              ImageAndSvgUtils.RUPEE_SVG,
-                                              width: Constant.CONTAINER_SIZE_12,
-                                              height: Constant.CONTAINER_SIZE_12),
-                                          SizedBox(width: Constant.SIZE_04),
-                                          Text(
-                                            formatAmount(
-                                                totalSale - grandaTotalPayment),
-                                            style: AppStyles.customTextStyle(
-                                              context,
-                                              Constant.BLACK_PRIMARY,
-                                              Constant.FONT_WEIGHT_500,
-                                              Constant.CONTAINER_SIZE_16,
+                                    ),
+                                    Text(
+                                      ":",
+                                      style: TextStyle(
+                                          fontSize: Constant.CONTAINER_SIZE_14),
+                                    ),
+                                    Expanded(
+                                      child: Align(
+                                        alignment: Alignment.centerRight,
+                                        child: Column(
+                                          children: [
+                                            Text(
+                                              "Closing Balance",
+                                              style: AppStyles.customTextStyle(
+                                                  context,
+                                                  Constant.BLACK_SECONDARY,
+                                                  Constant.FONT_WEIGHT_400,
+                                                  Constant.CONTAINER_SIZE_14),
                                             ),
-                                          ),
-                                        ],
+                                            Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                SvgPicture.asset(
+                                                    ImageAndSvgUtils.RUPEE_SVG,
+                                                    color: (double.tryParse(
+                                                                    formatAmount(
+                                                                        totalSale -
+                                                                            grandaTotalPayment)) ??
+                                                                0) <
+                                                            0
+                                                        ? Constant.RED_PRIMARY
+                                                        : Constant
+                                                            .BLACK_PRIMARY,
+                                                    width: Constant
+                                                        .CONTAINER_SIZE_12,
+                                                    height: Constant
+                                                        .CONTAINER_SIZE_12),
+                                                SizedBox(
+                                                    width: Constant.SIZE_04),
+                                                Text(
+                                                  formatAmount(totalSale -
+                                                      grandaTotalPayment),
+                                                  style:
+                                                      AppStyles.customTextStyle(
+                                                    context,
+                                                    (double.tryParse(formatAmount(
+                                                                    totalSale -
+                                                                        grandaTotalPayment)) ??
+                                                                0) <
+                                                            0
+                                                        ? Constant.RED_PRIMARY
+                                                        : Constant
+                                                            .BLACK_PRIMARY,
+                                                    Constant.FONT_WEIGHT_500,
+                                                    Constant.CONTAINER_SIZE_16,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
                           ),
                         ),
+                        SizedBox(height: Constant.CONTAINER_SIZE_20),
                       ],
                     ),
                   ),
-                  SizedBox(height: Constant.CONTAINER_SIZE_20),
-                  SizedBox(
-                    width: double.infinity,
-                    height: Constant.CONTAINER_SIZE_48,
-                    child: ElevatedButton(
-                      style: AppStyles.alertBoxButtonStyle(),
-                      onPressed: submitData,
-                      child: Text(widget.isEdit ? 'Update' : 'Submit',
-                          style: AppStyles.customTextStyle(
-                              context,
-                              Constant.WHITE_PRIMARY,
-                              Constant.FONT_WEIGHT_500,
-                              Constant.CONTAINER_SIZE_16)),
+                ),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: Constant.CONTAINER_SIZE_48,
+                  child: ElevatedButton(
+                    style: AppStyles.alertBoxButtonStyle(),
+                    onPressed: submitData,
+                    child: Text(
+                      widget.isEdit ? 'Update' : 'Submit',
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.WHITE_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -433,6 +474,52 @@ Utils.printLog("opening balance bottom shreeef :: $openingBalance");
       ],
     );
   }
+  //   return Stack(
+  //     children: [
+  //       Padding(
+  //         padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
+  //         child: ConstrainedBox(
+  //           constraints: BoxConstraints(
+  //             minHeight: 0,
+  //             maxHeight: screenHeight * 0.7,
+  //           ),
+  //           child: SingleChildScrollView(
+  //             child: Column(
+  //               crossAxisAlignment: CrossAxisAlignment.start,
+  //               mainAxisSize: MainAxisSize.min,
+  //               children: [
+  //              SizedBox(
+  //                   width: double.infinity,
+  //                   height: Constant.CONTAINER_SIZE_48,
+  //                   child: ElevatedButton(
+  //                     style: AppStyles.alertBoxButtonStyle(),
+  //                     onPressed: submitData,
+  //                     child: Text(widget.isEdit ? 'Update' : 'Submit',
+  //                         style: AppStyles.customTextStyle(
+  //                             context,
+  //                             Constant.WHITE_PRIMARY,
+  //                             Constant.FONT_WEIGHT_500,
+  //                             Constant.CONTAINER_SIZE_16)),
+  //                   ),
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //         ),
+  //       ),
+
+  //       if (_isLoading)
+  //         Positioned.fill(
+  //           child: Container(
+  //             color: Constant.transparent,
+  //             child: Center(
+  //               child: ColorLoader3(),
+  //             ),
+  //           ),
+  //         ),
+  //     ],
+  //   );
+  // }
 
   // ToDO create one Util
 

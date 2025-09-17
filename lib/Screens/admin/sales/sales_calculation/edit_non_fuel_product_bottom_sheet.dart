@@ -102,10 +102,13 @@ class _EditNonFuelProductBottomSheetState
                               style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_PRIMARY,
-                                FontWeight.w500,
-                                Constant.CONTAINER_SIZE_14,
+                                Constant.FONT_WEIGHT_500,
+                                Constant.CONTAINER_SIZE_16,
                               ),
                               children: [
+                                WidgetSpan(
+                                    child: SizedBox(
+                                        height: Constant.CONTAINER_SIZE_18)),
                                 TextSpan(
                                   text: item.product.productName ?? "",
                                   style: AppStyles.customTextStyle(

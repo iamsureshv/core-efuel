@@ -181,8 +181,6 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
         double.parse(totalAmount.toStringAsFixed(2));
     ref.read(totalCarryForwardAmountProvider.notifier).state =
         double.parse(totalCarryForward.toStringAsFixed(2));
-
-
   }
 
   @override
@@ -339,7 +337,6 @@ class PaymentCard extends ConsumerWidget {
                       controller:
                           carryForwardController ?? TextEditingController(),
                       onChanged: (val) async {
-                     
                         // Update both local and global state
                         ref.read(itpscarryForward.notifier).state =
                             carryForwardController?.text ?? "";
@@ -407,7 +404,6 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
           ? await Utils.encodeFileToBase64(entry['image'])
           : null;
 
-      // ✅ Add if either amount or carryForward is filled
       if (amount > 0 || carryForward > 0) {
         data.add(UpiPaymentInputs(
           paymentType: entry['selectedUpi'] ?? '',

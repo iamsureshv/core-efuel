@@ -15,6 +15,7 @@ import 'package:efuelsoft/utility/utils.dart';
 import 'package:efuelsoft/widgets/common_datefield.dart';
 import 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
 import 'package:efuelsoft/widgets/common_textfield.dart';
+import 'package:efuelsoft/widgets/custom_radio_button_widget.dart';
 import 'package:efuelsoft/widgets/drag_indicator_widget.dart';
 import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
 import 'package:flutter/material.dart';
@@ -56,7 +57,7 @@ class _AddStockLevelBottomSheetState
   String? selectedProductCategory;
   String? selectedProductType;
   String? selectedProductName;
-  String selectedLeaveType = '';
+  String selectedStockType = '';
   String fuelType = '';
   bool _isLoading = false;
 
@@ -133,7 +134,7 @@ class _AddStockLevelBottomSheetState
       _initialProductType = nonFuelStock.productType;
     }
 
-    selectedLeaveType = widget.selectedLeaveType;
+    selectedStockType = widget.selectedLeaveType;
   }
 
   int petrolPumpId = 0;
@@ -163,15 +164,16 @@ class _AddStockLevelBottomSheetState
               const DragIndicatorWidget(),
               const SizedBox(height: 10),
               _buildHeader(context),
-              const SizedBox(height: 10),
-              if (selectedLeaveType.isEmpty) ...[
+              const SizedBox(height: 16),
+              if (selectedStockType.isEmpty) ...[
                 _buildRadioOption("Fuel Stock"),
+                const SizedBox(height: 12),
                 _buildRadioOption("Non-fuel Stock"),
                 const SizedBox(height: 10),
               ],
-              if (selectedLeaveType == "Fuel Stock")
+              if (selectedStockType == "Fuel Stock")
                 _buildFuelForm(stockProvider),
-              if (selectedLeaveType == "Non-fuel Stock")
+              if (selectedStockType == "Non-fuel Stock")
                 _buildNonFuelForm(stockProvider),
               const SizedBox(height: 16),
               _buildSubmitButton(context),
@@ -183,7 +185,7 @@ class _AddStockLevelBottomSheetState
     );
   }
 
-  Widget _buildHeader(BuildContext context) => selectedLeaveType.isEmpty
+  Widget _buildHeader(BuildContext context) => selectedStockType.isEmpty
       ? Text(
           widget.isEdit ? "Update Stock" : "Add Stock",
           style: AppStyles.customTextStyle(
@@ -222,6 +224,7 @@ class _AddStockLevelBottomSheetState
                   controller: _tankNumberController,
                   onChanged: (value) => fuelProvider.setTankNumber(value),
                   isNumberEnable: true,
+                  isReadOnly: widget.isEdit ? true : false,
                 ),
               ),
             ],
@@ -377,7 +380,7 @@ class _AddStockLevelBottomSheetState
         minimumSize: const Size(double.infinity, 50),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
-      onPressed: selectedLeaveType.isEmpty ? null : _handleSubmit,
+      onPressed: selectedStockType.isEmpty ? null : _handleSubmit,
       child: Text(
         widget.isEdit ? "Update" : "Submit",
         style: AppStyles.customTextStyle(
@@ -393,7 +396,7 @@ class _AddStockLevelBottomSheetState
   Future<void> _handleSubmit() async {
     FocusScope.of(context).requestFocus(FocusNode());
     final provider = ref.read(fuelAndNonFuelStockProvider);
-    final isFuel = selectedLeaveType == "Fuel Stock";
+    final isFuel = selectedStockType == "Fuel Stock";
 
     final isValid = isFuel
         ? provider.validateStockLevel(
@@ -448,7 +451,7 @@ class _AddStockLevelBottomSheetState
 
   Future<void> _submitStockData() async {
     setState(() => _isLoading = true);
-    final isFuel = selectedLeaveType == "Fuel Stock";
+    final isFuel = selectedStockType == "Fuel Stock";
 
     try {
       final params = {
@@ -582,37 +585,36 @@ class _AddStockLevelBottomSheetState
     );
   }
 
-  Widget _buildRadioOption(String title) {
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          selectedLeaveType = title;
-        });
-      },
-      child: Row(
-        children: [
-          Radio<String>(
-            value: title,
-            groupValue: selectedLeaveType,
-            onChanged: (value) {
-              setState(() {
-                selectedLeaveType = value!;
-              });
-            },
-          ),
-          Text(
-            title,
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w500,
-              Constant.CONTAINER_SIZE_16,
+  Widget _buildRadioOption(String title) => GestureDetector(
+        onTap: () => setState(() => selectedStockType = title),
+        child: Row(
+          children: [
+            CustomRadioButton(
+              value: title,
+              groupValue: selectedStockType ?? '',
+              onChanged: (value) {
+                setState(() => selectedStockType = value!);
+              },
+              borderWidth: 1.5,
+              size: Constant.CONTAINER_SIZE_24,
+              selectedColor: Constant.GREEN_PRIMARY,
+              unselectedColor: Constant.BLACK_PRIMARY,
             ),
-          ),
-        ],
-      ),
-    );
-  }
+            SizedBox(width: Constant.CONTAINER_SIZE_12),
+            Expanded(
+              child: Text(
+                title,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_16,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
 
   Future<void> _selectDate(String label) async {
     DateTime now = DateTime.now();

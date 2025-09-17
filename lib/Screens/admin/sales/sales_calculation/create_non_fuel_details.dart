@@ -10,7 +10,8 @@ class ProductWithType {
 final totalNonFuelSaleAmountProvider = StateProvider<double>((ref) => 0.0);
 
 class CreateNonFuelDetails extends ConsumerStatefulWidget {
-  const CreateNonFuelDetails({super.key, required this.saleDate  , required this.screenName});
+  const CreateNonFuelDetails(
+      {super.key, required this.saleDate, required this.screenName});
   final String? saleDate;
   final String? screenName;
   @override
@@ -169,7 +170,7 @@ class NonFuelSalescalculationDetailsState
                         Constant.BLACK_PRIMARY,
                         Constant.FONT_WEIGHT_600,
                         Constant.CONTAINER_SIZE_20)),
-                if (iSeditnonfuelsaleCal && widget.screenName!="Preview")
+                if (iSeditnonfuelsaleCal && widget.screenName != "Preview")
                   GestureDetector(
                     onTap: () {
                       Utils.showAnimatedBottomDialog(
@@ -250,8 +251,10 @@ class NonFuelSalescalculationDetailsState
                     context,
                     Constant.BLACK_PRIMARY,
                     Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_14),
+                    Constant.CONTAINER_SIZE_16),
                 children: [
+                  WidgetSpan(
+                      child: SizedBox(height: Constant.CONTAINER_SIZE_18)),
                   TextSpan(
                     text: product,
                     style: AppStyles.customTextStyle(

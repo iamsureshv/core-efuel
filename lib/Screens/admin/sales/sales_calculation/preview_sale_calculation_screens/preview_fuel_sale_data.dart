@@ -173,7 +173,7 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                         children: [
                           _buildNozzleSection(
                             id: index,
-                            nozzle: item.nozzleId?.toString() ?? "-",
+                            nozzle: item.nozzleNumber?.toString() ?? "-",
                             opening: item.openingReading?.toString() ?? "-",
                             closing: item.closingReading?.toString() ?? "-",
                             saleVolume: item.saleVolume?.toString() ?? "-",

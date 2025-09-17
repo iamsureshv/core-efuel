@@ -141,6 +141,7 @@ class FuelSaleRequests {
 
 class NozzleReadings {
   int? nozzleId;
+  int? nozzleNumber;
   double? openingReading;
   double? closingReading;
   double? saleAmount;
@@ -149,6 +150,7 @@ class NozzleReadings {
 
   NozzleReadings(
       {this.nozzleId,
+      this.nozzleNumber,
       this.openingReading,
       this.closingReading,
       this.saleAmount,
@@ -157,6 +159,7 @@ class NozzleReadings {
 
   NozzleReadings.fromJson(Map<String, dynamic> json) {
     nozzleId = json['nozzleId'];
+    nozzleNumber = json['nozzleNumber'];
     openingReading = json['openingReading'];
     closingReading = json['closingReading'];
     saleAmount = json['saleAmount'];

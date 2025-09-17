@@ -114,7 +114,7 @@ class _CreateNonFuelSaleBottomSheetState
     return productCategory?.isNotEmpty == true &&
         productName?.isNotEmpty == true &&
         productType?.isNotEmpty == true &&
-        paymentType?.isNotEmpty == true &&
+        // paymentType?.isNotEmpty == true &&
         uomController.text.isNotEmpty == true &&
         amountController.text.isNotEmpty == true;
   }
@@ -300,7 +300,7 @@ class _CreateNonFuelSaleBottomSheetState
         Expanded(
           child: _buildDropdownField(
             context,
-            label: "Payment Type*",
+            label: "Payment Type",
             selectedValue: paymentType ?? "",
             selecedType: "paymentType",
             onSelected: (val) {

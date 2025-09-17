@@ -129,21 +129,42 @@ class _FuelAndExpenseScreenState extends ConsumerState<FuelAndExpenseScreen> {
 
         // Expense Section
         _buildCard(
-            context,
-            " Other  Expense",
-            expenses.isNotEmpty
-                ? expenses.map((exp) {
-                    return _buildInfoRow(
-                      exp.title ?? "Unknown",
-                      exp.amount?.toStringAsFixed(2) ?? '0',
-                      isCurrency: true,
-                    );
-                  }).toList()
-                : [
-                    _buildNoDataText("No expense data available."),
-                  ]),
+          context,
+          "Other Expense",
+          expenses.isNotEmpty
+              ? List.generate(expenses.length, (index) {
+                  final exp = expenses[index];
+                  return Column(
+                    children: [
+                      _buildInfoRow(
+                        exp.title ?? "-",
+                        exp.amount?.toStringAsFixed(2) ?? '-',
+                        isCurrency: true,
+                      ),
+                      if (index < expenses.length - 1) const DividerWidget(),
+                    ],
+                  );
+                })
+              : [
+                  _buildNoDataText("No expense data available."),
+                ],
+        ),
 
-        
+        // // Expense Section
+        // _buildCard(
+        //     context,
+        //     " Other  Expense",
+        //     expenses.isNotEmpty
+        //         ? expenses.map((exp) {
+        //             return _buildInfoRow(
+        //               exp.title ?? "Unknown",
+        //               exp.amount?.toStringAsFixed(2) ?? '0',
+        //               isCurrency: true,
+        //             );
+        //           }).toList()
+        //         : [
+        //             _buildNoDataText("No expense data available."),
+        //           ]),
       ],
     );
   }
