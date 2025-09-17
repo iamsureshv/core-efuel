@@ -40,45 +40,7 @@ class DispensingUnitFormNotifier
     extends StateNotifier<DispensingUnitFormState> {
   DispensingUnitFormNotifier() : super(DispensingUnitFormState());
 
-  /// Validates the form fields
-  // bool validateForm({
-  //   required String serialNumber,
-  //   required List<TextEditingController> nozzleControllers,
-  //   required List<String?> fuelTypes,
-  // }) {
-  //   bool isValid = true;
-
-  //   String? serialError;
-  //   if (serialNumber.trim().isEmpty) {
-  //     serialError = "Serial number is required";
-  //     isValid = false;
-  //   }
-
-  //   final nozzleErrors = <String?>[];
-  //   final fuelErrors = <String?>[];
-
-  //   for (int i = 0; i < nozzleControllers.length; i++) {
-  //     final nozzle = nozzleControllers[i].text;
-  //     final fuelType = fuelTypes[i];
-
-  //     nozzleErrors.add(nozzle.isEmpty ? "Nozzle number required" : null);
-  //     fuelErrors.add(
-  //         fuelType == null || fuelType.isEmpty ? "Fuel type required" : null);
-
-  //     if (nozzle.isEmpty || fuelType == null || fuelType.isEmpty) {
-  //       isValid = false;
-  //     }
-  //   }
-
-  //   state = state.copyWith(
-  //     serialNumber: serialNumber,
-  //     serialNumberError: serialError,
-  //     nozzleNumberErrors: nozzleErrors,
-  //     fuelTypeErrors: fuelErrors,
-  //   );
-
-  //   return isValid;
-  // }
+  
 
   bool validateForm({
     required String serialNumber,

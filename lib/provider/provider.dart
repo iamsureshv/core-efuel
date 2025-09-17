@@ -19,6 +19,7 @@ import 'package:efuelsoft/model/payment_recived_model.dart';
 import 'package:efuelsoft/model/profit_and_loss_by_month_model.dart';
 import 'package:efuelsoft/model/sales_calculation_model/report_summary_model.dart';
 import 'package:efuelsoft/model/sales_calculation_model/view_sales_calculation_model.dart';
+import 'package:efuelsoft/model/tank_details_model.dart';
 import 'package:efuelsoft/model/view_daily_sales_register_model.dart';
 import 'package:efuelsoft/model/view_fuel_credit_pending_model.dart';
 import 'package:efuelsoft/model/view_non_fuel_purchase_model.dart';
@@ -3892,6 +3893,29 @@ final getProfitAndLossProvider =
     throw Exception(StringsUtil.NO_CONNECTION_TEXT);
   }
 });
+
+final getTankDetailsProvider =
+    FutureProvider.family<TankDetails, String>((ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String partUrl = decodedParams['partUrl'] ?? '';
+ 
+  String url = '${NetworkUrl.BASE_URL}$partUrl';
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+      return await loginService.getTankDetailsService(url);
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+
+
 
 final getProfitAndLossByMonthProvider =
     FutureProvider.family<ProfitAndLossByMonthModel, String>(

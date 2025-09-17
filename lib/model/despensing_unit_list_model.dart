@@ -73,6 +73,7 @@ class NozzleResponses {
   int? nozzleId;
   int? nozzleNumber;
   String? fuelType;
+  int ? tankNumber;
 
   NozzleResponses({this.nozzleId, this.nozzleNumber, this.fuelType});
 
@@ -80,6 +81,7 @@ class NozzleResponses {
     nozzleId = json['nozzleId'];
     nozzleNumber = json['nozzleNumber'];
     fuelType = json['fuelType'];
+    tankNumber = json['tankNumber'];
   }
 
   Map<String, dynamic> toJson() {
@@ -87,6 +89,7 @@ class NozzleResponses {
     data['nozzleId'] = this.nozzleId;
     data['nozzleNumber'] = this.nozzleNumber;
     data['fuelType'] = this.fuelType;
+    data['tankNumber'] = this.tankNumber;
     return data;
   }
 }

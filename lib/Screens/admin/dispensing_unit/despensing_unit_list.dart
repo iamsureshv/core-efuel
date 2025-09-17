@@ -1,4 +1,5 @@
 import 'package:efuelsoft/Screens/admin/dispensing_unit/add_despensing_unit.dart';
+import 'package:efuelsoft/Screens/admin/dispensing_unit/add_dispensing_unit.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provider.dart';
 import 'package:efuelsoft/widgets/side_drawer.dart';
@@ -76,8 +77,8 @@ class _DispensingUnitListScreenState
                 : NavUtil.navigateToPushScreen(context, const DrawerScreen()),
             icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
           ):null,
-          actions: [
-            const IconButton(
+          actions: const [
+             IconButton(
               icon: SizedBox.shrink(),
               onPressed: null,
             ),
@@ -140,7 +141,7 @@ class _DispensingUnitListScreenState
 
                         NavUtil.navigateToPushScreen(
                             context,
-                            DispensingUnitFormScreen(
+                            AddDispensingUnit(
                                 isEdit: false,
                                 isFirstTime: widget.isFirstTime));
                       },
@@ -192,7 +193,7 @@ class _DispensingUnitListScreenState
 
                       NavUtil.navigateToPushScreen(
                           context,
-                          DispensingUnitFormScreen(
+                          AddDispensingUnit(
                               isEdit: false, isFirstTime: widget.isFirstTime));
                     },
                     style: AppStyles.alertBoxButtonStyle(),
@@ -270,7 +271,7 @@ class _DispensingUnitListScreenState
 
                           NavUtil.navigateToPushScreen(
                             context,
-                            DispensingUnitFormScreen(
+                            AddDispensingUnit(
                                 isEdit: true,
                                 despensingUnit: unit,
                                 isFirstTime: widget.isFirstTime),
@@ -284,10 +285,11 @@ class _DispensingUnitListScreenState
                 ),
                 children: [
                   for (var i = 0; i < nozzles.length; i++) ...[
-                    _buildNozzleRow(
-                      "Nozzle ${nozzles[i].nozzleNumber}",
-                      nozzles[i].fuelType ?? "",
-                    ),
+                  _buildTankAndNozzleRow(
+  tankNo: nozzles[i].nozzleNumber?.toString() ?? '',
+  nozzleNumber: nozzles[i].nozzleNumber?.toString() ?? '',
+  fuelType: nozzles[i].fuelType ?? '',
+),
                     if (i != nozzles.length - 1) const DividerWidget(),
                   ],
                   const SizedBox(height: 20),
@@ -363,15 +365,100 @@ class _DispensingUnitListScreenState
     );
   }
 
-  Widget _buildNozzleRow(String nozzle, String fuelType) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
+  // Widget _buildNozzleRow(String nozzle, String fuelType) {
+  //   return Padding(
+  //     padding: const EdgeInsets.symmetric(vertical: 6),
+  //     child: Row(
+  //       children: [
+  //         Expanded(
+  //           flex: 4,
+  //           child: Text(
+  //             nozzle,
+  //             style: AppStyles.customTextStyle(
+  //               context,
+  //               Constant.BLACK_PRIMARY,
+  //               Constant.FONT_WEIGHT_400,
+  //               Constant.CONTAINER_SIZE_14,
+  //             ),
+  //           ),
+  //         ),
+  //         const Expanded(
+  //           flex: 1,
+  //           child: Text(
+  //             ":",
+  //             textAlign: TextAlign.center,
+  //             style: TextStyle(fontSize: 16),
+  //           ),
+  //         ),
+  //         Expanded(
+  //           flex: 4,
+  //           child: Text(
+  //             fuelType,
+  //             textAlign: TextAlign.right,
+  //             style: AppStyles.customTextStyle(
+  //               context,
+  //               Constant.BLACK_PRIMARY,
+  //               Constant.FONT_WEIGHT_500,
+  //               Constant.CONTAINER_SIZE_16,
+  //             ),
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
+
+  Widget _buildTankAndNozzleRow({
+  required String tankNo,
+  required String nozzleNumber,
+  required String fuelType,
+}) {
+  return Column(
+    children: [
+      Row(
         children: [
           Expanded(
             flex: 4,
             child: Text(
-              nozzle,
+              "Tank No",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_14,
+              ),
+            ),
+          ),
+          const Expanded(
+            flex: 1,
+            child: Text(
+              ":",
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 16),
+            ),
+          ),
+          Expanded(
+            flex: 4,
+            child: Text(
+              tankNo,
+              textAlign: TextAlign.right,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 4),
+      Row(
+        children: [
+          Expanded(
+            flex: 4,
+            child: Text(
+              "Nozzle $nozzleNumber",
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
@@ -403,6 +490,8 @@ class _DispensingUnitListScreenState
           ),
         ],
       ),
-    );
-  }
+    ],
+  );
+}
+
 }

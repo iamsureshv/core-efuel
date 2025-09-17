@@ -70,6 +70,7 @@ import 'package:efuelsoft/model/sales_calculation_model/view_sales_calculation_m
 import 'package:efuelsoft/model/shift_add_and_delete_model.dart';
 import 'package:efuelsoft/model/stock_level_model.dart';
 import 'package:efuelsoft/model/success_error_message_model.dart';
+import 'package:efuelsoft/model/tank_details_model.dart';
 import 'package:efuelsoft/model/user_profile_model.dart';
 import 'package:efuelsoft/model/view_approved_fuel_credit_model.dart';
 import 'package:efuelsoft/model/view_audit_details_report_model.dart';
@@ -1399,6 +1400,35 @@ class LoginService {
         final parsedModel = GetProfitListModel.fromJson(decodedData);
 
         final months = parsedModel.availableMonths;
+
+        // ✅ Check for null or empty data
+        if (months == null || months.isEmpty) {
+          throw decodedData['message'] ?? 'No months available';
+        }
+
+        Utils.printLog('Parsed JSON: In Services $parsedModel');
+        return parsedModel;
+      } else {
+        throw "Unexpected JSON structure (expected Map)";
+      }
+    } else {
+      throw 'Failed to load data';
+    }
+  }
+
+
+  Future<TankDetails> getTankDetailsService (String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      var decodedData = json.decode(response);
+      Utils.printLog("Response Is Services $decodedData");
+
+      if (decodedData is Map<String, dynamic>) {
+        final parsedModel = TankDetails.fromJson(decodedData);
+
+        final months = parsedModel.tankList;
 
         // ✅ Check for null or empty data
         if (months == null || months.isEmpty) {

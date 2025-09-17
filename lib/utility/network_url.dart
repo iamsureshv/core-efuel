@@ -8,7 +8,7 @@ class NetworkUrl {
   // Base URLs
 // static const String BASE_URL = 'http://34.205.228.234:9091/'; // AWS
 
-  static const String BASE_URL = 'http://192.168.1.4:9091/'; // Local
+  static const String BASE_URL = 'http://192.168.1.9:9091/'; // Local
 
   // -------------------Auth -------------------
   static const String loginUrl = "efuel/auth/login";
@@ -69,11 +69,13 @@ class NetworkUrl {
       "efuel/user/approveorrejectfuelprice";
 
   // ------------------- Shift & Leave -------------------
+
   static const String shiftStartAndEndUrl = "efuel/shift/shift";
   static const String shiftLeaveRequestUrl = "efuel/shift/leave";
   static const String updateLeaveRequestUrl = "efuel/shift/updateleave";
 
   // ------------------- Stock Management -------------------
+
   static const String createFuelStockUrl = "efuel/stock/addfuelstock";
   static const String updateFuelStockUrl = "efuel/stock/updatefuelstock";
   static const String createNonFuelStockUrl = "efuel/stock/addnonfuelstock";
@@ -82,6 +84,7 @@ class NetworkUrl {
   static const String allNonFuelStockUrl = "efuel/stock/getallnonfuelstock";
 
   // -------------------Daily Sales Register -------------------
+
   static const String getAllDsrListUrl =
       "efuel/densityDetails/last-six-months-density-data";
   static const String viewDsrUrl = "efuel/stock/getdsr";
@@ -159,6 +162,7 @@ class NetworkUrl {
       "efuel/dashboard/creditandpayment";
 
   // ------------------- Complaints / Compliance -------------------
+  
   static const String allComplainesUrl = "efuel/user/getallcompiancedate";
   static const String createComplainesUrl = "efuel/user/createcompliance";
   static const String editComplainesUrl = "efuel/user/editcompliance";
@@ -257,6 +261,7 @@ class NetworkUrl {
   static const String allFuelTypesUrl = "efuel/user/getallfueltype";
 
   // ------------------- Competitor -------------------
+
   static const String getPrimaryCompitatorUrl =
       "efuel/competitor/getcompetitornames";
   static const String getCompitatorPerformanceUrl =
@@ -268,6 +273,7 @@ class NetworkUrl {
   static const String deleteCompitatorUrl = "efuel/competitor/removecompetitor";
 
   // ------------------- Certificates -------------------
+
   static const String getAllCertificateUrl = "efuel/user/getallcertificate";
   static const String viewCertificateUrl = "efuel/user/getcertificate";
   static const String deleteCertificateUrl = "efuel/user/deletecertificate";
@@ -275,6 +281,7 @@ class NetworkUrl {
   static const String updateCertificateUrl = "efuel/user/updatecertificate";
 
   // ------------------- Transaction Types -------------------
+
   static const String allTransactionUrl =
       "efuel/user/getalltransactiontypedetails";
   static const String updateTransactionUrl =
@@ -289,11 +296,9 @@ class NetworkUrl {
   // ------------------- Notifications -------------------
   static const String notificaionUrl = "efuel/user/sendall";
   static const String markAsReadUrl = "efuel/user/markselectedread";
-  static const String booleanApprovedRequestUrl =
-      "efuel/user/booleanapprovedrequest";
-  static const String densitylistUrl =
-      "efuel/densityDetails/getAllDatesForSubmittedOrnot?petrolPumpId=";
+  static const String booleanApprovedRequestUrl ="efuel/user/booleanapprovedrequest";
+  static const String densitylistUrl ="efuel/densityDetails/getAllDatesForSubmittedOrnot?petrolPumpId=";
+  static const String tankDetails ="efuel/user/getAllTankAndFuelTypes?petrolPumpId=";
 
-//   static const String dboardSalesAndPurchaseNonFuelNewUrl =
-//       "efuel/dashboard/salesandpurchasenonfuelNew";
+
 }
