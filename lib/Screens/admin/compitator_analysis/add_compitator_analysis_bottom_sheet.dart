@@ -1,6 +1,7 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_notifier.dart';
-import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provider.dart';
+// import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_notifier.dart';
+// import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provider.dart';
+import 'package:efuelsoft/provider/compitator_analysis_notifier.dart';
 
 class AddCompitatorAnalysisBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -73,7 +74,7 @@ class _AddCompitatorAnalysisBottomSheetState
 
   Future<void> _submitForm(BuildContext context, WidgetRef ref) async {
     FocusScope.of(context).unfocus();
-    final formNotifier = ref.read(dispensingUnitFormProvider.notifier);
+    final formNotifier = ref.read(compitatorProvider.notifier);
 
     // 1️⃣ Duplicate check before validation
     final duplicates = <String>[]; // store messages
@@ -113,7 +114,7 @@ class _AddCompitatorAnalysisBottomSheetState
       nozzleControllers:
           nozzleInputs.map((e) => e.nozzleNumberController).toList(),
       fuelTypes: nozzleInputs.map((e) => e.fuelType).toList(),
-       tankNumbers: []
+     
     );
 
     if (!isValid) {
@@ -156,7 +157,7 @@ class _AddCompitatorAnalysisBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    final formState = ref.watch(dispensingUnitFormProvider);
+    final formState = ref.watch(compitatorProvider);
 
     return Stack(
       children: [
@@ -189,7 +190,7 @@ class _AddCompitatorAnalysisBottomSheetState
                         controller: compitatorNameController,
                         errorText: formState.serialNumberError,
                         onChanged: (val) => ref
-                            .read(dispensingUnitFormProvider.notifier)
+                            .read(compitatorProvider.notifier)
                             .updateSerialNumber(val),
                       ),
                     ),
@@ -325,7 +326,7 @@ class _AddCompitatorAnalysisBottomSheetState
   }
 
   Widget _buildNozzleRow(
-      BuildContext context, int index, DispensingUnitFormState formState) {
+      BuildContext context, int index, CompitatorAnalysisState formState) {
     final input = nozzleInputs[index];
 
     return Stack(
@@ -344,7 +345,7 @@ class _AddCompitatorAnalysisBottomSheetState
                 onSelected: (val) {
                   setState(() => input.fuelType = val);
                   ref
-                      .read(dispensingUnitFormProvider.notifier)
+                      .read(compitatorProvider.notifier)
                       .updateFuelTypeAt(index, val);
                 },
               ),
@@ -359,7 +360,7 @@ class _AddCompitatorAnalysisBottomSheetState
                     ? formState.nozzleNumberErrors[index]
                     : null,
                 onChanged: (val) => ref
-                    .read(dispensingUnitFormProvider.notifier)
+                    .read(compitatorProvider.notifier)
                     .updateNozzleNumberAt(index, val),
                 isNumberEnable: true,
               ),

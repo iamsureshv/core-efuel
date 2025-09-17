@@ -143,14 +143,14 @@ class DispensingUnitFormState {
   final String? serialNumberError;
   final List<String?> nozzleNumberErrors;
   final List<String?> fuelTypeErrors;
-  final List<String?> tankNumberErrors; // ✅ NEW
+  final List<String?> tankNumberErrors;
 
   DispensingUnitFormState({
     this.serialNumber,
     this.serialNumberError,
     this.nozzleNumberErrors = const [],
     this.fuelTypeErrors = const [],
-    this.tankNumberErrors = const [], // ✅ NEW
+    this.tankNumberErrors = const [], 
   });
 
   DispensingUnitFormState copyWith({
@@ -158,11 +158,11 @@ class DispensingUnitFormState {
     String? serialNumberError,
     List<String?>? nozzleNumberErrors,
     List<String?>? fuelTypeErrors,
-    List<String?>? tankNumberErrors, // ✅ NEW
+    List<String?>? tankNumberErrors, 
     bool overrideSerialError = false,
     bool overrideNozzleErrors = false,
     bool overrideFuelErrors = false,
-    bool overrideTankErrors = false, // ✅ NEW
+    bool overrideTankErrors = false, 
   }) {
     return DispensingUnitFormState(
       serialNumber: serialNumber ?? this.serialNumber,
@@ -185,7 +185,7 @@ class DispensingUnitFormNotifier extends StateNotifier<DispensingUnitFormState> 
     required String serialNumber,
     required List<TextEditingController> nozzleControllers,
     required List<String?> fuelTypes,
-    required List<String?> tankNumbers, // ✅ NEW
+    required List<String?> tankNumbers, 
   }) {
     bool isValid = true;
 
@@ -225,11 +225,11 @@ class DispensingUnitFormNotifier extends StateNotifier<DispensingUnitFormState> 
       serialNumberError: serialError,
       nozzleNumberErrors: nozzleErrors,
       fuelTypeErrors: fuelErrors,
-      tankNumberErrors: tankErrors, // ✅ SET
+      tankNumberErrors: tankErrors,
       overrideSerialError: true,
       overrideNozzleErrors: true,
       overrideFuelErrors: true,
-      overrideTankErrors: true, // ✅ FLAG
+      overrideTankErrors: true, 
     );
 
     return isValid;

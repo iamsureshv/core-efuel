@@ -1,6 +1,7 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_notifier.dart';
-import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provider.dart';
+// import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_notifier.dart';
+// import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provider.dart';
+import 'package:efuelsoft/provider/compitator_analysis_notifier.dart';
 
 class UpdateCompetitorAnalysisBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -70,15 +71,15 @@ class _UpdateCompetitorAnalysisBottomSheetState
       setState(() => nozzleInputs.removeAt(index));
 
   void _handleSubmit(BuildContext context, WidgetRef ref,
-      DispensingUnitFormState formState) async {
+      CompitatorAnalysisState formState) async {
     FocusScope.of(context).requestFocus(FocusNode());
-    final formNotifier = ref.read(dispensingUnitFormProvider.notifier);
+    final formNotifier = ref.read(compitatorProvider.notifier);
     final isFormValid = formNotifier.validateForm(
       serialNumber: selectedPrimary ?? '',
       nozzleControllers:
           nozzleInputs.map((e) => e.nozzleNumberController).toList(),
       fuelTypes: nozzleInputs.map((e) => e.fuelType).toList(),
-      tankNumbers: []
+   
     );
 
     if (!isFormValid) {
@@ -122,7 +123,7 @@ class _UpdateCompetitorAnalysisBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    final formState = ref.watch(dispensingUnitFormProvider);
+    final formState = ref.watch(compitatorProvider);
     final primaryCompetitorParams = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.getPrimaryCompitatorUrl,
@@ -160,7 +161,7 @@ class _UpdateCompetitorAnalysisBottomSheetState
   }
 
   Widget _buildForm(BuildContext context, List<String> competitorList,
-      DispensingUnitFormState formState) {
+      CompitatorAnalysisState formState) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: SingleChildScrollView(
@@ -278,7 +279,7 @@ class _UpdateCompetitorAnalysisBottomSheetState
   }
 
   Widget _buildNozzleInputs(
-      BuildContext context, DispensingUnitFormState formState) {
+      BuildContext context,CompitatorAnalysisState formState) {
     if (selectedPrimary == null || selectedMonth == null) {
       return _buildInfoText(context, "Please select a competitor and month");
     }
@@ -317,7 +318,7 @@ class _UpdateCompetitorAnalysisBottomSheetState
   }
 
   Widget _buildNozzleRow(
-      BuildContext context, DispensingUnitFormState formState, int i) {
+      BuildContext context, CompitatorAnalysisState formState, int i) {
     return Stack(
       children: [
         Row(
@@ -334,7 +335,7 @@ class _UpdateCompetitorAnalysisBottomSheetState
                 onSelected: (value) {
                   setState(() => nozzleInputs[i].fuelType = value);
                   ref
-                      .read(dispensingUnitFormProvider.notifier)
+                      .read(compitatorProvider.notifier)
                       .updateFuelTypeAt(i, value);
                 },
               ),
@@ -349,7 +350,7 @@ class _UpdateCompetitorAnalysisBottomSheetState
                     ? formState.nozzleNumberErrors[i]
                     : null,
                 onChanged: (value) => ref
-                    .read(dispensingUnitFormProvider.notifier)
+                    .read(compitatorProvider.notifier)
                     .updateNozzleNumberAt(i, value),
                 isNumberEnable: true,
               ),
