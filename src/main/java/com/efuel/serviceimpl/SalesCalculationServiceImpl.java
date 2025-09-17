@@ -759,8 +759,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 							.fuelStockId(fuelStockId)
 							.closingStock(closingVolume)
 							.tankNumber(tankNumber)
-							.createdTime(date)
-							.updatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
+                            .date(date)
 							.build();
 					fuelStockLogRepository.save(newLog);
 				}
