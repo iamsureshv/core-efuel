@@ -15,11 +15,14 @@ import java.util.Optional;
 public interface AdvanceSalaryRepository extends JpaRepository<AdvanceSalary,Integer> {
 
 //    @Query("SELECT a FROM AdvanceSalary a WHERE a.user.id = :userId AND FUNCTION('TO_CHAR', a.date, 'YYYY-MM-DD') = :requestedDate AND a.status = 'Pending'")
-    @Query("SELECT COUNT(a) > 0 FROM AdvanceSalary a " +
-            "WHERE a.user.id = :userId " +
-            "AND a.date = :requestedDate " +
-            "AND a.status = 'Pending'")
-    boolean existsByUserIdAndDate(Integer userId, Date requestedDate);
+@Query("SELECT COUNT(a) > 0 FROM AdvanceSalary a " +
+        "WHERE a.user.id = :userId " +
+        "AND a.date = :requestedDate " +
+        "AND a.status = 'Pending' " +
+        "AND a.isActive = true")
+boolean existsByUserIdAndDate(@Param("userId") Integer userId,
+                              @Param("requestedDate") Date requestedDate);
+
 
     @Query("SELECT a FROM AdvanceSalary a ORDER BY a.date DESC")
     Collection<Object> findAllOrderByDateDesc();
