@@ -252,8 +252,11 @@ class _CustomerAttendentDashboardScreenState
                                 approvedLeaveDays.clear();
 
                                 for (var status in data!.statusList!) {
+                                                                        Utils.printLog("parsedDate:::: $status   status ::: ${status.status}");
+
                                   final parsedDate =
-                                      DateTime.tryParse(status.startDate ?? '');
+                                      DateTime.tryParse(status.date ?? '');
+                                      Utils.printLog("parsedDate:::: $parsedDate   status ::: ${status.status}");
                                   if (parsedDate != null) {
                                     if (status.status == "Present") {
                                       presentDays.add(parsedDate);
