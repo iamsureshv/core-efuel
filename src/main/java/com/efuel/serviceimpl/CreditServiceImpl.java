@@ -561,10 +561,6 @@ public class CreditServiceImpl implements CreditService {
                 throw new RuntimeException("All requests must have the same customer ID.");
             }
 
-            if (!vehicleNumbers.add(request.getVehicleNumber())) {
-                throw new RuntimeException(EfuelConstants.DUPLICATE_VEHICLE_NUMBER + request.getVehicleNumber());
-            }
-
             for (ProductInput product : request.getProducts()) {
                 NonFuelStock stock = nonFuelStockRepository.findByProductCategoryAndProductTypeAndProductNameAndPetrolPumpId(
                         product.getProductCategory(),
@@ -1483,10 +1479,10 @@ public class CreditServiceImpl implements CreditService {
                 statusMessage.append("Credit requests updated successfully: ");
             }
             if (!completedFuelCreditIds.isEmpty()) {
-                statusMessage.append("The fuel has been successfully dispensed on credit: ");
+                statusMessage.append("The fuel has been successfully dispensed on credit. ");
             }
             if (!completedNonFuelCreditIds.isEmpty()) {
-                statusMessage.append("TNon-fuel has been successfully delivered to the customer: ");
+                statusMessage.append("Non-fuel has been successfully delivered to the customer. ");
             }
 
             if (!unchangedCreditIds.isEmpty()) {

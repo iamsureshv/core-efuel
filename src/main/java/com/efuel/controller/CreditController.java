@@ -125,9 +125,7 @@ public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeI
         return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.CREDIT_SUCCESSFULL));
     } catch (RuntimeException e) {
         String message = e.getMessage();
-        if (message.contains(EfuelConstants.DUPLICATE_VEHICLE_NUMBER)) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(Collections.singletonMap(EfuelConstants.ERROR, message));
-        } else if (message.contains(EfuelConstants.INVALID_FUEL_TYPE) || message.contains(EfuelConstants.INVALID_FILL_TYPE)) {
+         if (message.contains(EfuelConstants.INVALID_FUEL_TYPE) || message.contains(EfuelConstants.INVALID_FILL_TYPE)) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.ERROR, message));
         } else if (message.contains(EfuelConstants.UNAUTHORIZED_CREATOR)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Collections.singletonMap(EfuelConstants.ERROR, message));
