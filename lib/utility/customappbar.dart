@@ -35,6 +35,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
   @override
   Widget build(BuildContext context) {
     return AppBar(
+      centerTitle: widget.isCenter,
       systemOverlayStyle: SystemUiOverlayStyle(
         statusBarColor: widget.statusBarcolor ?? Constant.WHITE_SECONDARY,
         statusBarIconBrightness: widget.statusBarIconcolor ?? Brightness.dark,
@@ -58,6 +59,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
   Widget _buildTitle(dynamic title) {
     if (title is String) {
       return Text(
+        
         title,
         style: widget.titleTextStyle ??
             AppStyles.customTextStyle(

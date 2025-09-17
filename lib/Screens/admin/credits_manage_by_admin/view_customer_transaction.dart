@@ -514,7 +514,7 @@ class _TransactionDetailsScreenState
                   ),
                   padding: EdgeInsets.symmetric(
                       horizontal: Constant.SIZE_05,
-                      vertical: Constant.CONTAINER_SIZE_12),
+                      vertical: (Platform.isIOS)?Constant.CONTAINER_SIZE_10:Constant.CONTAINER_SIZE_12),
                 ),
                 child: Text(
                   'Raise Credit Request',
@@ -551,7 +551,7 @@ class _TransactionDetailsScreenState
                   ),
                   padding: EdgeInsets.symmetric(
                       horizontal: Constant.SIZE_05,
-                      vertical: Constant.CONTAINER_SIZE_12),
+                      vertical: (Platform.isIOS)?Constant.CONTAINER_SIZE_10:Constant.CONTAINER_SIZE_12),
                 ),
                 child: Text(
                   'Confirm Payment',

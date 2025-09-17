@@ -402,11 +402,11 @@ class _CompetitorAnalysisScreenState
 
         return GridView.builder(
           itemCount: _filteredList.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate:  SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
             mainAxisSpacing: 16,
             crossAxisSpacing: 16,
-            childAspectRatio: 1.4,
+            childAspectRatio: (Platform.isIOS)?1.2:1.4,
           ),
           itemBuilder: (context, index) {
             final item = _filteredList[index];
@@ -424,6 +424,7 @@ class _CompetitorAnalysisScreenState
                 ],
               ),
               child: Column(
+             
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -459,6 +460,7 @@ class _CompetitorAnalysisScreenState
                   const DividerWidget(),
                   // const SizedBox(height: 4),
                   Row(
+        
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [

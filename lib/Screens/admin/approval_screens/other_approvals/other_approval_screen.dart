@@ -50,7 +50,12 @@ class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
               final fuelApprovals = approvalList.pendingFuelApprovals;
 
               if (leaves.isEmpty && fuelApprovals.isEmpty) {
-                return const Center(child: Text("No data available"));
+                return  Center(child: Text("No data available",style: AppStyles.customTextStyle(
+          context,
+          Constant.BLACK_PRIMARY,
+          Constant.FONT_WEIGHT_500,
+          Constant.CONTAINER_SIZE_20,
+        ),));
               }
 
               return ListView(

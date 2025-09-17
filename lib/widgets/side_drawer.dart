@@ -82,6 +82,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
     
     return [
       if (userType != "ADMIN")
+
         DrawerOption(
           label: "Shift",
           svgPath: "assets/svgs/On shift.svg",
@@ -290,7 +291,13 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                               ],
                             ),
                             onTap: () {
-                              ref.invalidate(getAdvanceSalaryListProvider);
+                              if(options[index].label=='Shift'){
+                                ref.invalidate(getShiftLitProvider);
+                              }
+                              if(options[index].label=='Advance Salary'){
+                                     ref.invalidate(getAdvanceSalaryListProvider);
+                              }
+                        
                               if (options[index].label == "Announcement") {
                                 Utils.showAnimatedBottomDialog(
                                   context: context,

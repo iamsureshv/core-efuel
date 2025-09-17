@@ -115,7 +115,7 @@ class PreviewScreenState extends ConsumerState<PreviewScreen> {
       ],
     ),
       child: Padding(
-        padding: const EdgeInsets.all(8.0),
+        padding: (Platform.isIOS) ? EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_20,horizontal:Constant.CONTAINER_SIZE_20):EdgeInsets.all(8.0),
         child: ElevatedButton(
           onPressed: _isLoading ? null : _handleContinuePressed,
           style: ElevatedButton.styleFrom(
