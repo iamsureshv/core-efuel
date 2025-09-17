@@ -82,17 +82,12 @@ class _CommonDropdownBottomSheetState
         .where((item) => item.toLowerCase().contains(searchQuery))
         .toList();
 
-    // final double contentHeight = filteredData.isEmpty
-    //     ? ((filteredData.length * 50).toDouble() + 200.0)
-    //     : ((filteredData.length * 50).toDouble() + 150.0);
-
-    // Screen half height
     final double maxAllowedHeight = MediaQuery.of(context).size.height * 0.8;
 
     // Calculate dynamic height
     double calculatedHeight;
     if (filteredData.isEmpty) {
-      calculatedHeight = 200.0; // default height if no data
+      calculatedHeight = widget.selectedType == "product_name" ? 300.0 : 200.0;
     } else {
       calculatedHeight = (filteredData.length * 45).toDouble() + 150.0;
     }
@@ -361,79 +356,6 @@ class _CommonDropdownBottomSheetState
     );
   }
 
-  // Widget _buildEditDeleteIcons(BuildContext context, String item) {
-  //   final title = widget.title;
-  //   final type = widget.selectedType;
-
-  //   return Row(
-  //     mainAxisSize: MainAxisSize.min,
-  //     // padding: EdgeInsets.zero,
-  //     children: [
-  //       IconButton(
-  //         iconSize: 10,
-  //         padding: EdgeInsets.zero,
-  //         icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
-  //         onPressed: () async {
-  //           ref.invalidate(commonFormFieldsValidationProvider);
-  //           Utils.showAnimatedBottomDialog(
-  //             context: context,
-  //             header: "",
-  //             child: AddProductTypeAndNameBottomSheet(
-  //               header: "Edit Custom ${widget.title}",
-  //               isEdit: true,
-  //               selectedValue: item,
-  //               selectedType: widget.selectedType,
-  //             ),
-  //           );
-  //         },
-  //       ),
-  //       const SizedBox(width: 4),
-  //       IconButton(
-  //                   iconSize: 10,
-
-  //         padding: EdgeInsets.zero,
-  //         icon: SvgPicture.asset(ImageAndSvgUtils.TRASH_BIN_SVG),
-  //         onPressed: () async {
-  //           await Utils.showCustomDialogueBox(
-  //             context: context,
-  //             title: "Confirm Deletion",
-  //             message: "Are you sure you want to delete this $title?",
-  //             onConfirm: () async {
-  //               setState(() => _isLoading = true);
-
-  //               final params = {
-  //                 'partUrl':
-  //                     "${NetworkUrl.deleteDropdownUrl}?key=$type&value=$item&pumpId=$petrolPumpId"
-  //               };
-  //               final response =
-  //                   await ref.read(deleteAuditReportProvider(params).future);
-  //               final message = response.message?.isNotEmpty == true
-  //                   ? response.message
-  //                   : response.error;
-  //               ref.read(dropdownProvider.notifier).removeItem(type, item);
-  //               setState(() {
-  //                 _isLoading = false;
-  //                 tempSelectedValue = '';
-  //               });
-  //               if (mounted && message != null && message.isNotEmpty) {
-  //                 if (message.trim() == "Failed to delete dropdown value.") {
-  //                   Utils.showToasts(
-  //                       "Deleted Successfully", context, ToastGravity.CENTER);
-  //                   NavUtil.onBackPressed(context);
-  //                   setState(() => _isLoading = false);
-  //                 } else {
-  //                   Utils.showToasts(message, context, ToastGravity.CENTER);
-  //                   NavUtil.onBackPressed(context);
-  //                 }
-  //               }
-  //             },
-  //           );
-  //         },
-  //       ),
-  //     ],
-  //   );
-  // }
-
   Widget _buildActionButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,
@@ -444,13 +366,6 @@ class _CommonDropdownBottomSheetState
                 NavUtil.onBackPressed(context);
               }
             : null,
-        // onPressed:
-        //     (tempSelectedValue != null && tempSelectedValue!.trim().isNotEmpty)
-        //         ? () {
-        //             widget.onSelected(tempSelectedValue!);
-        //             NavUtil.onBackPressed(context);
-        //           }
-        //         : null,
         style: AppStyles.alertBoxButtonStyle(),
         child: Text(
           StringsUtil.CONTINUE_LABEL,

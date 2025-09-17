@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../utility/strings_utility.dart';
-
 final RegExp _emailRegExp = RegExp(
   r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
   caseSensitive: false,
@@ -90,9 +88,9 @@ class AddExpensesState extends ChangeNotifier {
     }
   }
 
-  void setVolume(String value) {
+  void setVolume(String value, String fuelType) {
     _volume = value;
-    _volumeError = _validateVolumeField(value, "MS (In Liter)");
+    _volumeError = _validateVolumeField(value, "$fuelType (Price per litre)");
     notifyListeners();
   }
 
@@ -102,14 +100,8 @@ class AddExpensesState extends ChangeNotifier {
     final numValue = double.tryParse(value);
     if (numValue == null) return "Enter a valid number.";
 
-    if (numValue >= 500) return "$fieldName must be less than 500 liters.";
+    if (numValue >= 500) return "$fieldName must be less than 500";
 
-    return null;
-  }
-
-  String? _validateNumberField(String value, String label) {
-    if (value.trim().isEmpty) return "$label is required";
-    if (double.tryParse(value) == null) return "$label must be a number";
     return null;
   }
 
@@ -161,9 +153,7 @@ class AddExpensesState extends ChangeNotifier {
     BuildContext context,
     String title,
   ) {
-    // setTitle(title);
     setTotalAmount(title);
-    // setDescription(description);
 
     if (isValids) {
       return true;
@@ -172,8 +162,9 @@ class AddExpensesState extends ChangeNotifier {
     }
   }
 
-  bool login(BuildContext context, String email, String password) {
-    setVolume(email);
+  bool login(
+      BuildContext context, String email, String fuelType, String password) {
+    setVolume(email, fuelType);
     setTotalAmount(password);
 
     if (isValids) {

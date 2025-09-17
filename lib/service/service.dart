@@ -1416,8 +1416,7 @@ class LoginService {
     }
   }
 
-
-  Future<TankDetails> getTankDetailsService (String partUrl) async {
+  Future<TankDetails> getTankDetailsService(String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
     var response = await presenter.getAPIData(partUrl);
 
@@ -1509,23 +1508,13 @@ class LoginService {
     var response = await presenter.getAPIData(partUrl);
 
     if (response != null) {
-      // var decodedData = json.decode(response);
-      // Utils.printLog("Service $decodedData");
-
       var decodedData = json.decode(response);
       Utils.printLog("Response Is Servces $decodedData");
-      // ✅ Correct handling for a JSON Map
       if (decodedData is Map<String, dynamic>) {
-        // if (decodedData.containsKey("message")) {
         CompetitorListModel parsedModel =
             CompetitorListModel.fromJson(decodedData);
         Utils.printLog('Parsed JSON: In Services $parsedModel');
         return parsedModel;
-        // } else if (decodedData.containsKey("error")) {
-        //   throw decodedData["error"];
-        // } else {
-        //   throw "Unexpected response format";
-        // }
       } else {
         throw "Unexpected JSON structure (expected Map)";
       }
