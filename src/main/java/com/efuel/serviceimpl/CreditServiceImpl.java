@@ -12,6 +12,7 @@ import com.efuel.model.*;
 import com.efuel.repository.*;
 import com.efuel.response.*;
 import com.efuel.service.CreditService;
+import com.efuel.service.UserService;
 import com.efuel.util.EfuelUtil;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
@@ -50,6 +51,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class CreditServiceImpl implements CreditService {
 
+    private final UserService userService;
     private final CreditRepository creditRepository;
     private final CustomerRepository customerRepository;
     private final VehicleRepository vehicleRepository;
@@ -728,11 +730,14 @@ public class CreditServiceImpl implements CreditService {
             }
 
             String roleName = String.valueOf(senderUser.getRole().getRoleName()); // assuming Role entity has getName()
-
+            String raisedByName=senderUser.getFullName();
             String body = String.format(
-                    "A %s has initiated a %s credit. Approval required.",
-                    roleName, creditRequestType.name()
+                    "%s (%s) has initiated a %s credit request.",
+                    raisedByName, // e.g., "John Doe"
+                    roleName,     // e.g., "Manager"
+                    creditRequestType.name() // e.g., "Fuel" or "Cash"
             );
+
 
 
             String title = "New Credit Request - " + creditRequestType.name();
@@ -944,7 +949,7 @@ public class CreditServiceImpl implements CreditService {
 
         NotificationDetails notification = new NotificationDetails();
         notification.setTitle("CREDIT " + creditStatus.toUpperCase());
-        notification.setSubject("Your credit request has been " + creditStatus.toLowerCase() + ".");
+        notification.setSubject("Your credit request has been " + creditStatus.toLowerCase() +" by "+approver.getFullName()+ " .");
         notification.setNotificationType("CREDIT_APPROVAL");
         notification.setStatus(EfuelConstants.PENDING);
         notification.setPetrolPumpId(petrolPumpId);
@@ -2334,7 +2339,8 @@ public class CreditServiceImpl implements CreditService {
 
     public void sendAdvanceSalaryNotificationToAdmins(User sender, Integer petrolPumpId, String purpose, Double requestedAmount, LocalDateTime requestedDate) {
 //        List<User> adminUsers = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
-        List<User> adminUsers = userRepository.findAllAdminByPetrolPumpIds(Set.of(petrolPumpId));
+        List<UserResponseDTO> adminUsers=userService.getUsersByPumpAndRole(petrolPumpId,3);
+        //List<User> adminUsers = userRepository.findAllAdminByPetrolPumpIds(Set.of(petrolPumpId));
 
         if (CollectionUtils.isEmpty(adminUsers)) {
             log.warn("No Admin users found. Notification not sent.");
@@ -2363,10 +2369,12 @@ public class CreditServiceImpl implements CreditService {
         notification.setBody(messageBody);
 
         List<String> deviceTokens = adminUsers.stream()
-                .map(User::getDeviceId)
+                .map(UserResponseDTO::getDeviceId)
                 .filter(Objects::nonNull)
                 .filter(token -> !token.trim().isEmpty())
                 .collect(Collectors.toList());
+
+        System.err.println(deviceTokens);
 
         if (CollectionUtils.isEmpty(deviceTokens)) {
             log.warn("No device tokens available. Push notification will not be sent.");
@@ -2385,9 +2393,9 @@ public class CreditServiceImpl implements CreditService {
         }
 
         List<UserNoticeMapping> mappings = new ArrayList<>();
-        for (User admin : adminUsers) {
+        for (UserResponseDTO admin : adminUsers) {
             UserNoticeMapping mapping = new UserNoticeMapping();
-            mapping.setReceiverId(admin.getId());
+            mapping.setReceiverId(admin.getUserId());
             mapping.setSenderId(sender.getId());
             mapping.setNotificationId(notificationDetails.getId());
             mapping.setIsRead(false);
