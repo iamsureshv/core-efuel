@@ -9,6 +9,7 @@ import com.efuel.response.CreditRequestResponse;
 import com.efuel.response.FuelPriceResponse;
 import com.efuel.response.NotificationResponse;
 import com.efuel.service.PetrolPumpService;
+import com.efuel.service.TankService;
 import com.efuel.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +34,7 @@ public class UserController {
     private final UserService userService;
     private final PetrolPumpService petrolPumpService;
     private final UserRepository userRepository;
+    private final TankService tankService;
 
 
     Map<String, Object> response = new HashMap<>();
@@ -1011,6 +1013,18 @@ public class UserController {
                     EfuelConstants.MESSAGE, "Logout failed",
                     EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
             ));
+        }
+    }
+
+
+    @GetMapping("/getAllTankAndFuelTypes")
+    public ResponseEntity<?> getAllTanksAndFuelTypes(@RequestParam Integer petrolPumpId) throws Exception {
+        try {
+            Map<String, Object> response = tankService.getAllTanksAndFuelTypes(petrolPumpId);
+            return ResponseEntity.ok(response);
+        }catch (RuntimeException e){
+            log.info(e.getMessage());
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
         }
     }
 

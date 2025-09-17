@@ -8,4 +8,6 @@ import java.util.Map;
 public interface TankService {
 
     Map<String, Object> getAllTankByFuelType(Integer petrolPumpId, String fuelType);
+
+    Map<String, Object> getAllTanksAndFuelTypes(Integer petrolPumpId);
 }
