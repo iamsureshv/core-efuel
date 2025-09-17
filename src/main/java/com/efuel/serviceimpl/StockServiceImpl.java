@@ -140,10 +140,22 @@ public class StockServiceImpl implements StockService {
             if (isValidFuelStockInput(fuelStockInput)){
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-                FuelStock oldFuelStock = fuelStockRepository.findByFuelTypeAndTankNumberAndPetrolPumpId(fuelStockInput.getFuelType(), fuelStockInput.getTankNumber(), fuelStockInput.getPetrolPumpId()).orElse(null);
-                if (oldFuelStock != null){
-                    throw new RuntimeException("Stock is already available for this tank no "+fuelStockInput.getTankNumber()+" and fuel type "+fuelStockInput.getFuelType());
-                }
+            FuelStock oldFuelStock = fuelStockRepository.findByFuelTypeAndTankNumberAndPetrolPumpId(fuelStockInput.getFuelType(), fuelStockInput.getTankNumber(), fuelStockInput.getPetrolPumpId()).orElse(null);
+            if (oldFuelStock != null){
+                throw new RuntimeException("Stock is already available for this tank no "+fuelStockInput.getTankNumber()+" and fuel type "+fuelStockInput.getFuelType());
+            }
+
+            FuelStock tankAlreadyUsed = fuelStockRepository
+                    .findByTankNumberAndPetrolPumpId(
+                            fuelStockInput.getTankNumber(),
+                            fuelStockInput.getPetrolPumpId()
+                    ).orElse(null);
+
+            if (tankAlreadyUsed != null) {
+                throw new RuntimeException("Tank no " + fuelStockInput.getTankNumber()
+                        + " is already assigned to fuel type "
+                        + tankAlreadyUsed.getFuelType());
+            }
                 FuelStock newFuelStock = FuelStock.builder()
                         .fuelType(fuelStockInput.getFuelType())
                         .tankCapacity(fuelStockInput.getTankCapacity())
@@ -172,26 +184,83 @@ public class StockServiceImpl implements StockService {
         }
     }
 
+//    @Override
+//    public Map<String, Object> updateFuelStock(FuelStockInput fuelStockInput) {
+//        try {
+//            if (fuelStockInput.getId() == null){
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//            FuelStock fuelStock = fuelStockRepository.findById(fuelStockInput.getId()).orElseThrow(() -> new RuntimeException("Stock not found"));
+//            FuelStockLog fuelStockLog = fuelStockLogRepository.findByFuelStockId(fuelStock.getId()).orElseThrow(() -> new RuntimeException("Stock log not found"));
+//            Optional.ofNullable(fuelStockInput.getFuelType()).ifPresent(fuelStock::setFuelType);
+//            Optional.ofNullable(fuelStockInput.getTankCapacity()).ifPresent(fuelStock::setTankCapacity);
+//            Optional.ofNullable(fuelStockInput.getTankNumber()).ifPresent(fuelStock::setTankNumber);
+//            fuelStockRepository.save(fuelStock);
+//            Optional.ofNullable(fuelStockInput.getCurrentStock()).ifPresent(fuelStockLog::setCurrentStock);
+//            fuelStockLogRepository.save(fuelStockLog);
+//            return Map.of(EfuelConstants.MESSAGE,"Fuel stock updated successfully");
+//        }catch (Exception e){
+//            log.error("Error on updating stock for non fuel {} :", e.getMessage());
+//            throw new RuntimeException(e.getMessage());
+//        }
+//    }
+
+
     @Override
+    @Transactional(rollbackOn = Exception.class)
     public Map<String, Object> updateFuelStock(FuelStockInput fuelStockInput) {
         try {
-            if (fuelStockInput.getId() == null){
+            if (fuelStockInput.getId() == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            FuelStock fuelStock = fuelStockRepository.findById(fuelStockInput.getId()).orElseThrow(() -> new RuntimeException("Stock not found"));
-            FuelStockLog fuelStockLog = fuelStockLogRepository.findByFuelStockId(fuelStock.getId()).orElseThrow(() -> new RuntimeException("Stock log not found"));
+
+            FuelStock fuelStock = fuelStockRepository.findById(fuelStockInput.getId())
+                    .orElseThrow(() -> new RuntimeException("Stock not found"));
+
+            FuelStockLog fuelStockLog = fuelStockLogRepository.findByFuelStockId(fuelStock.getId())
+                    .orElseThrow(() -> new RuntimeException("Stock log not found"));
+
+            // Get new values (if provided) otherwise fallback to old
+            String newFuelType = Optional.ofNullable(fuelStockInput.getFuelType()).orElse(fuelStock.getFuelType());
+            Integer newTankNumber = Optional.ofNullable(fuelStockInput.getTankNumber()).orElse(fuelStock.getTankNumber());
+
+            // Check 1: Same fuelType + same tankNumber already exists (different record)
+            Optional<FuelStock> sameFuelAndTank = fuelStockRepository
+                    .findByFuelTypeAndTankNumberAndPetrolPumpId(newFuelType, newTankNumber, fuelStock.getPetrolPumpId());
+
+            if (sameFuelAndTank.isPresent() && !sameFuelAndTank.get().getId().equals(fuelStock.getId())) {
+                throw new RuntimeException("Stock already exists for tank no "
+                        + newTankNumber + " and fuel type " + newFuelType);
+            }
+
+            // Check 2: Same tankNumber assigned to another fuelType
+            Optional<FuelStock> tankAlreadyUsed = fuelStockRepository
+                    .findByTankNumberAndPetrolPumpId(newTankNumber, fuelStock.getPetrolPumpId());
+
+            if (tankAlreadyUsed.isPresent() && !tankAlreadyUsed.get().getId().equals(fuelStock.getId())) {
+                throw new RuntimeException("Tank no " + newTankNumber
+                        + " is already assigned to fuel type " + tankAlreadyUsed.get().getFuelType());
+            }
+
+            // Update fuelStock fields
             Optional.ofNullable(fuelStockInput.getFuelType()).ifPresent(fuelStock::setFuelType);
             Optional.ofNullable(fuelStockInput.getTankCapacity()).ifPresent(fuelStock::setTankCapacity);
             Optional.ofNullable(fuelStockInput.getTankNumber()).ifPresent(fuelStock::setTankNumber);
+
             fuelStockRepository.save(fuelStock);
+
+            // Update log fields
             Optional.ofNullable(fuelStockInput.getCurrentStock()).ifPresent(fuelStockLog::setCurrentStock);
             fuelStockLogRepository.save(fuelStockLog);
-            return Map.of(EfuelConstants.MESSAGE,"Fuel stock updated successfully");
-        }catch (Exception e){
-            log.error("Error on updating stock for non fuel {} :", e.getMessage());
+
+            return Map.of(EfuelConstants.MESSAGE, "Fuel stock updated successfully");
+
+        } catch (Exception e) {
+            log.error("Error on updating stock for fuel: {}", e.getMessage());
             throw new RuntimeException(e.getMessage());
         }
     }
+
 
     @Override
     public Map<String, Object> createNonFuelStock(NonFuelStockInput nonFuelStockInput) {

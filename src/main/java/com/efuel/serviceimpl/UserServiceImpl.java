@@ -282,7 +282,8 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                                     .map(n -> new NozzleResponse(
                                             n.getId(),
                                             n.getNozzleNumber(),
-                                            n.getFuelType()
+                                            n.getFuelType(),
+                                            n.getTankNumber()
                                     ))
                                     .toList()
                     );
@@ -357,7 +358,7 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                 nozzle.setNozzleNumber(input.getNozzleNumber());
                 nozzle.setFuelType(input.getFuelType());
                 nozzle.setDispensingUnitId(dispensingUnit.getId());
-
+                nozzle.setTankNumber(input.getTankNumber());
                 finalNozzles.add(nozzle);
             }
 
@@ -1900,6 +1901,26 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
         return new CreditRequestResponse(approved);
     }
 
+    @Override
+    public List<UserResponseDTO> getUsersByPumpAndRole(Integer petrolPumpId, Integer roleId) {
+        List<Object[]> results = userRepository.findUsersByPumpAndRole(petrolPumpId, roleId);
+
+        if (results == null || results.isEmpty()) {
+            return List.of(); // return empty list
+        }
+
+        return results.stream()
+                .map(obj -> UserResponseDTO.builder()
+                        .petrolPumpId((Integer) obj[0])
+                        .userId((Integer) obj[1])
+                        .userName((String) obj[2])
+                        .roleName((String) obj[3])
+                        .roleId((Integer) obj[4])
+                        .image((String) obj[5])
+                        .deviceId((String) obj[6])
+                        .build())
+                .toList();
+    }
 
 
 }
