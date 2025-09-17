@@ -326,22 +326,7 @@ public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeI
             return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, successMessage));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
-        }catch (DataIntegrityViolationException e) {
-            String rootMessage = (e.getRootCause() != null) ? e.getRootCause().getMessage() : "";
-
-            String userMessage;
-            if (rootMessage.contains("uk_oh5nd82pf3lh0synvtqcoo4kr")) {
-                userMessage = "Company name already exists";
-            } else {
-                userMessage = "Data integrity violation occurred";
-            }
-
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Collections.singletonMap(EfuelConstants.ERROR, userMessage));
-        }
-
-
-        catch (Exception e) {
+        } catch (Exception e) {
             log.error("Error adding customer and vehicles", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
         }
