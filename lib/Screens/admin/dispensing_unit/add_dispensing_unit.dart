@@ -86,57 +86,6 @@ class _AddDispensingUnit extends ConsumerState<AddDispensingUnit> {
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
   }
 
-//   void _prepopulateEditData() {
-//     if (widget.isEdit && widget.despensingUnit != null) {
-//       serialNumberController.text = widget.despensingUnit!.unitSerialNo ?? '';
-//       unitId = widget.despensingUnit!.id;
-//       final filename = widget.despensingUnit!.dispensingUnitImageName;
-
-//       receiptImageFile = widget.despensingUnit?.dispensingUnitImage ?? "";
-
-//       if (receiptImageFile?.isNotEmpty ?? false) {
-//         Utils.base64ToFile(receiptImageFile!, filename ?? "Receipt.png")
-//             .then((file) {
-//           setState(() {
-//             receiptImage = file;
-//           });
-//           ref.read(selectedImageProvider.notifier).setImage(file);
-//         });
-//       }
-
-//       final nozzleList = widget.despensingUnit!.nozzleResponses ?? [];
-
-//       setState(() {
-//         nozzleInputs.clear();
-//         for (var nozzle in nozzleList) {
-//           nozzleInputs.add(
-//             NozzleInput(
-//               nozzleNumberController: TextEditingController(
-//                   text: nozzle.nozzleNumber?.toString() ?? ''),
-//               fuelTypeController: TextEditingController(
-//                   text: nozzle.fuelType?.toString() ?? ''),
-//               nozzleId: nozzle.nozzleId,
-//             ),
-//           );
-
-
-// //           nozzleInputs.add(
-// //   NozzleInput(
-// //     nozzleNumberController: TextEditingController(
-// //         text: nozzle.nozzleNumber?.toString() ?? ''),
-// //     fuelTypeController: TextEditingController(
-// //         text: nozzle.fuelType ?? ''),
-// //     nozzleId: nozzle.nozzleId,
-// //     tankNo: nozzle.tankNo,
-// //   ),
-// // );
-
-//         }
-
-//         _initialData = _captureCurrentData();
-//       });
-//     }
-//   }
 
 
 void _prepopulateEditData() {
@@ -280,6 +229,7 @@ void _prepopulateEditData() {
     serialNumber: serialNumberController.text,
     nozzleControllers: nozzleControllers,
     fuelTypes: fuelTypes,
+    tankNumbers: tankNumbers
 
   );
 
@@ -575,107 +525,6 @@ void _prepopulateEditData() {
     );
   }
 
-
-
-
-// List<Widget> _buildNozzleFields(
-//   BuildContext context,
-//   DispensingUnitFormState formState,
-// ) {
-//   List<Widget> widgets = [];
-
-//   for (int i = 0; i < nozzleInputs.length; i++) {
-//     widgets.add(
-//       Column(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           // Tank No Dropdown with Remove Button
-//           Stack(
-//             children: [
-//               Padding(
-//                 padding: const EdgeInsets.only(bottom: 12),
-//                 child: _buildSelectionField(
-//                   context: context,
-//                   title: "Tank No",
-//                   items: tankNumbers,
-//                   selectedValue: nozzleInputs[i].tankNo,
-//                   selectedFilter: nozzleInputs[i].tankNo != null,
-//                   onItemSelected: (value) {
-//                     setState(() {
-//                       nozzleInputs[i].tankNo = value;
-
-//                       // Auto-fill fuelType
-//                       final autoFuel = tankNumberToFuelType[value] ?? '';
-//                       nozzleInputs[i].fuelTypeController.text = autoFuel;
-
-//                       ref
-//                           .read(dispensingUnitFormProvider.notifier)
-//                           .updateFuelTypeAt(i, autoFuel);
-//                     });
-//                   },
-//                 ),
-//               ),
-//               if (nozzleInputs.length > 2 && i >= 2)
-//                 Positioned(
-//                   top: -16,
-//                   right: -6,
-//                   child: IconButton(
-//                     icon: const Icon(Icons.close, color: Colors.red),
-//                     onPressed: () => _removeNozzleInput(i),
-//                   ),
-//                 ),
-//             ],
-//           ),
-
-//           // Nozzle Number & Fuel Type
-//           Row(
-//             children: [
-//               Expanded(
-//                 child: CommonTextFieldWidget(
-//                   header: "Nozzle number*",
-//                   placeholder: "Enter Number",
-//                   controller: nozzleInputs[i].nozzleNumberController,
-//                   onChanged: (value) {
-//                     ref
-//                         .read(dispensingUnitFormProvider.notifier)
-//                         .updateNozzleNumberAt(i, value);
-//                   },
-//                   errorText: formState.nozzleNumberErrors.length > i
-//                       ? formState.nozzleNumberErrors[i]
-//                       : null,
-//                   isTransparent: true,
-//                   isNumberEnable: true,
-//                 ),
-//               ),
-//               const SizedBox(width: 10),
-//               Expanded(
-//                 child: CommonTextFieldWidget(
-//                   header: "Fuel Type*",
-//                   placeholder: "Fuel Type",
-//                   isReadOnly: true,
-//                   controller: nozzleInputs[i].fuelTypeController,
-                
-//                   errorText: formState.fuelTypeErrors.length > i
-//                       ? formState.fuelTypeErrors[i]
-//                       : null,
-//                   isTransparent: true,
-//                 ),
-//               ),
-//             ],
-//           ),
-
-//           const SizedBox(height: 16),
-//           if (i < nozzleInputs.length - 1) const DividerWidget(),
-//           const SizedBox(height: 16),
-//         ],
-//       ),
-//     );
-//   }
-
-//   return widgets;
-// }
-
-
 List<Widget> _buildNozzleFields(
   BuildContext context,
   DispensingUnitFormState formState,
@@ -683,6 +532,9 @@ List<Widget> _buildNozzleFields(
   List<Widget> widgets = [];
 
   for (int i = 0; i < nozzleInputs.length; i++) {
+    final tankError = formState.tankNumberErrors.length > i
+    ? formState.tankNumberErrors[i]
+    : null;
     widgets.add(
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -694,11 +546,11 @@ List<Widget> _buildNozzleFields(
                 child: _buildSelectionField(
                   context: context,
                   title: "Tank No",
+                   errorText: tankError,
                   items: tankNumbers,
                   selectedValue: nozzleInputs[i].tankNumber,
                   selectedFilter: nozzleInputs[i].tankNumber != null,
                   onItemSelected: (value) {
-                    // ✅ Prevent assigning same tank to multiple nozzles
                     if (nozzleInputs.any(
                         (n) => n != nozzleInputs[i] && n.tankNumber == value)) {
                       Utils.showToasts(
@@ -821,6 +673,7 @@ Widget _buildSelectionField({
   required BuildContext context,
   required String title,
   required List<String> items,
+  String? errorText,
   required String? selectedValue,
   required bool? selectedFilter,
   required Function(String) onItemSelected,
@@ -856,19 +709,28 @@ Widget _buildSelectionField({
             horizontal: Constant.CONTAINER_SIZE_12,
             vertical: Constant.SIZE_10,
           ),
+          height: 48,
+          // decoration: BoxDecoration(
+          //   borderRadius: BorderRadius.circular(Constant.SIZE_08),
+          //   border: Border.all(
+          //     color: Constant.BLACK_SECONDARY,
+          //     width: 0.3,
+          //   ),
+          // ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Constant.SIZE_08),
-            border: Border.all(
-              color: Constant.BLACK_SECONDARY,
-              width: 0.3,
-            ),
-          ),
+  borderRadius: BorderRadius.circular(Constant.SIZE_08),
+  border: Border.all(
+    color: errorText != null ? Constant.RED_PRIMARY : Constant.BLACK_SECONDARY,
+    width: 0.8,
+  ),
+),
+
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: Text(
-                  selectedValue ?? title,
+                  selectedValue ?? "Please Select",
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,

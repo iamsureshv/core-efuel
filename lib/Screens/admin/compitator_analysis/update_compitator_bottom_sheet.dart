@@ -78,6 +78,7 @@ class _UpdateCompetitorAnalysisBottomSheetState
       nozzleControllers:
           nozzleInputs.map((e) => e.nozzleNumberController).toList(),
       fuelTypes: nozzleInputs.map((e) => e.fuelType).toList(),
+      tankNumbers: []
     );
 
     if (!isFormValid) {
