@@ -12,6 +12,7 @@ import com.efuel.model.*;
 import com.efuel.repository.*;
 import com.efuel.response.*;
 import com.efuel.service.ExpenseService;
+import com.efuel.service.UserService;
 import com.efuel.util.EfuelUtil;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfWriter;
@@ -61,6 +62,7 @@ public class ExpenseServiceImpl implements ExpenseService {
     private final NotificationDetailsRepository notificationDetailsRepository;
     private final UserNoticeMappingRepository userNoticeMappingRepository;
     private final SaleCalculationRepository saleCalculationRepository;
+    private final UserService userService;
 
     @Value("${shift.upload.path}")
     private String uploadPath;
@@ -335,8 +337,8 @@ public class ExpenseServiceImpl implements ExpenseService {
             return;
         }
 
-        List<User> adminUsers = userRepository.findAdminsByPetrolPumpId(expenseDetails.getPetrolPumpId());
-
+      //  List<User> adminUsers = userRepository.findAdminsByPetrolPumpId(expenseDetails.getPetrolPumpId());
+        List<UserResponseDTO> adminUsers=userService.getUsersByPumpAndRole(expenseDetails.getPetrolPumpId(),3);
         if (CollectionUtils.isEmpty(adminUsers)) {
             log.warn("No admins found to notify.");
             return;
@@ -356,7 +358,7 @@ public class ExpenseServiceImpl implements ExpenseService {
        // notification.setData(Map.of(EfuelConstants.ACTION, "Other Expense Created"));
 
         List<String> deviceTokens = adminUsers.stream()
-                .map(User::getDeviceId)
+                .map(UserResponseDTO::getDeviceId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
 
@@ -379,9 +381,9 @@ public class ExpenseServiceImpl implements ExpenseService {
         String result = PushNotificationService.sendNotificationToMultipleDevices(notification);
         log.info("{} expense notification sent to admins: {}", expenseType, result);
 
-        for (User admin : adminUsers) {
+        for (UserResponseDTO admin : adminUsers) {
             UserNoticeMapping mapping = new UserNoticeMapping();
-            mapping.setReceiverId(admin.getId());
+            mapping.setReceiverId(admin.getUserId());
             mapping.setSenderId(manager.getId());
             mapping.setNotificationId(notificationDetails.getId());
             mapping.setIsRead(false);

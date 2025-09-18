@@ -241,4 +241,44 @@ ORDER BY sd.subscriptionEndDate DESC
 	List<User> findManagersByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
 	boolean existsByMobile(String phone);
+
+
+    @Query(value = "SELECT ppe.petrol_pump_id AS petrolPumpId, " +
+            "       u.id AS userId, " +
+            "       u.user_name AS userName, " +
+            "       r.role_name AS roleName, " +
+            "       u.role_id AS roleId, " +
+            "       u.profile_picture AS image " +
+            "FROM users_detail u " +
+            "INNER JOIN petrol_pump_employee ppe ON ppe.employee_id = u.id " +
+            "INNER JOIN role r ON u.role_id = r.id " +
+            "WHERE TRIM(UPPER(u.status)) = 'ACTIVE' " +
+            "  AND ppe.petrol_pump_id = :petrolPumpId " +
+            "  AND u.role_id IN (:roleIds)",
+            nativeQuery = true)
+    List<Object[]> findUsersWithRoles(@Param("petrolPumpId") Integer petrolPumpId,
+                                      @Param("roleIds") List<Integer> roleIds);
+
+
+
+    @Query(value = "SELECT " +
+            "    ppe.petrol_pump_id AS petrolPumpId, " +
+            "    u.id AS userId, " +
+            "    u.full_name AS userName, " +
+            "    r.role_name AS roleName, " +
+            "    u.role_id AS roleId, " +
+            "    u.profile_picture AS image," +
+            "    u.device_id As deviceId " +
+            "FROM users_detail u " +
+            "INNER JOIN petrol_pump_employee ppe ON ppe.employee_id = u.id " +
+            "INNER JOIN roles r ON u.role_id = r.id " +
+            "WHERE TRIM(UPPER(u.status)) = 'ACTIVE' " +
+            "  AND ppe.petrol_pump_id = :petrolPumpId " +
+            "  AND u.role_id = :roleId",
+            nativeQuery = true)
+    List<Object[]> findUsersByPumpAndRole(@Param("petrolPumpId") Integer petrolPumpId,
+                                          @Param("roleId") Integer roleId);
+
+
+
 }

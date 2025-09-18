@@ -5,6 +5,7 @@ import com.efuel.model.SubscriptionDetails;
 import com.efuel.model.User;
 import com.efuel.response.CreditRequestResponse;
 import com.efuel.response.NotificationResponse;
+import com.efuel.response.UserResponseDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -100,6 +101,6 @@ public interface UserService {
     Map<String, Object> approveSubscription(SubscriptionDetailsInput subscriptionDetailsInput) throws Exception;
 
     CreditRequestResponse getCreditRequest(Integer petrolPumpId, Integer userId);
-
+    public List<UserResponseDTO> getUsersByPumpAndRole(Integer petrolPumpId, Integer roleId);
 
 }
