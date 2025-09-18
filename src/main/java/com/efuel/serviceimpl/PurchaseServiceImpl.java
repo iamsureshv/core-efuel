@@ -668,8 +668,8 @@ public class PurchaseServiceImpl implements PurchaseService {
         responseMap.put(EfuelConstants.PETROL_PUMP_ID, sample.getPetrolPump().getId());
         responseMap.put(EfuelConstants.INVOICE_PDF_FILE_NAME, sample.getInvoicePdf());
         if (sample.getInvoicePdf() != null) {
-            String base64Receipt = retrieveImageHelper.getDecryptedImageAsBase64(sample.getInvoicePdf());
-            responseMap.put(EfuelConstants.INVOICE_PDF, base64Receipt);
+//            String base64Receipt = retrieveImageHelper.getDecryptedImageAsBase64(sample.getInvoicePdf());
+            responseMap.put(EfuelConstants.INVOICE_PDF, null);
         }
 
         if (purchaseReqType.equalsIgnoreCase(EfuelConstants.FUEL)) {

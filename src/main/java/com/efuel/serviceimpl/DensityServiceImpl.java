@@ -665,7 +665,7 @@ public Map<String, List<Map<String, String>>> getLastSixMonthsReport(Integer pet
             BeanUtils.copyProperties(density, res);
 
             if (density.getImage() != null) {
-                res.setBase64Image(retrieveImageHelper.getDecryptedImageAsBase64(density.getImage()));
+                res.setBase64Image(density.getImage());
             }
 
             // attach pre/post/receipt
