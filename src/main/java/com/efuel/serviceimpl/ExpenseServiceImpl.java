@@ -477,13 +477,14 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         ExpenseDetails expense = optional.get();
         String base64Receipt = null;
+//        String base64Video = null;
 
-        if (expense.getDgFuelReceipt() != null) {
-            base64Receipt = retrieveImageHelper.getDecryptedImageAsBase64(expense.getDgFuelReceipt());
-        }
+//        if (expense.getDgFuelReceipt() != null) {
+//            base64Receipt = retrieveImageHelper.getDecryptedImageAsBase64(expense.getDgFuelReceipt());
+//        }
 
         return new MediaExpenseResponse(
-                base64Receipt,
+                null,
                 expense.getDgFuelReceipt(),
                 expense.getVolume(),
                 expense.getTotalAmount(),
@@ -557,6 +558,29 @@ public class ExpenseServiceImpl implements ExpenseService {
                 .orElseThrow(() -> new RuntimeException(
                         "Expense not found for ID: " + expenseId + " and Petrol Pump ID: " + petrolPumpId));
 
+        String base64Image = null;
+
+//        if (expense.getBillImage() != null) {
+//            try {
+//
+//                base64Image = retrieveImageHelper.getDecryptedImageAsBase64(expense.getBillImage());
+//            } catch (Exception e) {
+//                throw new RuntimeException("Failed to decrypt and load the image for expense ID: " + expenseId, e);
+//            }
+//        }
+        return new ExpenseDetailsResponse(
+                expense.getId(),
+                expense.getExpenseType(),
+                expense.getTitle(),
+                expense.getTotalAmount(),
+                expense.getDescription(),
+                expense.getExpenseDate(),
+                null,
+                expense.getBillImage(),
+                null,
+                null,
+                null
+        );
         if (response.getBillImage() != null) {
             try {
                 String base64Image = retrieveImageHelper.getDecryptedImageAsBase64(response.getBillImage());
@@ -766,6 +790,22 @@ public class ExpenseServiceImpl implements ExpenseService {
             }
             List<ExpenseDetailsResponse> responses = expenseRepository.getAllPendingExpense(petrolPumpId);
             if (CollectionUtils.isNotEmpty(responses)){
+//                List<ExpenseDetailsResponse> updatedResponses = responses.stream().peek(r -> {
+//                    try {
+//
+//                        // Set decrypted bill image base64
+//                        if (r.getBillImage() != null) {
+//                            r.setBillImageBase64(retrieveImageHelper.getDecryptedImageAsBase64(r.getBillImage()));
+//                        }
+//
+//                        // Set decrypted DG fuel receipt base64
+//                        if (r.getDgFuelReceipt() != null) {
+//                            r.setDgFuelReceiptBase64(retrieveImageHelper.getDecryptedImageAsBase64(r.getDgFuelReceipt()));
+//                        }
+//                    } catch (Exception e) {
+//                        throw new RuntimeException("Error processing image data for expense ID: " + r.getId(), e);
+//                    }
+//                }).toList();
                 List<ExpenseDetailsResponse> updatedResponses = responses.stream().peek(response -> {
                     try {
 

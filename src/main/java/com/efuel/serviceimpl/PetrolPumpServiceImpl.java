@@ -365,6 +365,68 @@ try {
             nonFuelStocks.add(nonFuelStock);
         }
 
+
+		List<String> productNames = Optional.ofNullable(req.getNonFuelProducts())
+				.map(products -> Arrays.asList(products.split(",")))
+				.orElse(Collections.emptyList());
+
+		List<ProductsDetails> productsList = productNames.stream().map(productName -> {
+			ProductsDetails product = new ProductsDetails();
+			product.setProductCategory(productName.trim());
+			product.setPetrolPumpId(savedPump.getId());
+			return product;
+		}).collect(Collectors.toList());
+
+		productsDetailsRepository.saveAll(productsList);
+
+		List<FuelStockInput> fuelInputs = Optional.ofNullable(req.getFuelStorage()).orElse(Collections.emptyList());
+//		List<FuelStock> fuelStocks = fuelInputs.stream().map(input -> {
+//			FuelStock stock = new FuelStock();
+//			stock.setFuelType(input.getFuelType());
+//			stock.setTankCapacity(Optional.ofNullable(input.getTankCapacity()).orElse(0.0));
+//			stock.setTankNumber(Optional.ofNullable(input.getTankNumber()).orElse(0));
+//			stock.setCurrentStock(Optional.ofNullable(input.getCurrentStock()).orElse(0.0));
+//			stock.setStatus(EfuelConstants.STATUS_ACTIVE);
+//			stock.setPetrolPumpId(savedPump.getId());
+//			return stock;
+//		}).toList();
+
+		List<FuelStock> existingFuelStocks = fuelStockRepository.findByPetrolPumpId(savedPump.getId());
+		Set<String> existingFuelKeys = existingFuelStocks.stream()
+				.map(fs -> fs.getFuelType() + "|" + fs.getTankNumber())
+				.collect(Collectors.toSet());
+
+		List<FuelStock> newFuelStocks = fuelInputs.stream()
+				.filter(input -> !existingFuelKeys.contains(input.getFuelType() + "|" + input.getTankNumber()))
+				.map(input -> {
+					FuelStock stock = new FuelStock();
+					stock.setFuelType(input.getFuelType());
+					stock.setTankCapacity(Optional.ofNullable(input.getTankCapacity()).orElse(0.0));
+					stock.setTankNumber(Optional.ofNullable(input.getTankNumber()).orElse(0));
+					stock.setCurrentStock(Optional.ofNullable(input.getCurrentStock()).orElse(0.0));
+					stock.setStatus(EfuelConstants.STATUS_ACTIVE);
+					stock.setPetrolPumpId(savedPump.getId());
+					return stock;
+				}).toList();
+
+		if (!newFuelStocks.isEmpty()) {
+			fuelStockRepository.saveAll(newFuelStocks);
+
+			List<FuelStockLog> stockLogs = newFuelStocks.stream().map(stock -> {
+				FuelStockLog log = new FuelStockLog();
+				log.setFuelStockId(stock.getId());
+				log.setTankNumber(stock.getTankNumber());
+				log.setOpeningStock(stock.getCurrentStock());
+
+				log.setClosingStock(stock.getCurrentStock());
+				log.setCurrentStock(stock.getCurrentStock());
+				log.setReceipt(stock.getCurrentStock());
+				return log;
+			}).toList();
+
+			fuelStockLogRepository.saveAll(stockLogs);
+		}
+
         ProductsDetails existingProduct = productsDetailsRepository
                 .findByPetrolPumpIdAndProductCategoryAndProductTypeAndProductName(
                         savedPump.getId(),
@@ -853,7 +915,7 @@ private void sendNotificationOfFuelPrice(Integer userId, Integer petrolPumpId, S
 
 
 
-    @Transactional(rollbackOn = Exception.class)
+  @Transactional(rollbackOn = Exception.class)
 	@Override
 	public Map<String, Object> approveOrRejectFuelPriceRequest(Integer id, String status, String remark) {
         try {

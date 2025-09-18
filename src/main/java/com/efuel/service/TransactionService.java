@@ -10,6 +10,4 @@ public interface TransactionService {
 
     Map<String, Object> getAllTransactionTypeAcceptByPetrolPump(Integer petrolPumpId);
 
-    Map<String, Object> createTransactionPayment(String transactionPaymentInput, MultipartFile ccmsFile, MultipartFile itpsFile,
-                                                 MultipartFile upiPaymentFile, MultipartFile onlinePaymentFile, MultipartFile bankOrCdmsFile);
 }
