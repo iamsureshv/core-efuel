@@ -71,12 +71,12 @@ public class CreditDetails {
 
     @Column(name = "created_date")
     @Temporal(TemporalType.TIMESTAMP)
-    private Date createdDate;
+    private LocalDateTime createdDate;
 
     @Column(name = "approved_date")
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-mm")
     @Temporal(TemporalType.TIMESTAMP)
-    private Date approvedDate;
+    private LocalDateTime approvedDate;
 
     @Column(name = "completed_date")
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-mm")

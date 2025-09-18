@@ -430,12 +430,12 @@ public class ShiftServiceImpl implements ShiftService {
         log.info("Checking existing leaves for user={} between {} and {}",
                 leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
 
-        List<Leaves> existingLeaves = leaveRepository.findOverlappingLeaves(
-                leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
+//        List<Leaves> existingLeaves = leaveRepository.findOverlappingLeaves(
+//                leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
 
-        if (!existingLeaves.isEmpty()) {
-            throw new RuntimeException("Leave request already exists for this day.");
-        }
+//        if (!existingLeaves.isEmpty()) {
+//            throw new RuntimeException("Leave request already exists for this day.");
+//        }
 
         Optional<Shift> existingShift = shiftRepository.findByUserIdAndShiftStartDate(
                 leaveInput.getUserId(), startDate

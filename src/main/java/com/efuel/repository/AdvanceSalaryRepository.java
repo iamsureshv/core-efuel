@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Date;
@@ -21,7 +22,7 @@ public interface AdvanceSalaryRepository extends JpaRepository<AdvanceSalary,Int
         "AND a.status = 'Pending' " +
         "AND a.isActive = true")
 boolean existsByUserIdAndDate(@Param("userId") Integer userId,
-                              @Param("requestedDate") Date requestedDate);
+                              @Param("requestedDate") LocalDate requestedDate);
 
 
     @Query("SELECT a FROM AdvanceSalary a ORDER BY a.date DESC")

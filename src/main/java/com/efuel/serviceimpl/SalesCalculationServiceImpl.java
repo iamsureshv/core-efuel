@@ -748,17 +748,17 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 				Optional<FuelStockLog> existingLogOpt =
 						fuelStockLogRepository.findTopByFuelStockIdAndTankNumberOrderByCreatedTimeDesc(fuelStockId, tankNumber, date);
-                String formattedDate = date.replace('/', '-');
+				String formattedDate = date.replace('/','-');
 				if (existingLogOpt.isPresent()) {
 					FuelStockLog existingLog = existingLogOpt.get();
-					existingLog.setClosingStock(closingVolume);
+					existingLog.setCurrentStock(closingVolume);
 					fuelStockLogRepository.save(existingLog);
 				} else {
 					FuelStockLog newLog = FuelStockLog.builder()
 							.fuelStockId(fuelStockId)
 							.currentStock(closingVolume)
 							.tankNumber(tankNumber)
-                            .date(formattedDate)
+							.createdTime(formattedDate)
 							.build();
 					fuelStockLogRepository.save(newLog);
 				}
