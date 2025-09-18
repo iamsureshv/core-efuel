@@ -15,13 +15,14 @@ class StringsUtil {
   static const VIEW_ALL = 'View All';
 
   static const MANDATORY_FIELDS_TEXT = "Please fill all mandatory fields";
+  static const PLEASE_UPLOAD_CERTIFICATE = " Please upload certificate";
   static const UPDATE_LEAVE_REQUEST_SUB_TEXT =
       "Are you sure you want to update the leave request?";
   static const SUBMIT_LEAVE_REQUEST_SUB_TEXT =
       "Are you sure you want to submit the leave request?";
 
-  static const CONFIRM_SUBMISSION_MSG =
-      'Do you want to submit this data? Make sure all fields are filled accurately before proceeding.';
+  static const CONFIRM_SUBMISSION_MSG ='Do you want to submit this data? Make sure all fields are filled accurately before proceeding.';
+  static const CONFIRM_SUBMISSION_IMG_MSG ='"You have uploaded the image. Do you want to submit it now?"';
   static const UPDATE_SUBMISSION_MSG =
       'Do you want to update this data? Make sure all fields are filled accurately before proceeding.';
 
@@ -160,6 +161,8 @@ class StringsUtil {
   static const FORGOT_PASS = 'Forgot Password ?';
   static const PRESENT = "Present";
   static const ABSENT = 'Absent';
+  static const CERTIFICATE_NAME = 'Certificate Name';
+  
   static const RESET_PASSWORD = "Reset Password";
   static const SUBSCRIBE = "Subscribe";
   static const EMPLOYEE_NAME = "Employee Name";
@@ -193,6 +196,11 @@ class StringsUtil {
   static const CREDIT_STATUS = "Credit Status";
   static const SALES_CALCULATION_TAB = "Sales Calculation";
   static const EXPANSE_TAB = "Expanse";
+  static const EXPIRY_DATE = "Expiry Date";
+  static const UPLOAD_CERTIFICATE ='Upload Certificate';
+  static const PLEASE_ENTER_CERTIFICATE_NAME ='Please enter certificate name';
+  static const UPLOAD_CERTFICATE_TANK_TRUNK =   "Upload Certificates of Petrol Pump and Tank Truck";
+  static const UPLOAD_ALL_REQUIRED_CERTIFICTION =   "Upload all required certificates in PDF format. Multiple files are allowed. Max file size: 5 MB.";
   static const OTHER_TAB = "Other";
   static const REMARKS_TEXT = "Remarks";
   static const ENTER_TEXT = "Enter Text";

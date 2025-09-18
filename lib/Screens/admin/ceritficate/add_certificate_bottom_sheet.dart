@@ -89,70 +89,48 @@ class _AddCertificateBottomSheetState
     return await file.writeAsBytes(bytes);
   }
 
-  // Future<void> _captureReceipt() async {
-  //   final picker = ImagePicker();
-  //   Utils.takePicture(
-  //     context,
-  //     picker,
-  //     showDocument: true,
-      
-  //     (cropped) {
-  //       setState(() {
-  //         _receiptImages.add(File(cropped.path));
-  //       });
-  //     },
-  //     onDocumentPicked: (docFile) async {
-  //       setState(() {
-  //         _receiptImages.add(File(docFile.path));
-  //       });
-  //     },
-  //   );
-  // }
-
-
   Future<void> _captureReceipt(String certificate) async {
-  final picker = ImagePicker();
+    final picker = ImagePicker();
 
-  Utils.takePicture(
-    context,
-    picker,
-    showDocument: true,
+    Utils.takePicture(
+      context,
+      picker,
+      showDocument: true,
+      (cropped) async {
+        if (cropped == null) return;
 
-    (cropped) async {
-      if (cropped == null) return;
+        // Format date
+        String date = DateTime.now().toIso8601String().split('T').first;
 
-      // Format date
-      String date = DateTime.now().toIso8601String().split('T').first; 
+        Utils.printLog("certificate ::: $certificate");
+        String customName = "${certificate}_$date.jpg";
 
-    Utils.printLog("certificate ::: $certificate");
-      String customName = "${certificate}_$date.jpg";
+        // Get app directory
+        final appDir = await getApplicationDocumentsDirectory();
+        final savedImage =
+            await File(cropped.path).copy('${appDir.path}/$customName');
 
-      // Get app directory
-      final appDir = await getApplicationDocumentsDirectory();
-      final savedImage = await File(cropped.path).copy('${appDir.path}/$customName');
+        setState(() {
+          _receiptImages.add(savedImage);
+        });
+      },
+      onDocumentPicked: (docFile) async {
+        if (docFile == null) return;
 
-      setState(() {
-        _receiptImages.add(savedImage);
-      });
-    },
+        String date = DateTime.now().toIso8601String().split('T').first;
+        String extension = p.extension(docFile.path);
+        String customName = "${certificate}_$date$extension";
 
-    onDocumentPicked: (docFile) async {
-      if (docFile == null) return;
+        final appDir = await getApplicationDocumentsDirectory();
+        final savedDoc =
+            await File(docFile.path).copy('${appDir.path}/$customName');
 
-      String date = DateTime.now().toIso8601String().split('T').first;
-      String extension = p.extension(docFile.path);
-      String customName = "${certificate}_$date$extension";
-
-      final appDir = await getApplicationDocumentsDirectory();
-      final savedDoc = await File(docFile.path).copy('${appDir.path}/$customName');
-
-      setState(() {
-        _receiptImages.add(savedDoc);
-      });
-    },
-  );
-}
-
+        setState(() {
+          _receiptImages.add(savedDoc);
+        });
+      },
+    );
+  }
 
   void _selectDate() {
     final now = DateTime.now();
@@ -162,9 +140,10 @@ class _AddCertificateBottomSheetState
       maxTime: DateTime(2100, 12, 31),
       currentTime: now,
       showTitleActions: true,
-      theme: const picker.DatePickerTheme(containerHeight: 210),
+      theme:  picker.DatePickerTheme(containerHeight: Constant.CONTAINER_SIZE_210),
       onConfirm: (date) {
-        _dateController.text = DateFormat('dd-MM-yyyy').format(date);
+        _dateController.text =
+            DateFormat(StringsUtil.SERVER_DATE_FORMAT).format(date);
       },
       locale: picker.LocaleType.en,
     );
@@ -199,26 +178,22 @@ class _AddCertificateBottomSheetState
     final hasChanges = !const DeepCollectionEquality.unordered()
         .equals(_initialValues, newValues);
 
-    // debugPrint("---- Change Detection ----");
-    // debugPrint("Initial values: $_initialValues");
-    // debugPrint("Current values: $newValues");
-    // debugPrint("Has Changes? $hasChanges");
-
     if (widget.isEdit && !hasChanges) {
-      Utils.showToasts("No changes detected", context, ToastGravity.CENTER);
+      Utils.showToasts(
+          StringsUtil.NO_CHANGES_DETECTED, context, ToastGravity.CENTER);
       return;
     }
 
     if (_receiptImages.isEmpty) {
       Utils.showToasts(
-          "Please upload certificate", context, ToastGravity.CENTER);
+          StringsUtil.PLEASE_UPLOAD_CERTIFICATE, context, ToastGravity.CENTER);
       return;
     }
 
     Utils.showCustomDialogueBox(
       context: context,
-      title: "Confirm Submission?",
-      message: "You have uploaded the image. Do you want to submit it now?",
+      title: StringsUtil.CONFIRM_SUBMISSION,
+      message: StringsUtil.CONFIRM_SUBMISSION_IMG_MSG,
       onConfirm: () async {
         setState(() => _isLoading = true);
         try {
@@ -244,8 +219,8 @@ class _AddCertificateBottomSheetState
 
           if (!mounted) return;
 
-          Utils.showToasts(
-              message ?? "Something went wrong", context, ToastGravity.CENTER);
+          Utils.showToasts(message ?? StringsUtil.SOMETHING_WENT_WRONG, context,
+              ToastGravity.CENTER);
 
           setState(() => _isLoading = false);
 
@@ -254,7 +229,6 @@ class _AddCertificateBottomSheetState
             NavUtil.navigateToPushScreen(context, const CertificateList());
           }
         } catch (e, st) {
-          debugPrint("Error in submitForm: $e\n$st");
           setState(() => _isLoading = false);
         }
       },
@@ -276,7 +250,7 @@ class _AddCertificateBottomSheetState
                 _buildHeader(context),
                 SizedBox(height: Constant.CONTAINER_SIZE_20),
                 CommonTextFieldWidget(
-                  header: "Certificate Name*",
+                  header: "${StringsUtil.CERTIFICATE_NAME}*",
                   placeholder: StringsUtil.ENTER_TEXT,
                   errorText: validation.totalAmountError,
                   controller: _certificateController,
@@ -287,26 +261,27 @@ class _AddCertificateBottomSheetState
                 ),
                 SizedBox(height: Constant.CONTAINER_SIZE_24),
                 CommonDateFieldWidget(
-                  header: "Expiry Date*",
+                  header: "${StringsUtil.EXPIRY_DATE}*",
                   controller: _dateController,
                   onTaped: (_) => _selectDate(),
                 ),
                 SizedBox(height: Constant.CONTAINER_SIZE_24),
                 if (_receiptImages.length < 2)
                   DottedBoxCaptureButton(
-                    onPressed: ()async{
-                      Utils.printLog(" _certificateController.text  :::${_certificateController.text}");
-                      if(_certificateController.text.isEmpty){
-                        Utils.showToasts("Please enter certificate name", context, ToastGravity.CENTER);
+                    onPressed: () async {
+                      Utils.printLog(
+                          " _certificateController.text  :::${_certificateController.text}");
+                      if (_certificateController.text.isEmpty) {
+                        Utils.showToasts(StringsUtil.PLEASE_ENTER_CERTIFICATE_NAME,
+                            context, ToastGravity.CENTER);
                         return;
-                      }else{
-await _captureReceipt(_certificateController.text);
+                      } else {
+                        await _captureReceipt(_certificateController.text);
                       }
-
                     },
                     title:
-                        'Upload all required certificates in PDF format. Multiple files are allowed. Max file size: 5 MB.',
-                    buttonText: 'Upload Certificate',
+                        StringsUtil.UPLOAD_ALL_REQUIRED_CERTIFICTION,
+                    buttonText: StringsUtil.UPLOAD_CERTIFICATE,
                   ),
                 SizedBox(height: Constant.CONTAINER_SIZE_12),
                 if (_receiptImages.isNotEmpty) _buildImageList(),
@@ -347,7 +322,7 @@ await _captureReceipt(_certificateController.text);
               height: Constant.CONTAINER_SIZE_15,
             ),
             Text(
-              "Upload Certificates of Petrol Pump and Tank Truck",
+             StringsUtil.UPLOAD_CERTFICATE_TANK_TRUNK,
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
@@ -415,7 +390,7 @@ await _captureReceipt(_certificateController.text);
             style: AppStyles.outlineButtonStyle(),
             onPressed: () => NavUtil.onBackPressed(context),
             child: Text(
-              'Cancel',
+              StringsUtil.CANCEL_TEXT,
               style: AppStyles.customTextStyle(
                 context,
                 Constant.GREEN_PRIMARY,
@@ -431,7 +406,7 @@ await _captureReceipt(_certificateController.text);
             onPressed: _submitForm,
             style: AppStyles.alertBoxButtonStyle(),
             child: Text(
-              'Submit',
+              StringsUtil.SUBMIT_TEXT,
               style: AppStyles.customTextStyle(
                 context,
                 Constant.WHITE_PRIMARY,
