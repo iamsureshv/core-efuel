@@ -43,7 +43,7 @@ public interface DispensingUnitRepository extends JpaRepository<DispensingUnit, 
     @Query("""
     SELECT DISTINCT du FROM DispensingUnit du
     LEFT JOIN FETCH du.nozzles n
-    WHERE du.petrolPumpId = :petrolPumpId
+    WHERE du.petrolPumpId = :petrolPumpId AND du.status = 'ACTIVE'
     ORDER BY du.id, n.nozzleNumber
     """)
     List<DispensingUnit> findByPetrolPumpIdWithNozzles(@Param("petrolPumpId") Integer petrolPumpId);
@@ -61,5 +61,9 @@ public interface DispensingUnitRepository extends JpaRepository<DispensingUnit, 
 	List<SalesCalculationNozzleResponse> getSalesCalculationNozzleDataByDispensingUnitId(
 			@Param("dispensingUnitId") String dispensingUnitId, @Param("petrolPumpId") Integer petrolPumpId);
 
+    @Query("""
+            SELECT du FROM DispensingUnit du
+            WHERE du.unitSerialNo = :dispensingUnitSerialNo AND du.petrolPumpId = :petrolPumpId AND du.status = 'ACTIVE'
+            """)
     DispensingUnit findByUnitSerialNoAndPetrolPumpId(String dispensingUnitSerialNo, Integer petrolPumpId);
 }

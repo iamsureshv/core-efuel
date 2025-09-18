@@ -56,6 +56,10 @@ public interface FuelDetailsTableRepository  extends JpaRepository<FuelDetailsTa
     @Query("Select f from FuelDetailsTable f where f.fuelType = :fuelType AND f.petrolPumpId = :petrolPumpId")
     List<FuelDetailsTable> findAllByFuelTypeAndPetrolPumpId(@Param("fuelType") String fuelType,@Param("petrolPumpId") Integer petrolPumpId);
 
+    @Query("""
+            Select f from FuelDetailsTable f where f.petrolPumpId = :petrolPumpId
+            Order by f.fuelType ASC
+            """)
     List<FuelDetailsTable> findByPetrolPumpId(Integer petrolPumpId);
 
     @Query("""

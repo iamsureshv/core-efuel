@@ -61,6 +61,7 @@ public class ExpenseServiceImpl implements ExpenseService {
     private final UserRepository userRepository;
     private final NotificationDetailsRepository notificationDetailsRepository;
     private final UserNoticeMappingRepository userNoticeMappingRepository;
+    private final SaleCalculationRepository saleCalculationRepository;
     private final UserService userService;
 
     @Value("${shift.upload.path}")
@@ -496,6 +497,15 @@ public class ExpenseServiceImpl implements ExpenseService {
     public Map<String, Object> deleteExpenseById(Integer expenseId, Integer roleId) {
         ExpenseDetails expense = expenseRepository.findById(expenseId)
                 .orElseThrow(() -> new EntityNotFoundException("Expense not found with ID: " + expenseId));
+
+        SaleCalculation salesCalculation = saleCalculationRepository.findByPatrolPumpIdAndDate(
+                expense.getPetrolPumpId(),
+                expense.getExpenseDate()
+        );
+        if (salesCalculation != null) {
+            return Map.of(EfuelConstants.MESSAGE, "You Cannot delete expense now, Already sales calculation done for this date: "+ expense.getExpenseDate(),
+                    EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+        }
         if (roleId == 3){
             expense.setIsActive(EfuelConstants.STATUS_INACTIVE);
             expenseRepository.save(expense);

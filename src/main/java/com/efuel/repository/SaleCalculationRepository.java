@@ -1,6 +1,7 @@
 package com.efuel.repository;
 
 import com.efuel.model.SaleCalculation;
+import com.efuel.model.SalesCalculation;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -114,5 +115,12 @@ public interface SaleCalculationRepository extends JpaRepository<SaleCalculation
                                     @Param("dateStr") String dateStr);
 
 
+    @Query("""
+    SELECT s FROM SaleCalculation s
+    WHERE s.petrolPumpId = :petrolPumpId
+      AND s.storedDate LIKE CONCAT(:expenseDate, '%')
+      AND LOWER(s.status) = 'approved'
+    """)
+    SaleCalculation findByPatrolPumpIdAndDate(Integer petrolPumpId, String expenseDate);
 }
 
