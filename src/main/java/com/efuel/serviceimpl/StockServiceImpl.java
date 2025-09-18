@@ -971,86 +971,116 @@ public class StockServiceImpl implements StockService {
 
 
 
+    @Override
     public byte[] generateSalesCalculationExcel(List<LocalDate> dates, Integer petrolPumpId) throws IOException {
-        Workbook workbook = new XSSFWorkbook();
-        Sheet sheet = workbook.createSheet("Sales Calculation");
 
-        // Create header row (static columns)
-        Row headerRow = sheet.createRow(0);
-        int colIndex = 0;
-        headerRow.createCell(colIndex++).setCellValue("Date");
-        headerRow.createCell(colIndex++).setCellValue("Opening Balance");
-        headerRow.createCell(colIndex++).setCellValue("Petrol Qty");
-        headerRow.createCell(colIndex++).setCellValue("Petrol Amount");
-        headerRow.createCell(colIndex++).setCellValue("Diesel Qty");
-        headerRow.createCell(colIndex++).setCellValue("Diesel Amount");
-        headerRow.createCell(colIndex++).setCellValue("Expense");
-        headerRow.createCell(colIndex++).setCellValue("Credit Payment");
-        headerRow.createCell(colIndex++).setCellValue("Non-Fuel: Product Category");
-        headerRow.createCell(colIndex++).setCellValue("UOM Qty");
-        headerRow.createCell(colIndex++).setCellValue("Payment Type");
-        headerRow.createCell(colIndex++).setCellValue("Non-Fuel Total");
-        headerRow.createCell(colIndex++).setCellValue("Closing Balance");
+        if (dates == null || dates.isEmpty() || petrolPumpId == null) {
+            return null; // No data, skip Excel generation
+        }
 
-        // Fetch required data from repositories
+        // ===== Fetch all data =====
         Map<LocalDate, Double> openingMap = saleCalculationRepository.findOpeningBalanceForDates(petrolPumpId, dates)
-                .stream().collect(Collectors.toMap(row -> ((java.sql.Date) row[0]).toLocalDate(), row -> ((Number) row[1]).doubleValue()));
+                .stream().collect(Collectors.toMap(
+                        row -> ((java.sql.Date) row[0]).toLocalDate(),
+                        row -> ((Number) row[1]).doubleValue()
+                ));
 
         Map<LocalDate, Double> closingMap = saleCalculationRepository.findClosingBalanceForDates(petrolPumpId, dates)
-                .stream().collect(Collectors.toMap(row -> ((java.sql.Date) row[0]).toLocalDate(), row -> ((Number) row[1]).doubleValue()));
+                .stream().collect(Collectors.toMap(
+                        row -> ((java.sql.Date) row[0]).toLocalDate(),
+                        row -> ((Number) row[1]).doubleValue()
+                ));
 
         Map<LocalDate, Double> expensesMap = expenseRepository.findExpensesForDates(petrolPumpId, dates)
-                .stream().collect(Collectors.toMap(row -> ((java.sql.Date) row[0]).toLocalDate(), row -> ((Number) row[1]).doubleValue()));
+                .stream().collect(Collectors.toMap(
+                        row -> ((java.sql.Date) row[0]).toLocalDate(),
+                        row -> ((Number) row[1]).doubleValue()
+                ));
 
         Map<LocalDate, Double> creditPaymentsMap = paymentRepository.findCreditPaymentsForDates(petrolPumpId, dates)
-                .stream().collect(Collectors.toMap(row -> ((java.sql.Date) row[0]).toLocalDate(), row -> ((Number) row[1]).doubleValue()));
+                .stream().collect(Collectors.toMap(
+                        row -> ((java.sql.Date) row[0]).toLocalDate(),
+                        row -> ((Number) row[1]).doubleValue()
+                ));
 
-        // Fuel sales grouped by date and fuel type
         List<Object[]> rawFuelSales = nozzleReadingRepository.findFuelSalesForMultipleDates(petrolPumpId, dates);
+        if (openingMap.isEmpty() && closingMap.isEmpty() && expensesMap.isEmpty() &&
+                creditPaymentsMap.isEmpty() && rawFuelSales.isEmpty()) {
+            return null; // No data at all, skip Excel
+        }
+
         Map<LocalDate, Map<String, Double>> fuelSalesMap = new HashMap<>();
         for (Object[] row : rawFuelSales) {
             LocalDate date = ((java.sql.Date) row[0]).toLocalDate();
-            String fuelType = row[1].toString(); // safe for Integer or String
+            String fuelType = row[1].toString();
             Double amount = ((Number) row[2]).doubleValue();
             fuelSalesMap.computeIfAbsent(date, d -> new HashMap<>()).merge(fuelType, amount, Double::sum);
         }
 
-        // Fuel prices
         Map<String, Double> fuelPriceMap = fuelDetailsTableRepository.findLatestFuelPrices(petrolPumpId)
-                .stream().collect(Collectors.toMap(row -> (String) row[0], row -> (Double) row[1]));
+                .stream().collect(Collectors.toMap(
+                        row -> (String) row[0],
+                        row -> (Double) row[1]
+                ));
 
-        // Non-Fuel sales grouped by date
         Map<LocalDate, List<NonFuelSale>> nonFuelMap = nonFuelSaleRepository.findNonFuelSalesByPumpAndDates(petrolPumpId, dates)
-                .stream().collect(Collectors.groupingBy(n -> {
-                    String dateOnly = n.getSoldDate().split(" ")[0];
-                    return LocalDate.parse(dateOnly, DateTimeFormatter.ofPattern("dd-MM-yyyy"));
-                }));
+                .stream().collect(Collectors.groupingBy(n -> LocalDate.parse(n.getSoldDate().split(" ")[0], DateTimeFormatter.ofPattern("dd-MM-yyyy"))));
 
-        // Fill rows
+        // ===== Check if there is any meaningful data =====
+        boolean hasData = dates.stream().anyMatch(date ->
+                openingMap.getOrDefault(date, 0.0) > 0 ||
+                        closingMap.getOrDefault(date, 0.0) > 0 ||
+                        expensesMap.getOrDefault(date, 0.0) > 0 ||
+                        creditPaymentsMap.getOrDefault(date, 0.0) > 0 ||
+                        !fuelSalesMap.getOrDefault(date, Map.of()).isEmpty() ||
+                        !nonFuelMap.getOrDefault(date, List.of()).isEmpty()
+        );
+
+        if (!hasData) {
+            return null; // Skip Excel if all data is empty
+        }
+
+        // ===== Generate Excel =====
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Sales Calculation");
+
+        Row headerRow = sheet.createRow(0);
+        String[] headers = {"Date", "Opening Balance", "Petrol Qty", "Petrol Amount",
+                "Diesel Qty", "Diesel Amount", "Expense", "Credit Payment",
+                "Non-Fuel: Product Category", "UOM Qty", "Payment Type", "Non-Fuel Total",
+                "Closing Balance"};
+        for (int i = 0; i < headers.length; i++) headerRow.createCell(i).setCellValue(headers[i]);
+
         int rowIndex = 1;
         for (LocalDate date : dates) {
+            boolean rowHasData = openingMap.getOrDefault(date, 0.0) > 0 ||
+                    closingMap.getOrDefault(date, 0.0) > 0 ||
+                    expensesMap.getOrDefault(date, 0.0) > 0 ||
+                    creditPaymentsMap.getOrDefault(date, 0.0) > 0 ||
+                    !fuelSalesMap.getOrDefault(date, Map.of()).isEmpty() ||
+                    !nonFuelMap.getOrDefault(date, List.of()).isEmpty();
+
+            if (!rowHasData) continue; // Skip empty rows
+
             Row row = sheet.createRow(rowIndex++);
             int col = 0;
+
             row.createCell(col++).setCellValue(date.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
             row.createCell(col++).setCellValue(openingMap.getOrDefault(date, 0.0));
 
-            // Petrol data
-            Double petrolAmount = fuelSalesMap.getOrDefault(date, Collections.emptyMap()).getOrDefault("Petrol", 0.0);
+            Double petrolAmount = fuelSalesMap.getOrDefault(date, Map.of()).getOrDefault("Petrol", 0.0);
             Double petrolPrice = fuelPriceMap.getOrDefault("Petrol", 1.0);
-            row.createCell(col++).setCellValue(petrolAmount / petrolPrice);
+            row.createCell(col++).setCellValue(petrolPrice > 0 ? petrolAmount / petrolPrice : 0.0);
             row.createCell(col++).setCellValue(petrolAmount);
 
-            // Diesel data
-            Double dieselAmount = fuelSalesMap.getOrDefault(date, Collections.emptyMap()).getOrDefault("Diesel", 0.0);
+            Double dieselAmount = fuelSalesMap.getOrDefault(date, Map.of()).getOrDefault("Diesel", 0.0);
             Double dieselPrice = fuelPriceMap.getOrDefault("Diesel", 1.0);
-            row.createCell(col++).setCellValue(dieselAmount / dieselPrice);
+            row.createCell(col++).setCellValue(dieselPrice > 0 ? dieselAmount / dieselPrice : 0.0);
             row.createCell(col++).setCellValue(dieselAmount);
 
-            // Expenses & Credit
             row.createCell(col++).setCellValue(expensesMap.getOrDefault(date, 0.0));
             row.createCell(col++).setCellValue(creditPaymentsMap.getOrDefault(date, 0.0));
 
-            // Non-Fuel details
             List<NonFuelSale> nonFuelList = nonFuelMap.getOrDefault(date, List.of());
             if (!nonFuelList.isEmpty()) {
                 NonFuelSale nfs = nonFuelList.get(0);
@@ -1059,7 +1089,7 @@ public class StockServiceImpl implements StockService {
                 row.createCell(col++).setCellValue(nfs.getPaymentType());
                 row.createCell(col++).setCellValue(nfs.getTotal());
             } else {
-                col += 4; // leave empty cells
+                col += 4;
             }
 
             row.createCell(col).setCellValue(closingMap.getOrDefault(date, 0.0));
