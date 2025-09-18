@@ -65,4 +65,5 @@ public interface StockService {
     byte[] generateSalesCalculationExcel(List<LocalDate> dates, Integer petrolPumpId) throws IOException;
 
     ByteArrayInputStream generateFuelStockLogExcel(Integer petrolPumpId, String fromDate, String toDate) throws IOException;
+    public Map<String, Object> getAllFuelDetails(Integer petrolPumpId, String date);
 }

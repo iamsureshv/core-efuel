@@ -120,5 +120,8 @@ List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPum
     @Query("SELECT f FROM FuelStock f WHERE f.petrolPumpId = :petrolPumpId AND UPPER(f.fuelType) IN :fuelTypes AND f.status = 'ACTIVE'")
     List<FuelStock> findActiveStocks(@Param("petrolPumpId") Integer petrolPumpId, @Param("fuelTypes") List<String> fuelTypes);
 
+    @Query("SELECT DISTINCT f.fuelType FROM FuelStock f WHERE f.petrolPumpId = :petrolPumpId")
+    List<String> findAllFuelTypesByPumpId(@Param("petrolPumpId") Integer petrolPumpId);
+
 //    Collection<Object> findByPetrolPumpIdAndFuelTypes(Integer petrolPumpId, List<String> fuelTypes);
 }

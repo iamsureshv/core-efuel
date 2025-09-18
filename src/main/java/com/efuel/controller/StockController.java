@@ -424,4 +424,36 @@ public class StockController {
         }
     }
 
+
+    @GetMapping("/dsrDetails")
+    public ResponseEntity<Map<String, Object>> getAllFuelDetails(
+            @RequestParam Integer petrolPumpId,
+            @RequestParam String date) {
+        try {
+            Map<String, Object> response = stockService.getAllFuelDetails(petrolPumpId, date);
+            return ResponseEntity.ok(response);
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+                    Map.of(
+                            EfuelConstants.MESSAGE, ex.getMessage(),
+                            EfuelConstants.STATUS, EfuelConstants.ERROR
+                    )
+            );
+        } catch (RuntimeException ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+                    Map.of(
+                            EfuelConstants.MESSAGE, ex.getMessage(),
+                            EfuelConstants.STATUS, EfuelConstants.ERROR
+                    )
+            );
+        } catch (Exception ex) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+                    Map.of(
+                            EfuelConstants.MESSAGE, "Internal server error: " + ex.getMessage(),
+                            EfuelConstants.STATUS, EfuelConstants.ERROR
+                    )
+            );
+        }
+    }
+
 }
