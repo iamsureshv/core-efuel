@@ -934,28 +934,39 @@ public class AuthController {
 
 
     @GetMapping("/{folderName}/{fileName}")
-    public ResponseEntity<?> getImage(
+    public ResponseEntity<?> getFile(
             @PathVariable String folderName,
             @PathVariable String fileName
     ) {
         try {
-            // ✅ Fetch image resource
-            Resource image = fileHelper.fetchImage(folderName, fileName);
+            // ✅ Fetch file as Resource
+            Resource resource = fileHelper.fetchImage(folderName, fileName);
 
-            // ✅ Use faster content type detection (only by file extension)
+            // ✅ Detect content type
             String contentType = URLConnection.guessContentTypeFromName(fileName);
             if (contentType == null) {
-                contentType = "application/octet-stream";
+                // fallback: check file extension manually
+                if (fileName.toLowerCase().endsWith(".pdf")) {
+                    contentType = "application/pdf";
+                } else if (fileName.toLowerCase().endsWith(".jpg") || fileName.toLowerCase().endsWith(".jpeg")) {
+                    contentType = "image/jpeg";
+                } else if (fileName.toLowerCase().endsWith(".png")) {
+                    contentType = "image/png";
+                } else if (fileName.toLowerCase().endsWith(".gif")) {
+                    contentType = "image/gif";
+                } else {
+                    contentType = "application/octet-stream"; // default
+                }
             }
 
-            // ✅ Stream the file directly instead of loading into memory
-            InputStreamResource resource = new InputStreamResource(image.getInputStream());
+            // ✅ Stream file (image/pdf/any type)
+            InputStreamResource inputStreamResource = new InputStreamResource(resource.getInputStream());
 
             return ResponseEntity.ok()
                     .contentType(MediaType.parseMediaType(contentType))
-                    .cacheControl(CacheControl.maxAge(30, TimeUnit.DAYS).cachePublic()) // ✅ Enable caching
+                    .cacheControl(CacheControl.maxAge(30, TimeUnit.DAYS).cachePublic()) // caching
                     .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
-                    .body(resource);
+                    .body(inputStreamResource);
 
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("error", "Invalid input"));
@@ -967,6 +978,7 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Unexpected error"));
         }
     }
+
 
 
 }
