@@ -1593,4 +1593,113 @@ public class StockServiceImpl implements StockService {
         return fuelStockRepository.findAllLowFuel();
     }
 
+
+@Override
+    public Map<String, Object> getAllFuelDetails(Integer petrolPumpId, String date) {
+        try {
+            if (petrolPumpId == null || date == null) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            List<String> fuelTypes = fuelStockRepository.findAllFuelTypesByPumpId(petrolPumpId);
+            if (CollectionUtils.isEmpty(fuelTypes)) {
+                return Map.of(
+                        EfuelConstants.MESSAGE, "No fuel types available for pump",
+                        EfuelConstants.STATUS, EfuelConstants.SUCCESS
+                );
+            }
+
+            List<Map<String, Object>> fuelsList = new ArrayList<>();
+
+            for (String fuelType : fuelTypes) {
+                Map<String, Object> fuelData = new LinkedHashMap<>();
+                fuelData.put("fuelType", fuelType);
+
+                // 1️⃣ Tank & Fuel Stock Log
+                List<String> last30Dates = fuelStockLogRepository.findLast30DaysCreatedDates(
+                        petrolPumpId, fuelType,
+                        LocalDate.parse(date, DateTimeFormatter.ofPattern("dd-MM-yyyy"))
+                                .minusDays(30).format(DateTimeFormatter.ofPattern("dd-MM-yyyy")),
+                        date
+                );
+
+                if (CollectionUtils.isNotEmpty(last30Dates)) {
+                    List<TankAndStockResponse> stockLogs =
+                            fuelStockRepository.getTankAndStockByPumpAndFuelAndDate(petrolPumpId, fuelType, last30Dates.get(0));
+                    fuelData.put("tank_and_stock", stockLogs);
+                } else {
+                    fuelData.put("tank_and_stock", List.of());
+                }
+
+                // 2️⃣ Meter Reading
+                List<Object[]> nozzleResults =
+                        nozzleRepository.findNozzleReadingsByPumpIdFuelTypeAndDate(petrolPumpId, fuelType, date);
+
+                if (CollectionUtils.isNotEmpty(nozzleResults)) {
+                    Map<String, List<DispensingResponse.NozzleResponse>> grouped = new LinkedHashMap<>();
+                    for (Object[] row : nozzleResults) {
+                        Integer nozzleId = (Integer) row[1];
+                        Double openingReading = row[2] != null ? ((Number) row[2]).doubleValue() : null;
+                        Double closingReading = row[3] != null ? ((Number) row[3]).doubleValue() : null;
+                        Double saleVolume = row[6] != null ? ((Number) row[6]).doubleValue() : null;
+                        Integer nozzleNumber = (Integer) row[10];
+                        String fuel = (String) row[11];
+                        String unitSerialNo = (String) row[12];
+
+                        DispensingResponse.NozzleResponse nozzleDto = DispensingResponse.NozzleResponse.builder()
+                                .id(nozzleId)
+                                .nozzleNumber(nozzleNumber)
+                                .fuelType(fuel)
+                                .openingNozzle(openingReading)
+                                .closingNozzle(closingReading)
+                                .saleVolume(saleVolume)
+                                .build();
+
+                        grouped.computeIfAbsent(unitSerialNo, k -> new ArrayList<>()).add(nozzleDto);
+                    }
+
+                    List<DispensingResponse> responses = grouped.entrySet().stream()
+                            .map(entry -> DispensingResponse.builder()
+                                    .unitSerialNo(entry.getKey())
+                                    .nozzles(entry.getValue())
+                                    .build())
+                            .toList();
+
+                    fuelData.put("meter_reading", responses);
+                } else {
+                    fuelData.put("meter_reading", List.of());
+                }
+
+                // 3️⃣ Yesterday Sales
+                List<Object[]> rawResults =
+                        saleRepository.findByPetrolPumpIdAndCreatedDate(petrolPumpId, date, fuelType);
+
+                List<SalesData> salesData = rawResults.stream().map(row -> {
+                    SalesData data = new SalesData();
+                    data.setTankNumber((Integer) row[0]);
+                    data.setTestingQuantity((Integer) row[1]);
+                    data.setTodaysSales(row[2] != null ? ((Number) row[2]).doubleValue() : null);
+                    data.setCumulativeSales(row[3] != null ? ((Number) row[3]).doubleValue() : null);
+                    data.setYesterdaysSales(row[4] != null ? ((Number) row[4]).doubleValue() : null);
+                    return data;
+                }).toList();
+
+                fuelData.put("yesterday_sale", salesData);
+
+                fuelsList.add(fuelData);
+            }
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "All fuel details for pump " + petrolPumpId + " on " + date,
+                    "fuels", fuelsList,
+                    EfuelConstants.STATUS, EfuelConstants.SUCCESS
+            );
+
+        } catch (Exception e) {
+            log.error("Error fetching all fuel details: {}", e.getMessage(), e);
+            throw e;
+        }
+    }
+
+
 }
