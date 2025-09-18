@@ -64,66 +64,125 @@ public class UploadImageHelper {
 		}
 	}
 
-	public MultipleImageResponse uploadImages(List<MultipartFile> pictures) throws Exception {
-		List<String> uploadedFileNames = new ArrayList<>();
-		List<String> failedFileNames = new ArrayList<>();
+//	public MultipleImageResponse uploadImages(List<MultipartFile> pictures) throws Exception {
+//		List<String> uploadedFileNames = new ArrayList<>();
+//		List<String> failedFileNames = new ArrayList<>();
+//
+//		if (pictures == null || pictures.isEmpty()) {
+//			return new MultipleImageResponse(EfuelConstants.ERROR, "No files provided", Collections.emptyList());
+//		}
+//
+//		SecretKey key = ImageEncryptionUtil.retrieveStoredKey();
+//		log.info("Using key for encryption: {}", Arrays.toString(key.getEncoded()));
+//
+//		for (MultipartFile file : pictures) {
+//			if (file == null || file.isEmpty()) {
+//				failedFileNames.add(file != null ? file.getOriginalFilename() : "Unknown file");
+//				continue;
+//			}
+//
+//			String fileName = file.getOriginalFilename();
+//			//fileName = fileName.replaceAll("[^a-zA-Z0-9.\\-]", "_"); // Sanitize file name
+//
+//			if (!uploadPath.endsWith(File.separator)) {
+//				uploadPath += File.separator;
+//			}
+//
+//			File directory = new File(uploadPath);
+//			if (!directory.exists()) {
+//				boolean created = directory.mkdirs();
+//				if (created) {
+//					log.info("Directory created at: {}", uploadPath);
+//				} else {
+//					log.error("Failed to create directory at: {}", uploadPath);
+//				}
+//			}
+//
+//			Path path = Paths.get(uploadPath + fileName);
+//			byte[] fileData = file.getBytes();
+//
+//			try {
+//				byte[] encryptedData = ImageEncryptionUtil.encrypt(fileData, key);
+//				Files.write(path, encryptedData);
+//
+//				log.info("Encoded and encrypted data for file: {}", file.getOriginalFilename());
+//				uploadedFileNames.add(fileName);
+//
+//			} catch (Exception e) {
+//				log.error("Error encoding and encrypting image for file: {}, error: {}", file.getOriginalFilename(), e.getMessage(), e);
+//				failedFileNames.add(file.getOriginalFilename());
+//			}
+//		}
+//
+//		if (uploadedFileNames.isEmpty()) {
+//			String failedFilesMessage = "Image upload failed for the following files: " + String.join(", ", failedFileNames);
+//			return new MultipleImageResponse(EfuelConstants.ERROR, failedFilesMessage, Collections.emptyList());
+//		}
+//
+//		return new MultipleImageResponse(EfuelConstants.SUCCESS, "Image upload successful", uploadedFileNames);
+//	}
 
-		if (pictures == null || pictures.isEmpty()) {
-			return new MultipleImageResponse(EfuelConstants.ERROR, "No files provided", Collections.emptyList());
-		}
 
-		SecretKey key = ImageEncryptionUtil.retrieveStoredKey();
-		log.info("Using key for encryption: {}", Arrays.toString(key.getEncoded()));
+    public MultipleImageResponse uploadImages(List<MultipartFile> pictures) throws Exception {
+        List<String> uploadedFileNames = new ArrayList<>();
+        List<String> failedFileNames = new ArrayList<>();
 
-		for (MultipartFile file : pictures) {
-			if (file == null || file.isEmpty()) {
-				failedFileNames.add(file != null ? file.getOriginalFilename() : "Unknown file");
-				continue;
-			}
+        if (pictures == null || pictures.isEmpty()) {
+            return new MultipleImageResponse(EfuelConstants.ERROR, "No files provided", Collections.emptyList());
+        }
 
-			String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
-			fileName = fileName.replaceAll("[^a-zA-Z0-9.\\-]", "_"); // Sanitize file name
+        for (MultipartFile file : pictures) {
+            if (file == null || file.isEmpty()) {
+                failedFileNames.add(file != null ? file.getOriginalFilename() : "Unknown file");
+                continue;
+            }
 
-			if (!uploadPath.endsWith(File.separator)) {
-				uploadPath += File.separator;
-			}
+            String fileName = System.currentTimeMillis() + "_"+file.getOriginalFilename();
+            // Optional: sanitize file name
+            // fileName = fileName.replaceAll("[^a-zA-Z0-9.\\-]", "_");
 
-			File directory = new File(uploadPath);
-			if (!directory.exists()) {
-				boolean created = directory.mkdirs();
-				if (created) {
-					log.info("Directory created at: {}", uploadPath);
-				} else {
-					log.error("Failed to create directory at: {}", uploadPath);
-				}
-			}
+            // Ensure upload directory exists
+            if (!uploadPath.endsWith(File.separator)) {
+                uploadPath += File.separator;
+            }
 
-			Path path = Paths.get(uploadPath + fileName);
-			byte[] fileData = file.getBytes();
+            File directory = new File(uploadPath);
+            if (!directory.exists()) {
+                boolean created = directory.mkdirs();
+                if (created) {
+                    log.info("Directory created at: {}", uploadPath);
+                } else {
+                    log.error("Failed to create directory at: {}", uploadPath);
+                }
+            }
 
-			try {
-				byte[] encryptedData = ImageEncryptionUtil.encrypt(fileData, key);
-				Files.write(path, encryptedData);
+            Path path = Paths.get(uploadPath + fileName);
+            byte[] fileData = file.getBytes();
 
-				log.info("Encoded and encrypted data for file: {}", file.getOriginalFilename());
-				uploadedFileNames.add(fileName);
+            try {
+                // ✅ Save file in original (non-encrypted) format
+                Files.write(path, fileData);
 
-			} catch (Exception e) {
-				log.error("Error encoding and encrypting image for file: {}, error: {}", file.getOriginalFilename(), e.getMessage(), e);
-				failedFileNames.add(file.getOriginalFilename());
-			}
-		}
+                log.info("File saved successfully: {}", fileName);
+                uploadedFileNames.add(fileName);
 
-		if (uploadedFileNames.isEmpty()) {
-			String failedFilesMessage = "Image upload failed for the following files: " + String.join(", ", failedFileNames);
-			return new MultipleImageResponse(EfuelConstants.ERROR, failedFilesMessage, Collections.emptyList());
-		}
+            } catch (Exception e) {
+                log.error("Error saving file: {}, error: {}", fileName, e.getMessage(), e);
+                failedFileNames.add(fileName);
+            }
+        }
 
-		return new MultipleImageResponse(EfuelConstants.SUCCESS, "Image upload successful", uploadedFileNames);
-	}
+        if (uploadedFileNames.isEmpty()) {
+            String failedFilesMessage = "Image upload failed for the following files: " + String.join(", ", failedFileNames);
+            return new MultipleImageResponse(EfuelConstants.ERROR, failedFilesMessage, Collections.emptyList());
+        }
+
+        return new MultipleImageResponse(EfuelConstants.SUCCESS, "Image upload successful", uploadedFileNames);
+    }
 
 
-	public String uploadVideo(MultipartFile videoFile) throws Exception {
+
+    public String uploadVideo(MultipartFile videoFile) throws Exception {
 		if (videoFile == null || videoFile.isEmpty()) {
 			throw new IllegalArgumentException("Video file is empty or null.");
 		}
