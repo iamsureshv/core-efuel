@@ -52,7 +52,7 @@ class _FuelInputDialogState extends ConsumerState<FuelInputDialog>
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              // Bottom Sheet
+             
               Container(
                 margin: const EdgeInsets.only(
                     top: 45), // add extra padding for close button space

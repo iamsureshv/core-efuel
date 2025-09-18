@@ -127,7 +127,8 @@ class _ViewAuditReportBottomSheetState
                                         child: ClipRRect(
                                           borderRadius: BorderRadius.circular(
                                               Constant.SIZE_10),
-                                          child: (data.auditData?.base64Image !=
+                                          child: (data.auditData
+                                                      ?.auditDocName !=
                                                   null)
                                               ? GestureDetector(
                                                   onTap: () => NavUtil
@@ -136,7 +137,7 @@ class _ViewAuditReportBottomSheetState
                                                     ImagePreviewPage(
                                                         imageUrls: [
                                                           data.auditData
-                                                              ?.base64Image
+                                                              ?.auditDocName
                                                         ]),
                                                   ),
                                                   child: Container(
@@ -147,7 +148,7 @@ class _ViewAuditReportBottomSheetState
                                                         _buildImageOrPdfViewer(
                                                             context,
                                                             data.auditData!
-                                                                .base64Image!),
+                                                                .auditDocName!),
                                                   ),
                                                 )
                                               : Image.asset(
@@ -234,24 +235,26 @@ class _ViewAuditReportBottomSheetState
     );
   }
 
-  Widget _buildImageOrPdfViewer(BuildContext context, String base64String) {
+  Widget _buildImageOrPdfViewer(BuildContext context, String fileName) {
+    Utils.printLog("fileName :: ${fileName}");
+    String fileUrl = "${NetworkUrl.BASE_URL}efuel/auth/pictures/$fileName";
+    Utils.printLog("fileUrl :: ${fileUrl}");
     try {
-      final bytes = base64Decode(base64String);
-
-      // Check PDF by file signature (first few bytes of PDF = '%PDF')
-      final isPdf = bytes.length > 4 &&
-          ascii.decode(bytes.sublist(0, 4), allowInvalid: true) == '%PDF';
+      final uri = Uri.parse(fileUrl);
+      final isPdf = uri.path.toLowerCase().endsWith(".pdf");
+      Utils.printLog("ispdf is ? :${isPdf}");
 
       if (isPdf) {
-        return SfPdfViewer.memory(bytes);
+        Utils.printLog('came to if block');
+        return SfPdfViewer.network(fileUrl);
       } else {
-        return Image.memory(
-          bytes,
+        return Image.network(
+          fileUrl,
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
             return Center(
               child: Text(
-                "Unsupported image format",
+                "Failed to load image",
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_SECONDARY,
@@ -266,7 +269,7 @@ class _ViewAuditReportBottomSheetState
     } catch (e) {
       return Center(
         child: Text(
-          "Failed to load document",
+          "Invalid file URL",
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_SECONDARY,
