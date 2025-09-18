@@ -9,7 +9,7 @@ class CertificateList extends ConsumerStatefulWidget {
 }
 
 class _CertificateListState extends ConsumerState<CertificateList> {
-  int pumpId = 0;
+  int pumpId = Constant.MAX_LINE_0;
   bool _isInitialized = false;
 
   @override
@@ -47,7 +47,7 @@ class _CertificateListState extends ConsumerState<CertificateList> {
       },
       child: Scaffold(
         appBar: CustomAppBar(
-          title: "Certificate",
+          title: StringsUtil.CERTIFICATE,
           backgroundColor: Constant.WHITE_SECONDARY,
           leading: IconButton(
             onPressed: () => NavUtil.navigateToWithReplacement(
@@ -104,7 +104,7 @@ class _CertificateListState extends ConsumerState<CertificateList> {
             SvgPicture.asset(ImageAndSvgUtils.CRETIFICATE_SVG),
             SizedBox(height: Constant.CONTAINER_SIZE_30),
             Text(
-              "No Certificates Uploaded Yet",
+             StringsUtil. NO_CERTIFICATES_UPLOADED_YET,
               textAlign: TextAlign.center,
               style: AppStyles.customTextStyle(
                 context,
@@ -119,7 +119,7 @@ class _CertificateListState extends ConsumerState<CertificateList> {
               style: AppStyles.alertBoxButtonStyle(),
               icon: const Icon(Icons.add, color: Constant.WHITE_PRIMARY),
               label: Text(
-                "Add New Certificate",
+              StringsUtil.ADD_NEW_CERTIFICATE,
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.WHITE_PRIMARY,
@@ -164,7 +164,7 @@ class _CertificateListState extends ConsumerState<CertificateList> {
               decoration: AppStyles.listCardContainerDecoration(context),
               child: ListTile(
                 title: Text(
-                  cert.certificateName ?? "No Name",
+                  cert.certificateName ?? "-",
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,
@@ -193,7 +193,7 @@ class _CertificateListState extends ConsumerState<CertificateList> {
   Widget _buildErrorState(BuildContext context) {
     return Center(
       child: Text(
-        "Error loading data",
+       StringsUtil.ERROR_LOADING_DATA,
         style: AppStyles.customTextStyle(
           context,
           Constant.BLACK_SECONDARY,
@@ -207,9 +207,9 @@ class _CertificateListState extends ConsumerState<CertificateList> {
   void _showAddCertificateSheet(BuildContext context) {
     Utils.showAnimatedBottomDialog(
       context: context,
-      header: "Add Certificates",
+      header: StringsUtil.ADD_CERTIFICATE,
       child: const AddCertificateBottomSheet(
-        header: "Add Certificates",
+        header: StringsUtil.ADD_CERTIFICATE,
         isEdit: false,
       ),
     );

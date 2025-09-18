@@ -162,6 +162,16 @@ class StringsUtil {
   static const PRESENT = "Present";
   static const ABSENT = 'Absent';
   static const CERTIFICATE_NAME = 'Certificate Name';
+  static const CERTIFICATE = 'Certificate';
+  static const CERTIFICATE_DETAILS = 'Certificate Details';
+  static const NO_CERTIFICATES_UPLOADED_YET = 'No Certificates Uploaded Yet';
+  static const ADD_NEW_CERTIFICATE = "Add New Certificate";
+  static const ADD_CERTIFICATE = "Add Certificate";
+  static const UPDATE_CERTIFICATE = "Update Certificates";
+  static const UNNAMED_CERTIFICATE = "Unnamed Certificate";
+  static const ERROR_LOADING_DATA = "Error loading data";
+  static const NO_CERTIFICATE_IMAGES_FOUND = "No certificate images found.";
+  static const IMAGE_NOT_AVAILABLE = "Image not available";
   
   static const RESET_PASSWORD = "Reset Password";
   static const SUBSCRIBE = "Subscribe";

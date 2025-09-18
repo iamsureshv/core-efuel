@@ -7,6 +7,7 @@ import 'package:efuelsoft/Screens/admin/density_register_screen/density_list.dar
 import 'package:efuelsoft/Screens/admin/profile/login_user_profile.dart';
 import 'package:efuelsoft/Screens/admin/stock_level/stock_level_tabs_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/utility/base_image_api.dart';
 import 'package:efuelsoft/widgets/side_drawer.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -21,10 +22,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   int loginUserId = 0;
   int petrolPumpId = 0;
   String mobileNumber = '';
-  bool _isInitialized = false;
+  // bool _isInitialized = true;
 
-  late ImageProvider profileImage =
-      const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
+ late String profileImage = "";
 
   final revenueViewTypeProvider = StateProvider<String>((ref) => 'Month');
 
@@ -41,18 +41,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-    final profile =
-        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
+    // final profile =
+    //     await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
+
+    // final baseImageIssueApi = BaseApiImage.baseImageUrl(profile);
 
     if (!mounted) return;
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
-      _isInitialized = true;
+      // _isInitialized = true;
 
-      if (profile != null && profile.isNotEmpty) {
-        profileImage = MemoryImage(base64Decode(profile));
-      }
+      // if (profile != null && profile.isNotEmpty) {
+      //   profileImage = baseImageIssueApi;
+      // }
     });
 
     ref.read(dropdownProvider.notifier).fetchDropdownData(pumpId);
@@ -60,9 +62,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_isInitialized) {
-      return Center(child: ColorLoader3());
-    }
+    // if (!_isInitialized) {
+    //   return Center(child: ColorLoader3());
+    // }
     return WillPopScope(
       onWillPop: () async {
         Utils.showExitConfirmationDialog(context);
@@ -160,7 +162,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             NavUtil.navigateToPushScreen(
                 context, const LoginUserProfileScreen());
           },
-          child: CircleAvatar(radius: 16, backgroundImage: profileImage),
+          child: CircleAvatar(
+            radius: 16,
+            backgroundImage: profileImage.isNotEmpty
+                ? NetworkImage(profileImage) // ✅ Correct
+                : null, // show fallback if no image
+            child: profileImage.isEmpty
+                ? Icon(Icons.person, size: 16) // fallback placeholder
+                : null,
+          ),
+          // child: CircleAvatar(radius: 16, backgroundImage: profileImage),
         ),
         const SizedBox(width: 16),
         GestureDetector(

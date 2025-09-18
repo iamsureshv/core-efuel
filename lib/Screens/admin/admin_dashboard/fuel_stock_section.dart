@@ -35,8 +35,7 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
     final fuelStockLevel = ref.watch(getFuelStockLevelsProvider(params));
 
     return Container(
-      // color: Constant.GREEN_PRIMARY,
-      child: Padding(
+       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

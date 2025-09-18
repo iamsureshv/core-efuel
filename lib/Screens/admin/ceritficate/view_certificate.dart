@@ -49,7 +49,7 @@ class _CertificateDetailsScreenState
         onPressed: () => NavUtil.onBackPressed(context),
         icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
       ),
-      title: "Certificate Details",
+      title: StringsUtil.CERTIFICATE_DETAILS,
       backgroundColor: Constant.WHITE_SECONDARY,
       actions: [
         Utils.buildPopupMenus(
@@ -57,15 +57,15 @@ class _CertificateDetailsScreenState
           color: Constant.BLACK_PRIMARY,
           menuItems: [
             PopupMenuEntryData(
-              label: 'Edit',
+              label: StringsUtil.EDIT_KEY,
               iconAsset: ImageAndSvgUtils.EDIT_SVG,
-              value: 'edit',
+              value: StringsUtil.EDIT_VALUE,
               onTap: _editCertificate,
             ),
             PopupMenuEntryData(
-              label: 'Remove',
+              label: StringsUtil.REMOVE_KEY,
               iconAsset: ImageAndSvgUtils.TRASH_BIN_SVG,
-              value: 'remove',
+              value: StringsUtil.REMOVE_VALUE,
               onTap: _deleteCertificate,
             ),
           ],
@@ -83,7 +83,7 @@ class _CertificateDetailsScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            certificate.certificateName ?? "Unnamed Certificate",
+            certificate.certificateName ??StringsUtil.UNNAMED_CERTIFICATE,
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
@@ -110,7 +110,7 @@ class _CertificateDetailsScreenState
                         SizedBox(height: Constant.SIZE_08),
                     itemBuilder: (_, index) => _buildImageTile(images[index]),
                   )
-                : const Center(child: Text("No certificate images found.")),
+                :  Center(child: Text("${StringsUtil.NO_CERTIFICATE_IMAGES_FOUND}")),
           ),
         ],
       ),
@@ -132,7 +132,7 @@ class _CertificateDetailsScreenState
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Image not available')),
+             SnackBar(content: Text(StringsUtil.IMAGE_NOT_AVAILABLE)),
           );
         }
       },
@@ -171,9 +171,9 @@ class _CertificateDetailsScreenState
       barrierDismissible: false,
       barrierColor: Colors.black54,
       builder: (context) => FuelInputDialog(
-        fuelType: 'Edit',
+        fuelType: StringsUtil.EDIT_KEY,
         child: AddCertificateBottomSheet(
-          header: "Update Certificates",
+          header: StringsUtil.UPDATE_CERTIFICATE,
           isEdit: true,
           data: certificate,
         ),
