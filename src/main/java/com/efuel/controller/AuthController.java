@@ -1,11 +1,17 @@
 package com.efuel.controller;
 
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.net.URLConnection;
+import java.nio.file.Files;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import com.efuel.constants.EfuelConstants;
+import com.efuel.helper.FileHelper;
 import com.efuel.helper.NotificationRequestNew;
 import com.efuel.helper.PushNotificationService;
 import com.efuel.helper.RetrieveImageHelper;
@@ -23,8 +29,9 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -73,6 +80,7 @@ public class AuthController {
 	private final UserNoticeMappingRepository userNoticeMappingRepository;
     private final DensityRegisterNotificationSettingRepository densityRegisterNotificationSettingRepository;
     private final DensityDetailsRepository densityDetailsRepository;
+    private final FileHelper fileHelper;
 
 
 	@PostMapping("/login")
@@ -185,7 +193,7 @@ public class AuthController {
 		response.setSubscriptionEndDate(userPumpResp.getSubscriptionEndDate());
 		response.setMobileNumber(user.getMobile());
 		response.setMessage(EfuelConstants.LOGIN_SUCCESSFUL);
-        response.setProfilePicture(retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture()));
+        response.setProfilePicture(user.getProfilePicture());
         return response;
 	}
 
@@ -242,9 +250,7 @@ public class AuthController {
 			authResponse.setMessage(EfuelConstants.LOGIN_SUCCESSFUL);
 			authResponse.setEmail(user.getEmailId());
 			authResponse.setName(user.getFullName());
-			authResponse.setProfilePicture(
-					retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture())
-			);
+			authResponse.setProfilePicture(user.getProfilePicture());
 			authResponse.setSubscriptionEndDate(userPumpResp.getSubscriptionEndDate());
 			authResponse.setRole(user.getRole() != null ? user.getRole().getRoleName().name() : null);
 			authResponse.setIsSubscribed(user.getIsSubscribed());
@@ -889,6 +895,76 @@ public class AuthController {
             // update DensityRegisterNotificationSetting updatedAt
             setting.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
             densityRegisterNotificationSettingRepository.save(setting);
+        }
+    }
+
+
+//    @GetMapping("/{folderName}/{fileName}")
+//    public ResponseEntity<?> getImage(
+//            @PathVariable String folderName,
+//            @PathVariable String fileName,
+//            HttpServletResponse response
+//    ) {
+//        try {
+//            Resource image = fileHelper.fetchImage(folderName, fileName);
+//
+//            String contentType = Files.probeContentType(image.getFile().toPath());
+//            if (contentType == null) {
+//                contentType = "application/octet-stream";
+//            }
+//
+//            return ResponseEntity.ok()
+//                    .contentType(MediaType.parseMediaType(contentType))
+//                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
+//                    .body(image);
+//
+//        } catch (IllegalArgumentException e) {
+//            return ResponseEntity.badRequest().body(Map.of());
+//        } catch (IOException e) {
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of()
+//            );
+//        } catch (RuntimeException e) {
+//            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of()
+//            );
+//        } catch (Exception e) {
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of()
+//            );
+//        }
+//    }
+
+
+    @GetMapping("/{folderName}/{fileName}")
+    public ResponseEntity<?> getImage(
+            @PathVariable String folderName,
+            @PathVariable String fileName
+    ) {
+        try {
+            // ✅ Fetch image resource
+            Resource image = fileHelper.fetchImage(folderName, fileName);
+
+            // ✅ Use faster content type detection (only by file extension)
+            String contentType = URLConnection.guessContentTypeFromName(fileName);
+            if (contentType == null) {
+                contentType = "application/octet-stream";
+            }
+
+            // ✅ Stream the file directly instead of loading into memory
+            InputStreamResource resource = new InputStreamResource(image.getInputStream());
+
+            return ResponseEntity.ok()
+                    .contentType(MediaType.parseMediaType(contentType))
+                    .cacheControl(CacheControl.maxAge(30, TimeUnit.DAYS).cachePublic()) // ✅ Enable caching
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
+                    .body(resource);
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Invalid input"));
+        } catch (FileNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "File not found"));
+        } catch (IOException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "I/O error"));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Unexpected error"));
         }
     }
 

@@ -106,7 +106,7 @@ public class SalesCalculationController {
 			}
 			String result = salesCalculationService.saveSalesCalculation(petrolPumpId, userId, salesCalculationInput);
 			if (salesCalculationInput.getClosingVolumeInputs() != null && !salesCalculationInput.getClosingVolumeInputs().isEmpty()) {
-				salesCalculationService.storeStockData(petrolPumpId, salesCalculationInput.getClosingVolumeInputs(), salesCalculationInput.getFuelSaleRequests().get(0).getDate()+salesCalculationInput.getFuelSaleRequests().get(0).getTime());
+				salesCalculationService.storeStockData(petrolPumpId, salesCalculationInput.getClosingVolumeInputs(), salesCalculationInput.getFuelSaleRequests().get(0).getDate()+" "+salesCalculationInput.getFuelSaleRequests().get(0).getTime().substring(0,5));
 			}
 
 			return ResponseEntity.ok(Collections.singletonMap("message", "Sales calculation and closing volume saved successfully"));

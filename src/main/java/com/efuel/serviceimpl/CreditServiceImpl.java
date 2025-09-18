@@ -16,6 +16,7 @@ import com.efuel.service.UserService;
 import com.efuel.util.EfuelUtil;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -23,7 +24,6 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -220,13 +220,13 @@ public class CreditServiceImpl implements CreditService {
     @Transactional
     @Override
     public String   initiateCreditForFuel(List<FuelTypeCreditInput> requests) {
-       try{
+
         long startTime = System.currentTimeMillis();
 
         if (requests == null || requests.isEmpty()) {
             throw new RuntimeException("Fuel credit request list cannot be empty.");
         }
-
+   try{
         Set<String> vehicleNumbers = new HashSet<>();
         double totalAmount = 0.0;
 
@@ -333,7 +333,7 @@ public class CreditServiceImpl implements CreditService {
             creditDetails.setStatus(status);
             creditDetails.setPetrolPumpId(petrolPumpId);
             creditDetails.setCreditRequestType(CreditRequestType.FUEL);
-            creditDetails.setCreatedDate(new Date());
+            creditDetails.setCreatedDate(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
             creditDetails.setCreditAmount(request.getPrice());
             if (EfuelConstants.JAR.equalsIgnoreCase(request.getFillType())) {
                 creditDetails.setRecipientName(request.getRecipientName());
@@ -341,7 +341,7 @@ public class CreditServiceImpl implements CreditService {
             creditDetails.setVehicleDetails(vehicleDetails);
             if (isAdmin) {
                 creditDetails.setApprovedBy(createdByUser.getFullName());
-                creditDetails.setApprovedDate(new Date());
+                creditDetails.setApprovedDate(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
             }
             creditDetails.setIsApprovedRequest(isAdmin);
 
@@ -368,10 +368,10 @@ public class CreditServiceImpl implements CreditService {
         return EfuelConstants.FUEL_TYPE_CREDIT_SUCCESSFULL;
         }
 
-       catch (Exception e) {
-           e.printStackTrace(); // ✅ fixed
-           return EfuelConstants.FUEL_TYPE_CREDIT_FAILED; // ✅ always return String
-       }
+   catch (Exception e) {
+       log.error("Error in initiateCreditForFuel: {}", e.getMessage(), e);
+       throw e;  // 🔥 don’t return a String here
+   }
     }
 
 
@@ -561,14 +561,6 @@ public class CreditServiceImpl implements CreditService {
                 throw new RuntimeException("All requests must have the same customer ID.");
             }
 
-            if (request.getVehicleNumber() == null || request.getVehicleNumber().trim().isEmpty()) {
-                throw new RuntimeException("Vehicle number must not be empty.");
-            }
-
-            if (!vehicleNumbers.add(request.getVehicleNumber())) {
-                throw new RuntimeException(EfuelConstants.DUPLICATE_VEHICLE_NUMBER + request.getVehicleNumber());
-            }
-
             for (ProductInput product : request.getProducts()) {
                 NonFuelStock stock = nonFuelStockRepository.findByProductCategoryAndProductTypeAndProductNameAndPetrolPumpId(
                         product.getProductCategory(),
@@ -603,13 +595,13 @@ public class CreditServiceImpl implements CreditService {
                 creditDetails.setCreditAmount(product.getPrice());
                 creditDetails.setCreditRequestType(CreditRequestType.NON_FUEL);
                 creditDetails.setCustomer(customer);
-                creditDetails.setCreatedDate(new Date());
+                creditDetails.setCreatedDate(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
                 creditDetails.setUser(createdByUser);
                 creditDetails.setProductDetails(savedProduct);
 
                 if (isAdmin) {
                     creditDetails.setApprovedBy(createdByUser.getFullName());
-                    creditDetails.setApprovedDate(new Date());
+                    creditDetails.setApprovedDate(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
                 }
                 creditDetails.setIsApprovedRequest(isAdmin);
                 creditRepository.save(creditDetails);
@@ -858,7 +850,7 @@ public class CreditServiceImpl implements CreditService {
                 throw new RuntimeException("Credits created by Admin do not need approval.");
             }
 
-            creditDetails.setApprovedDate(new Date());
+            creditDetails.setApprovedDate(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
 
             if (approve) {
                 // --- APPROVAL path (full validations) ---
@@ -1018,7 +1010,7 @@ public class CreditServiceImpl implements CreditService {
         if (createdDateTime != null) {
             creditDetailsList = creditDetailsList.stream()
                     .filter(cd -> {
-                        LocalDateTime dbCreated = cd.getCreatedDate().toInstant()
+                        LocalDateTime dbCreated = cd.getCreatedDate()
                                 .atZone(ZoneId.systemDefault())
                                 .toLocalDateTime()
                                 .withSecond(0)
@@ -1074,7 +1066,7 @@ public class CreditServiceImpl implements CreditService {
             responseMap.put(EfuelConstants.CREATED_BY_EMAILID, sample.getUser().getEmailId());
 
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
-            LocalDateTime createdDate = sample.getCreatedDate().toInstant()
+            LocalDateTime createdDate = sample.getCreatedDate()
                     .atZone(ZoneId.systemDefault())
                     .toLocalDateTime();
             responseMap.put(EfuelConstants.CREATED_DATE, createdDate.format(formatter));
@@ -1276,7 +1268,7 @@ public class CreditServiceImpl implements CreditService {
                     try {
                         if (response.getApprovedDate() != null) {
                             YearMonth ym = YearMonth.from(
-                                    response.getApprovedDate().toInstant().atZone(zone).toLocalDate()
+                                    response.getApprovedDate().atZone(zone).toLocalDate()
                             );
                             return ym.format(monthFormatter);
                         }
@@ -1484,13 +1476,13 @@ public class CreditServiceImpl implements CreditService {
             StringBuilder statusMessage = new StringBuilder();
 
             if (!pendingCreditIds.isEmpty()) {
-                statusMessage.append("Credit requests updated successfully: ");
+                statusMessage.append("Credit requests updated successfully. ");
             }
             if (!completedFuelCreditIds.isEmpty()) {
-                statusMessage.append("The fuel has been successfully dispensed on credit: ");
+                statusMessage.append("The fuel has been successfully dispensed on credit. ");
             }
             if (!completedNonFuelCreditIds.isEmpty()) {
-                statusMessage.append("TNon-fuel has been successfully delivered to the customer: ");
+                statusMessage.append("Non-fuel has been successfully delivered to the customer. ");
             }
 
             if (!unchangedCreditIds.isEmpty()) {
@@ -1718,8 +1710,8 @@ public class CreditServiceImpl implements CreditService {
 
             if (creditDetails.getDriverPhoto() != null) {
                 try {
-                    String driverPhotoEncoded = retrieveAndEncodePhoto(creditDetails.getDriverPhoto());
-                    response.setDriverPhoto(driverPhotoEncoded);
+//                    String driverPhotoEncoded = retrieveAndEncodePhoto(creditDetails.getDriverPhoto());
+                    response.setDriverPhoto(creditDetails.getDriverPhoto());
                 } catch (Exception e) {
                     log.error("Error retrieving driver photo for creditId: " + creditDetails.getId(), e);
                     response.setDriverPhoto(null);
@@ -1728,8 +1720,8 @@ public class CreditServiceImpl implements CreditService {
 
             if (creditDetails.getReceiptPhoto() != null) {
                 try {
-                    String receiptPhotoEncoded = retrieveAndEncodePhoto(creditDetails.getReceiptPhoto());
-                    response.setReceiptPhoto(receiptPhotoEncoded);
+//                    String receiptPhotoEncoded = retrieveAndEncodePhoto(creditDetails.getReceiptPhoto());
+                    response.setReceiptPhoto(creditDetails.getReceiptPhoto());
                 } catch (Exception e) {
                     log.error("Error retrieving receipt photo for creditId: " + creditDetails.getId(), e);
                     response.setReceiptPhoto(null);
@@ -1794,7 +1786,7 @@ public class CreditServiceImpl implements CreditService {
         vehicleDetail.setGivenLitres(vehicleDetails.getGivenLitres());
         try {
             if (creditDetails.getDriverPhoto() != null) {
-                vehicleDetail.setDriverPhoto(retrieveAndEncodePhoto(creditDetails.getDriverPhoto()));
+                vehicleDetail.setDriverPhoto(creditDetails.getDriverPhoto());
             }
         } catch (Exception e) {
             log.error("Error retrieving driver photo for creditId: {}", creditDetails.getId(), e);
@@ -1803,7 +1795,7 @@ public class CreditServiceImpl implements CreditService {
 
         try {
             if (creditDetails.getReceiptPhoto() != null) {
-                vehicleDetail.setReceiptPhoto(retrieveAndEncodePhoto(creditDetails.getReceiptPhoto()));
+                vehicleDetail.setReceiptPhoto(creditDetails.getReceiptPhoto());
             }
         } catch (Exception e) {
             log.error("Error retrieving receipt photo for creditId: {}", creditDetails.getId(), e);
@@ -1901,7 +1893,7 @@ public class CreditServiceImpl implements CreditService {
             createdBy = creditDetails.getCreatedBy();
 
             createdDate = creditDetails.getCreatedDate() != null ?
-                    creditDetails.getCreatedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
+                    creditDetails.getCreatedDate().atZone(ZoneId.systemDefault()).toLocalDate() : null;
 
             creditRequestType = creditDetails.getCreditRequestType() != null ?
                     creditDetails.getCreditRequestType().name() : "Unknown";
@@ -1970,25 +1962,25 @@ public class CreditServiceImpl implements CreditService {
         // Filter by approved date if provided
         if (approvedDate != null && !approvedDate.isEmpty()) {
             String normalizedDate = approvedDate.trim().replaceAll("\\s+", " ");
-            SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy HH:mm");
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
             try {
-                // Convert input string to Date
-                Date filterDate = sdf.parse(normalizedDate);
+                // Convert input string to LocalDateTime
+                LocalDateTime filterDate = LocalDateTime.parse(normalizedDate, formatter);
 
                 creditDetailsList = creditDetailsList.stream()
                         .filter(cd -> {
                             if (cd.getApprovedDate() == null) return false;
 
-                            // Truncate both dates to minutes
-                            String entityDateFormatted = sdf.format(cd.getApprovedDate());
-                            String filterDateFormatted = sdf.format(filterDate);
+                            // Format both dates to minute precision
+                            String entityDateFormatted = cd.getApprovedDate().format(formatter);
+                            String filterDateFormatted = filterDate.format(formatter);
 
                             return entityDateFormatted.equals(filterDateFormatted);
                         })
                         .collect(Collectors.toList());
 
-            } catch (ParseException e) {
+            } catch (Exception e) {
                 throw new IllegalArgumentException(
                         "Invalid date format. Use 'dd-MM-yyyy HH:mm' with a space between date and time."
                 );
@@ -1998,13 +1990,15 @@ public class CreditServiceImpl implements CreditService {
         if (creditDetailsList.isEmpty()) {
             return Collections.emptyList();
         }
-// Group results using Date directly
-        SimpleDateFormat groupFormat = new SimpleDateFormat("dd-MM-yyyy HH:mm");
+
+// Group results using LocalDateTime directly
+        DateTimeFormatter groupFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
         Map<String, List<CreditDetails>> groupedCreditDetailsMap = creditDetailsList.stream()
                 .collect(Collectors.groupingBy(cd -> cd.getCustomer().getName() + "|" +
                         cd.getCreatedBy() + "|" +
                         cd.getApprovedBy() + "|" +
-                        (cd.getApprovedDate() != null ? groupFormat.format(cd.getApprovedDate()) : "")));
+                        (cd.getApprovedDate() != null ? cd.getApprovedDate().format(groupFormatter) : "")
+                ));
 
         return groupedCreditDetailsMap.values().stream()
                 .map(this::mapToConsolidatedResponse)
@@ -2024,13 +2018,13 @@ public class CreditServiceImpl implements CreditService {
             responseMap.put(EfuelConstants.CREATED_BY,sample.getCreatedBy());
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
-            LocalDateTime createdDate = sample.getCreatedDate().toInstant()
+            LocalDateTime createdDate = sample.getCreatedDate()
                     .atZone(ZoneId.systemDefault())
                     .toLocalDateTime();
             responseMap.put(EfuelConstants.CREATED_DATE, createdDate.format(formatter));
 
             if (sample.getApprovedDate() != null) {
-                LocalDateTime approvedDate = sample.getApprovedDate().toInstant()
+                LocalDateTime approvedDate = sample.getApprovedDate()
                         .atZone(ZoneId.systemDefault())
                         .toLocalDateTime();
                 responseMap.put(EfuelConstants.APPROVED_DATE, approvedDate.format(formatter));
@@ -2448,7 +2442,7 @@ public class CreditServiceImpl implements CreditService {
         if (month != null) {
             creditDetailsList = creditDetailsList.stream()
                     .filter(cd -> {
-                        LocalDateTime createdDate = cd.getCreatedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+                        LocalDateTime createdDate = cd.getCreatedDate().atZone(ZoneId.systemDefault()).toLocalDateTime();
                         return createdDate.getYear() == month.getYear() && createdDate.getMonthValue() == month.getMonthValue();
                     })
                     .collect(Collectors.toList());
@@ -2516,10 +2510,10 @@ public class CreditServiceImpl implements CreditService {
                     keyMap.put(EfuelConstants.COMPANY_NAME, cd.getCustomer() != null ? cd.getCustomer().getCompanyName() : "Unknown Company");
 //                    keyMap.put(EfuelConstants.REJECTED_REMARK,cd.getGivenRemarks())
                     keyMap.put(EfuelConstants.APPROVED_DATE, cd.getApprovedDate() != null
-                            ? cd.getApprovedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().format(formatter)
+                            ? cd.getApprovedDate().atZone(ZoneId.systemDefault()).toLocalDateTime().format(formatter)
                             : "Not Approved");
                     keyMap.put(EfuelConstants.CREATED_DATE, cd.getCreatedDate() != null
-                            ? cd.getCreatedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().format(formatter)
+                            ? cd.getCreatedDate().atZone(ZoneId.systemDefault()).toLocalDateTime().format(formatter)
                             : "null");
                     keyMap.put("creditReqType", cd.getCreditRequestType() != null
                             ? formatCreditRequestType(cd.getCreditRequestType().name())
@@ -2620,7 +2614,7 @@ public class CreditServiceImpl implements CreditService {
                     salaryMap.put(EfuelConstants.REQUESTED_ID, salary.getId());
                     salaryMap.put(EfuelConstants.REQUESTED_BY_USER, salary.getUser().getFullName());
                     salaryMap.put(EfuelConstants.REQUESTED_AMOUNT, salary.getRequestedAmount());
-                    salaryMap.put(EfuelConstants.CREATED_DATE, formatDate(salary.getDate()));
+                    salaryMap.put(EfuelConstants.CREATED_DATE, formatDate(salary.getCreatedTime()));
                     return salaryMap;
                 })
                 .toList();
@@ -2644,10 +2638,10 @@ public class CreditServiceImpl implements CreditService {
         return responseList;
     }
 
-    private String formatDate(Date date) {
+    private String formatDate(LocalDateTime date) {
         if (date == null) return null;
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
-        return date.toInstant()
+        return date
                 .atZone(ZoneId.systemDefault())
                 .toLocalDateTime()
                 .format(formatter);
@@ -2664,11 +2658,12 @@ public class CreditServiceImpl implements CreditService {
         salaryDetails.put(EfuelConstants.APPROVED_AMOUNT,advanceSalary.getApprovedAmount());
         salaryDetails.put(EfuelConstants.PURPOSE, advanceSalary.getPurpose());
         salaryDetails.put(EfuelConstants.PETROL_PUMP_ID,advanceSalary.getPetrolPumpId());
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
-        LocalDateTime requestedDate = advanceSalary.getDate() != null
-                ? advanceSalary.getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime()
-                : null;
-        salaryDetails.put(EfuelConstants.REQUESTED_DATE, requestedDate != null ? requestedDate.format(formatter) : null);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        salaryDetails.put(
+                EfuelConstants.REQUESTED_DATE,
+                advanceSalary.getDate() != null ? advanceSalary.getDate().format(formatter) : null
+        );
         return List.of(salaryDetails);
     }
 
@@ -3137,11 +3132,14 @@ public class CreditServiceImpl implements CreditService {
             List<CreditDetails> allCredits = creditRepository.findByCustomerId(customerId);
             System.err.println(allCredits.size());
 
-            Map<String, List<CreditDetails>> groupedByMonth = allCredits.stream().collect(Collectors.groupingBy(credit -> {
-                Calendar cal = Calendar.getInstance();
-                cal.setTime(credit.getCreatedDate());
-                return new SimpleDateFormat("MMMM-yyyy").format(cal.getTime());
-            }));
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM-yyyy");
+
+            Map<String, List<CreditDetails>> groupedByMonth =
+                    allCredits.stream()
+                            .collect(Collectors.groupingBy(
+                                    credit -> credit.getCreatedDate().format(formatter)
+                            ));
+
 
             List<CreditMonthResponse> result = new ArrayList<>();
 
@@ -3250,7 +3248,7 @@ public class CreditServiceImpl implements CreditService {
                 row.createCell(5).setCellValue(vehicle.getGivenLitres() != null ? vehicle.getGivenLitres() : 0.0);
                 row.createCell(6).setCellValue(vehicle.getAmount() != null ? vehicle.getAmount() : 0.0);
                 row.createCell(7).setCellValue(
-                        credit.getCreatedDate() != null ? formatter.format(credit.getCreatedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate()) : ""
+                        credit.getCreatedDate() != null ? formatter.format(credit.getCreatedDate().atZone(ZoneId.systemDefault()).toLocalDate()) : ""
                 );
             }
 
@@ -3276,7 +3274,7 @@ public class CreditServiceImpl implements CreditService {
                 row.createCell(3).setCellValue(product.getPrice() != null ? product.getPrice() : 0.0);
                 row.createCell(4).setCellValue(credit.getCreditAmount() != null ? credit.getCreditAmount() : 0.0);
                 row.createCell(5).setCellValue(
-                        credit.getCreatedDate() != null ? formatter.format(credit.getCreatedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate()) : ""
+                        credit.getCreatedDate() != null ? formatter.format(credit.getCreatedDate().atZone(ZoneId.systemDefault()).toLocalDate()) : ""
                 );
             }
 

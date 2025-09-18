@@ -3,6 +3,7 @@ package com.efuel.serviceimpl;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.model.Tank;
 import com.efuel.repository.TankRepository;
+import com.efuel.response.TankResponse;
 import com.efuel.service.TankService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -39,4 +40,22 @@ public class TankServiceImpl implements TankService {
 			throw e;
 		}
 	}
+
+    @Override
+    public Map<String, Object> getAllTanksAndFuelTypes(Integer petrolPumpId) {
+        try {
+            if (petrolPumpId == null) {
+                throw new RuntimeException("Please provide petrol pump id");
+            }
+            List<TankResponse> tanks = tankRepository.findByPetrolPumpId(petrolPumpId);
+            if (CollectionUtils.isNotEmpty(tanks)) {
+                return Map.of(EfuelConstants.MESSAGE, "All tank list with fuel types", "tank_list", tanks,
+                        EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+            }
+            return Map.of(EfuelConstants.MESSAGE, "No tanks are available",
+                    EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

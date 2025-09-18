@@ -22,9 +22,9 @@ public class CreditCompletedDetailResponse {
     private Integer assignedToUserId;
     private String assignedToUserName;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:MM")
-    private Date createdDate;
+    private LocalDateTime createdDate;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:MM")
-    private Date approvedDate;
+    private LocalDateTime approvedDate;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:MM")
     private LocalDateTime completedDate;
     private String driverPhoto;

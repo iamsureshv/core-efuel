@@ -12,12 +12,12 @@ import com.efuel.response.*;
 import com.efuel.service.ShiftService;
 import com.efuel.util.EfuelUtil;
 import jakarta.transaction.Transactional;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -430,12 +430,12 @@ public class ShiftServiceImpl implements ShiftService {
         log.info("Checking existing leaves for user={} between {} and {}",
                 leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
 
-        List<Leaves> existingLeaves = leaveRepository.findOverlappingLeaves(
-                leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
+//        List<Leaves> existingLeaves = leaveRepository.findOverlappingLeaves(
+//                leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
 
-        if (!existingLeaves.isEmpty()) {
-            throw new RuntimeException("Leave request already exists for this day.");
-        }
+//        if (!existingLeaves.isEmpty()) {
+//            throw new RuntimeException("Leave request already exists for this day.");
+//        }
 
         Optional<Shift> existingShift = shiftRepository.findByUserIdAndShiftStartDate(
                 leaveInput.getUserId(), startDate
@@ -1082,10 +1082,9 @@ public Map<String, Object> getUserAttendanceStatusByMonth(Integer userId, Intege
                     if (!statusMap.containsKey(dateStr)) {
                         if(leave.getStatus().equalsIgnoreCase(EfuelConstants.PENDING)){
                             statusMap.put(dateStr, "Leave Applied");
-                        } else if (leave.getStatus().equalsIgnoreCase(EfuelConstants.REJECTED)) {
-                            statusMap.put(dateStr,"Rejected");
-                        } else {
-                            statusMap.put(dateStr, "Leave");
+                        }
+                        if (leave.getStatus().equalsIgnoreCase(EfuelConstants.LEAVE)) {
+                            statusMap.put(dateStr,"Leave");
                         }
                     }
                 }

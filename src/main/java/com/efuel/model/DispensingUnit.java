@@ -35,6 +35,9 @@ public class DispensingUnit {
     @Column(name = "petrol_pump_id")
     private Integer petrolPumpId;
 
+    @Column(name = "status")
+    private String status;
+
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "created_time", updatable = false)
     private LocalDateTime createdTime;

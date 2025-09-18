@@ -39,6 +39,9 @@ public class FuelStockLog {
     @Column(name = "fuel_stock_id")
     private Integer fuelStockId;
 
+    @Column(name = "date")
+    private String date;
+
     @Column(name = "created_time", updatable = false)
     private String createdTime;
 
