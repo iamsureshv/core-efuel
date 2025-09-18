@@ -75,46 +75,62 @@ public class ExpenseServiceImpl implements ExpenseService {
                 throw new RuntimeException("User not found with ID: " + dgFuellingInput.getUserId());
             }
 
-            ExpenseDetails expenseDetails = new ExpenseDetails();
-            expenseDetails.setVolume(dgFuellingInput.getLitre());
-            expenseDetails.setUserId(dgFuellingInput.getUserId());
-            expenseDetails.setPetrolPumpId(dgFuellingInput.getPetrolPumpId());
-            expenseDetails.setTotalAmount(dgFuellingInput.getTotalAmount());
-            expenseDetails.setIsActive(EfuelConstants.STATUS_ACTIVE);
-            expenseDetails.setExpenseType(EfuelConstants.DG_FUEL);
-
             User user = optionalUser.get();
             Integer roleId = user.getRole().getId();
 
             if (roleId == 3) {
+                ExpenseDetails expenseDetails = new ExpenseDetails();
+                expenseDetails.setVolume(dgFuellingInput.getLitre());
+                expenseDetails.setUserId(dgFuellingInput.getUserId());
+                expenseDetails.setPetrolPumpId(dgFuellingInput.getPetrolPumpId());
+                expenseDetails.setTotalAmount(dgFuellingInput.getTotalAmount());
+                expenseDetails.setIsActive(EfuelConstants.STATUS_ACTIVE);
+                expenseDetails.setExpenseType(EfuelConstants.DG_FUEL);
                 expenseDetails.setStatus(EfuelConstants.APPROVED);
-            } else {
+                expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10));
+
+                if (receiptImage != null && !receiptImage.isEmpty()) {
+                    MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(receiptImage));
+                    if (EfuelConstants.SUCCESS.equals(response.getStatus()) && !response.getFileNames().isEmpty()) {
+                        String filePath = response.getFileNames().get(0);
+                        expenseDetails.setDgFuelReceipt(filePath);
+                    }
+                }
+
+                expenseRepository.save(expenseDetails);
+            } else if (roleId == 1){
+                ExpenseDetails expenseDetails = new ExpenseDetails();
+                expenseDetails.setVolume(dgFuellingInput.getLitre());
+                expenseDetails.setUserId(dgFuellingInput.getUserId());
+                expenseDetails.setPetrolPumpId(dgFuellingInput.getPetrolPumpId());
+                expenseDetails.setTotalAmount(dgFuellingInput.getTotalAmount());
+                expenseDetails.setIsActive(EfuelConstants.STATUS_ACTIVE);
+                expenseDetails.setExpenseType(EfuelConstants.DG_FUEL);
                 expenseDetails.setStatus(EfuelConstants.PENDING);
-            }
+                expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10));
+                if (receiptImage != null && !receiptImage.isEmpty()) {
+                    MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(receiptImage));
+                    if (EfuelConstants.SUCCESS.equals(response.getStatus()) && !response.getFileNames().isEmpty()) {
+                        String filePath = response.getFileNames().get(0);
+                        expenseDetails.setDgFuelReceipt(filePath);
+                    }
+                }
+                expenseRepository.save(expenseDetails);
+                // ✅ Check approval setting before notifying
+                Optional<AdminApprovals> approvalOpt =
+                        adminApprovalsRepository.findByPetrolPumpIdAndApproveMandatoryAndIsActiveTrue(
+                                dgFuellingInput.getPetrolPumpId(),
+                                EfuelConstants.DG_FUELLING
+                        );
 
-            expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10));
-
-            if (receiptImage != null && !receiptImage.isEmpty()) {
-                MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(receiptImage));
-                if (EfuelConstants.SUCCESS.equals(response.getStatus()) && !response.getFileNames().isEmpty()) {
-                    String filePath = response.getFileNames().get(0);
-                    expenseDetails.setDgFuelReceipt(filePath);
+                if (approvalOpt.isPresent()) {
+                    notifyAdminOnDGFuelCreatedByManager(user, expenseDetails);
+                } else {
+                    log.info("DG Fueling notification skipped: No active approval found for petrolPumpId={}", dgFuellingInput.getPetrolPumpId());
                 }
             }
-
-            expenseRepository.save(expenseDetails);
-
-            // ✅ Check approval setting before notifying
-            Optional<AdminApprovals> approvalOpt =
-                    adminApprovalsRepository.findByPetrolPumpIdAndApproveMandatoryAndIsActiveTrue(
-                            dgFuellingInput.getPetrolPumpId(),
-                            EfuelConstants.DG_FUELLING
-                    );
-
-            if (approvalOpt.isPresent()) {
-                notifyAdminOnDGFuelCreatedByManager(user, expenseDetails);
-            } else {
-                log.info("DG Fueling notification skipped: No active approval found for petrolPumpId={}", dgFuellingInput.getPetrolPumpId());
+            else {
+                throw new RuntimeException("Only admins and managers can add DG fueling records");
             }
 
         } catch (Exception e) {
