@@ -141,7 +141,7 @@ class _AddCertificateBottomSheetState
 
       String date = DateTime.now().toIso8601String().split('T').first;
       String extension = p.extension(docFile.path);
-      String customName = "doc_Lunch_$date$extension";
+      String customName = "${certificate}_$date$extension";
 
       final appDir = await getApplicationDocumentsDirectory();
       final savedDoc = await File(docFile.path).copy('${appDir.path}/$customName');
@@ -296,7 +296,13 @@ class _AddCertificateBottomSheetState
                   DottedBoxCaptureButton(
                     onPressed: ()async{
                       Utils.printLog(" _certificateController.text  :::${_certificateController.text}");
-_captureReceipt(_certificateController.text);
+                      if(_certificateController.text.isEmpty){
+                        Utils.showToasts("Please enter certificate name", context, ToastGravity.CENTER);
+                        return;
+                      }else{
+await _captureReceipt(_certificateController.text);
+                      }
+
                     },
                     title:
                         'Upload all required certificates in PDF format. Multiple files are allowed. Max file size: 5 MB.',
