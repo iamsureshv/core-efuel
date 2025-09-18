@@ -2,6 +2,7 @@ import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
+import 'package:path/path.dart' as p;
 
 class AddCertificateBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -88,24 +89,70 @@ class _AddCertificateBottomSheetState
     return await file.writeAsBytes(bytes);
   }
 
-  Future<void> _captureReceipt() async {
-    final picker = ImagePicker();
-    Utils.takePicture(
-      context,
-      picker,
-      showDocument: true,
-      (cropped) {
-        setState(() {
-          _receiptImages.add(File(cropped.path));
-        });
-      },
-      onDocumentPicked: (docFile) async {
-        setState(() {
-          _receiptImages.add(File(docFile.path));
-        });
-      },
-    );
-  }
+  // Future<void> _captureReceipt() async {
+  //   final picker = ImagePicker();
+  //   Utils.takePicture(
+  //     context,
+  //     picker,
+  //     showDocument: true,
+      
+  //     (cropped) {
+  //       setState(() {
+  //         _receiptImages.add(File(cropped.path));
+  //       });
+  //     },
+  //     onDocumentPicked: (docFile) async {
+  //       setState(() {
+  //         _receiptImages.add(File(docFile.path));
+  //       });
+  //     },
+  //   );
+  // }
+
+
+  Future<void> _captureReceipt(String certificate) async {
+  final picker = ImagePicker();
+
+  Utils.takePicture(
+    context,
+    picker,
+    showDocument: true,
+
+    (cropped) async {
+      if (cropped == null) return;
+
+      // Format date
+      String date = DateTime.now().toIso8601String().split('T').first; 
+
+    Utils.printLog("certificate ::: $certificate");
+      String customName = "${certificate}_$date.jpg";
+
+      // Get app directory
+      final appDir = await getApplicationDocumentsDirectory();
+      final savedImage = await File(cropped.path).copy('${appDir.path}/$customName');
+
+      setState(() {
+        _receiptImages.add(savedImage);
+      });
+    },
+
+    onDocumentPicked: (docFile) async {
+      if (docFile == null) return;
+
+      String date = DateTime.now().toIso8601String().split('T').first;
+      String extension = p.extension(docFile.path);
+      String customName = "doc_Lunch_$date$extension";
+
+      final appDir = await getApplicationDocumentsDirectory();
+      final savedDoc = await File(docFile.path).copy('${appDir.path}/$customName');
+
+      setState(() {
+        _receiptImages.add(savedDoc);
+      });
+    },
+  );
+}
+
 
   void _selectDate() {
     final now = DateTime.now();
@@ -247,7 +294,10 @@ class _AddCertificateBottomSheetState
                 SizedBox(height: Constant.CONTAINER_SIZE_24),
                 if (_receiptImages.length < 2)
                   DottedBoxCaptureButton(
-                    onPressed: _captureReceipt,
+                    onPressed: ()async{
+                      Utils.printLog(" _certificateController.text  :::${_certificateController.text}");
+_captureReceipt(_certificateController.text);
+                    },
                     title:
                         'Upload all required certificates in PDF format. Multiple files are allowed. Max file size: 5 MB.',
                     buttonText: 'Upload Certificate',

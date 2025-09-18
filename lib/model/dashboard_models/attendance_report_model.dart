@@ -57,7 +57,6 @@ class Data {
 
 class StatusList {
   String? date;
- 
   String? status;
 
   StatusList({this.date, this.status , });
