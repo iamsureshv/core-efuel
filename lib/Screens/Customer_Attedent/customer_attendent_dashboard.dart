@@ -3,6 +3,7 @@ import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendant_dashboard
 import 'package:efuelsoft/Screens/admin/admin_notification.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/boolean_approved_notifier.dart';
+import 'package:efuelsoft/utility/base_image_api.dart';
 
 class CustomerAttendentDashboardScreen extends ConsumerStatefulWidget {
   const CustomerAttendentDashboardScreen({super.key});
@@ -27,8 +28,7 @@ class _CustomerAttendentDashboardScreenState
   String? selectedYear = DateTime.now().year.toString();
   bool _isInitialized = false;
 
-  late ImageProvider profileImage =
-      const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
+  String profileImage = "";
 
   fetchLoginUserDetails() async {
     final userId =
@@ -46,7 +46,7 @@ class _CustomerAttendentDashboardScreenState
     final pic =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
     if (pic != null && pic.isNotEmpty) {
-      profileImage = MemoryImage(base64Decode(pic));
+      profileImage = BaseApiImage.baseImageUrl(pic);
     }
     setState(() {
       loginUserId = userId;
@@ -77,20 +77,20 @@ class _CustomerAttendentDashboardScreenState
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _loadProfileImage();
+    // _loadProfiaaleImage();
   }
 
-  Future<void> _loadProfileImage() async {
-    final profile =
-        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
-    setState(() {
-      if (profile != null && profile.isNotEmpty) {
-        profileImage = MemoryImage(base64Decode(profile));
-      } else {
-        profileImage = const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
-      }
-    });
-  }
+  // Future<void> _loadProfileImage() async {
+  //   final profile =
+  //       await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
+  //   setState(() {
+  //     if (profile != null && profile.isNotEmpty) {
+  //       profileImage = MemoryImage(base64Decode(profile));
+  //     } else {
+  //       profileImage = const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
+  //     }
+  //   });
+  // }
 
   int? _selectedMonthIndex;
 
@@ -149,8 +149,17 @@ class _CustomerAttendentDashboardScreenState
                 _showProfileDialog(),
               },
               child: CircleAvatar(
-                  radius: Constant.CONTAINER_SIZE_16,
-                  backgroundImage: profileImage),
+                radius: 16,
+                backgroundImage: profileImage.isNotEmpty
+                    ? NetworkImage(profileImage) // ✅ Correct
+                    : null, // show fallback if no image
+                child: profileImage.isEmpty
+                    ? Icon(Icons.person, size: 16) // fallback placeholder
+                    : null,
+              ),
+              // child: CircleAvatar(
+              //     radius: Constant.CONTAINER_SIZE_16,
+              //     backgroundImage: profileImage),
             ),
             const SizedBox(width: 12),
             GestureDetector(
@@ -252,11 +261,13 @@ class _CustomerAttendentDashboardScreenState
                                 approvedLeaveDays.clear();
 
                                 for (var status in data!.statusList!) {
-                                                                        Utils.printLog("parsedDate:::: $status   status ::: ${status.status}");
+                                  Utils.printLog(
+                                      "parsedDate:::: $status   status ::: ${status.status}");
 
                                   final parsedDate =
                                       DateTime.tryParse(status.date ?? '');
-                                      Utils.printLog("parsedDate:::: $parsedDate   status ::: ${status.status}");
+                                  Utils.printLog(
+                                      "parsedDate:::: $parsedDate   status ::: ${status.status}");
                                   if (parsedDate != null) {
                                     if (status.status == "Present") {
                                       presentDays.add(parsedDate);
@@ -527,7 +538,7 @@ class _CustomerAttendentDashboardScreenState
       ),
     );
     ref.invalidate(getProfileDetailsProvider);
-    _loadProfileImage();
+    // _loadProfileImage();
 
     // if (updated == true) {
     //   ref.invalidate(getProfileDetailsProvider);
