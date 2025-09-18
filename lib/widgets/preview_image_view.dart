@@ -198,7 +198,6 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
   }
 
   Widget loadPDFViewWidget(String path) {
-    // Check if the path is base64 PDF data (starts with 'JVBER')
     if (path.trim().startsWith('JVBER')) {
       try {
         final pdfBytes = base64Decode(path);
