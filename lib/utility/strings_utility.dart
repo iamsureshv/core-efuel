@@ -37,6 +37,15 @@ class StringsUtil {
   static const PETROLPUMPID = 'PETROLPUMPID';
   static const EMAILID = 'EMAILID';
   static const TOKEN = 'TOKEN';
+  static const TANK = 'Tank';
+  static const OBSERVED_DENSITY = 'Observed Density';
+  static const DENSITY_15_DEG = 'Density at 15°C';
+  static const OBSERVED_TEMP = 'Observed Temp';
+  static const OBSERVED_TEMPERATURE = 'Observed Temperature';
+  static const PRE_DECANTATION_DENSITY_CHECK = 'Pre-Decantation Density Check';
+  static const POST_DECANTATION_DENSITY_CHECK = 'Post-Decantation Density Check';
+  static const DENSITY_15_AFTER_DECANTATION = 'Density at 15°C after decantation and dispensing 50 Ltrs';
+  static const PLEASE_COMPLETE_CURRENT_TAB_BEFORE_MOVING = 'Please complete current tab before moving ahead';
   static const USERNAME = 'USERNAME';
   static const USERROLE = 'USERROLE';
   static const USERROLEID = 'USERROLEID';
@@ -63,6 +72,7 @@ class StringsUtil {
   static const YES = 'Yes';
   static const SAVE = 'Save';
   static const SAVECHANGES = 'Save Changes';
+  static const MRNG_DENSITY_CHECK = 'Morning Density Check';
   static const DELETE = 'Delete';
   static const LOGOUT = "Log Out!";
   static const LOG_OUT_TEXT = "Do you want to log out?";
@@ -85,6 +95,11 @@ class StringsUtil {
   static const RESEND_TEXT = 'Resend';
   static const PENDING = 'Pending';
   static const REJECT = 'Reject';
+  static const CHAMBER = 'Chamber';
+  static const DENSITY_15_DEGREE = '15°C Density (As Per Challan)';
+  static const RECEIPT_DETAILS = 'Receipt Details';
+  static const TANK_TRUCK_RECIEPT= 'Tank Truck Receipt Density at 15°C';
+  static const RECEIPT_QUANTITY = 'Receipt Quantity';
   static const ENTER_NEW_NAME = 'Enter new name';
   static const CHECK_NETWORK = 'Check Network';
   static const CHANGE_PASSWORD = "Change Password";
@@ -116,6 +131,7 @@ class StringsUtil {
 
 // Date Format
   static const String SERVER_DATE_FORMAT = "dd-MM-yyyy";
+  static const String UI_DATE_FORMAT = "dd/MM/yyyy";
 
   ///validations
   ///
@@ -186,6 +202,9 @@ class StringsUtil {
   static const STOCK_TEXT = "Stock";
   static const VIEW_DETAILS = "View Details";
   static const VIEW_IMAGES = "View Image";
+  static const IMAGE = "Image";
+  static const CAPTURE = "Capture";
+  static const CAPTURE_UPLOAD_IMAGE = "Capture and upload physical density register report";
 
   static const NO_DATA_AVAILABLE = "No Data Available";
   static const APPROVED_REQUEST_TEXT = "Approved Request";
@@ -193,6 +212,8 @@ class StringsUtil {
 
   static const APPROVED_TEXT = "Approved";
   static const APPROVE_TEXT = "Approve";
+  static const EDIT_DENSITY_REGISTER = "Edit Density Register";
+  static const CREATE_DENSITY_REGISTER = "Create Density Register";
 
   //popup labels
   static const EDIT_KEY = 'Edit';
@@ -290,6 +311,8 @@ class StringsUtil {
       "Company Email Id for forgot password OTP Verification";
   static const EMAIL_ID_TITLE = "Email ID";
   static const ENTER_EMAIL = "Enter Email";
+  static const ERROR = "Error";
+  static const NO_FUEL_TYPES_AVAI = "No fuel types available";
   static const CURRENT_LOCATION = "Current Location";
   static const OTHERS = "Others";
   static const WHAT_TYPE_OF_FUEL_DO_YOU_SELL_AT_STATION =

@@ -302,6 +302,7 @@ static const String BASE_URL = 'http://34.205.228.234:9091/'; // AWS
   static const String booleanApprovedRequestUrl ="efuel/user/booleanapprovedrequest";
   static const String densitylistUrl ="efuel/densityDetails/getAllDatesForSubmittedOrnot?petrolPumpId=";
   static const String tankDetails ="efuel/user/getAllTankAndFuelTypes?petrolPumpId=";
+  static const String getTankAndFuelType ="efuel/salesCalculation/getTankAndFuelType?petrolPumpId=";
 
   // static const String booleanApprovedRequestUrl =
   //     "efuel/user/booleanapprovedrequest";

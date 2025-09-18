@@ -384,53 +384,67 @@ class CreditPendingApprovedFuelState
             ],
           ),
         ),
-        bottomNavigationBar: Padding(
-          padding:
-              EdgeInsets.symmetric(horizontal: 16, vertical: Constant.SIZE_10),
-          child: Row(
-            children: [
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () {
-                    creditDetials.when(
-                      data: (data) {
-                        if (data == null || data.isEmpty) {
-                          return Utils.showToasts(
-                              "No credits available for update",
+        bottomNavigationBar: Container(
+            decoration: BoxDecoration(
+    color: Constant.WHITE_SECONDARY,
+    borderRadius: BorderRadius.circular(0),
+    boxShadow: [
+      BoxShadow(
+        color: Constant.BLACK_PRIMARY.withOpacity(0.1),
+        spreadRadius: 3,
+        blurRadius: 8,
+        offset: Offset(0, -4),
+      ),
+    ],
+  ),
+          child: Padding(
+            padding:
+                EdgeInsets.symmetric(horizontal: 16, vertical: Constant.SIZE_10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      creditDetials.when(
+                        data: (data) {
+                          if (data == null || data.isEmpty) {
+                            return Utils.showToasts(
+                                "No credits available for update",
+                                context,
+                                ToastGravity.CENTER);
+                          }
+                          ref.read(selectedPendingCreditProvider.notifier).state =
+                              data;
+                          NavUtil.navigateToPushScreen(
                               context,
-                              ToastGravity.CENTER);
-                        }
-                        ref.read(selectedPendingCreditProvider.notifier).state =
-                            data;
-                        NavUtil.navigateToPushScreen(
-                            context,
-                            FuelCreditRequestScreen(
-                              isEdit: true,
-                              customerID: widget.id,
-                              customerName: widget.name,
-                            ));
-                      },
-                      loading: () => Center(child: ColorLoader3()),
-                      error: (err, stack) => Center(child: Text("$err")),
-                    );
-                  },
-                  style: AppStyles.outlineButtonStyle(),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
-                      SizedBox(width: Constant.SIZE_05),
-                      Text("Edit",
-                          style: AppStyles.customTextStyle(
-                              context,
-                              Constant.GREEN_PRIMARY,
-                              Constant.FONT_WEIGHT_500,
-                              Constant.CONTAINER_SIZE_16)),
-                    ],
+                              FuelCreditRequestScreen(
+                                isEdit: true,
+                                customerID: widget.id,
+                                customerName: widget.name,
+                              ));
+                        },
+                        loading: () => Center(child: ColorLoader3()),
+                        error: (err, stack) => Center(child: Text("$err")),
+                      );
+                    },
+                    style: AppStyles.outlineButtonStyle(),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
+                        SizedBox(width: Constant.SIZE_05),
+                        Text("Edit",
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.GREEN_PRIMARY,
+                                Constant.FONT_WEIGHT_500,
+                                Constant.CONTAINER_SIZE_16)),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

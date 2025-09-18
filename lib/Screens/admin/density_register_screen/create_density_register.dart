@@ -361,7 +361,7 @@ class CreateDensityRegisterState
           densityDetailsRequest: DensityDetailsRequest(
             fuelType: fuelType,
             date: widget.isEdit
-                ? DateFormat('dd/MM/yyyy').format(DateTime.now())
+                ? DateFormat(StringsUtil.UI_DATE_FORMAT).format(DateTime.now())
                 : registerDate,
             remark: remark[fuelType]?.text ?? '',
             petrolpumpId: petrolPumpId,
@@ -576,7 +576,7 @@ class CreateDensityRegisterState
     }
   }
 
-  List<String> fuelTypes = []; // declare at class level
+  List<String> fuelTypes = []; 
 
   @override
   Widget build(BuildContext context) {
@@ -586,7 +586,7 @@ class CreateDensityRegisterState
 
     final params = jsonEncode({
       'partUrl':
-          "efuel/salesCalculation/getTankAndFuelType?petrolPumpId=$petrolPumpId",
+          "${NetworkUrl.getTankAndFuelType}$petrolPumpId",
     });
 
     final densityResponse = ref.watch(getTankAndFuleDensityDetails(params));
@@ -599,8 +599,8 @@ class CreateDensityRegisterState
       child: Scaffold(
         appBar: CustomAppBar(
           title: widget.isEdit
-              ? "Edit Density Register"
-              : "Create Density Register",
+              ? StringsUtil.EDIT_DENSITY_REGISTER
+              : StringsUtil.CREATE_DENSITY_REGISTER,
           backgroundColor: Constant.WHITE_SECONDARY,
           leading: IconButton(
             onPressed: () async {
@@ -616,7 +616,7 @@ class CreateDensityRegisterState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(left: 16.0, top: 16),
+              padding:  EdgeInsets.only(left: Constant.CONTAINER_SIZE_16, top: Constant.CONTAINER_SIZE_16),
               child: Text(
                 widget.selectedDate ?? "",
                 style: AppStyles.customTextStyle(
@@ -629,7 +629,7 @@ class CreateDensityRegisterState
             Expanded(
               child: densityResponse.when(
                 loading: () => Center(child: ColorLoader3()),
-                error: (e, _) => Center(child: Text("Error: $e")),
+                error: (e, _) => Center(child: Text("${StringsUtil.ERROR}: $e")),
                 data: (tankData) {
                   fuelTypes = tankData.tankFuelList
                           ?.map((e) => e.fuelType ?? "")
@@ -638,13 +638,13 @@ class CreateDensityRegisterState
                       [];
 
                   if (fuelTypes.isEmpty) {
-                    return const Center(child: Text("No fuel types available"));
+                    return const Center(child: Text(StringsUtil.NO_FUEL_TYPES_AVAI));
                   }
 
                   // set default tab if not set
                   if (selectedTabName.isEmpty) {
                     selectedTabName = fuelTypes.first;
-                    selectedTabIndex = 0;
+                    selectedTabIndex = Constant.MAX_LINE_0;
                   }
 
                   final selectedTankData = tankData.tankFuelList
@@ -655,10 +655,10 @@ class CreateDensityRegisterState
                   return Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(10.0, 10, 10, 5),
+                        padding:  EdgeInsets.fromLTRB(Constant.CONTAINER_SIZE_10, Constant.CONTAINER_SIZE_10, Constant.CONTAINER_SIZE_10, Constant.SIZE_05),
                         child: _buildTabButtons(fuelTypes),
                       ),
-                      const SizedBox(height: 5),
+                       SizedBox(height: Constant.SIZE_05),
                       Expanded(
                         child: SingleChildScrollView(
                           child: Column(
@@ -682,7 +682,7 @@ class CreateDensityRegisterState
           ],
         ),
         bottomNavigationBar: Padding(
-          padding: const EdgeInsets.all(16),
+          padding:  EdgeInsets.all(Constant.CONTAINER_SIZE_16),
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: Constant.GREEN_PRIMARY,
@@ -692,7 +692,7 @@ class CreateDensityRegisterState
             ),
             onPressed: navigateToNextScreen,
             child: Text(
-              widget.isEdit ? "Save Changes" : StringsUtil.CONTINUE_LABEL,
+              widget.isEdit ? StringsUtil.SAVECHANGES : StringsUtil.CONTINUE_LABEL,
               style: AppStyles.customTextStyle(
                 context,
                 Constant.WHITE_PRIMARY,
@@ -708,7 +708,7 @@ class CreateDensityRegisterState
 
   void populateTankNumberControllers(String fuelType, List<TankFuel> tanks) {
     tankNumberMap[fuelType] = tanks.map((tank) {
-      final tankNo = tank.tankNumber ?? 0;
+      final tankNo = tank.tankNumber ?? Constant.SIZE_00;
       return TextEditingController(text: tankNo.toString());
     }).toList();
 
@@ -741,7 +741,7 @@ class CreateDensityRegisterState
     }
 
     return _buildCard(
-      "Morning Density Check",
+      StringsUtil.MRNG_DENSITY_CHECK,
       children: List.generate(tankList.length, (index) {
         final tank = tankList[index];
         final tankNo = tank.tankNumber ?? index + 1;
@@ -759,12 +759,12 @@ class CreateDensityRegisterState
         });
 
         return Padding(
-          padding: const EdgeInsets.only(left: 8.0, right: 8.0, bottom: 12.0),
+          padding:  EdgeInsets.only(left: Constant.SIZE_08, right: Constant.SIZE_08, bottom: Constant.CONTAINER_SIZE_12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                "Tank ${tankNameList[index].text}",
+                "${StringsUtil.TANK} ${tankNameList[index].text}",
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,
@@ -772,35 +772,35 @@ class CreateDensityRegisterState
                   Constant.CONTAINER_SIZE_16,
                 ),
               ),
-              const SizedBox(height: 6),
+               SizedBox(height: Constant.SIZE_06),
               Row(
                 children: [
                   Expanded(
                     child: _buildCustomTextField(
                       observedList[index],
-                      "Observed Density*",
+                      "${StringsUtil.OBSERVED_DENSITY}*",
                       fuelType,
                       index,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                   SizedBox(width: Constant.CONTAINER_SIZE_10),
                   Expanded(
                     child: _buildCustomTextField(
                       tempList[index],
-                      "Observed Temp*",
+                       "${StringsUtil.OBSERVED_TEMP}*",
                       fuelType,
                       index,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              SizedBox(width: Constant.CONTAINER_SIZE_10),
               Row(
                 children: [
                   Expanded(
                     child: _buildCustomTextField(
                       correctedList[index],
-                      "Density at 15°C*",
+                    " ${ StringsUtil.DENSITY_15_DEG}*",
                       fuelType,
                       index,
                     ),
@@ -829,13 +829,13 @@ class CreateDensityRegisterState
     String? errorText;
     String fieldName = "";
 
-    if (label.contains("Observed Density")) {
+    if (label.contains(StringsUtil.OBSERVED_DENSITY)) {
       errorText = error?.observedDensity;
       fieldName = "observedDensity";
-    } else if (label.contains("Observed Temp")) {
+    } else if (label.contains(StringsUtil.OBSERVED_TEMP)) {
       errorText = error?.observedTemp;
       fieldName = "observedTemp";
-    } else if (label.contains("Density at 15°C*")) {
+    } else if (label.contains("${StringsUtil.DENSITY_15_DEG}*")) {
       errorText = error?.correctedDensity;
       fieldName = "correctedDensity";
     }
@@ -868,17 +868,17 @@ class CreateDensityRegisterState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Image",
+           StringsUtil.IMAGE,
             style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
                 FontWeight.w600, Constant.CONTAINER_SIZE_20),
           ),
-          const SizedBox(height: 16),
+           SizedBox(height: Constant.CONTAINER_SIZE_16),
           DottedBoxCaptureButton(
             onPressed: captureReceipt,
-            title: 'Capture and upload physical density register report',
-            buttonText: 'Capture',
+            title: StringsUtil.CAPTURE_UPLOAD_IMAGE,
+            buttonText: StringsUtil.CAPTURE,
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: Constant.CONTAINER_SIZE_10),
           if (selectedImage != null)
             GestureDetector(
               onTap: () {
@@ -889,16 +889,16 @@ class CreateDensityRegisterState
                     ));
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                margin: const EdgeInsets.symmetric(vertical: 6),
+                padding:  EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_12),
+                margin:  EdgeInsets.symmetric(vertical: Constant.SIZE_06),
                 decoration: BoxDecoration(
                   color: Constant.WHITE_SECONDARY,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
                 ),
                 child: Row(
                   children: [
                     SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
-                    const SizedBox(width: 10),
+                     SizedBox(width: Constant.CONTAINER_SIZE_10),
                     Expanded(
                       child: Text(
                         selectedImage.path.split('/').last,
@@ -922,7 +922,7 @@ class CreateDensityRegisterState
                 ),
               ),
             ),
-          const SizedBox(height: 14),
+           SizedBox(height: Constant.CONTAINER_SIZE_14),
         ],
       ),
     );
@@ -934,7 +934,6 @@ class CreateDensityRegisterState
       context,
       imagePicker,
       showDocument: true,
-      // customFileName:"${selectedTabName}_Density_Register.",
       (croppedImage) {
         if (croppedImage != null) {
           setState(() {
@@ -951,7 +950,7 @@ class CreateDensityRegisterState
   }
 
   Widget _buildRemarksSection(String fuelType) {
-    return _buildCard("Remarks", children: [
+    return _buildCard("${StringsUtil.REMARKS_TEXT}", children: [
       CommonTextFieldWidget(
         placeholder: StringsUtil.ENTER_TEXT,
         controller: remark[fuelType] ?? TextEditingController(),
@@ -977,39 +976,39 @@ class CreateDensityRegisterState
     final chambers = chamberControllerMap[fuelType]!;
 
     return _buildCard(
-      "Receipt Details",
+      StringsUtil.RECEIPT_DETAILS,
       children: [
-        _buildStandaloneTextField(receiptQtyCtrl, "Receipt Quantity"),
-        const SizedBox(height: 10),
-        Text("Tank Truck Receipt Density at 15°C",
+        _buildStandaloneTextField(receiptQtyCtrl, StringsUtil.RECEIPT_QUANTITY),
+         SizedBox(height: Constant.CONTAINER_SIZE_10),
+        Text(StringsUtil.TANK_TRUCK_RECIEPT,
             style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
                 Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)),
-        const SizedBox(height: 10),
+         SizedBox(height: Constant.CONTAINER_SIZE_10),
         Row(
           children: [
             Expanded(
-                child: _buildStandaloneTextField(chambers[0], "Chamber 1")),
+                child: _buildStandaloneTextField(chambers[0], "${StringsUtil.CHAMBER} 1")),
             SizedBox(width: Constant.SIZE_05),
             Expanded(
-                child: _buildStandaloneTextField(chambers[1], "Chamber 2")),
+                child: _buildStandaloneTextField(chambers[1], "${StringsUtil.CHAMBER} 2")),
           ],
         ),
-        const SizedBox(height: 10),
+         SizedBox(height: Constant.CONTAINER_SIZE_10),
         Row(
           children: [
             Expanded(
-                child: _buildStandaloneTextField(chambers[2], "Chamber 3")),
+                child: _buildStandaloneTextField(chambers[2], "${StringsUtil.CHAMBER} 3")),
             SizedBox(width: Constant.SIZE_05),
             Expanded(
-                child: _buildStandaloneTextField(chambers[3], "Chamber 4")),
+                child: _buildStandaloneTextField(chambers[3], "${StringsUtil.CHAMBER} 4")),
           ],
         ),
-        const SizedBox(height: 10),
+         SizedBox(height: Constant.CONTAINER_SIZE_10),
         Row(
           children: [
             Expanded(
                 child: _buildStandaloneTextField(
-                    challanCtrl, "15°C Density (As Per Challan)")),
+                    challanCtrl, StringsUtil.DENSITY_15_DEGREE)),
             Expanded(child: Container()),
           ],
         )
@@ -1036,24 +1035,24 @@ class CreateDensityRegisterState
     final preObsTemp = preObsTempMap[fuelType]!;
     final preDensity15 = preDensity15Map[fuelType]!;
 
-    return _buildCard("Pre-Decantation Density Check", children: [
+    return _buildCard(StringsUtil.PRE_DECANTATION_DENSITY_CHECK, children: [
       Row(
         children: [
           Expanded(
               child:
-                  _buildStandaloneTextField(preObsDensity, "Observed Density")),
+                  _buildStandaloneTextField(preObsDensity, StringsUtil.OBSERVED_DENSITY)),
           SizedBox(width: Constant.SIZE_10),
           Expanded(
               child: _buildStandaloneTextField(
-                  preObsTemp, "Observed Temperature")),
+                  preObsTemp, StringsUtil.OBSERVED_TEMPERATURE)),
         ],
       ),
-      const SizedBox(height: 10),
+       SizedBox(height: Constant.CONTAINER_SIZE_10),
       Row(
         children: [
           Expanded(
               child:
-                  _buildStandaloneTextField(preDensity15, "Density at 15°C")),
+                  _buildStandaloneTextField(preDensity15, StringsUtil.DENSITY_15_DEG)),
           Expanded(child: Container()),
         ],
       ),
@@ -1069,9 +1068,9 @@ class CreateDensityRegisterState
     final postObsTemp = postObsTempMap[fuelType]!;
     final postDensity15 = postDensity15Map[fuelType]!;
 
-    return _buildCard("Post-Decantation Density Check", children: [
+    return _buildCard(StringsUtil.POST_DECANTATION_DENSITY_CHECK, children: [
       Text(
-        "Density at 15°C after decantation and dispensing 50 Ltrs",
+        StringsUtil.DENSITY_15_AFTER_DECANTATION,
         style: AppStyles.customTextStyle(
           context,
           Constant.BLACK_SECONDARY,
@@ -1079,24 +1078,24 @@ class CreateDensityRegisterState
           Constant.CONTAINER_SIZE_16,
         ),
       ),
-      const SizedBox(height: 10),
+       SizedBox(height: Constant.CONTAINER_SIZE_10),
       Row(
         children: [
           Expanded(
               child: _buildStandaloneTextField(
-                  postObsDensity, "Observed Density")),
+                  postObsDensity, StringsUtil.OBSERVED_DENSITY)),
           SizedBox(width: Constant.SIZE_10),
           Expanded(
               child: _buildStandaloneTextField(
-                  postObsTemp, "Observed Temperature")),
+                  postObsTemp, StringsUtil.OBSERVED_TEMPERATURE)),
         ],
       ),
-      const SizedBox(height: 10),
+       SizedBox(height: Constant.CONTAINER_SIZE_10),
       Row(
         children: [
           Expanded(
               child:
-                  _buildStandaloneTextField(postDensity15, "Density at 15°C")),
+                  _buildStandaloneTextField(postDensity15, StringsUtil.DENSITY_15_DEG)),
           Expanded(child: Container()),
         ],
       ),
@@ -1105,7 +1104,7 @@ class CreateDensityRegisterState
 
   Widget _buildCard(String title, {required List<Widget> children}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0, left: 8.0, right: 8.0),
+      padding:  EdgeInsets.only(bottom: Constant.SIZE_08, left: Constant.SIZE_08, right: Constant.SIZE_08),
       child: Container(
         margin: EdgeInsets.all(Constant.SIZE_05),
         decoration: AppStyles.cardContainerDecoration(context),
@@ -1114,7 +1113,7 @@ class CreateDensityRegisterState
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
+              padding:  EdgeInsets.only(bottom:  Constant.SIZE_08),
               child: Text(
                 title,
                 style: AppStyles.customTextStyle(
@@ -1147,15 +1146,15 @@ class CreateDensityRegisterState
               });
             } else {
               Utils.showToasts(
-                "Please complete current tab before moving ahead",
+                StringsUtil.PLEASE_COMPLETE_CURRENT_TAB_BEFORE_MOVING,
                 context,
                 ToastGravity.CENTER,
               );
             }
           },
           child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            margin:  EdgeInsets.symmetric(horizontal: Constant.SIZE_04),
+            padding:  EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16, vertical: Constant.SIZE_08),
             decoration: BoxDecoration(
               color: isSelected ? Constant.BLACK_PRIMARY : Constant.transparent,
               borderRadius: BorderRadius.circular(Constant.SIZE_10),

@@ -25,17 +25,31 @@ class FuelVehicleTile extends StatelessWidget {
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Constant.transparent),
         child: ExpansionTile(
+          showTrailingIcon: false,
+          tilePadding: EdgeInsets.only(right: 8 , left: 10),
           key: Key(request.vehicleNumber ?? ""),
           initiallyExpanded: selected,
           onExpansionChanged: onExpansionChanged,
-          title: Text(
-            "${request.vehicleNumber?.isNotEmpty == true ? request.vehicleNumber : request.recipientName ?? 'No Name'}",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w500,
-              Constant.CONTAINER_SIZE_18,
-            ),
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  "${request.vehicleNumber?.isNotEmpty == true ? request.vehicleNumber : request.recipientName ?? 'No Name'}",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_18,
+                  ),
+                ),
+              ),
+                 Icon(
+                      selected ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                      color: Constant.BLACK_PRIMARY,
+                      size: Constant.CONTAINER_SIZE_28,
+                    ),
+            ],
           ),
           children: [
             _buildRowsKeyValue(context, "Fuel Type", request.fuelType),
