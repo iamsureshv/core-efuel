@@ -700,78 +700,160 @@ catch (IllegalArgumentException | EntityNotFoundException ex) {
 		}
 	}
 
-	private void sendNotificationOfFuelPrice(Integer userId, Integer petrolPumpId, String fuelType, Double price) {
-		try {
-			User senderUser = userRepository.findById(userId)
-					.orElseThrow(() -> new RuntimeException("Sender user not found for ID: " + userId));
+//	private void sendNotificationOfFuelPrice(Integer userId, Integer petrolPumpId, String fuelType, Double price) {
+//		try {
+//			User senderUser = userRepository.findById(userId)
+//					.orElseThrow(() -> new RuntimeException("Sender user not found for ID: " + userId));
+//
+//			// ✅ Fetch only ACTIVE Admin(s) for this petrol pump
+//			List<User> recipients = userRepository.findAllAdminByPetrolPumpIds(Set.of(petrolPumpId));
+////			List<User> recipients = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
+//			if (recipients == null || recipients.isEmpty()) {
+//				log.warn("No active Admins found for petrol pump ID: {}", petrolPumpId);
+//				return;
+//			}
+//
+//			String roleName = String.valueOf(senderUser.getRole().getRoleName());
+//
+//			String title = "Fuel Price Update - " + fuelType;
+//			String body = String.format(
+//					"A %s has updated the price of %s to ₹%.2f at petrol pump %d.",
+//					roleName, fuelType, price, petrolPumpId
+//			);
+//			// ✅ Save notification details
+//			NotificationDetails notificationDetails = new NotificationDetails();
+//			notificationDetails.setTitle(title);
+//			notificationDetails.setSubject(body);
+//			notificationDetails.setNotificationType("Fuel Price Update");
+//			notificationDetails.setStatus("Info");
+//			notificationDetails.setPetrolPumpId(petrolPumpId);
+//			notificationDetails = notificationDetailsRepository.save(notificationDetails);
+//
+//			log.info("Sending fuel price notification to Admins of petrol pump {}", petrolPumpId);
+//
+//			// ✅ Map notification to Admin(s)
+//			List<UserNoticeMapping> mappings = new ArrayList<>();
+//			for (User recipient : recipients) {
+//				UserNoticeMapping mapping = new UserNoticeMapping();
+//				mapping.setSenderId(userId);
+//				mapping.setReceiverId(recipient.getId());
+//				mapping.setNotificationId(notificationDetails.getId());
+//				mapping.setIsRead(false);
+//				mappings.add(mapping);
+//			}
+//			userNoticeMappingRepository.saveAll(mappings);
+//
+//			// ✅ Collect device tokens for push notification
+//			List<String> deviceTokens = recipients.stream()
+//					.map(User::getDeviceId)
+//					.filter(Objects::nonNull)
+//					.filter(token -> !token.isEmpty())
+//					.toList();
+//
+//			if (deviceTokens.isEmpty()) {
+//				log.warn("No device tokens found for Admins at petrol pump ID: {}", petrolPumpId);
+//				return;
+//			}
+//
+//			NotificationRequestNew request = new NotificationRequestNew();
+//			request.setTitle(title);
+//			request.setBody(body);
+//			request.setDeviceTokens(deviceTokens);
+//			request.setData(Map.of("action", "Fuel Price Updated"));
+//
+//			log.info("Sending push notification to Admin devices: {}", deviceTokens);
+//			String result = PushNotificationService.sendNotificationToMultipleDevices(request);
+//			log.info("Push notification result: {}", result);
+//
+//		} catch (Exception e) {
+//			log.error("Error sending fuel price notification: {}", e.getMessage(), e);
+//		}
+//	}
 
-			// ✅ Fetch only ACTIVE Admin(s) for this petrol pump
-			List<User> recipients = userRepository.findAllAdminByPetrolPumpIds(Set.of(petrolPumpId));
-//			List<User> recipients = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
-			if (recipients == null || recipients.isEmpty()) {
-				log.warn("No active Admins found for petrol pump ID: {}", petrolPumpId);
-				return;
-			}
+private void sendNotificationOfFuelPrice(Integer userId, Integer petrolPumpId, String fuelType, Double price) {
+    try {
+        User senderUser = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Sender user not found for ID: " + userId));
 
-			String roleName = String.valueOf(senderUser.getRole().getRoleName());
+        // ✅ Fetch only ACTIVE Admin(s) for this petrol pump
+        List<User> recipients = userRepository.findAllAdminByPetrolPumpIds(Set.of(petrolPumpId));
 
-			String title = "Fuel Price Update - " + fuelType;
-			String body = String.format(
-					"A %s has updated the price of %s to ₹%.2f at petrol pump %d.",
-					roleName, fuelType, price, petrolPumpId
-			);
-			// ✅ Save notification details
-			NotificationDetails notificationDetails = new NotificationDetails();
-			notificationDetails.setTitle(title);
-			notificationDetails.setSubject(body);
-			notificationDetails.setNotificationType("Fuel Price Update");
-			notificationDetails.setStatus("Info");
-			notificationDetails.setPetrolPumpId(petrolPumpId);
-			notificationDetails = notificationDetailsRepository.save(notificationDetails);
+        if (recipients == null || recipients.isEmpty()) {
+            log.warn("No active Admins found for petrol pump ID: {}", petrolPumpId);
+            return;
+        }
 
-			log.info("Sending fuel price notification to Admins of petrol pump {}", petrolPumpId);
+        // ✅ Exclude the sender themselves
+        recipients = recipients.stream()
+                .filter(r -> !r.getId().equals(userId))
+                .toList();
 
-			// ✅ Map notification to Admin(s)
-			List<UserNoticeMapping> mappings = new ArrayList<>();
-			for (User recipient : recipients) {
-				UserNoticeMapping mapping = new UserNoticeMapping();
-				mapping.setSenderId(userId);
-				mapping.setReceiverId(recipient.getId());
-				mapping.setNotificationId(notificationDetails.getId());
-				mapping.setIsRead(false);
-				mappings.add(mapping);
-			}
-			userNoticeMappingRepository.saveAll(mappings);
+        if (recipients.isEmpty()) {
+            log.warn("Only sender user {} is admin, skipping notification.", userId);
+            return;
+        }
 
-			// ✅ Collect device tokens for push notification
-			List<String> deviceTokens = recipients.stream()
-					.map(User::getDeviceId)
-					.filter(Objects::nonNull)
-					.filter(token -> !token.isEmpty())
-					.toList();
+        String roleName = String.valueOf(senderUser.getRole().getRoleName());
 
-			if (deviceTokens.isEmpty()) {
-				log.warn("No device tokens found for Admins at petrol pump ID: {}", petrolPumpId);
-				return;
-			}
+        String title = "Fuel Price Update - " + fuelType;
+        String body = String.format(
+                "A %s has updated the price of %s to ₹%.2f at petrol pump %d.",
+                roleName, fuelType, price, petrolPumpId
+        );
 
-			NotificationRequestNew request = new NotificationRequestNew();
-			request.setTitle(title);
-			request.setBody(body);
-			request.setDeviceTokens(deviceTokens);
-			request.setData(Map.of("action", "Fuel Price Updated"));
+        // ✅ Save notification details
+        NotificationDetails notificationDetails = new NotificationDetails();
+        notificationDetails.setTitle(title);
+        notificationDetails.setSubject(body);
+        notificationDetails.setNotificationType("Fuel Price Update");
+        notificationDetails.setStatus("Info");
+        notificationDetails.setPetrolPumpId(petrolPumpId);
+        notificationDetails = notificationDetailsRepository.save(notificationDetails);
 
-			log.info("Sending push notification to Admin devices: {}", deviceTokens);
-			String result = PushNotificationService.sendNotificationToMultipleDevices(request);
-			log.info("Push notification result: {}", result);
+        log.info("Sending fuel price notification to Admins of petrol pump {}", petrolPumpId);
 
-		} catch (Exception e) {
-			log.error("Error sending fuel price notification: {}", e.getMessage(), e);
-		}
-	}
+        // ✅ Map notification to Admin(s), excluding sender
+        List<UserNoticeMapping> mappings = new ArrayList<>();
+        for (User recipient : recipients) {
+            UserNoticeMapping mapping = new UserNoticeMapping();
+            mapping.setSenderId(userId);
+            mapping.setReceiverId(recipient.getId());
+            mapping.setNotificationId(notificationDetails.getId());
+            mapping.setIsRead(false);
+            mappings.add(mapping);
+        }
+        userNoticeMappingRepository.saveAll(mappings);
+
+        // ✅ Collect device tokens for push notification
+        List<String> deviceTokens = recipients.stream()
+                .map(User::getDeviceId)
+                .filter(Objects::nonNull)
+                .filter(token -> !token.isEmpty())
+                .toList();
+
+        if (deviceTokens.isEmpty()) {
+            log.warn("No device tokens found for Admins at petrol pump ID: {}", petrolPumpId);
+            return;
+        }
+
+        NotificationRequestNew request = new NotificationRequestNew();
+        request.setTitle(title);
+        request.setBody(body);
+        request.setDeviceTokens(deviceTokens);
+        request.setData(Map.of("action", "Fuel Price Updated"));
+
+        log.info("Sending push notification to Admin devices: {}", deviceTokens);
+        String result = PushNotificationService.sendNotificationToMultipleDevices(request);
+        log.info("Push notification result: {}", result);
+
+    } catch (Exception e) {
+        log.error("Error sending fuel price notification: {}", e.getMessage(), e);
+    }
+}
 
 
-	@Transactional(rollbackOn = Exception.class)
+
+    @Transactional(rollbackOn = Exception.class)
 	@Override
 	public Map<String, Object> approveOrRejectFuelPriceRequest(Integer id, String status, String remark) {
         try {
