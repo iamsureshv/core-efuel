@@ -1476,7 +1476,7 @@ public class CreditServiceImpl implements CreditService {
             StringBuilder statusMessage = new StringBuilder();
 
             if (!pendingCreditIds.isEmpty()) {
-                statusMessage.append("Credit requests updated successfully: ");
+                statusMessage.append("Credit requests updated successfully. ");
             }
             if (!completedFuelCreditIds.isEmpty()) {
                 statusMessage.append("The fuel has been successfully dispensed on credit. ");
