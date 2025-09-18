@@ -81,6 +81,7 @@ class _CommonDropdownBottomSheetState
     final filteredData = dropdownItems
         .where((item) => item.toLowerCase().contains(searchQuery))
         .toList();
+    Utils.printLog("filter Data ::: ${filteredData.length}");
 
     final double maxAllowedHeight = MediaQuery.of(context).size.height * 0.8;
 
@@ -89,7 +90,11 @@ class _CommonDropdownBottomSheetState
     if (filteredData.isEmpty) {
       calculatedHeight = widget.selectedType == "product_name" ? 300.0 : 200.0;
     } else {
-      calculatedHeight = (filteredData.length * 45).toDouble() + 150.0;
+      calculatedHeight = (filteredData.length == 1)
+          ? (searchQuery.isEmpty
+              ? (filteredData.length * 45).toDouble() + 150.0
+              : (filteredData.length * 100).toDouble() + 150.0)
+          : (filteredData.length * 45).toDouble() + 150.0;
     }
 
     // Ensure height does not exceed half screen
@@ -179,6 +184,7 @@ class _CommonDropdownBottomSheetState
   Widget _buildSearchField(BuildContext context) {
     String cleanedTitle = widget.title.replaceAll('*', '').trim();
     String label = "Search by $cleanedTitle";
+    Utils.printLog("Search keyword ; ${_searchWord}");
     return SearchBarWidget(
       placeholder: label,
       controller: _searchWord,
