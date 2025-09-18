@@ -2,10 +2,12 @@ import 'package:efuelsoft/Screens/CommonScreens/first_time_user_create_password.
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_screen.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employee_attendance_list.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/utility/base_image_api.dart';
 
 class ViewEmployeeScreen extends ConsumerStatefulWidget {
   const ViewEmployeeScreen({super.key, required this.employeeDetail});
   final EmployeeList employeeDetail;
+
   @override
   ViewEmployeeScreenState createState() => ViewEmployeeScreenState();
 }
@@ -15,18 +17,17 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
   bool _isLoading = false;
   int employeeId = 0;
 
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+  String userType = "";
+
   @override
   void initState() {
     super.initState();
     employeeId = widget.employeeDetail.id ?? 0;
-
     Utils.printLog("Employee Details ${widget.employeeDetail.toString()}");
     fetchLoginUserDetails();
   }
-
-  int loginUserId = 0;
-  int petrolPumpId = 0;
-  String userType = "";
 
   fetchLoginUserDetails() async {
     final userId =
@@ -36,6 +37,7 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
     final roles =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
 
+    if (!mounted) return;
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
@@ -105,9 +107,10 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                           NavUtil.navigateToPushScreen(
                             context,
                             AddEmployeeScreen(
-                                isEdit: true,
-                                employeeDetails: widget.employeeDetail,
-                                employeeDoc: data),
+                              isEdit: true,
+                              employeeDetails: widget.employeeDetail,
+                              employeeDoc: data,
+                            ),
                           );
                         },
                       ),
@@ -143,13 +146,11 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                                 if (mounted) {
                                   Utils.showToasts(
                                     message,
-                                    // ignore: use_build_context_synchronously
                                     context,
                                     ToastGravity.CENTER,
                                   );
                                   ref.invalidate(getEmployeeListProvider);
                                   setState(() => _isLoading = false);
-                                  // ignore: use_build_context_synchronously
                                   NavUtil.onBackPressed(context);
                                 }
                               } else {
@@ -169,7 +170,7 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                             header: "",
                             child: FirstTimeUserCreatePassword(
                               header: "Change Password",
-                              userId: employeeId ?? 0,
+                              userId: employeeId,
                               isInitialSetupComplete: true,
                               isEdit: true,
                               isFirstTime: false,
@@ -194,12 +195,8 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Fixed Header (non-scrollable)
                   _buildHeader(context),
-
                   const SizedBox(height: 8),
-
-                  // Scrollable Content
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.only(bottom: 16),
@@ -258,14 +255,14 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                                       ),
                                     ),
                                   ),
-                                  _documentTile(context, "Aadhar Card",
-                                      aadhar?.aadharBase64),
                                   _documentTile(
-                                      context, "Pan Card", pan?.panBase64),
+                                      context, "Aadhar Card", aadhar?.docName),
+                                  _documentTile(
+                                      context, "Pan Card", pan?.docName),
                                   _documentTile(context, "Bank Passbook",
-                                      passbook?.bankBase64),
+                                      passbook?.docName),
                                   _documentTile(context, "Police Verification",
-                                      police?.policeVerificationDoc),
+                                      police?.docName),
                                 ],
                               );
                             },
@@ -310,15 +307,17 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                                           ),
                                         ),
                                         Padding(
-                                          padding: const EdgeInsets.only(  right:  14.0),
+                                          padding: const EdgeInsets.only(
+                                              right: 14.0),
                                           child: GestureDetector(
                                             onTap: () {
                                               NavUtil.navigateToPushScreen(
-                                                  context,
-                                                  EmployeeAttendanceListScreen(
-                                                    employeeDetail:
-                                                        widget.employeeDetail,
-                                                  ));
+                                                context,
+                                                EmployeeAttendanceListScreen(
+                                                  employeeDetail:
+                                                      widget.employeeDetail,
+                                                ),
+                                              );
                                             },
                                             child: Text(
                                               StringsUtil.VIEW_ALL,
@@ -356,144 +355,48 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                 ],
               ),
             ),
-            if (_isLoading)
-              Center(
-                child: ColorLoader3(),
-              ),
+            if (_isLoading) Center(child: ColorLoader3()),
           ],
         ),
       ),
     );
   }
 
-  Widget _documentTile(BuildContext context, String title, String? base64) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: ListTile(
-        title: Text(
-          title,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            Constant.FONT_WEIGHT_600,
-            Constant.CONTAINER_SIZE_16,
-          ),
-        ),
-        onTap: () {
-          if (base64?.isNotEmpty == true) {
-            NavUtil.navigateToPushScreen(
-              context,
-              ImagePreviewPage(imageUrls: [base64!]),
-            );
-          } else {
-            Utils.showToasts(
-                "$title Details not available", context, ToastGravity.CENTER);
-          }
+  /// ----------  IMAGE HANDLER ----------
+  bool _isValidImage(String? image) {
+    return image != null &&
+        image.isNotEmpty &&
+        image != '-' &&
+        image.toLowerCase() != 'null';
+  }
+
+  Widget _buildProfileImage(String? imagePath) {
+    if (_isValidImage(imagePath)) {
+      final url = BaseApiImage.baseImageUrl(imagePath!);
+      return Image.network(
+        url,
+        fit: BoxFit.cover,
+        height: Constant.CONTAINER_SIZE_75,
+        width: Constant.CONTAINER_SIZE_75,
+        errorBuilder: (context, error, stackTrace) {
+          debugPrint("Image load error: $error");
+          return _placeholderImage();
         },
-        trailing: SvgPicture.asset(
-          ImageAndSvgUtils.ARROW_FORWARD_IOS,
-          height: 14,
-          width: 14,
-          color: Constant.BLACK_SECONDARY,
-        ),
-      ),
-    );
+      );
+    }
+    return _placeholderImage();
   }
 
-  Widget _buildEmployeeCard(AttendanceList employee) {
-    final name = employee.date ?? '';
-    final designation = employee.startDate ?? '';
-    final shiftStatus = employee.status ?? '';
-
+  Widget _placeholderImage() {
     return Container(
-      decoration: AppStyles.listCardContainerDecoration(context),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 16,
-      ),
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: ListTile(
-        dense: true,
-        contentPadding: EdgeInsets.zero,
-        title: Text(
-          Utils.toSlashDateFormat(name ?? ""),
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w500,
-            Constant.CONTAINER_SIZE_18,
-          ),
-        ),
-        subtitle: Text(
-          designation,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_SECONDARY,
-            FontWeight.w500,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        onTap: () {},
-        // trailing:
-        //  Row(
-        //   mainAxisSize: MainAxisSize.min,
-        //   children: [
-        //     Container(
-        //       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
-        //       decoration: BoxDecoration(
-        //         color: shiftStatus != 'OffShift'
-        //             ? Constant.TINT_COLOR
-        //             : Constant.WHITE_SECONDARY_2,
-        //         borderRadius: BorderRadius.circular(5),
-        //       ),
-        //       child: Text(
-        //         shiftStatus,
-        //         style: AppStyles.customTextStyle(
-        //           context,
-        //           shiftStatus != 'OffShift'
-        //               ? Constant.WHITE_PRIMARY
-        //               : Constant.BLACK_PRIMARY,
-        //           FontWeight.w400,
-        //           Constant.CONTAINER_SIZE_12,
-        //         ),
-        //       ),
-        //     ),
-        //     const SizedBox(width: 15),
-        //     SvgPicture.asset(
-        //       ImageAndSvgUtils.ARROW_FORWARD_IOS,
-        //       height: 14,
-        //       width: 14,
-        //       color: Constant.BLACK_SECONDARY,
-        //     ),
-        //     const SizedBox(width: 10),
-        //   ],
-        // ),
-        trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-           Text(
-  shiftStatus,
-  style: AppStyles.customTextStyle(
-    context,
-    shiftStatus == 'Present'
-        ? Constant.GREEN_PRIMARY
-        : shiftStatus == 'Leave'
-            ? Constant.RED_PRIMARY
-            : Constant.BLACK_PRIMARY, 
-    Constant.FONT_WEIGHT_500,
-    Constant.CONTAINER_SIZE_14,
-  ),
-),
-            
-             
-            ],
-          ),
-      ),
+      height: Constant.CONTAINER_SIZE_75,
+      width: Constant.CONTAINER_SIZE_75,
+      decoration: AppStyles.listCardHeaderContainerDecoration(context),
     );
   }
 
+  /// ---------- HEADER ----------
   Widget _buildHeader(BuildContext context) {
-    final profileImage = widget.employeeDetail.base64Image;
-
     return Container(
       height: 180,
       decoration: const BoxDecoration(
@@ -508,9 +411,7 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(50),
-            child: (profileImage != null && profileImage.isNotEmpty)
-                ? _buildProfileImage(profileImage)
-                : _placeholderImage(),
+            child: _buildProfileImage(widget.employeeDetail.profilePicture),
           ),
           Text(
             widget.employeeDetail.fullName ?? "",
@@ -556,72 +457,124 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
     );
   }
 
-  Widget _buildProfileImage(String base64Image) {
-    try {
-      // Remove metadata if present (e.g., "data:image/png;base64,")
-      String cleaned =
-          base64Image.contains(',') ? base64Image.split(',').last : base64Image;
-
-      // Remove whitespaces and newlines
-      cleaned = cleaned.replaceAll(RegExp(r'\s+'), '');
-
-      // Fix padding (Base64 must be length multiple of 4)
-      while (cleaned.length % 4 != 0) {
-        cleaned += '=';
-      }
-
-      final bytes = base64Decode(cleaned);
-
-      return Image.memory(
-        bytes,
-        fit: BoxFit.cover,
-        height: 75,
-        width: 75,
-        errorBuilder: (context, error, stackTrace) {
-          debugPrint("Image decode error: $error");
-          return _placeholderImage();
+  /// ---------- DOCUMENT TILE ----------
+  Widget _documentTile(BuildContext context, String title, String? image) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: ListTile(
+        title: Text(
+          title,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            Constant.FONT_WEIGHT_600,
+            Constant.CONTAINER_SIZE_16,
+          ),
+        ),
+        onTap: () {
+          if (_isValidImage(image)) {
+            final url = BaseApiImage.baseImageUrl(image!);
+            NavUtil.navigateToPushScreen(
+              context,
+              ImagePreviewPage(imageUrls: [url]),
+            );
+          } else {
+            Utils.showToasts(
+              "$title Details not available",
+              context,
+              ToastGravity.CENTER,
+            );
+          }
         },
-      );
-    } catch (e) {
-      debugPrint("Base64 decode failed: $e");
-      return _placeholderImage();
-    }
-  }
-
-  Widget _placeholderImage() {
-    return Container(
-      height: 75,
-      width: 75,
-      decoration: AppStyles.listCardHeaderContainerDecoration(context),
-    );
-  }
-
-  Widget _viewTextRow(String label, dynamic value) {
-    return Align(
-      alignment: Alignment.topLeft,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label,
-                style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_SECONDARY,
-                    FontWeight.w400,
-                    Constant.CONTAINER_SIZE_14)),
-            Text(
-              value.toString() ?? "-",
-              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_16),
-            ),
-          ],
+        trailing: SvgPicture.asset(
+          ImageAndSvgUtils.ARROW_FORWARD_IOS,
+          height: 14,
+          width: 14,
+          color: Constant.BLACK_SECONDARY,
         ),
       ),
     );
   }
 
+  /// ---------- ATTENDANCE CARD ----------
+  Widget _buildEmployeeCard(AttendanceList employee) {
+    final name = employee.date ?? '';
+    final designation = employee.startDate ?? '';
+    final shiftStatus = employee.status ?? '';
+
+    return Container(
+      decoration: AppStyles.listCardContainerDecoration(context),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: ListTile(
+        dense: true,
+        contentPadding: EdgeInsets.zero,
+        title: Text(
+          Utils.toSlashDateFormat(name),
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_18,
+          ),
+        ),
+        subtitle: Text(
+          designation,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_SECONDARY,
+            FontWeight.w500,
+            Constant.CONTAINER_SIZE_14,
+          ),
+        ),
+        trailing: Text(
+          shiftStatus,
+          style: AppStyles.customTextStyle(
+            context,
+            shiftStatus == 'Present'
+                ? Constant.GREEN_PRIMARY
+                : shiftStatus == 'Leave'
+                    ? Constant.RED_PRIMARY
+                    : Constant.BLACK_PRIMARY,
+            Constant.FONT_WEIGHT_500,
+            Constant.CONTAINER_SIZE_14,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// ---------- INFO ROW ----------
+  Widget _viewTextRow(String label, dynamic value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_SECONDARY,
+              FontWeight.w400,
+              Constant.CONTAINER_SIZE_14,
+            ),
+          ),
+          Text(
+            value?.toString() ?? "-",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              FontWeight.w500,
+              Constant.CONTAINER_SIZE_16,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// ---------- EXPANDABLE SECTION ----------
   Widget _viewSection({
     required String title,
     required Widget content,

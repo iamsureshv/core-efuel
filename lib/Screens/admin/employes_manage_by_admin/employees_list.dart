@@ -2,6 +2,7 @@ import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_scr
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/view_employee_details.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';
+import 'package:efuelsoft/utility/base_image_api.dart';
 
 class EmployeesScreen extends ConsumerStatefulWidget {
   const EmployeesScreen({super.key});
@@ -375,7 +376,10 @@ class EmployeesScreenState extends ConsumerState<EmployeesScreen> {
     final name = employee.fullName ?? '-';
     final designation = employee.designation ?? '-';
     final shiftStatus = employee.shiftStatus ?? '-';
-    final image = employee.base64Image ?? '';
+    final image = employee.profilePicture ?? '';
+
+    final hasValidImage = image.isNotEmpty && image != '-' && image != 'null';
+    final profileImage = hasValidImage ? BaseApiImage.baseImageUrl(image) : '';
 
     return Container(
       decoration: AppStyles.listCardContainerDecoration(context),
@@ -386,9 +390,10 @@ class EmployeesScreenState extends ConsumerState<EmployeesScreen> {
         leading: Padding(
           padding: const EdgeInsets.only(left: 8.0),
           child: CircleAvatar(
-            backgroundColor: Colors.grey.shade200,
-            radius: 24,
-            child: ClipOval(child: _buildProfileImage(image)),
+            radius: 20,
+            backgroundColor:Constant.GREYISH_BLUE,
+            backgroundImage: hasValidImage ? NetworkImage(profileImage) : null,
+            child: !hasValidImage ? _placeholderImage() : null,
           ),
         ),
         title: Text(
@@ -453,43 +458,11 @@ class EmployeesScreenState extends ConsumerState<EmployeesScreen> {
     );
   }
 
-  Widget _buildProfileImage(String? base64Image) {
-    if (base64Image == null || base64Image.isEmpty) {
-      return _placeholderImage();
-    }
-
-    try {
-      // Clean and validate base64 string
-      final cleanedBase64 = base64Image.contains(',')
-          ? base64Image.split(',').last.trim()
-          : base64Image.trim();
-
-      // Some base64 encoders add newlines, remove them
-      final normalizedBase64 = cleanedBase64.replaceAll('\n', '');
-
-      final bytes = base64Decode(normalizedBase64);
-      if (bytes.isEmpty) throw Exception("Decoded image bytes are empty.");
-
-      return Image.memory(
-        bytes,
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-        errorBuilder: (context, error, stackTrace) {
-          debugPrint('Image.memory error: $error');
-          return _placeholderImage();
-        },
-      );
-    } catch (e) {
-      debugPrint('Image decoding error: $e');
-      return _placeholderImage();
-    }
-  }
-
   Widget _placeholderImage() {
     return Image.asset(
       ImageAndSvgUtils.PLASEHOLDER_JPG,
       fit: BoxFit.cover,
+      
       width: double.infinity,
       height: double.infinity,
     );
