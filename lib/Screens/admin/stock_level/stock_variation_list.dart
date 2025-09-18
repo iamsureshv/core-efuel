@@ -230,7 +230,7 @@ class _StockCard extends StatelessWidget {
         fuelWidget = Row(
           children: [
             Text(
-              (tank.currentStock ?? 0).toStringAsFixed(2),
+              (tank.variation ?? 0).toStringAsFixed(2),
               style: TextStyle(
                 color: fuelColor,
                 fontWeight: Constant.FONT_WEIGHT_400,
@@ -455,7 +455,7 @@ class _AutoVerticalScrollListState extends State<_AutoVerticalScrollList> {
               children: [
                 Expanded(
                   child: Text(
-                    (tank.currentStock ?? 0).toStringAsFixed(2),
+                    (tank.variation ?? 0).toStringAsFixed(2),
                     style: TextStyle(
                       color: widget.fuelColor,
                       fontWeight: Constant.FONT_WEIGHT_400,
