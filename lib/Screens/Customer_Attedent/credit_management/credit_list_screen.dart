@@ -592,6 +592,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                     createddate: item.createdDate ?? "N/A",
                                     approveddate: item.approvedDate ?? "N/A",
                                     company: item.companyName ?? "N/A",
+                                    customerAttendantName:
+                                        item.assignedToUserName ?? "N/A",
                                   ),
                                 );
                                 break;
@@ -631,6 +633,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                                     createddate: item.createdDate ?? "N/A",
                                     approveddate: item.approvedDate ?? "N/A",
                                     company: item.companyName ?? "N/A",
+                                    customerAttendantName:
+                                        item.assignedToUserName ?? "N/A",
                                   ),
                                 );
                                 break;

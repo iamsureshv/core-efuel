@@ -1,4 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/widgets/custom_expansion_tile.dart';
 
 class ViewApprovedNonFuelCreditApproval extends ConsumerStatefulWidget {
   final int id;
@@ -9,6 +10,7 @@ class ViewApprovedNonFuelCreditApproval extends ConsumerStatefulWidget {
   final String company;
   final List<int> creditIds;
   final String status;
+  final String customerAttendantName;
 
   const ViewApprovedNonFuelCreditApproval({
     required this.id,
@@ -19,6 +21,7 @@ class ViewApprovedNonFuelCreditApproval extends ConsumerStatefulWidget {
     required this.company,
     required this.creditIds,
     required this.status,
+    required this.customerAttendantName,
     super.key,
   });
   @override
@@ -72,7 +75,7 @@ class CreditPendingApprovalState
       child: Scaffold(
         appBar: CustomAppBar(
           title: widget.status == "Completed"
-              ? "Given Credits"
+              ? "Completed Credit Details"
               : "Approved Credit Details",
           backgroundColor: Constant.WHITE_SECONDARY,
           leading: IconButton(
@@ -107,7 +110,7 @@ class CreditPendingApprovalState
                                 Constant.CONTAINER_SIZE_24),
                           ),
                           Text(
-                            data.first.createdBy ?? "",
+                            "${data.first.createdBy ?? ""} |  ${widget.customerAttendantName}",
                             style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_SECONDARY,
@@ -170,7 +173,7 @@ class CreditPendingApprovalState
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-              child: Text("Total Amount:",
+              child: Text("Total Amount",
                   style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
@@ -262,52 +265,10 @@ class CreditPendingApprovalState
           final item = productLists.first.productDetails![index];
 
           return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
+            padding: const EdgeInsets.symmetric(vertical: 6.0),
             child: Container(
               decoration: AppStyles.cardContainerDecoration(context),
-              child: ListTile(
-                title: Column(
-                  children: [
-                    Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          item.productCategory ?? "",
-                          style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_PRIMARY,
-                              Constant.FONT_WEIGHT_500,
-                              Constant.CONTAINER_SIZE_18),
-                        )),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        item.productName ?? "",
-                        style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            Constant.FONT_WEIGHT_500,
-                            Constant.CONTAINER_SIZE_16),
-                      ),
-                    ),
-                  ],
-                ),
-                subtitle: Text(
-                  item.productType ?? "",
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      Constant.FONT_WEIGHT_400,
-                      Constant.CONTAINER_SIZE_14),
-                ),
-                trailing: Text(
-                  item.requestedQuantity.toString() ?? "",
-                  style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      Constant.FONT_WEIGHT_400,
-                      Constant.CONTAINER_SIZE_16),
-                ),
-              ),
+              child: CustomExpansionTile(item: item),
             ),
           );
         },

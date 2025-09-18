@@ -476,6 +476,8 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                         approveddate: item.approvedDate ?? "",
                                         company:
                                             item.companyName ?? "Company Name",
+                                        customerAttendantName:
+                                            item.assignedToUserName ?? "N/A",
                                       ),
                                     );
                                     break;
@@ -514,6 +516,8 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                         createddate: item.createdDate ?? "N/A",
                                         approveddate: item.approvedDate ?? "",
                                         company: item.companyName ?? "N/A",
+                                        customerAttendantName:
+                                            item.assignedToUserName ?? "N/A",
                                       ),
                                     );
                                     break;
@@ -597,7 +601,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        item.customerName??"",
+                                        item.customerName ?? "",
                                         style: AppStyles.customTextStyle(
                                           context,
                                           Constant.BLACK_PRIMARY,
@@ -626,7 +630,6 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                             Constant.CONTAINER_SIZE_14,
                                           ),
                                         ),
-                                  
                                     ],
                                   ),
                                 ),
@@ -642,9 +645,9 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                           Constant.CONTAINER_SIZE_14,
                                         ),
                                       ),
-                                          if (item.status != null)
+                                      if (item.status != null)
                                         Text(
-                                          item.status ??"",
+                                          item.status ?? "",
                                           // item.status!,
                                           style: AppStyles.customTextStyle(
                                             context,
