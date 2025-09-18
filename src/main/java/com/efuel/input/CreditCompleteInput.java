@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
 
 @Getter
 @Setter
@@ -19,8 +20,8 @@ public class CreditCompleteInput {
     private Integer vehicleId;
     private Double givenQuantity;
     private Double givenLitres;
-    private String driverPhoto;
-    private String receiptPhoto;
+    private MultipartFile driverPhoto;
+    private MultipartFile receiptPhoto;
     private Double totalAmount;
     private Double requestedQuantity;
     private Double requestedLitres;
