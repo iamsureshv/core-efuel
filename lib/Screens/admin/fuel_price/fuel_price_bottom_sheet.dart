@@ -115,8 +115,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
           SizedBox(height: Constant.CONTAINER_SIZE_16),
           _buildPriceField(validationState),
           SizedBox(height: Constant.SIZE_10),
-          if (isShowEdit && roleName != StringsUtil.ROLE_ADMIN)
-            _buildRemarksField(validationState),
+          if (isShowEdit) _buildRemarksField(validationState),
           SizedBox(height: Constant.CONTAINER_SIZE_24),
           if (isShowEdit) _buildSubmitButton(context, data),
           SizedBox(height: Constant.CONTAINER_SIZE_20),
@@ -201,16 +200,17 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
 
   Widget _buildPriceField(AddExpensesState validationState) =>
       CommonTextFieldWidget(
-        header: "Fuel Price*",
-        placeholder: "Enter Number",
-        errorText: validationState.volumeError,
-        controller:
-            priceControllers[selectedTabName] ?? TextEditingController(),
-        onChanged: (value) =>
-            ref.read(addExpensesProvider.notifier).setVolume(value),
-        isDecimalEnable: true,
-        isReadOnly: !isShowEdit,
-      );
+          header: "Fuel Price*",
+          placeholder: "Enter Number",
+          errorText: validationState.volumeError,
+          controller:
+              priceControllers[selectedTabName] ?? TextEditingController(),
+          onChanged: (value) => ref
+              .read(addExpensesProvider.notifier)
+              .setVolume(value, selectedTabName),
+          isDecimalEnable: true,
+          isReadOnly: !isShowEdit,
+          showErrorText: true);
 
   Widget _buildRemarksField(AddExpensesState validationState) =>
       CommonTextFieldWidget(
@@ -257,8 +257,11 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
           child: Center(
             child: Text(
               "No fuel types available.",
-              style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_16),
+              style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_SECONDARY,
+                  FontWeight.w500,
+                  Constant.CONTAINER_SIZE_16),
             ),
           ),
         ),

@@ -349,13 +349,18 @@ class _ViewStockVariationDetailsState
         children: [
           _buildKeyValueRow("Closing Volume", detail.closingVolume?.toString()),
           const DividerWidget(),
-          _buildKeyValueRow("Variation", detail.variation?.toString()),
+          _buildKeyValueRow(
+            "Variation",
+            detail.variation?.toString(),
+            isVariation: (detail.variation ?? 0) < 0,
+          )
         ],
       ),
     );
   }
 
-  Widget _buildKeyValueRow(String key, String? value) {
+  Widget _buildKeyValueRow(String key, String? value,
+      {bool isVariation = false}) {
     return Row(
       children: [
         Expanded(
@@ -377,7 +382,7 @@ class _ViewStockVariationDetailsState
               value ?? '-',
               style: AppStyles.customTextStyle(
                 context,
-                Constant.BLACK_PRIMARY,
+                (isVariation) ? Constant.RED_PRIMARY : Constant.BLACK_PRIMARY,
                 FontWeight.w500,
                 Constant.CONTAINER_SIZE_16,
               ),

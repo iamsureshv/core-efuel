@@ -14,32 +14,33 @@ class CommonTextFieldWidget extends ConsumerWidget {
   final bool isLastField;
   final bool obscureText;
   final VoidCallback? onToggleObscureText;
-  final VoidCallback? onEditingComplete; 
+  final VoidCallback? onEditingComplete;
   final bool isPasswordField;
   final bool isTransparent;
   final bool isDecimalEnable;
+  final bool showErrorText;
   final FocusNode? focusNode;
-  const CommonTextFieldWidget({
-    super.key,
-    this.placeholder,
-    this.focusNode,
-    this.errorText,
-    required this.controller,
-    this.onChanged,
-    this.onEditingComplete,
-    this.header,
-    this.isReadOnly = false,
-    this.isNumberEnable = false,
-    this.autoCapital = true,
-    this.maxLength = 50,
-    this.maxLines = 1,
-    this.isLastField = false,
-    this.obscureText = false,
-    this.onToggleObscureText,
-    this.isPasswordField = false,
-    this.isTransparent = false,
-    this.isDecimalEnable = false,
-  });
+  const CommonTextFieldWidget(
+      {super.key,
+      this.placeholder,
+      this.focusNode,
+      this.errorText,
+      required this.controller,
+      this.onChanged,
+      this.onEditingComplete,
+      this.header,
+      this.isReadOnly = false,
+      this.isNumberEnable = false,
+      this.autoCapital = true,
+      this.maxLength = 50,
+      this.maxLines = 1,
+      this.isLastField = false,
+      this.obscureText = false,
+      this.onToggleObscureText,
+      this.isPasswordField = false,
+      this.isTransparent = false,
+      this.isDecimalEnable = false,
+      this.showErrorText = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -111,11 +112,16 @@ class CommonTextFieldWidget extends ConsumerWidget {
                     : Constant.WHITE_PRIMARY,
             errorText:
                 (errorText?.trim().isNotEmpty ?? false) ? errorText : null,
-            errorStyle: TextStyle(
-              height: Constant.SIZE_00,
-              fontSize: Constant.SIZE_00,
-              color: Constant.transparent,
-            ),
+            errorStyle: showErrorText
+                ? TextStyle(
+                    fontSize: Constant.SIZE_10,
+                    color: Constant.RED_PRIMARY,
+                  )
+                : TextStyle(
+                    height: Constant.SIZE_00,
+                    fontSize: Constant.SIZE_00,
+                    color: Constant.transparent,
+                  ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(Constant.SIZE_10),
               borderSide: const BorderSide(
@@ -203,5 +209,3 @@ class AlwaysDisabledFocusNode extends FocusNode {
   @override
   bool get hasFocus => false;
 }
-
-

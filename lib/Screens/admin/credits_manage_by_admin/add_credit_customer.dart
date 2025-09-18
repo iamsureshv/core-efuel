@@ -685,6 +685,70 @@ class _AddCreditCustomerScreenState
                         });
                       }
 
+                      // try {
+                      //   final params = {
+                      //     'jsonKeyName': "customerDetail",
+                      //     'jsonData': getCustomerJsonData(),
+                      //     'jsonKeyName2': "vehicles",
+                      //     'jsonData2': getVehicleJsonData(),
+                      //     'filekeyname1': "identityProofFile",
+                      //     'image1': bankPassbookImage,
+                      //     'filekeyname2': "blankChequeFile",
+                      //     'image2': bankPassbookImage,
+                      //     'url': widget.isEdit
+                      //         ? NetworkUrl.editCreditCustomerUrl
+                      //         : "${NetworkUrl.addCreditCustomerUrl}?userId=$loginUserId",
+                      //   };
+
+                      //   final SuccessErrorMessageModel response;
+                      //   if (widget.isEdit) {
+                      //     response = await ref.read(
+                      //         updateCreditCustomerProvider(params).future);
+                      //   } else {
+                      //     response = await ref
+                      //         .read(addCreditCustomerProvider(params).future);
+                      //   }
+
+                      //   final message =
+                      //       response.message ?? 'Something went wrong';
+                      //   final statusCode = response.statusCode ?? 500;
+
+                      //   if (!mounted) return;
+
+                      //   setState(() => _isLoading = false);
+
+                      //   if (statusCode == 200) {
+                      //     ref.invalidate(getCreditCustomerListProvider);
+                      //     await Utils.showSuccessDialogueBox(
+                      //       // ignore: use_build_context_synchronously
+                      //       context: context,
+                      //       title: ImageAndSvgUtils.SUCESS,
+                      //       message: message,
+                      //       buttonLabel: "credit",
+                      //     );
+                      //     // ignore: use_build_context_synchronously
+                      //     NavUtil.onBackPressed(context);
+                      //     NavUtil.navigateToPushScreen(
+                      //         // ignore: use_build_context_synchronously
+                      //         context,
+                      //         const AdminCreditListScreen());
+                      //   } else {
+                      //     setState(() => _isLoading = false);
+                      //     Utils.showToasts(
+                      //       message,
+                      //       // ignore: use_build_context_synchronously
+                      //       context,
+                      //       ToastGravity.CENTER,
+                      //     );
+                      //   }
+                      // } catch (e) {
+                      //   if (mounted) {
+                      //     setState(() {
+                      //       _isLoading = false;
+                      //     });
+                      //   }
+                      // }
+
                       try {
                         final params = {
                           'jsonKeyName': "customerDetail",
@@ -714,7 +778,6 @@ class _AddCreditCustomerScreenState
                         final statusCode = response.statusCode ?? 500;
 
                         if (!mounted) return;
-
                         setState(() => _isLoading = false);
 
                         if (statusCode == 200) {
@@ -729,13 +792,16 @@ class _AddCreditCustomerScreenState
                           // ignore: use_build_context_synchronously
                           NavUtil.onBackPressed(context);
                           NavUtil.navigateToPushScreen(
-                              // ignore: use_build_context_synchronously
-                              context,
-                              const AdminCreditListScreen());
+                            // ignore: use_build_context_synchronously
+                            context,
+                            const AdminCreditListScreen(),
+                          );
                         } else {
-                          setState(() => _isLoading = false);
+                          // 🚨 Always show error toast
                           Utils.showToasts(
-                            message,
+                            message.isNotEmpty
+                                ? message
+                                : "Something went wrong",
                             // ignore: use_build_context_synchronously
                             context,
                             ToastGravity.CENTER,
@@ -743,9 +809,13 @@ class _AddCreditCustomerScreenState
                         }
                       } catch (e) {
                         if (mounted) {
-                          setState(() {
-                            _isLoading = false;
-                          });
+                          setState(() => _isLoading = false);
+                          Utils.showToasts(
+                            "Unexpected error: $e",
+                            // ignore: use_build_context_synchronously
+                            context,
+                            ToastGravity.CENTER,
+                          );
                         }
                       }
                     },

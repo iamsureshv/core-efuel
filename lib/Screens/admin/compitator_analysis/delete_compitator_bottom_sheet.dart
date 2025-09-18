@@ -60,8 +60,12 @@ class _DeleteCompetitorBottomSheetState
         competitorList.when(
           data: (data) => _buildContent(data.competitorList ?? []),
           loading: () => Center(child: ColorLoader3()),
-          error: (e, _) =>
-              const Center(child: Text("Failed to load competitors")),
+          error: (e, _) => SizedBox(
+            height: 320,
+            child: Center(
+              child: Text(e.toString()),
+            ),
+          ),
         ),
         if (_isLoading) Positioned.fill(child: Center(child: ColorLoader3())),
       ],
@@ -202,7 +206,7 @@ class _DeleteCompetitorBottomSheetState
     required Function(List<String>) onItemsSelected,
   }) {
     final scrollController = ScrollController();
-    double contentHeight = (items.length * 50) + 30;
+    double contentHeight = (items.length * 50) + 10;
     double maxHeight = 400;
 
     return Container(
@@ -218,41 +222,183 @@ class _DeleteCompetitorBottomSheetState
         radius: Radius.circular(Constant.SIZE_08),
         child: ListView.builder(
           controller: scrollController,
+          padding: const EdgeInsets.only(top: 0, bottom: 0),
           itemCount: items.length,
           itemBuilder: (context, index) {
             final item = items[index];
             final isSelected = selectedValues.contains(item);
-            return ListTile(
-              title: Text(
-                item,
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_400,
-                  Constant.CONTAINER_SIZE_16,
+
+            return GestureDetector(
+              onTap: () {
+                setState(() {
+                  if (isSelected) {
+                    selectedValues.remove(item);
+                  } else {
+                    selectedValues.add(item);
+                  }
+                });
+                onItemsSelected(selectedValues);
+              },
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        item,
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_400,
+                          Constant.CONTAINER_SIZE_16,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Container(
+                      height: 22,
+                      width: 22,
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color:
+                              isSelected ? Constant.GREEN_PRIMARY : Colors.grey,
+                          width: 1,
+                        ),
+                        borderRadius: BorderRadius.circular(5),
+                        color: isSelected
+                            ? Constant.GREEN_PRIMARY
+                            : Colors.transparent,
+                      ),
+                      child: isSelected
+                          ? const Icon(Icons.check,
+                              size: 16, color: Colors.white)
+                          : null,
+                    ),
+                  ],
                 ),
               ),
-              trailing: Checkbox(
-                value: isSelected,
-                activeColor: Constant.GREEN_PRIMARY,
-                onChanged: (checked) {
-                  setState(() {
-                    if (checked == true) {
-                      selectedValues.add(item);
-                    } else {
-                      selectedValues.remove(item);
-                    }
-                  });
-                  onItemsSelected(selectedValues);
-                },
-              ),
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
-              visualDensity: VisualDensity.compact,
             );
           },
         ),
       ),
     );
+
+    // return Container(
+    //   height: contentHeight > maxHeight ? maxHeight : contentHeight,
+    //   decoration: BoxDecoration(
+    //     borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_16),
+    //     color: Constant.WHITE_PRIMARY,
+    //   ),
+    //   child: Scrollbar(
+    //     controller: scrollController,
+    //     thumbVisibility: true,
+    //     thickness: Constant.SIZE_04,
+    //     radius: Radius.circular(Constant.SIZE_08),
+    //     child: ListView.builder(
+    //       controller: scrollController,
+    //       padding: const EdgeInsets.only(
+    //         top: 0,
+    //         bottom: 0,
+    //       ),
+    //       itemCount: items.length,
+    //       itemBuilder: (context, index) {
+    //         final item = items[index];
+    //         final isSelected = selectedValues.contains(item);
+    //         return Padding(
+    //           padding: const EdgeInsets.symmetric(vertical: 4.0),
+    //           child: ListTile(
+    //             title: Text(
+    //               item,
+    //               style: AppStyles.customTextStyle(
+    //                 context,
+    //                 Constant.BLACK_PRIMARY,
+    //                 Constant.FONT_WEIGHT_400,
+    //                 Constant.CONTAINER_SIZE_16,
+    //               ),
+    //             ),
+    //             trailing: Checkbox(
+    //               value: isSelected,
+    //               activeColor: Constant.GREEN_PRIMARY,
+    //               onChanged: (checked) {
+    //                 setState(() {
+    //                   if (checked == true) {
+    //                     selectedValues.add(item);
+    //                   } else {
+    //                     selectedValues.remove(item);
+    //                   }
+    //                 });
+    //                 onItemsSelected(selectedValues);
+    //               },
+    //             ),
+    //             contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+    //             visualDensity: VisualDensity.compact,
+    //           ),
+    //         );
+    //       },
+    //     ),
+    //   ),
+    // );
   }
+
+  // Widget _buildDropdownCard({
+  //   required String title,
+  //   required List<String> items,
+  //   required List<String> selectedValues,
+  //   required Function(List<String>) onItemsSelected,
+  // }) {
+  //   final scrollController = ScrollController();
+  //   double contentHeight = (items.length * 50) + 30;
+  //   double maxHeight = 400;
+
+  //   return Container(
+  //     height: contentHeight > maxHeight ? maxHeight : contentHeight,
+  //     decoration: BoxDecoration(
+  //       borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_16),
+  //       color: Constant.WHITE_PRIMARY,
+  //     ),
+  //     child: Scrollbar(
+  //       controller: scrollController,
+  //       thumbVisibility: true,
+  //       thickness: Constant.SIZE_04,
+  //       radius: Radius.circular(Constant.SIZE_08),
+  //       child: ListView.builder(
+  //         controller: scrollController,
+  //         itemCount: items.length,
+  //         itemBuilder: (context, index) {
+  //           final item = items[index];
+  //           final isSelected = selectedValues.contains(item);
+  //           return ListTile(
+  //             title: Text(
+  //               item,
+  //               style: AppStyles.customTextStyle(
+  //                 context,
+  //                 Constant.BLACK_PRIMARY,
+  //                 Constant.FONT_WEIGHT_400,
+  //                 Constant.CONTAINER_SIZE_16,
+  //               ),
+  //             ),
+  //             trailing: Checkbox(
+  //               value: isSelected,
+  //               activeColor: Constant.GREEN_PRIMARY,
+  //               onChanged: (checked) {
+  //                 setState(() {
+  //                   if (checked == true) {
+  //                     selectedValues.add(item);
+  //                   } else {
+  //                     selectedValues.remove(item);
+  //                   }
+  //                 });
+  //                 onItemsSelected(selectedValues);
+  //               },
+  //             ),
+  //             contentPadding:
+  //                 const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+  //             visualDensity: VisualDensity.compact,
+  //           );
+  //         },
+  //       ),
+  //     ),
+  //   );
+  // }
 }

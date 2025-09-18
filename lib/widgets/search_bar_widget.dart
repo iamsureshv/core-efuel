@@ -3,6 +3,7 @@ import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/image_svg_utility.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
+import 'package:efuelsoft/utility/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,7 +28,8 @@ class SearchBarWidget extends ConsumerWidget {
       ],
       controller: controller,
       onChanged: (value) {
-        onChanged!(value);
+        Utils.printLog("Value data : ${value}");
+        onChanged?.call(value);
         ref.watch(searchQueryProvider.notifier).state = value;
       },
       style: AppStyles.customTextStyle(
@@ -51,7 +53,7 @@ class SearchBarWidget extends ConsumerWidget {
                   color: Constant.BLACK_SECONDARY,
                 ),
                 onPressed: () {
-                  onChanged!(controller.text);
+                  onChanged?.call(controller.text);
                   controller.clear();
                   ref.invalidate(searchQueryProvider);
                 },
