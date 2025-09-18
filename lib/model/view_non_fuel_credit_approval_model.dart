@@ -69,6 +69,7 @@ class ProductDetails {
   int? productId;
   double? amount;
   double? price;
+  double? givenQuantity;
   double? requestedQuantity;
   double? approvedQuantity;
 
@@ -80,6 +81,7 @@ class ProductDetails {
       this.productId,
       this.amount,
       this.price,
+      this.givenQuantity,
       this.requestedQuantity,
       this.approvedQuantity});
 
@@ -90,6 +92,7 @@ class ProductDetails {
     creditId = json['creditId'] ?? 0;
     productId = json['productId'] ?? 0;
     amount = json['amount'] ?? 0.0;
+    givenQuantity = json["givenQuantity"] ?? 0.0;
     price = json['price'] ?? 0.0;
     requestedQuantity = json['requestedQuantity'] ?? 0.0;
     approvedQuantity = json['approvedQuantity'] ?? 0.0;
@@ -103,6 +106,7 @@ class ProductDetails {
     data['creditId'] = this.creditId;
     data['productId'] = this.productId;
     data['amount'] = this.amount;
+    data['givenQuantity'] = this.givenQuantity;
     data['price'] = this.price;
     data['requestedQuantity'] = this.requestedQuantity;
     data['approvedQuantity'] = this.approvedQuantity;

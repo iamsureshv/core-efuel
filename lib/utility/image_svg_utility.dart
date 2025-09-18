@@ -73,4 +73,5 @@ class ImageAndSvgUtils {
   static const BACKGROUND_WITH_MENU_ICON =
       "assets/svgs/menu_pop_with_white_background.svg";
   static const RUPEE_ICON_SVG = "assets/svgs/rupee_icon.svg";
+  static const ARROW_UPWARD_IOS = "assets/svgs/ARROW_UPWARD_IOS.svg";
 }
