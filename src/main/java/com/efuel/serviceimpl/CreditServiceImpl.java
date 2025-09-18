@@ -44,6 +44,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 @Service
@@ -1476,17 +1477,17 @@ public class CreditServiceImpl implements CreditService {
             StringBuilder statusMessage = new StringBuilder();
 
             if (!pendingCreditIds.isEmpty()) {
-                statusMessage.append("Credit requests updated successfully. ");
+                statusMessage.append("Credit requests updated successfully ");
             }
             if (!completedFuelCreditIds.isEmpty()) {
-                statusMessage.append("The fuel has been successfully dispensed on credit. ");
+                statusMessage.append("The fuel has been successfully dispensed on credit ");
             }
             if (!completedNonFuelCreditIds.isEmpty()) {
-                statusMessage.append("Non-fuel has been successfully delivered to the customer. ");
+                statusMessage.append("Non-fuel has been successfully delivered to the customer ");
             }
 
             if (!unchangedCreditIds.isEmpty()) {
-                statusMessage.append("No changes detected for creditIds: ");
+                statusMessage.append("No changes detected for creditIds ");
             }
 
 
@@ -2509,6 +2510,13 @@ public class CreditServiceImpl implements CreditService {
                     keyMap.put(EfuelConstants.CREATED_BY, cd.getCreatedBy() != null ? cd.getCreatedBy() : "Unknown Creator");
                     keyMap.put(EfuelConstants.COMPANY_NAME, cd.getCustomer() != null ? cd.getCustomer().getCompanyName() : "Unknown Company");
 //                    keyMap.put(EfuelConstants.REJECTED_REMARK,cd.getGivenRemarks())
+
+                    AtomicReference<String> assignedToName = new AtomicReference<>("Not Assigned");
+                    if (cd.getAssignedToUserId() != null) {
+                        userRepository.findById(cd.getAssignedToUserId())
+                                .ifPresent(u -> assignedToName.set(u.getFullName()));
+                    }
+                    keyMap.put(EfuelConstants.ASSIGNED_TO_USER_NAME,assignedToName);
                     keyMap.put(EfuelConstants.APPROVED_DATE, cd.getApprovedDate() != null
                             ? cd.getApprovedDate().atZone(ZoneId.systemDefault()).toLocalDateTime().format(formatter)
                             : "Not Approved");
