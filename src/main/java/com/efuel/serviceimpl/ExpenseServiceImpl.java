@@ -12,6 +12,7 @@ import com.efuel.model.*;
 import com.efuel.repository.*;
 import com.efuel.response.*;
 import com.efuel.service.ExpenseService;
+import com.efuel.service.UserService;
 import com.efuel.util.EfuelUtil;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfWriter;
@@ -60,6 +61,8 @@ public class ExpenseServiceImpl implements ExpenseService {
     private final UserRepository userRepository;
     private final NotificationDetailsRepository notificationDetailsRepository;
     private final UserNoticeMappingRepository userNoticeMappingRepository;
+    private final SaleCalculationRepository saleCalculationRepository;
+    private final UserService userService;
 
     @Value("${shift.upload.path}")
     private String uploadPath;
@@ -67,6 +70,11 @@ public class ExpenseServiceImpl implements ExpenseService {
     @Override
     public void saveDGFuelling(DGFuelingInput dgFuellingInput, MultipartFile receiptImage) {
         try {
+            Optional<User> optionalUser = userRepository.findById(dgFuellingInput.getUserId());
+            if (optionalUser.isEmpty()) {
+                throw new RuntimeException("User not found with ID: " + dgFuellingInput.getUserId());
+            }
+
             ExpenseDetails expenseDetails = new ExpenseDetails();
             expenseDetails.setVolume(dgFuellingInput.getLitre());
             expenseDetails.setUserId(dgFuellingInput.getUserId());
@@ -74,11 +82,6 @@ public class ExpenseServiceImpl implements ExpenseService {
             expenseDetails.setTotalAmount(dgFuellingInput.getTotalAmount());
             expenseDetails.setIsActive(EfuelConstants.STATUS_ACTIVE);
             expenseDetails.setExpenseType(EfuelConstants.DG_FUEL);
-
-            Optional<User> optionalUser = userRepository.findById(dgFuellingInput.getUserId());
-            if (optionalUser.isEmpty()) {
-                throw new RuntimeException("User not found with ID: " + dgFuellingInput.getUserId());
-            }
 
             User user = optionalUser.get();
             Integer roleId = user.getRole().getId();
@@ -89,9 +92,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                 expenseDetails.setStatus(EfuelConstants.PENDING);
             }
 
-            expenseDetails.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
-            expenseDetails.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
-            expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString());
+            expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10));
 
             if (receiptImage != null && !receiptImage.isEmpty()) {
                 MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(receiptImage));
@@ -155,8 +156,7 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         NotificationRequestNew notification = new NotificationRequestNew();
         notification.setTitle("DG Fuel Expense Submitted");
-        notification.setBody(manager.getFullName() + " submitted a DG fuel request pending your approval.");
-//        notification.setData(Map.of("action", "DG Fuel Expense Created"));
+        notification.setBody(manager.getFullName() + " has submitted a DG fuel request.");
         notification.setDeviceTokens(deviceTokens);
         notification.setData(Map.of(
                 "type", "DG_FUEL",
@@ -231,13 +231,14 @@ public class ExpenseServiceImpl implements ExpenseService {
                     .map(row -> new Object[]{
                             row[0].toString().trim().replaceAll("\\s+", "-"),
                             new DGFuelingResponse(
-                                    row[7].toString(),
-                                    Integer.parseInt(row[1].toString()),
-                                    Integer.parseInt(row[2].toString()),
-                                    row[3].toString(),
-                                    Double.parseDouble(row[4].toString()),
-                                    Double.parseDouble(row[5].toString()),
-                                    row[6].toString()
+                                    row[7] != null ? row[7].toString() : null,
+                                    row[1] != null ? Integer.parseInt(row[1].toString()) : 0,
+                                    row[2] != null ? Integer.parseInt(row[2].toString()) : 0,
+                                    row[3] != null ? row[3].toString() : null,
+                                    row[4] != null ? Double.parseDouble(row[4].toString()) : 0.0,
+                                    row[5] != null ? Double.parseDouble(row[5].toString()) : 0.0,
+                                    row[6] != null ? row[6].toString() : null,
+                                    row[8] != null ? row[8].toString() : null
                             )
                     })
                     .collect(Collectors.groupingBy(
@@ -275,6 +276,11 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     public void saveOtherExpenses(AddOtherExpensesInput otherExpensesInput, List<MultipartFile> billImage) throws Exception {
+
+        Optional<User> optionalUser = userRepository.findById(otherExpensesInput.getUserId());
+        if (optionalUser.isEmpty()) {
+            throw new RuntimeException("User not found with ID: " + otherExpensesInput.getUserId());
+        }
         ExpenseDetails expenseDetails = new ExpenseDetails();
 
         expenseDetails.setPetrolPumpId(otherExpensesInput.getPetrolPumpId());
@@ -288,10 +294,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         expenseDetails.setCreatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
         expenseDetails.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
 
-        Optional<User> optionalUser = userRepository.findById(otherExpensesInput.getUserId());
-        if (optionalUser.isEmpty()) {
-            throw new RuntimeException("User not found with ID: " + otherExpensesInput.getUserId());
-        }
+
 
         User user = optionalUser.get();
         Integer roleId = user.getRole().getId();
@@ -334,8 +337,8 @@ public class ExpenseServiceImpl implements ExpenseService {
             return;
         }
 
-        List<User> adminUsers = userRepository.findAdminsByPetrolPumpId(expenseDetails.getPetrolPumpId());
-
+      //  List<User> adminUsers = userRepository.findAdminsByPetrolPumpId(expenseDetails.getPetrolPumpId());
+        List<UserResponseDTO> adminUsers=userService.getUsersByPumpAndRole(expenseDetails.getPetrolPumpId(),3);
         if (CollectionUtils.isEmpty(adminUsers)) {
             log.warn("No admins found to notify.");
             return;
@@ -355,7 +358,7 @@ public class ExpenseServiceImpl implements ExpenseService {
        // notification.setData(Map.of(EfuelConstants.ACTION, "Other Expense Created"));
 
         List<String> deviceTokens = adminUsers.stream()
-                .map(User::getDeviceId)
+                .map(UserResponseDTO::getDeviceId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
 
@@ -378,9 +381,9 @@ public class ExpenseServiceImpl implements ExpenseService {
         String result = PushNotificationService.sendNotificationToMultipleDevices(notification);
         log.info("{} expense notification sent to admins: {}", expenseType, result);
 
-        for (User admin : adminUsers) {
+        for (UserResponseDTO admin : adminUsers) {
             UserNoticeMapping mapping = new UserNoticeMapping();
-            mapping.setReceiverId(admin.getId());
+            mapping.setReceiverId(admin.getUserId());
             mapping.setSenderId(manager.getId());
             mapping.setNotificationId(notificationDetails.getId());
             mapping.setIsRead(false);
@@ -390,16 +393,16 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     public List<MonthlyOtherExpenseResponse> getOtherExpenseList(Integer petrolPumpId) {
-        List<ExpenseDetails> allExpenses = expenseRepository.findAllOtherExpense()
-                .stream()
-                .filter(exp -> exp.getPetrolPumpId() != null && exp.getPetrolPumpId().equals(petrolPumpId))
-                .toList();
+        List<OtherExpenseResponse> expenses =
+                expenseRepository.findOtherExpensesByPump(petrolPumpId, EfuelConstants.OTHERS);
+
+        System.err.println(expenses.size());
 
         DateTimeFormatter formatter1 = DateTimeFormatter.ofPattern("dd/MM/yyyy[ HH:mm]");
         DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("dd-MM-yyyy[ HH:mm]");
         DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
-        Map<String, List<OtherExpenseResponse>> groupedByMonth = allExpenses.stream()
+        Map<String, List<OtherExpenseResponse>> groupedByMonth = expenses.stream()
                 .map(exp -> {
                     String expenseDateStr = exp.getExpenseDate();
 
@@ -410,14 +413,22 @@ public class ExpenseServiceImpl implements ExpenseService {
                     LocalDate date = null;
                     try {
                         try {
-                            TemporalAccessor accessor = formatter1.parseBest(expenseDateStr, LocalDateTime::from, LocalDate::from);
+                            TemporalAccessor accessor = formatter1.parseBest(
+                                    expenseDateStr,
+                                    LocalDateTime::from,
+                                    LocalDate::from
+                            );
                             if (accessor instanceof LocalDateTime ldt) {
                                 date = ldt.toLocalDate();
                             } else if (accessor instanceof LocalDate ld) {
                                 date = ld;
                             }
                         } catch (Exception e1) {
-                            TemporalAccessor accessor = formatter2.parseBest(expenseDateStr, LocalDateTime::from, LocalDate::from);
+                            TemporalAccessor accessor = formatter2.parseBest(
+                                    expenseDateStr,
+                                    LocalDateTime::from,
+                                    LocalDate::from
+                            );
                             if (accessor instanceof LocalDateTime ldt) {
                                 date = ldt.toLocalDate();
                             } else if (accessor instanceof LocalDate ld) {
@@ -432,10 +443,12 @@ public class ExpenseServiceImpl implements ExpenseService {
 
                     return new OtherExpenseResponse(
                             exp.getTitle(),
-                            exp.getTotalAmount(),
+                            exp.getAmount(),        // ✅ already from DTO
                             exp.getStatus(),
-                            exp.getId(),
-                            formattedDate
+                            exp.getExpenseId(),
+                            formattedDate,
+                            exp.getCreatedBy(),
+                            exp.getRejectedReason()
                     );
                 })
                 .collect(Collectors.groupingBy(resp -> {
@@ -453,6 +466,8 @@ public class ExpenseServiceImpl implements ExpenseService {
                 .collect(Collectors.toList());
     }
 
+
+    @Override
     public MediaExpenseResponse getMediaExpense(Integer expenseId, Integer petrolPumpId) throws Exception {
         Optional<ExpenseDetails> optional = expenseRepository.findByIdAndPetrolPumpId(expenseId, petrolPumpId);
 
@@ -480,16 +495,37 @@ public class ExpenseServiceImpl implements ExpenseService {
 
 
     @Transactional
-    public void deleteExpenseById(Integer expenseId) {
+    public Map<String, Object> deleteExpenseById(Integer expenseId, Integer roleId) {
         ExpenseDetails expense = expenseRepository.findById(expenseId)
                 .orElseThrow(() -> new EntityNotFoundException("Expense not found with ID: " + expenseId));
 
-        if (!EfuelConstants.PENDING.equalsIgnoreCase(expense.getStatus()) ||
-                !EfuelConstants.STATUS_ACTIVE.equalsIgnoreCase(expense.getIsActive())) {
-            throw new IllegalStateException("Only Pending and Active expenses can be deleted");
+        SaleCalculation salesCalculation = saleCalculationRepository.findByPatrolPumpIdAndDate(
+                expense.getPetrolPumpId(),
+                expense.getExpenseDate()
+        );
+        if (salesCalculation != null) {
+            return Map.of(EfuelConstants.MESSAGE, "You Cannot delete expense now, Already sales calculation done for this date: "+ expense.getExpenseDate(),
+                    EfuelConstants.STATUS, EfuelConstants.SUCCESS);
         }
-        expense.setIsActive(EfuelConstants.STATUS_INACTIVE);
-        expenseRepository.save(expense);
+        if (roleId == 3){
+            expense.setIsActive(EfuelConstants.STATUS_INACTIVE);
+            expenseRepository.save(expense);
+            return Map.of(EfuelConstants.MESSAGE, "Expense deleted successfully",
+                    EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+        } else if (roleId == 1) {
+            if (!EfuelConstants.PENDING.equalsIgnoreCase(expense.getStatus()) ||
+                    !EfuelConstants.STATUS_ACTIVE.equalsIgnoreCase(expense.getIsActive())) {
+                return Map.of(EfuelConstants.MESSAGE, "Only pending expenses can be deleted by managers",
+                        EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+            }
+            expense.setIsActive(EfuelConstants.STATUS_INACTIVE);
+            expenseRepository.save(expense);
+            return Map.of(EfuelConstants.MESSAGE, "Expense deleted successfully",
+                    EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+        }else {
+            return Map.of(EfuelConstants.MESSAGE, "Only admins and managers can delete expenses",
+                    EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+        }
     }
 
     @Override
@@ -518,7 +554,7 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     public ExpenseDetailsResponse getExpenseDetails(Integer expenseId, Integer petrolPumpId) {
-        ExpenseDetails expense = expenseRepository.findByIdAndPetrolPumpId(expenseId, petrolPumpId)
+        ExpenseDetailsResponse response = expenseRepository.findExpenseDetails(expenseId, petrolPumpId)
                 .orElseThrow(() -> new RuntimeException(
                         "Expense not found for ID: " + expenseId + " and Petrol Pump ID: " + petrolPumpId));
 
@@ -545,43 +581,97 @@ public class ExpenseServiceImpl implements ExpenseService {
                 null,
                 null
         );
+        if (response.getBillImage() != null) {
+            try {
+                String base64Image = retrieveImageHelper.getDecryptedImageAsBase64(response.getBillImage());
+                response.setBillImageBase64(base64Image);
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to decrypt and load the image for expense ID: " + expenseId, e);
+            }
+        }
+        return response;
     }
 
 
     @Override
     public void updateOtherExpenses(Integer expenseId, AddOtherExpensesInput otherExpensesInput, List<MultipartFile> billImage) throws Exception {
+
+        if (expenseId == null || expenseId <= 0) {
+            throw new IllegalArgumentException("Invalid expense ID");
+        }
+        if (otherExpensesInput == null) {
+            throw new IllegalArgumentException("Input data cannot be null");
+        }
+        if (otherExpensesInput.getRoleId() == null) {
+            throw new IllegalArgumentException("Role ID is required for updating expenses");
+        }
+        if (otherExpensesInput.getRoleId() != 1 && otherExpensesInput.getRoleId() != 3) {
+            throw new IllegalArgumentException("Only admins and managers can update expenses");
+        }
         ExpenseDetails existingExpense = expenseRepository.findById(expenseId)
                 .orElseThrow(() -> new RuntimeException("Expense not found for ID: " + expenseId));
 
-        existingExpense.setPetrolPumpId(otherExpensesInput.getPetrolPumpId());
-        existingExpense.setUserId(otherExpensesInput.getUserId());
-        existingExpense.setExpenseDate(otherExpensesInput.getExpenseDate());
-        existingExpense.setTitle(otherExpensesInput.getTitle());
-        existingExpense.setExpenseType(EfuelConstants.OTHERS);
-        existingExpense.setTotalAmount(otherExpensesInput.getAmount());
-        existingExpense.setStatus(EfuelConstants.APPROVED_PENDING);
-        existingExpense.setDescription(otherExpensesInput.getDescription());
-        existingExpense.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
+        if (otherExpensesInput.getRoleId() == 1){
+            if (existingExpense.getStatus().equalsIgnoreCase(EfuelConstants.PENDING)){
+                // Allow update
+                existingExpense.setPetrolPumpId(otherExpensesInput.getPetrolPumpId());
+                existingExpense.setUserId(otherExpensesInput.getUserId());
+                existingExpense.setExpenseDate(otherExpensesInput.getExpenseDate());
+                existingExpense.setTitle(otherExpensesInput.getTitle());
+                existingExpense.setExpenseType(EfuelConstants.OTHERS);
+                existingExpense.setTotalAmount(otherExpensesInput.getAmount());
+                existingExpense.setStatus(EfuelConstants.PENDING);
+                existingExpense.setDescription(otherExpensesInput.getDescription());
+                existingExpense.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
+                if (billImage != null && !billImage.isEmpty()) {
+                    MultipleImageResponse receiptUploadResponse = uploadImageHelper.uploadImages(billImage);
 
-        if (billImage != null && !billImage.isEmpty()) {
-            MultipleImageResponse receiptUploadResponse = uploadImageHelper.uploadImages(billImage);
+                    if (EfuelConstants.SUCCESS.equals(receiptUploadResponse.getStatus()) &&
+                            !receiptUploadResponse.getFileNames().isEmpty()) {
 
-            if (EfuelConstants.SUCCESS.equals(receiptUploadResponse.getStatus()) &&
-                    !receiptUploadResponse.getFileNames().isEmpty()) {
-
-                String uploadedImageName = receiptUploadResponse.getFileNames().get(0);
-                existingExpense.setBillImage(uploadedImageName);
+                        String uploadedImageName = receiptUploadResponse.getFileNames().get(0);
+                        existingExpense.setBillImage(uploadedImageName);
+                    } else {
+                        throw new RuntimeException("Failed to upload bill image");
+                    }
+                }
+                expenseRepository.save(existingExpense);
             } else {
-                throw new RuntimeException("Failed to upload bill image");
+                throw new RuntimeException("Managers can only update expenses with PENDING status");
             }
-        }
+        }else if (otherExpensesInput.getRoleId() == 3){
+            // Admin can update any expense
+            existingExpense.setPetrolPumpId(otherExpensesInput.getPetrolPumpId());
+            existingExpense.setUserId(otherExpensesInput.getUserId());
+            existingExpense.setExpenseDate(otherExpensesInput.getExpenseDate());
+            existingExpense.setTitle(otherExpensesInput.getTitle());
+            existingExpense.setExpenseType(EfuelConstants.OTHERS);
+            existingExpense.setTotalAmount(otherExpensesInput.getAmount());
+            existingExpense.setStatus(EfuelConstants.APPROVED);
+            existingExpense.setDescription(otherExpensesInput.getDescription());
+            existingExpense.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
+            if (billImage != null && !billImage.isEmpty()) {
+                MultipleImageResponse receiptUploadResponse = uploadImageHelper.uploadImages(billImage);
 
-        expenseRepository.save(existingExpense);
+                if (EfuelConstants.SUCCESS.equals(receiptUploadResponse.getStatus()) &&
+                        !receiptUploadResponse.getFileNames().isEmpty()) {
+
+                    String uploadedImageName = receiptUploadResponse.getFileNames().get(0);
+                    existingExpense.setBillImage(uploadedImageName);
+                } else {
+                    throw new RuntimeException("Failed to upload bill image");
+                }
+            }
+            expenseRepository.save(existingExpense);
+        } else {
+            throw new RuntimeException("Only admins and managers can update expenses");
+        }
 
     }
 
 
 
+    @Override
     public byte[] exportExpenseDetailsToExcel(Integer petrolPumpId, String startDate, String endDate) {
         if (petrolPumpId == null || petrolPumpId <= 0) {
             throw new IllegalArgumentException("Invalid petrol pump ID");
@@ -716,6 +806,22 @@ public class ExpenseServiceImpl implements ExpenseService {
 //                        throw new RuntimeException("Error processing image data for expense ID: " + r.getId(), e);
 //                    }
 //                }).toList();
+                List<ExpenseDetailsResponse> updatedResponses = responses.stream().peek(response -> {
+                    try {
+
+                        // Set decrypted bill image base64
+                        if (response.getBillImage() != null) {
+                            response.setBillImageBase64(retrieveImageHelper.getDecryptedImageAsBase64(response.getBillImage()));
+                        }
+
+                        // Set decrypted DG fuel receipt base64
+                        if (response.getDgFuelReceipt() != null) {
+                            response.setDgFuelReceiptBase64(retrieveImageHelper.getDecryptedImageAsBase64(response.getDgFuelReceipt()));
+                        }
+                    } catch (Exception e) {
+                        throw new RuntimeException("Error processing image data for expense ID: " + response.getId(), e);
+                    }
+                }).toList();
                 return Map.of(EfuelConstants.MESSAGE, "All pending expense details.", "expense_data", responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
             return Map.of(EfuelConstants.MESSAGE, "No pending expense details found", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
@@ -726,7 +832,7 @@ public class ExpenseServiceImpl implements ExpenseService {
     }
 
     @Override
-    public Map<String, Object> approveOrRejectExpenseDetails(Integer expenseId, String action, Integer approverId) {
+    public Map<String, Object> approveOrRejectExpenseDetails(Integer expenseId, String action, Integer approverId, String rejectionReason) {
         try {
             if (expenseId == null || action == null || approverId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
@@ -742,6 +848,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                 expenseDetails.setStatus(EfuelConstants.APPROVED);
             } else if (action.equalsIgnoreCase(EfuelConstants.REJECTED)) {
                 expenseDetails.setStatus(EfuelConstants.REJECTED);
+                expenseDetails.setRejectionReason(rejectionReason);
             } else {
                 throw new RuntimeException("Please provide a valid action");
             }

@@ -18,9 +18,9 @@ public class CreditResponse {
     private Integer petrolPumpId;
     private String customerName;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-MM")
-    private Date approvedDate;
+    private LocalDateTime approvedDate;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-MM")
-    private Date createdDate;
+    private LocalDateTime createdDate;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-MM")
     private LocalDateTime completedDate;
 }

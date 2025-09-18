@@ -70,6 +70,15 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 			"AND TO_DATE(nr.date, 'DD-MM-YYYY') = TO_DATE(:date, 'DD-MM-YYYY')")
 	List<Object[]> findByPetrolPumpIdAndDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("date") String date);
 
+    @Query("""
+            SELECT nr FROM NozzleReading nr
+            JOIN nr.nozzle n
+            JOIN n.dispensingUnit du
+            WHERE du.petrolPumpId = :petrolPumpId
+            AND nr.date LIKE CONCAT(:date, '%')
+            """)
+    List<NozzleReading> fetchByPetrolPumpIdAndDate(Integer petrolPumpId, String date);
+
 	@Query(value = """
     SELECT DISTINCT nr.date
     FROM nozzle_reading nr
@@ -236,4 +245,13 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 	List<NozzleReading> findByDateAndPumpId(@Param("saleDate") String saleDate,
 											@Param("petrolPumpId") Integer petrolPumpId);
 
+    @Query("""
+            SELECT nr FROM NozzleReading nr
+            JOIN nr.nozzle n
+            JOIN n.dispensingUnit du
+            WHERE du.petrolPumpId = :petrolPumpId
+            AND TO_DATE(nr.date, 'DD-MM-YYYY') BETWEEN TO_DATE(:fromDate, 'DD-MM-YYYY') AND TO_DATE(:toDate, 'DD-MM-YYYY')
+            ORDER BY TO_DATE(nr.date, 'DD-MM-YYYY') DESC
+            """)
+    List<NozzleReading> fetchByPetrolPumpIdAndDateRange(Integer petrolPumpId, String fromDate, String toDate);
 }

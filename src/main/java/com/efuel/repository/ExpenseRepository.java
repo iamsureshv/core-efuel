@@ -4,6 +4,7 @@ import com.efuel.model.ExpenseDetails;
 import com.efuel.response.DGFuelingResponse;
 import com.efuel.response.ExpenseDetailsResponse;
 import com.efuel.response.ExpenseResponseForProfitLoss;
+import com.efuel.response.OtherExpenseResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -35,7 +36,7 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
     @Query("SELECT e FROM ExpenseDetails e WHERE e.petrolPumpId = :petrolPumpId AND e.isActive = 'ACTIVE' AND e.status = 'Approved' AND e.expenseDate LiKE CONCAT(:expenseDate, '%')")
     List<ExpenseDetails> findByPetrolPumpIdAndExpenseDate(Integer petrolPumpId, String expenseDate);
 
-    @Query("""
+    @Query(value = """
     SELECT new com.efuel.response.ExpenseDetailsResponse(
         e.id,
         e.expenseType,
@@ -51,7 +52,9 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
     )
     FROM ExpenseDetails e
     WHERE e.petrolPumpId = :petrolPumpId
-      AND e.expenseDate BETWEEN :startDate AND :endDate
+      AND FUNCTION('TO_DATE', e.expenseDate, 'DD-MM-YYYY')
+          BETWEEN FUNCTION('TO_DATE', :startDate, 'DD-MM-YYYY')
+          AND FUNCTION('TO_DATE', :endDate, 'DD-MM-YYYY')
       AND e.status = 'Approved'
 """)
     List<ExpenseDetailsResponse> findExpensesForExcelAndPdfExport(
@@ -100,8 +103,8 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
 //            @Param("endDate") String endDate       // "2025-05-30"
 //    );
 
-    @Query(value = "SELECT SUM(e.total_amount) FROM expense_details e WHERE e.petrol_pump_id = :petrolPumpId AND TO_DATE(e.expense_date, 'DD-MM-YYYY') = TO_DATE(:expenseDate, 'DD-MM-YYYY')", nativeQuery = true)
-    Double findTotalByPetrolPumpIdAndExpenseDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("expenseDate") String expenseDate);
+    @Query(value = "SELECT SUM(e.total_amount) FROM expense_details e WHERE e.petrol_pump_id = :petrolPumpId AND e.status= :status AND TO_DATE(e.expense_date, 'DD-MM-YYYY') = TO_DATE(:expenseDate, 'DD-MM-YYYY')", nativeQuery = true)
+    Double findTotalByPetrolPumpIdAndExpenseDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("expenseDate") String expenseDate,@Param("status") String status);
 
     @Query("SELECT e FROM ExpenseDetails e WHERE e.petrolPumpId = :pumpId AND e.expenseType = 'Dg fuel' AND e.expenseDate BETWEEN :start AND :end")
     List<ExpenseDetails> findDGExpenseByPumpAndDate(@Param("pumpId") Integer pumpId, @Param("start") String start, @Param("end") String end);
@@ -116,6 +119,7 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
     FROM ExpenseDetails e
     WHERE e.petrolPumpId = :petrolPumpId
       AND e.status = 'Approved'
+      AND e.isActive = 'ACTIVE'
       AND FUNCTION('TO_CHAR', FUNCTION('TO_DATE', e.expenseDate, 'DD-MM-YYYY HH24:MI'), 'FMMonth-YYYY') = :monthYear
     GROUP BY e.expenseType
 """)
@@ -127,7 +131,8 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
 
     @Query("SELECT TO_CHAR(e.createdTime, 'Month YYYY'), " +     // row[0] = month (e.g., "May 2025")
             "e.id, u.id, u.fullName, e.volume, e.totalAmount, e.status, " +
-            "TO_CHAR(e.createdTime, 'DD-MM-YYYY') " +             // row[7] = createdDate (e.g., "28-05-2025")
+            "TO_CHAR(e.createdTime, 'DD-MM-YYYY')," + // row[7] = createdDate (e.g., "28-05-2025")
+            "e.rejectionReason " +
             "FROM ExpenseDetails e " +
             "LEFT JOIN User u ON e.userId = u.id " +
             "WHERE e.expenseType = 'Dg fuel' AND e.petrolPumpId = :petrolPumpId " +
@@ -151,4 +156,22 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
     """, nativeQuery = true)
     List<Object[]> findExpensesForDates(@Param("petrolPumpId") Integer petrolPumpId,
                                         @Param("dates") List<LocalDate> dates);
-}
+
+    @Query("SELECT new com.efuel.response.OtherExpenseResponse(" +
+            "e.title, e.totalAmount, e.status, e.id, e.expenseDate, u.fullName, e.rejectionReason) " +
+            "FROM ExpenseDetails e " +
+            "LEFT JOIN User u on u.id = e.userId " +
+            "WHERE e.petrolPumpId = :petrolPumpId " +
+            "AND e.expenseType = :expenseType " +
+            "AND e.isActive = 'ACTIVE'")
+    List<OtherExpenseResponse> findOtherExpensesByPump(@Param("petrolPumpId") Integer petrolPumpId,
+                                                       @Param("expenseType") String expenseType);
+
+    @Query("SELECT new com.efuel.response.ExpenseDetailsResponse(" +
+            "e.id, e.expenseType, e.title, e.totalAmount, e.description, e.expenseDate, " +
+            "e.billImage, null, e.dgFuelReceipt, null, u.fullName) " +
+            "FROM ExpenseDetails e, User u " +
+            "WHERE e.userId = u.id " +
+            "AND e.id = :id AND e.petrolPumpId = :petrolPumpId AND e.isActive = 'ACTIVE'")
+    Optional<ExpenseDetailsResponse> findExpenseDetails(@Param("id") Integer id,
+                                                           @Param("petrolPumpId") Integer petrolPumpId);}

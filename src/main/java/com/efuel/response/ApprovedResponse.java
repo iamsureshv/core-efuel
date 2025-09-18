@@ -1,10 +1,12 @@
 package com.efuel.response;
 
 
+import com.efuel.model.CreditRequestType;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Getter
@@ -21,10 +23,12 @@ public class ApprovedResponse {
 	private String status;
 
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
-	private Date createdDate;
+	private LocalDateTime createdDate;
 
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
-	private Date approvedDate;
+	private LocalDateTime approvedDate;
 
-	private String creditRequestType;
+	private CreditRequestType creditRequestType;
+
+
 }

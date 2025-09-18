@@ -18,4 +18,6 @@ public class NozzleInput {
     private Integer nozzleNumber;
 
     private String fuelType;
+
+    private Integer tankNumber;
 }

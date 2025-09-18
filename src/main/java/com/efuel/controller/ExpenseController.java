@@ -73,7 +73,7 @@ public class ExpenseController {
 
 
     @GetMapping("/dgfuellist")
-    public ResponseEntity<List<MonthlyDGFuelingResponse>> getAllDGFuels(@RequestParam Integer petrolPumpId) {
+    public ResponseEntity<?> getAllDGFuels(@RequestParam Integer petrolPumpId) {
         try {
             List<MonthlyDGFuelingResponse> dgFuelList = expenseService.getAllDGFuelings(petrolPumpId);
             System.out.println("Controller Response: " + dgFuelList); // Debug log to verify response
@@ -81,7 +81,7 @@ public class ExpenseController {
         } catch (Exception e) {
             Map<String, String> errorResponse = new HashMap<>();
             errorResponse.put("message", "Failed to fetch DG Fuel records: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body((List<MonthlyDGFuelingResponse>) errorResponse);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
         }
     }
 
@@ -167,23 +167,12 @@ public class ExpenseController {
 
 
     @DeleteMapping("/expensedelete")
-    public ResponseEntity<Map<String, String>> deleteExpense(@RequestParam Integer expenseId) {
+    public ResponseEntity<?> deleteExpense(@RequestParam Integer expenseId, @RequestParam Integer roleId) {
         try {
-            expenseService.deleteExpenseById(expenseId);
-
-            Map<String, String> response = new HashMap<>();
-            response.put("message", "Record deleted successfully");
-
+            Map<String, Object> response  = expenseService.deleteExpenseById(expenseId, roleId);
             return ResponseEntity.ok(response);
-
-        } catch (EntityNotFoundException e) {
-            Map<String, String> response = new HashMap<>();
-            response.put("message", "Expense not found with ID: " + expenseId);
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         } catch (Exception e) {
-            Map<String, String> response = new HashMap<>();
-            response.put("message", "Error deleting expense: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
         }
     }
 
@@ -246,9 +235,9 @@ public class ExpenseController {
     }
 
     @PutMapping("/approveorrejectpendingexpense")
-    public ResponseEntity<?> approveOrRejectAllPendingExpense(@RequestParam Integer expenseId, @RequestParam String action, @RequestParam Integer approverId){
+    public ResponseEntity<?> approveOrRejectAllPendingExpense(@RequestParam Integer expenseId, @RequestParam String action, @RequestParam Integer approverId, @RequestParam(required = false) String rejectionReason) throws Exception {
         try {
-            Map<String, Object> response = expenseService.approveOrRejectExpenseDetails(expenseId, action,approverId);
+            Map<String, Object> response = expenseService.approveOrRejectExpenseDetails(expenseId, action,approverId, rejectionReason);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){

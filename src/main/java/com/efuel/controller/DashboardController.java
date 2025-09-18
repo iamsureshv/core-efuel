@@ -5,8 +5,10 @@ import com.efuel.response.CreditAndPaymentResponse;
 import com.efuel.response.FuelSalesAndPurchaseResponse;
 import com.efuel.response.NonFuelSalesAndPurchaseResponse;
 import com.efuel.service.DashboardService;
+import com.efuel.serviceimpl.DashboardServiceNew;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -74,5 +76,28 @@ public class DashboardController {
         }
     }
 
+
+    @Autowired
+    private DashboardServiceNew dashboardServiceNew;
+
+    /**
+     * API to get Non-Fuel Sales & Purchases summary
+     * Example:
+     *  GET /efuel/dashboard/salesandpurchasenonfuel?petrolPumpId=53&year=2025&month=September&productCategory=all&productType=all&productName=all
+     */
+    @GetMapping("/salesandpurchasenonfuelNew")
+    public ResponseEntity<?> getNonFuelSalesAndPurchase(
+            @RequestParam Integer petrolPumpId,
+            @RequestParam int year,
+            @RequestParam(defaultValue = "all") String month,
+            @RequestParam(defaultValue = "all") String productCategory,
+            @RequestParam(defaultValue = "all") String productType,
+            @RequestParam(defaultValue = "all") String productName
+    ) {
+        NonFuelSalesAndPurchaseResponse response = dashboardServiceNew.getNonFuelSalesAndPurchase(
+                petrolPumpId, year, month, productCategory, productType, productName
+        );
+        return ResponseEntity.ok(response);
+    }
 
 }

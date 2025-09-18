@@ -28,4 +28,12 @@ public interface CustomerRepository extends JpaRepository<Customer,Integer> {
     List<Customer> findAllStatusActiveCustomerByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
     Optional<Customer> findByIdAndStatus(Integer customerId, String active);
+
+    @Query("""
+            SELECT c
+            FROM Customer c
+            WHERE c.phoneNumber = :phoneNumber
+            AND c.petrolPumpId = :petrolPumpId 
+            """)
+    Optional<Customer> findByPhoneNumberANDPetrolPumpId(String phoneNumber, Integer petrolPumpId);
 }

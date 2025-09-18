@@ -36,10 +36,27 @@ public interface LeaveRepository extends JpaRepository<Leaves, Integer> {
 
     List<Leaves> findByUserIdAndStartTimeBetween(Integer userId, LocalDateTime localDateTime, LocalDateTime localDateTime1);
 
+    @Query("""
+    SELECT l
+    FROM Leaves l
+    WHERE l.user.id = :userId
+      AND FUNCTION('DATE', l.startTime) <= FUNCTION('DATE', :end)
+      AND FUNCTION('DATE', l.endTime) >= FUNCTION('DATE', :start)
+      AND l.active = true
+      AND l.status in ('Pending', 'Leave')
+    """)
+    List<Leaves> findOverlappingLeaves(
+            @Param("userId") Integer userId,
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end
+    );
+
+
     @Query("SELECT CASE WHEN COUNT(l) > 0 THEN TRUE ELSE FALSE END " +
             "FROM Leaves l " +
             "WHERE l.user = :user " +
             "AND l.active = true " +
+            "AND l.status= 'Leave'"+
             "AND :shiftStart BETWEEN l.startTime AND l.endTime")
     boolean existsActiveLeaveDuringShift(@Param("user") User user,
                                          @Param("shiftStart") LocalDateTime shiftStart);

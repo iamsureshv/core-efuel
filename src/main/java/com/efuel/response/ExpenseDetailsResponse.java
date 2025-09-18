@@ -20,7 +20,7 @@ public class ExpenseDetailsResponse {
     private String billImageBase64;
     private String dgFuelReceipt;
     private String dgFuelReceiptBase64;
-    private String managerName;
+    private String createdBy;
 
 
     public String getExpenseDate() {

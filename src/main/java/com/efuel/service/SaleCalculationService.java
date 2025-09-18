@@ -23,7 +23,7 @@ public interface SaleCalculationService {
 
 	String saveSalesCalculation(Integer petrolPumpId,Integer userId, SalesCalculationInput salesCalculationInput);
 
-	String storeStockData(Integer petrolPumpId,List<ClosingVolumeInput> closingVolumeInputs);
+	String storeStockData(Integer petrolPumpId,List<ClosingVolumeInput> closingVolumeInputs, String date);
 
 	SalesDispensingUnitResponse getFuelSaleDetails(Integer petrolPumpId, String date);
 

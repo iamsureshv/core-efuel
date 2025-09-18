@@ -82,57 +82,6 @@ public class AuthController {
     private final FileHelper fileHelper;
 
 
-
-
-
-//	@PostMapping("/login")
-//	public ResponseEntity<?> login(@RequestBody AuthRequest request) {
-//		try {
-//			// Validate input
-//			if (!isValidLoginRequest(request)) {
-//				return ResponseEntity.badRequest()
-//						.body(Collections.singletonMap("message", "Email/Mobile and Password must not be empty."));
-//			}
-//
-//			String emailOrMobile = normalizeEmailIfNeeded(request.getEmailOrMobile());
-//
-//			// Single DB fetch for both user and petrol pump details
-//			UserPetrolPumpIdResponse userPumpResp = userRepository
-//					.findByEmailIdOrMobileWithPetrolPumpId(emailOrMobile)
-//					.orElse(null);
-//
-//			if (userPumpResp == null) {
-//				return ResponseEntity.status(HttpStatus.NOT_FOUND)
-//						.body(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.USER_NOT_FOUND));
-//			}
-//
-//			User user = userPumpResp.getUser();
-//
-//			// Authenticate once
-//			authenticationManager.authenticate(
-//					new UsernamePasswordAuthenticationToken(emailOrMobile, request.getPassword())
-//			);
-//
-//
-//
-//			// Check and handle deviceId conflict
-//			ResponseEntity<?> deviceConflictResponse = handleDeviceConflict(request.getDeviceId(), user);
-//			if (deviceConflictResponse != null) {
-//				return deviceConflictResponse;
-//			}
-//
-//			return ResponseEntity.ok(buildAuthResponse(user, userPumpResp, emailOrMobile));
-//
-//		} catch (BadCredentialsException ex) {
-//			return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-//					.body(Collections.singletonMap(EfuelConstants.MESSAGE, "Incorrect password."));
-//		} catch (Exception ex) {
-//			ex.printStackTrace();
-//			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-//					.body(Collections.singletonMap(EfuelConstants.MESSAGE, "Login failed " ));
-//		}
-//	}
-
 	@PostMapping("/login")
 	public ResponseEntity<?> login(@RequestBody AuthRequest request) {
 		try {
@@ -233,16 +182,18 @@ public class AuthController {
 		response.setName(user.getFullName());
 		response.setUserId(user.getId());
 		response.setRole(user.getRole().getRoleName().name());
+        response.setRoleId(user.getRole().getId());
 		response.setPetrolpumpId(userPumpResp.getPetrolPumpId());
-		response.setProfilePicture(retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture()));
 		response.setIsFirstTimeLogin(user.getFirstTimeLogin());
+        response.setIsInitialSetupComplete(user.getIsInitialSetUp());
 		response.setAlreadyLoggedInDeviceId(null);
 		response.setAnotherDeviceLoggedIn(null);
 		response.setIsSubscribed(user.getIsSubscribed());
 		response.setSubscriptionEndDate(userPumpResp.getSubscriptionEndDate());
 		response.setMobileNumber(user.getMobile());
 		response.setMessage(EfuelConstants.LOGIN_SUCCESSFUL);
-		return response;
+        response.setProfilePicture(retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture()));
+        return response;
 	}
 
 

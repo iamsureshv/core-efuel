@@ -26,7 +26,7 @@ public class Customer {
 	@Column(name = "name", nullable = false)
 	private String name;
 
-	@Column(name = "company_name", unique = true)
+	@Column(name = "company_name")
 	private String companyName;
 
 	@Column(name = "phone_number")

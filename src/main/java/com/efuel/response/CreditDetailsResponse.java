@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -16,7 +17,7 @@ public class CreditDetailsResponse extends CreditResponse {
     private String customerName;
     private Integer creditId;
     private String createdBy;
-    private Date createdDate;
+    private LocalDateTime createdDate;
     private Double amount;
     private String driverFullName;
     private String vehicleNumber;

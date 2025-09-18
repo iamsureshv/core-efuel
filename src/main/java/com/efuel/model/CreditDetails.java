@@ -1,6 +1,7 @@
 package com.efuel.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -20,7 +21,6 @@ import java.util.Date;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class CreditDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -71,12 +71,12 @@ public class CreditDetails {
 
     @Column(name = "created_date")
     @Temporal(TemporalType.TIMESTAMP)
-    private Date createdDate;
+    private LocalDateTime createdDate;
 
     @Column(name = "approved_date")
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-mm")
     @Temporal(TemporalType.TIMESTAMP)
-    private Date approvedDate;
+    private LocalDateTime approvedDate;
 
     @Column(name = "completed_date")
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH-mm")
@@ -92,12 +92,12 @@ public class CreditDetails {
     @Basic(optional = true)
     private String givenRemarks;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id",nullable = false)
     @BatchSize(size = 1000)
     private Customer customer;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vehicles_id", referencedColumnName = "id")
     @BatchSize(size = 1000)
     private VehicleDetails vehicleDetails;
@@ -107,7 +107,7 @@ public class CreditDetails {
     @BatchSize(size = 1000)
     private ProductDetails productDetails;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "users_detail_id")
     @BatchSize(size = 1000)
     private User user;

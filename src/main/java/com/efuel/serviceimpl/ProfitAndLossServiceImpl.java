@@ -9,6 +9,8 @@ import com.efuel.model.ProfitLossExpense;
 import com.efuel.repository.*;
 import com.efuel.response.*;
 import com.efuel.service.ProfitAndLossService;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.itextpdf.io.source.ByteArrayOutputStream;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -55,7 +57,6 @@ public class ProfitAndLossServiceImpl implements ProfitAndLossService {
             profitLossRequiredDataResponse.setNonFuelResponseForProfitLoss(nonFuelResponseForProfitLosses);
             profitLossRequiredDataResponse.setFuelResponseForProfitLoss(fuelResponseForProfitLosses);
             profitLossRequiredDataResponse.setExpenseResponseForProfitLoss(expenseResponseForProfitLosses);
-            System.err.println(fuelResponseForProfitLosses.size());
             return Map.of(EfuelConstants.MESSAGE, "all required data for profit and loss", "data", profitLossRequiredDataResponse, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on getting required details for profit and loss: {}", e.getMessage());
@@ -158,23 +159,68 @@ public class ProfitAndLossServiceImpl implements ProfitAndLossService {
         }
     }
 
-    @Override
-    public Map<String, Object> getProfitAndLossDetails(Integer petrolPumpId, String monthYear) {
+//    @Override
+//    public Map<String, Object> getProfitAndLossDetails(Integer petrolPumpId, String monthYear) {
+//        try {
+//            if (petrolPumpId == null || monthYear == null){
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//            ProfitAndLossResponse response = profitLossRepository.getProfitAndLoss(petrolPumpId, monthYear);
+//            if (response != null){
+//                response.setFuelResponseForProfitLosses(fuelRevenueRepository.findByProfitLossId(response.getId()));
+//                response.setNonFuelResponseForProfitLosses(nonFuelRevenueRepository.findByProfitLossId(response.getId()));
+//                response.setExpenseResponseForProfitLosses(profitLossExpenseRepository.findByProfitLossId(response.getId()));
+//                return Map.of(EfuelConstants.MESSAGE, "Profit and loss details", "data",response, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+//            }
+//            return Map.of(EfuelConstants.MESSAGE, "Profit and loss details not found", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+//        } catch (Exception e) {
+//            log.error("Error on getting profit and loss details: {}", e.getMessage());
+//            throw e;
+//        }
+//    }
+
+    public Map<String, Object> getProfitAndLossDetails(Integer petrolPumpId, String monthYear){
         try {
-            if (petrolPumpId == null || monthYear == null){
+            if (petrolPumpId == null || monthYear == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            ProfitAndLossResponse response = profitLossRepository.getProfitAndLoss(petrolPumpId, monthYear);
-            if (response != null){
-                response.setFuelResponseForProfitLosses(fuelRevenueRepository.findByProfitLossId(response.getId()));
-                response.setNonFuelResponseForProfitLosses(nonFuelRevenueRepository.findByProfitLossId(response.getId()));
-                response.setExpenseResponseForProfitLosses(profitLossExpenseRepository.findByProfitLossId(response.getId()));
-                return Map.of(EfuelConstants.MESSAGE, "Profit and loss details", "data",response, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+            Map<String, Object> row = profitLossRepository.getProfitAndLossNative(petrolPumpId, monthYear);
+
+            if (row == null || row.isEmpty()) {
+                return Map.of(
+                        EfuelConstants.MESSAGE, "Profit and loss details not found",
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+                );
             }
-            return Map.of(EfuelConstants.MESSAGE, "Profit and loss details not found", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            ProfitAndLossResponse response = new ProfitAndLossResponse(
+                    (Integer) row.get("id"),
+                    row.get("dealermargin") != null ? ((Number) row.get("dealermargin")).doubleValue() : null,
+                    row.get("profitandloss") != null ? ((Number) row.get("profitandloss")).doubleValue() : null,
+                    row.get("miscellaneous") != null ? ((Number) row.get("miscellaneous")).doubleValue() : null,
+                    row.get("totalfuelrevenue") != null ? ((Number) row.get("totalfuelrevenue")).doubleValue() : null,
+                    row.get("totalnonfuelrevenue") != null ? ((Number) row.get("totalnonfuelrevenue")).doubleValue() : null,
+                    row.get("totalexpense") != null ? ((Number) row.get("totalexpense")).doubleValue() : null,
+                    objectMapper.readValue(row.get("fuelresponseforprofitlosses").toString(),
+                            new TypeReference<List<FuelResponseForProfitLoss>>() {}),
+                    objectMapper.readValue(row.get("nonfuelresponseforprofitlosses").toString(),
+                            new TypeReference<List<NonFuelResponseForProfitLoss>>() {}),
+                    objectMapper.readValue(row.get("expenseresponseforprofitlosses").toString(),
+                            new TypeReference<List<ExpenseResponseForProfitLoss>>() {})
+            );
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "Profit and loss details",
+                    "data", response,
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+            );
+
         } catch (Exception e) {
-            log.error("Error on getting profit and loss details: {}", e.getMessage());
-            throw e;
+            log.error("Error on getting profit and loss details: {}", e.getMessage(), e);
+            throw new RuntimeException("Error on getting profit and loss details", e);
         }
     }
 

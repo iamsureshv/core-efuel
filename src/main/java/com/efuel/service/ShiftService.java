@@ -27,7 +27,7 @@ public interface ShiftService {
 
     void deleteByLeaveId(Integer leaveId);
 
-    List<ShiftResponse> getShiftDetailsByDate(Integer userId, String startDate, String endDate);
+    List<ShiftResponse> getShiftDetailsByDate(Integer userId, String startDate);
 
     List<LeaveResponse> getLeaves(Integer userId, LocalDate startDate, LocalDate endDate, String status);
 

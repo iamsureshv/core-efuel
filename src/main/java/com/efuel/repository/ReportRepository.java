@@ -39,4 +39,17 @@ public interface ReportRepository extends JpaRepository<CSOReport,Integer> {
             "LEFT JOIN ReportPetrolPump rp ON r.id = rp.reportId " +
             "WHERE rp.petrolPumpId = :petrolPumpId ")
     List<CSOReport> findByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
+
+
+
+    @Query(value = "SELECT * FROM cso_report r " +
+            "WHERE r.petrol_pump_id = :petrolPumpId " +
+            "AND EXTRACT(MONTH FROM TO_DATE(r.from_date, 'DD/MM/YYYY')) = :month " +
+            "AND EXTRACT(YEAR FROM TO_DATE(r.from_date, 'DD/MM/YYYY')) = :year",
+            nativeQuery = true)
+    List<CSOReport> findByPetrolPumpIdAndMonthAndYear(@Param("petrolPumpId") Integer petrolPumpId,
+                                                      @Param("month") int month,
+                                                      @Param("year") int year);
+
+
 }

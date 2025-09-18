@@ -9,5 +9,5 @@ import lombok.*;
 @Builder
 public class TankStockResponse {
     private Integer tank;
-    private Double currentStock;
+    private Double variation;
 }

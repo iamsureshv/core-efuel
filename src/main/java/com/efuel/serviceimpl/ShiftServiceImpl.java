@@ -427,12 +427,15 @@ public class ShiftServiceImpl implements ShiftService {
             throw new RuntimeException("Leave start date should be before the leave end date!");
         }
 
-        List<Leaves> existingLeaves = leaveRepository.findByUserIdAndStartTimeBetween(
+        log.info("Checking existing leaves for user={} between {} and {}",
                 leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
 
-        if (!existingLeaves.isEmpty()) {
-            throw new RuntimeException("Leave request already exists for this day.");
-        }
+//        List<Leaves> existingLeaves = leaveRepository.findOverlappingLeaves(
+//                leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
+
+//        if (!existingLeaves.isEmpty()) {
+//            throw new RuntimeException("Leave request already exists for this day.");
+//        }
 
         Optional<Shift> existingShift = shiftRepository.findByUserIdAndShiftStartDate(
                 leaveInput.getUserId(), startDate
@@ -492,6 +495,7 @@ public class ShiftServiceImpl implements ShiftService {
 
         log.info("Leave & Attendance Saved: " + leave.getStatus());
     }
+
 
 
     @Transactional(rollbackOn = Exception.class)
@@ -632,25 +636,35 @@ public class ShiftServiceImpl implements ShiftService {
                 .build();
     }
 
-    public List<ShiftResponse> getShiftDetailsByDate(Integer userId, String startDate, String endDate) {
+    public List<ShiftResponse> getShiftDetailsByDate(Integer userId, String startDate) {
         try {
-            log.info("Parsing start date: " + startDate + ", end date: " + endDate);
             DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
             LocalDateTime startLocalDateTime = LocalDateTime.parse(startDate, inputFormatter);
-            LocalDateTime endLocalDateTime = LocalDateTime.parse(endDate, inputFormatter);
-            List<Shift> shifts = shiftRepository.findShiftsByUserAndDateRange(userId, startLocalDateTime, endLocalDateTime);
+            LocalDateTime endLocalDateTime = null;
 
-            log.info("Total Shifts Retrieved: " + shifts.size());
-            List<ShiftResponse> presentShifts = shifts.stream()
-                    .filter(shift -> "PRESENT".equalsIgnoreCase(shift.getStatus()))
+//            if (endDate != null && !endDate.isBlank()) {
+//                endLocalDateTime = LocalDateTime.parse(endDate, inputFormatter);
+//            }
+
+            List<Shift> shifts = shiftRepository.findShiftsByUserAndStartDate(userId, startLocalDateTime);
+
+
+//            List<Shift> shifts = shiftRepository.findByStartDateAndUserId(userId,startDate);
+//            if (endLocalDateTime != null) {
+//                // ✅ Use start + end
+//                shifts = shiftRepository.findShiftsByUserAndDateRange(userId, startLocalDateTime, endLocalDateTime);
+//            } else {
+//                // ✅ Only start date filter
+//                shifts = shiftRepository.findShiftsByUserAndStartDate(userId, startLocalDateTime);
+//            }
+
+            return shifts.stream()
+                    .filter(shift -> "PRESENT".equalsIgnoreCase(shift.getStatus()) || "Ongoing".equalsIgnoreCase(shift.getStatus()))
                     .map(this::createShiftResponse)
                     .collect(Collectors.toList());
-                log.info("Filtered Present Shifts: " + presentShifts.size());
 
-            return presentShifts;
         } catch (DateTimeParseException e) {
-            log.info("Error parsing date: " + e.getMessage());
             throw new RuntimeException("Invalid date format. Please use 'dd-MM-yyyy HH:mm'.");
         }
     }
@@ -1068,8 +1082,9 @@ public Map<String, Object> getUserAttendanceStatusByMonth(Integer userId, Intege
                     if (!statusMap.containsKey(dateStr)) {
                         if(leave.getStatus().equalsIgnoreCase(EfuelConstants.PENDING)){
                             statusMap.put(dateStr, "Leave Applied");
-                        } else {
-                            statusMap.put(dateStr, "Leave");
+                        }
+                        if (leave.getStatus().equalsIgnoreCase(EfuelConstants.LEAVE)) {
+                            statusMap.put(dateStr,"Leave");
                         }
                     }
                 }

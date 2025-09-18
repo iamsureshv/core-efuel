@@ -7,6 +7,7 @@ import lombok.*;
 import org.hibernate.annotations.BatchSize;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "dispensing_unit")
@@ -34,6 +35,9 @@ public class DispensingUnit {
     @Column(name = "petrol_pump_id")
     private Integer petrolPumpId;
 
+    @Column(name = "status")
+    private String status;
+
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "created_time", updatable = false)
     private LocalDateTime createdTime;
@@ -41,6 +45,9 @@ public class DispensingUnit {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "updated_time")
     private LocalDateTime updatedTime;
+
+    @OneToMany(mappedBy = "dispensingUnit", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Nozzle> nozzles;
 
     @PrePersist
     protected void onCreate() {

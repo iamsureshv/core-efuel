@@ -228,23 +228,24 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
 
 
     @Query("""
-       SELECT new com.efuel.response.ApprovedResponse(
-           c.customer.name,
-           c.customer.id,
-           c.petrolPumpId,
-           c.approvedBy,
-           c.status,
-           c.createdDate,
-           c.approvedDate,
-           CAST(c.creditRequestType AS string)
-       )
-       FROM CreditDetails c
-       WHERE c.status = :status
-       AND (:pumpId IS NULL OR c.petrolPumpId = :pumpId)
-       ORDER BY c.approvedDate DESC
-       """)
+   SELECT new com.efuel.response.ApprovedResponse(
+       c.customer.name,
+       c.customer.id,
+       c.petrolPumpId,
+       c.approvedBy,
+       c.status,
+       c.createdDate,
+       c.approvedDate,
+       c.creditRequestType
+   )
+   FROM CreditDetails c
+   WHERE c.status = :status
+     AND (:pumpId IS NULL OR c.petrolPumpId = :pumpId)
+   ORDER BY c.approvedDate DESC
+   """)
     List<ApprovedResponse> findApprovedResponses(@Param("status") String status,
                                                  @Param("pumpId") Integer pumpId);
+
 
 
 }

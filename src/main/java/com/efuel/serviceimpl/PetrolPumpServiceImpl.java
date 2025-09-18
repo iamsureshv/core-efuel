@@ -1,6 +1,8 @@
 package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
+import com.efuel.helper.NotificationRequestNew;
+import com.efuel.helper.PushNotificationService;
 import com.efuel.input.*;
 import com.efuel.model.*;
 import com.efuel.repository.*;
@@ -55,6 +57,8 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	private final TankRepository tankRepository;
 	private final DropDownRepository dropDownRepository;
 	private final  NonFuelStockRepository nonFuelStockRepository;
+	private final NotificationDetailsRepository notificationDetailsRepository;
+	private final UserNoticeMappingRepository userNoticeMappingRepository;
 	private final PetrolPumpDropDownRepository petrolPumpDropDownRepository;
 
 	@Transactional(rollbackOn = Exception.class)
@@ -118,12 +122,14 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 					.emailId(dto.getEmailId())
 					.mobile(dto.getMobile())
 					.companyName(dto.getCompanyName())
+					.designation(EfuelConstants.ADMIN)
 					.address(dto.getAddress())
 					.firstTimeLogin(Boolean.TRUE)
+					.isInitialSetUp(Boolean.FALSE)
 					.role(adminRole)
-					.status("ACTIVE")
+					.status(EfuelConstants.STATUS_ACTIVE)
 					.password(encoder.encode("1234567"))
-					.isSubscribed(Boolean.FALSE)
+					.isSubscribed(Boolean.TRUE)
 					.build();
 			usersToSave.add(user);
 		}
@@ -159,7 +165,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			PetrolPumpExcelDto dto = newEntries.get(i);
 			SubscriptionDetails subscription = new SubscriptionDetails();
 			subscription.setPetrolPumpId(savedPumps.get(i).getId());
-			subscription.setStatus("ACTIVE");
+			subscription.setStatus(EfuelConstants.STATUS_ACTIVE);
 			subscription.setSubscriptionStartDate(dto.getSubscriptionStartDate());
 			subscription.setSubscriptionEndDate(dto.getSubscriptionEndDate());
 			subscription.setSubscriptionType(dto.getSubscriptionType());
@@ -174,67 +180,191 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	@Transactional(rollbackOn = Exception.class)
 	@Override
 	public String performInitialSetup(InitialSetUpInput req) {
-
-		if (req.getRequest() == null) {
-			throw new IllegalArgumentException("Pump details are missing in request.");
-		}
-		PetrolPumpRequest pumpRequest = req.getRequest();
-		PetrolPump pump;
-
-		if (pumpRequest.getPetrolPumpId() != null) {
-			pump = petrolPumpRepository.findById(pumpRequest.getPetrolPumpId())
-					.orElseThrow(() -> new EntityNotFoundException("Petrol pump with ID " + pumpRequest.getPetrolPumpId() + " not found."));
-		} else {
-			pump = new PetrolPump();
-		}
-		pump.setLatitude(pumpRequest.getLatitude());
-		pump.setLongitude(pumpRequest.getLongitude());
-		pump.setPetrolPumpName(pumpRequest.getPetrolPumpName());
-		pump.setAddress(pumpRequest.getAddress());
-		pump.setCity(pumpRequest.getCity());
-		pump.setState(pumpRequest.getState());
-		pump.setOMC(pumpRequest.getOMC());
-		pump.setCompanyEmail(pumpRequest.getCompanyEmail());
-		pump.setZipCode(pumpRequest.getZipCode());
-
-		PetrolPump savedPump = petrolPumpRepository.save(pump);
+try {
 
 
-		List<String> fuelTypes = Optional.ofNullable(req.getFuelTypes())
-				.map(types -> Arrays.asList(types.split(",")))
-				.orElse(Collections.emptyList());
+    if (req.getRequest() == null) {
+        throw new IllegalArgumentException("Pump details are missing in request.");
+    }
+    PetrolPumpRequest pumpRequest = req.getRequest();
+    PetrolPump pump;
 
-		List<String> inputFuelTypes = Optional.ofNullable(req.getFuelTypes())
-				.map(types -> Arrays.asList(types.split(",")))
-				.orElse(Collections.emptyList())
-				.stream()
-				.map(String::trim)
-				.distinct()
-				.toList();
-		List<String> existingFuelTypes = fuelDetailsTableRepository
-				.findByPetrolPumpId(savedPump.getId())
-				.stream()
-				.map(FuelDetailsTable::getFuelType)
-				.map(String::trim)
-				.toList();
+    if (pumpRequest.getPetrolPumpId() != null) {
+        pump = petrolPumpRepository.findById(pumpRequest.getPetrolPumpId())
+                .orElseThrow(() -> new EntityNotFoundException("Petrol pump with ID " + pumpRequest.getPetrolPumpId() + " not found."));
+    } else {
+        pump = new PetrolPump();
+    }
+    pump.setLatitude(pumpRequest.getLatitude());
+    pump.setLongitude(pumpRequest.getLongitude());
+    pump.setPetrolPumpName(pumpRequest.getPetrolPumpName());
+    pump.setAddress(pumpRequest.getAddress());
+    pump.setCity(pumpRequest.getCity());
+    pump.setState(pumpRequest.getState());
+    pump.setOMC(pumpRequest.getOMC());
+    pump.setCompanyEmail(pumpRequest.getCompanyEmail());
+    pump.setZipCode(pumpRequest.getZipCode());
+    PetrolPump savedPump = petrolPumpRepository.save(pump);
 
-		List<String> newFuelTypes = inputFuelTypes.stream()
-				.filter(fuelType -> !existingFuelTypes.contains(fuelType))
-				.toList();
+    List<String> inputFuelTypes = Optional.ofNullable(req.getFuelTypes())
+            .map(types -> Arrays.asList(types.split(",")))
+            .orElse(Collections.emptyList())
+            .stream()
+            .map(String::trim)
+            .distinct()
+            .toList();
+    List<String> existingFuelTypes = fuelDetailsTableRepository
+            .findByPetrolPumpId(savedPump.getId())
+            .stream()
+            .map(FuelDetailsTable::getFuelType)
+            .map(String::trim)
+            .toList();
 
-		List<FuelDetailsTable> newFuelDetailsList = newFuelTypes.stream()
-				.map(fuelType -> {
-					FuelDetailsTable fuelDetails = new FuelDetailsTable();
-					fuelDetails.setFuelType(fuelType);
-					fuelDetails.setPetrolPumpId(savedPump.getId());
-					fuelDetails.setQuantity("1L");
-					return fuelDetails;
-				})
-				.toList();
+    List<String> newFuelTypes = inputFuelTypes.stream()
+            .filter(fuelType -> !existingFuelTypes.contains(fuelType))
+            .toList();
+    //Added details to the petrol pump DropDown Table
+    PetrolPumpDropDown petrolPumpDropDown = new PetrolPumpDropDown();
+    petrolPumpDropDown.setPetrolPumpId(req.getRequest().getPetrolPumpId());
+    petrolPumpDropDown.setKey("fuel_type");
+    petrolPumpDropDown.setValue(req.getFuelTypes());
 
-		if (!newFuelDetailsList.isEmpty()) {
-			fuelDetailsTableRepository.saveAll(newFuelDetailsList);
-		}
+    petrolPumpDropDownRepository.save(petrolPumpDropDown);
+
+
+    List<FuelDetailsTable> newFuelDetailsList = newFuelTypes.stream()
+            .map(fuelType -> {
+                FuelDetailsTable fuelDetails = new FuelDetailsTable();
+                fuelDetails.setFuelType(fuelType);
+                fuelDetails.setPetrolPumpId(savedPump.getId());
+                fuelDetails.setQuantity("1L");
+                return fuelDetails;
+            })
+            .toList();
+
+    if (!newFuelDetailsList.isEmpty()) {
+        fuelDetailsTableRepository.saveAll(newFuelDetailsList);
+    }
+
+    List<String> productNames = Optional.ofNullable(req.getNonFuelProducts())
+            .map(products -> Arrays.asList(products.split(",")))
+            .orElse(Collections.emptyList());
+
+    List<ProductsDetails> productsList = productNames.stream().map(productName -> {
+        ProductsDetails product = new ProductsDetails();
+        product.setProductCategory(productName.trim());
+        product.setPetrolPumpId(savedPump.getId());
+        return product;
+    }).collect(Collectors.toList());
+
+    productsDetailsRepository.saveAll(productsList);
+
+    List<FuelStockInput> fuelInputs = Optional.ofNullable(req.getFuelStorage()).orElse(Collections.emptyList());
+
+    List<FuelStock> existingFuelStocks = fuelStockRepository.findByPetrolPumpId(savedPump.getId());
+    Set<String> existingFuelKeys = existingFuelStocks.stream()
+            .map(fs -> fs.getFuelType() + "|" + fs.getTankNumber())
+            .collect(Collectors.toSet());
+
+    List<FuelStock> newFuelStocks = fuelInputs.stream()
+            .filter(input -> !existingFuelKeys.contains(input.getFuelType() + "|" + input.getTankNumber()))
+            .map(input -> {
+                FuelStock stock = new FuelStock();
+                stock.setFuelType(input.getFuelType());
+                stock.setTankCapacity(Optional.ofNullable(input.getTankCapacity()).orElse(0.0));
+                stock.setTankNumber(Optional.ofNullable(input.getTankNumber()).orElse(0));
+                stock.setCurrentStock(Optional.ofNullable(input.getCurrentStock()).orElse(0.0));
+                stock.setStatus(EfuelConstants.STATUS_ACTIVE);
+                stock.setPetrolPumpId(savedPump.getId());
+                return stock;
+            }).toList();
+
+    if (!newFuelStocks.isEmpty()) {
+        fuelStockRepository.saveAll(newFuelStocks);
+
+        List<FuelStockLog> stockLogs = newFuelStocks.stream().map(stock -> {
+            FuelStockLog log = new FuelStockLog();
+            log.setFuelStockId(stock.getId());
+            log.setTankNumber(stock.getTankNumber());
+            log.setOpeningStock(stock.getCurrentStock());
+            log.setClosingStock(stock.getCurrentStock());
+            log.setCurrentStock(stock.getCurrentStock());
+            log.setReceipt(stock.getCurrentStock());
+            return log;
+        }).toList();
+
+        fuelStockLogRepository.saveAll(stockLogs);
+    }
+
+
+    List<Tank> tanks = fuelInputs.stream().map(input -> {
+        Tank tank = new Tank();
+        tank.setTankNumber(input.getTankNumber());
+        tank.setTankCapacity(input.getTankCapacity());
+        tank.setFuelType(input.getFuelType());
+        tank.setPetrolPumpId(savedPump.getId());
+        return tank;
+    }).toList();
+    tankRepository.saveAll(tanks);
+
+    List<FuelPriceInput> fuelPriceInputs = Optional.ofNullable(req.getFuelPrice()).orElse(Collections.emptyList());
+
+    List<FuelDetailsTable> fuelPrices = fuelPriceInputs.stream().map(input -> {
+        List<FuelDetailsTable> fuels = fuelDetailsTableRepository.findAllByFuelTypeAndPetrolPumpId(input.getFuelType(), savedPump.getId());
+        if (!fuels.isEmpty()) {
+            FuelDetailsTable existingFuel = fuels.get(0);
+            Optional.ofNullable(input.getPrice()).ifPresent(existingFuel::setPrice);
+            return existingFuel;
+        } else {
+            FuelDetailsTable newFuel = new FuelDetailsTable();
+            newFuel.setFuelType(input.getFuelType());
+            Optional.ofNullable(input.getPrice()).ifPresent(newFuel::setPrice);
+            newFuel.setPetrolPumpId(savedPump.getId());
+            return newFuel;
+        }
+    }).collect(Collectors.toList());
+    fuelDetailsTableRepository.saveAll(fuelPrices);
+
+    List<SellerMarginInput> sellerMarginInputs = Optional.ofNullable(req.getSellerMarginInputs()).orElse(Collections.emptyList());
+    List<SellerMargin> sellerMargins = sellerMarginInputs.stream().map(input -> {
+        SellerMargin margin = new SellerMargin();
+        margin.setFuelType(input.getFuelType());
+        margin.setNumber(input.getNumber());
+        margin.setPetrolPumpId(savedPump.getId());
+        Optional.ofNullable(input.getNumber()).ifPresent(margin::setNumber);
+        return margin;
+    }).collect(Collectors.toList());
+    sellerMarginRepository.saveAll(sellerMargins);
+
+    List<NonFuelStockInput> nonFuelInputs = Optional.ofNullable(req.getNonFuelStock()).orElse(Collections.emptyList());
+//		List<String> inputCategories = nonFuelInputs.stream().map(NonFuelStockInput::getCategory).filter(Objects::nonNull).map(String::trim).distinct().toList();
+//		List<String> inputTypes = nonFuelInputs.stream().map(NonFuelStockInput::getProductType).filter(Objects::nonNull).map(String::trim).distinct().toList();
+//		List<String> inputNames = nonFuelInputs.stream().map(NonFuelStockInput::getProductName).filter(Objects::nonNull).map(String::trim).distinct().toList();
+
+    updatePetrolPumpDropdownIfMissing("product", nonFuelInputs, savedPump.getId());
+    List<NonFuelStock> existingNonFuelStocks = nonfuelStockRepository.findByPetrolPumpId(savedPump.getId());
+    Set<String> existingNonFuelKeys = existingNonFuelStocks.stream()
+            .map(nfs -> nfs.getProductCategory() + "|" + nfs.getProductType() + "|" + nfs.getProductName())
+            .collect(Collectors.toSet());
+
+    List<NonFuelStock> nonFuelStocks = new ArrayList<>();
+    List<ProductsDetails> additionalProducts = new ArrayList<>();
+
+    for (NonFuelStockInput input : nonFuelInputs) {
+        String key = input.getCategory() + "|" + input.getProductType() + "|" + input.getProductName();
+        if (!existingNonFuelKeys.contains(key)) {
+            NonFuelStock nonFuelStock = new NonFuelStock();
+            nonFuelStock.setProductCategory(input.getCategory());
+            nonFuelStock.setProductName(input.getProductName());
+            nonFuelStock.setProductType(input.getProductType());
+            nonFuelStock.setQuantity(Optional.ofNullable(input.getQuantity()).orElse(0.0));
+            nonFuelStock.setExpiryDay(input.getExpirationDate());
+            nonFuelStock.setPrice(input.getPrice());
+            nonFuelStock.setPetrolPumpId(savedPump.getId());
+            nonFuelStock.setStatus(EfuelConstants.STATUS_ACTIVE);
+            nonFuelStocks.add(nonFuelStock);
+        }
+
 
 		List<String> productNames = Optional.ofNullable(req.getNonFuelProducts())
 				.map(products -> Arrays.asList(products.split(",")))
@@ -297,172 +427,114 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			fuelStockLogRepository.saveAll(stockLogs);
 		}
 
-
-		List<Tank> tanks = fuelInputs.stream().map(input -> {
-			Tank tank = new Tank();
-			tank.setTankNumber(input.getTankNumber());
-			tank.setTankCapacity(input.getTankCapacity());
-			tank.setFuelType(input.getFuelType());
-			tank.setPetrolPumpId(savedPump.getId());
-			return tank;
-		}).toList();
-		tankRepository.saveAll(tanks);
-
-		List<FuelPriceInput> fuelPriceInputs = Optional.ofNullable(req.getFuelPrice()).orElse(Collections.emptyList());
-
-		List<FuelDetailsTable> fuelPrices = fuelPriceInputs.stream().map(input -> {
-			List<FuelDetailsTable> fuels = fuelDetailsTableRepository.findAllByFuelTypeAndPetrolPumpId(input.getFuelType(), savedPump.getId());
-			if (!fuels.isEmpty()) {
-				FuelDetailsTable existingFuel = fuels.get(0);
-				Optional.ofNullable(input.getPrice()).ifPresent(existingFuel::setPrice);
-				return existingFuel;
-			} else {
-				FuelDetailsTable newFuel = new FuelDetailsTable();
-				newFuel.setFuelType(input.getFuelType());
-				Optional.ofNullable(input.getPrice()).ifPresent(newFuel::setPrice);
-				newFuel.setPetrolPumpId(savedPump.getId());
-				return newFuel;
-			}
-		}).collect(Collectors.toList());
-		fuelDetailsTableRepository.saveAll(fuelPrices);
-
-		List<SellerMarginInput> dealerMarginInputs = Optional.ofNullable(req.getSellerMarginInputs()).orElse(Collections.emptyList());
-		List<SellerMargin> sellerMargins = dealerMarginInputs.stream().map(input -> {
-			SellerMargin margin = new SellerMargin();
-			margin.setFuelType(input.getFuelType());
-			margin.setNumber(input.getNumber());
-			margin.setPetrolPumpId(savedPump.getId());
-			Optional.ofNullable(input.getNumber()).ifPresent(margin::setNumber);
-			return margin;
-		}).collect(Collectors.toList());
-		sellerMarginRepository.saveAll(sellerMargins);
-
-		List<NonFuelStockInput> nonFuelInputs = Optional.ofNullable(req.getNonFuelStock()).orElse(Collections.emptyList());
-		List<String> inputCategories = nonFuelInputs.stream().map(NonFuelStockInput::getCategory).filter(Objects::nonNull).map(String::trim).distinct().toList();
-		List<String> inputTypes = nonFuelInputs.stream().map(NonFuelStockInput::getProductType).filter(Objects::nonNull).map(String::trim).distinct().toList();
-		List<String> inputNames = nonFuelInputs.stream().map(NonFuelStockInput::getProductName).filter(Objects::nonNull).map(String::trim).distinct().toList();
-
-		updatePetrolPumpDropdownIfMissing("product", nonFuelInputs, savedPump.getId());
-		List<NonFuelStock> existingNonFuelStocks = nonfuelStockRepository.findByPetrolPumpId(savedPump.getId());
-		Set<String> existingNonFuelKeys = existingNonFuelStocks.stream()
-				.map(nfs -> nfs.getProductCategory() + "|" + nfs.getProductType() + "|" + nfs.getProductName())
-				.collect(Collectors.toSet());
-
-		List<NonFuelStock> nonFuelStocks = new ArrayList<>();
-		List<ProductsDetails> additionalProducts = new ArrayList<>();
-
-		for (NonFuelStockInput input : nonFuelInputs) {
-			String key = input.getCategory() + "|" + input.getProductType() + "|" + input.getProductName();
-			if (!existingNonFuelKeys.contains(key)) {
-				NonFuelStock nonFuelStock = new NonFuelStock();
-				nonFuelStock.setProductCategory(input.getCategory());
-				nonFuelStock.setProductName(input.getProductName());
-				nonFuelStock.setProductType(input.getProductType());
-				nonFuelStock.setQuantity(Optional.ofNullable(input.getQuantity()).orElse(0.0));
-				nonFuelStock.setExpiryDay(input.getExpirationDate());
-				nonFuelStock.setPrice(input.getPrice());
-				nonFuelStock.setPetrolPumpId(savedPump.getId());
-				nonFuelStock.setStatus(EfuelConstants.STATUS_ACTIVE);
-				nonFuelStocks.add(nonFuelStock);
-			}
-
-			ProductsDetails existingProduct = productsDetailsRepository
-					.findByPetrolPumpIdAndProductCategoryAndProductTypeAndProductName(
-							savedPump.getId(),
-							input.getCategory(),
-							input.getProductType(),
-							input.getProductName()
-					);
-
-			if (existingProduct == null) {
-				ProductsDetails product = new ProductsDetails();
-				product.setProductCategory(resolveDropdownValue("productCategory", input.getCategory(), savedPump.getId()));
-				product.setProductType(resolveDropdownValue("productType", input.getProductType(), savedPump.getId()));
-				product.setProductName(resolveDropdownValue("productName", input.getProductName(), savedPump.getId()));
-				product.setQuantity(String.valueOf(input.getQuantity()));
-				product.setPetrolPumpId(savedPump.getId());
-				product.setPrice(input.getPrice());
-				additionalProducts.add(product);
-			} else {
-				if (existingProduct.getProductType() == null || existingProduct.getProductType().isBlank()) {
-					existingProduct.setProductType(resolveDropdownValue("productType", input.getProductType(), savedPump.getId()));
-				}
-				if (existingProduct.getProductName() == null || existingProduct.getProductName().isBlank()) {
-					existingProduct.setProductName(resolveDropdownValue("productName", input.getProductName(), savedPump.getId()));
-				}
-				existingProduct.setQuantity(String.valueOf(input.getQuantity()));
-				existingProduct.setPrice(input.getPrice());
-				productsDetailsRepository.save(existingProduct);
-			}
-		}
-
-		if (!nonFuelStocks.isEmpty()) {
-			nonfuelStockRepository.saveAll(nonFuelStocks);
-		}
-		if (!additionalProducts.isEmpty()) {
-			productsDetailsRepository.saveAll(additionalProducts);
-		}
+        ProductsDetails existingProduct = productsDetailsRepository
+                .findByPetrolPumpIdAndProductCategoryAndProductTypeAndProductName(
+                        savedPump.getId(),
+                        input.getCategory(),
+                        input.getProductType(),
+                        input.getProductName()
+                );
 
 
-		List<OperationHourInput> operationHours = Optional.ofNullable(req.getOperationHours()).orElse(Collections.emptyList());
-		List<PetrolPumpOperationalHours> shifts = operationHours.stream().map(hourInput -> {
-			PetrolPumpOperationalHours shift = new PetrolPumpOperationalHours();
-			shift.setShift1Start(hourInput.getShift1Start());
-			shift.setShift1End(hourInput.getShift1End());
-			shift.setShift2Start(hourInput.getShift2Start());
-			shift.setShift2End(hourInput.getShift2End());
-			shift.setShift3Start(hourInput.getShift3Start());
-			shift.setShift3End(hourInput.getShift3End());
-			shift.setPetrolPumpId(savedPump.getId());
-			return shift;
-		}).collect(Collectors.toList());
-		petrolPumpOperationalHoursRepository.saveAll(shifts);
+        if (existingProduct == null) {
+            ProductsDetails product = new ProductsDetails();
+            product.setProductCategory(resolveDropdownValue("productCategory", input.getCategory(), savedPump.getId()));
+            product.setProductType(resolveDropdownValue("productType", input.getProductType(), savedPump.getId()));
+            product.setProductName(resolveDropdownValue("productName", input.getProductName(), savedPump.getId()));
+            product.setQuantity(String.valueOf(input.getQuantity()));
+            product.setPetrolPumpId(savedPump.getId());
+            product.setPrice(input.getPrice());
+            additionalProducts.add(product);
+        } else {
+            if (existingProduct.getProductType() == null || existingProduct.getProductType().isBlank()) {
+                existingProduct.setProductType(resolveDropdownValue("productType", input.getProductType(), savedPump.getId()));
+            }
+            if (existingProduct.getProductName() == null || existingProduct.getProductName().isBlank()) {
+                existingProduct.setProductName(resolveDropdownValue("productName", input.getProductName(), savedPump.getId()));
+            }
+            existingProduct.setQuantity(String.valueOf(input.getQuantity()));
+            existingProduct.setPrice(input.getPrice());
+            productsDetailsRepository.save(existingProduct);
+        }
+    }
 
-		List<String> transactionList = Optional.ofNullable(req.getPaymentMethod())
-				.map(methods -> Arrays.asList(methods.split(",")))
-				.orElse(Collections.emptyList());
+    if (!nonFuelStocks.isEmpty()) {
+        nonfuelStockRepository.saveAll(nonFuelStocks);
+    }
+    if (!additionalProducts.isEmpty()) {
+        productsDetailsRepository.saveAll(additionalProducts);
+    }
 
-		List<String> uniqueMethods = transactionList.stream().map(String::trim).distinct().toList();
-		List<String> existingMethods = transactionTypeRepository.findByPetrolPumpIdAndPaymentTypeIn(savedPump.getId(), uniqueMethods).stream().map(txn -> txn.getPaymentType().trim()).toList();
-		List<TransactionType> newTransactions = uniqueMethods.stream().filter(method -> !existingMethods.contains(method)).map(method -> {
-			TransactionType txn = new TransactionType();
-			txn.setPaymentType(method);
-			txn.setPetrolPumpId(savedPump.getId());
-			txn.setIsActive(true);
-			return txn;
-		}).toList();
-		if (!newTransactions.isEmpty()) {
-			transactionTypeRepository.saveAll(newTransactions);
-		}
 
-		String paymentMethodValues = String.join(",", uniqueMethods);
-		updatePetrolPumpDropdown("paymentType", paymentMethodValues, savedPump.getId());
+    List<OperationHourInput> operationHours = Optional.ofNullable(req.getOperationHours()).orElse(Collections.emptyList());
+    List<PetrolPumpOperationalHours> shifts = operationHours.stream().map(hourInput -> {
+        PetrolPumpOperationalHours shift = new PetrolPumpOperationalHours();
+        shift.setShift1Start(hourInput.getShift1Start());
+        shift.setShift1End(hourInput.getShift1End());
+        shift.setShift2Start(hourInput.getShift2Start());
+        shift.setShift2End(hourInput.getShift2End());
+        shift.setShift3Start(hourInput.getShift3Start());
+        shift.setShift3End(hourInput.getShift3End());
+        shift.setPetrolPumpId(savedPump.getId());
+        return shift;
+    }).collect(Collectors.toList());
+    petrolPumpOperationalHoursRepository.saveAll(shifts);
 
-		List<String> adminApprovalsList = Optional.ofNullable(req.getAdminApprovals())
-				.map(approvals -> Arrays.asList(approvals.split(",")))
-				.orElse(Collections.emptyList());
-		List<String> uniqueApprovals = adminApprovalsList.stream().map(String::trim).distinct().toList();
-		List<String> existingApprovals = adminApprovalsRepository.findByPetrolPumpIdAndApproveMandatoryIn(savedPump.getId(), uniqueApprovals).stream().map(AdminApprovals::getApproveMandatory).map(String::trim).toList();
-		List<AdminApprovals> newApprovals = uniqueApprovals.stream().filter(appr -> !existingApprovals.contains(appr)).map(appr -> {
-			AdminApprovals approval = new AdminApprovals();
-			approval.setApproveMandatory(appr);
-			approval.setPetrolPumpId(savedPump.getId());
-			approval.setIsActive(true);
-			return approval;
-		}).toList();
-		if (!newApprovals.isEmpty()) {
-			adminApprovalsRepository.saveAll(newApprovals);
-		}
+    List<String> transactionList = Optional.ofNullable(req.getPaymentMethod())
+            .map(methods -> Arrays.asList(methods.split(",")))
+            .orElse(Collections.emptyList());
 
-		Integer userId = pumpRequest.getUserId();
-		if (userId != null) {
-			User user = userRepository.findById(userId).orElseThrow(() -> new EntityNotFoundException("User with ID " + userId + " not found."));
-			user.setFirstTimeLogin(true);
-			user.setIsSubscribed(true);
-			userRepository.save(user);
-		}
+    List<String> uniqueMethods = transactionList.stream().map(String::trim).distinct().toList();
+    List<String> existingMethods = transactionTypeRepository.findByPetrolPumpIdAndPaymentTypeIn(savedPump.getId(), uniqueMethods).stream().map(txn -> txn.getPaymentType().trim()).toList();
+    List<TransactionType> newTransactions = uniqueMethods.stream().filter(method -> !existingMethods.contains(method)).map(method -> {
+        TransactionType txn = new TransactionType();
+        txn.setPaymentType(method);
+        txn.setPetrolPumpId(savedPump.getId());
+        txn.setIsActive(true);
+        return txn;
+    }).toList();
+    if (!newTransactions.isEmpty()) {
+        transactionTypeRepository.saveAll(newTransactions);
+    }
 
-		return "Initial setup successful for pump: " + savedPump.getPetrolPumpName();
+    String paymentMethodValues = String.join(",", uniqueMethods);
+    updatePetrolPumpDropdown("payment_type", paymentMethodValues, savedPump.getId());
+
+    List<String> adminApprovalsList = Optional.ofNullable(req.getAdminApprovals())
+            .map(approvals -> Arrays.asList(approvals.split(",")))
+            .orElse(Collections.emptyList());
+    List<String> uniqueApprovals = adminApprovalsList.stream().map(String::trim).distinct().toList();
+    List<String> existingApprovals = adminApprovalsRepository.findByPetrolPumpIdAndApproveMandatoryIn(savedPump.getId(), uniqueApprovals).stream().map(AdminApprovals::getApproveMandatory).map(String::trim).toList();
+    List<AdminApprovals> newApprovals = uniqueApprovals.stream().filter(appr -> !existingApprovals.contains(appr)).map(appr -> {
+        AdminApprovals approval = new AdminApprovals();
+        approval.setApproveMandatory(appr);
+        approval.setPetrolPumpId(savedPump.getId());
+        approval.setIsActive(true);
+        return approval;
+    }).toList();
+    if (!newApprovals.isEmpty()) {
+        adminApprovalsRepository.saveAll(newApprovals);
+    }
+
+    Integer userId = pumpRequest.getUserId();
+    if (userId != null) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new EntityNotFoundException("User with ID " + userId + " not found."));
+        user.setFirstTimeLogin(Boolean.TRUE);
+        user.setIsInitialSetUp(Boolean.TRUE);
+        user.setIsSubscribed(Boolean.TRUE);
+        userRepository.save(user);
+    }
+
+    return "Initial setup submitted successfully.";
+
+}
+catch (IllegalArgumentException | EntityNotFoundException ex) {
+    return "Failed: " + ex.getMessage();
+} catch (Exception ex) {
+    return "An unexpected error occurred during initial setup. Please try again later.";
+}
+
+
 	}
 
 	private String resolveDropdownValue(String key, String rawInput, Integer pumpId) {
@@ -563,17 +635,12 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		Optional<SubscriptionDetails> optional = subscriptionDetailsRepository.findByPetrolPumpId(petrolPumpId);
 
 		if (optional.isEmpty()) {
-			log.error("No subscription found for petrolPumpId={}", petrolPumpId);
 			return "Error: No subscription found for the given petrol pump ID.";
 		}
 
 		SubscriptionDetails subscription = optional.get();
 		String todayStr = LocalDate.now(ZoneId.of("Asia/Kolkata")).format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
 		String endDateStr = subscription.getSubscriptionEndDate();
-
-		log.info("Checking subscription for petrolPumpId={}", petrolPumpId);
-		log.info("Today's date string: {}", todayStr);
-		log.info("Subscription end date string: {}", endDateStr);
 
 		try {
 			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
@@ -584,18 +651,14 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				if ("ACTIVE".equalsIgnoreCase(subscription.getStatus())) {
 					subscription.setStatus("INACTIVE");
 					subscriptionDetailsRepository.save(subscription);
-					log.info("Subscription expired and deactivated for petrolPumpId={}", petrolPumpId);
 					return "Subscription expired and deactivated.";
 				} else {
-					log.info("Subscription already inactive for petrolPumpId={}", petrolPumpId);
 					return "Subscription already inactive.";
 				}
 			} else {
-				log.info("Subscription still active for petrolPumpId={}", petrolPumpId);
 				return "Subscription is still active.";
 			}
 		} catch (DateTimeParseException ex) {
-			log.error("DateTimeParseException for petrolPumpId={}, endDateStr='{}', todayStr='{}'. Error: {}", petrolPumpId, endDateStr, todayStr, ex.getMessage());
 			return "Error: Invalid date format for subscription end date or current date.";
 		}
 	}
@@ -646,7 +709,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 					fuelApprovalRepository.save(approval);
 
 					updatedFuelTypes.add(fuelPriceInput.getFuelType());
-				}
+                    sendNotificationOfFuelPrice(fuelPriceInput.getUserId(),fuelPriceInput.getPetrolPumpId(),fuelPriceInput.getFuelType(),fuelPriceInput.getPrice());
+
+                }
 
 				else if (user.getRole().getId() == 3) {
 					FuelApproval approval = FuelApproval.builder()
@@ -667,6 +732,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 						fuelDetailsTableRepository.save(fuelDetailsTable);
 
 						updatedFuelTypes.add(fuelPriceInput.getFuelType());
+
+					sendNotificationOfFuelPrice(fuelPriceInput.getUserId(),fuelPriceInput.getPetrolPumpId(),fuelPriceInput.getFuelType(),fuelPriceInput.getPrice());
+
 					} else {
 						throw new RuntimeException("Fuel details not found for this petrol pump and fuel type.");
 					}
@@ -694,7 +762,160 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		}
 	}
 
-	@Transactional(rollbackOn = Exception.class)
+//	private void sendNotificationOfFuelPrice(Integer userId, Integer petrolPumpId, String fuelType, Double price) {
+//		try {
+//			User senderUser = userRepository.findById(userId)
+//					.orElseThrow(() -> new RuntimeException("Sender user not found for ID: " + userId));
+//
+//			// ✅ Fetch only ACTIVE Admin(s) for this petrol pump
+//			List<User> recipients = userRepository.findAllAdminByPetrolPumpIds(Set.of(petrolPumpId));
+////			List<User> recipients = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
+//			if (recipients == null || recipients.isEmpty()) {
+//				log.warn("No active Admins found for petrol pump ID: {}", petrolPumpId);
+//				return;
+//			}
+//
+//			String roleName = String.valueOf(senderUser.getRole().getRoleName());
+//
+//			String title = "Fuel Price Update - " + fuelType;
+//			String body = String.format(
+//					"A %s has updated the price of %s to ₹%.2f at petrol pump %d.",
+//					roleName, fuelType, price, petrolPumpId
+//			);
+//			// ✅ Save notification details
+//			NotificationDetails notificationDetails = new NotificationDetails();
+//			notificationDetails.setTitle(title);
+//			notificationDetails.setSubject(body);
+//			notificationDetails.setNotificationType("Fuel Price Update");
+//			notificationDetails.setStatus("Info");
+//			notificationDetails.setPetrolPumpId(petrolPumpId);
+//			notificationDetails = notificationDetailsRepository.save(notificationDetails);
+//
+//			log.info("Sending fuel price notification to Admins of petrol pump {}", petrolPumpId);
+//
+//			// ✅ Map notification to Admin(s)
+//			List<UserNoticeMapping> mappings = new ArrayList<>();
+//			for (User recipient : recipients) {
+//				UserNoticeMapping mapping = new UserNoticeMapping();
+//				mapping.setSenderId(userId);
+//				mapping.setReceiverId(recipient.getId());
+//				mapping.setNotificationId(notificationDetails.getId());
+//				mapping.setIsRead(false);
+//				mappings.add(mapping);
+//			}
+//			userNoticeMappingRepository.saveAll(mappings);
+//
+//			// ✅ Collect device tokens for push notification
+//			List<String> deviceTokens = recipients.stream()
+//					.map(User::getDeviceId)
+//					.filter(Objects::nonNull)
+//					.filter(token -> !token.isEmpty())
+//					.toList();
+//
+//			if (deviceTokens.isEmpty()) {
+//				log.warn("No device tokens found for Admins at petrol pump ID: {}", petrolPumpId);
+//				return;
+//			}
+//
+//			NotificationRequestNew request = new NotificationRequestNew();
+//			request.setTitle(title);
+//			request.setBody(body);
+//			request.setDeviceTokens(deviceTokens);
+//			request.setData(Map.of("action", "Fuel Price Updated"));
+//
+//			log.info("Sending push notification to Admin devices: {}", deviceTokens);
+//			String result = PushNotificationService.sendNotificationToMultipleDevices(request);
+//			log.info("Push notification result: {}", result);
+//
+//		} catch (Exception e) {
+//			log.error("Error sending fuel price notification: {}", e.getMessage(), e);
+//		}
+//	}
+
+private void sendNotificationOfFuelPrice(Integer userId, Integer petrolPumpId, String fuelType, Double price) {
+    try {
+        User senderUser = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Sender user not found for ID: " + userId));
+
+        // ✅ Fetch only ACTIVE Admin(s) for this petrol pump
+        List<User> recipients = userRepository.findAllAdminByPetrolPumpIds(Set.of(petrolPumpId));
+
+        if (recipients == null || recipients.isEmpty()) {
+            log.warn("No active Admins found for petrol pump ID: {}", petrolPumpId);
+            return;
+        }
+
+        // ✅ Exclude the sender themselves
+        recipients = recipients.stream()
+                .filter(r -> !r.getId().equals(userId))
+                .toList();
+
+        if (recipients.isEmpty()) {
+            log.warn("Only sender user {} is admin, skipping notification.", userId);
+            return;
+        }
+
+        String roleName = String.valueOf(senderUser.getRole().getRoleName());
+
+        String title = "Fuel Price Update - " + fuelType;
+        String body = String.format(
+                "A %s has updated the price of %s to ₹%.2f at petrol pump %d.",
+                roleName, fuelType, price, petrolPumpId
+        );
+
+        // ✅ Save notification details
+        NotificationDetails notificationDetails = new NotificationDetails();
+        notificationDetails.setTitle(title);
+        notificationDetails.setSubject(body);
+        notificationDetails.setNotificationType("Fuel Price Update");
+        notificationDetails.setStatus("Info");
+        notificationDetails.setPetrolPumpId(petrolPumpId);
+        notificationDetails = notificationDetailsRepository.save(notificationDetails);
+
+        log.info("Sending fuel price notification to Admins of petrol pump {}", petrolPumpId);
+
+        // ✅ Map notification to Admin(s), excluding sender
+        List<UserNoticeMapping> mappings = new ArrayList<>();
+        for (User recipient : recipients) {
+            UserNoticeMapping mapping = new UserNoticeMapping();
+            mapping.setSenderId(userId);
+            mapping.setReceiverId(recipient.getId());
+            mapping.setNotificationId(notificationDetails.getId());
+            mapping.setIsRead(false);
+            mappings.add(mapping);
+        }
+        userNoticeMappingRepository.saveAll(mappings);
+
+        // ✅ Collect device tokens for push notification
+        List<String> deviceTokens = recipients.stream()
+                .map(User::getDeviceId)
+                .filter(Objects::nonNull)
+                .filter(token -> !token.isEmpty())
+                .toList();
+
+        if (deviceTokens.isEmpty()) {
+            log.warn("No device tokens found for Admins at petrol pump ID: {}", petrolPumpId);
+            return;
+        }
+
+        NotificationRequestNew request = new NotificationRequestNew();
+        request.setTitle(title);
+        request.setBody(body);
+        request.setDeviceTokens(deviceTokens);
+        request.setData(Map.of("action", "Fuel Price Updated"));
+
+        log.info("Sending push notification to Admin devices: {}", deviceTokens);
+        String result = PushNotificationService.sendNotificationToMultipleDevices(request);
+        log.info("Push notification result: {}", result);
+
+    } catch (Exception e) {
+        log.error("Error sending fuel price notification: {}", e.getMessage(), e);
+    }
+}
+
+
+
+  @Transactional(rollbackOn = Exception.class)
 	@Override
 	public Map<String, Object> approveOrRejectFuelPriceRequest(Integer id, String status, String remark) {
         try {
@@ -708,6 +929,10 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				FuelDetailsTable fuelDetailsTable = fuelDetailsTableRepository.findByFuelTypeAndPetrolPumpId(fuelApproval.getFuelType(), fuelApproval.getPetrolPumpId());
 				fuelDetailsTable.setPrice(saveFuelApproval.getPrice());
 				fuelDetailsTableRepository.save(fuelDetailsTable);
+				sendApproveOrRejectFuelPriceRequest(fuelApproval.getPetrolPumpId(),
+						fuelApproval.getFuelType(),
+						fuelApproval.getPrice(),
+						EfuelConstants.APPROVED);
 				return Map.of(EfuelConstants.MESSAGE, "Fuel updated request approved successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
 			} else if (status.equalsIgnoreCase(EfuelConstants.REJECTED)) {
 				if (remark == null){
@@ -715,6 +940,10 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 				}
 				fuelApproval.setStatus(EfuelConstants.REJECTED);
 				fuelApprovalRepository.save(fuelApproval);
+				sendApproveOrRejectFuelPriceRequest(fuelApproval.getPetrolPumpId(),
+						fuelApproval.getFuelType(),
+						fuelApproval.getPrice(),
+						EfuelConstants.REJECTED);
 				return Map.of(EfuelConstants.MESSAGE, "Fuel updated request rejected successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
 			}
 			return Map.of(EfuelConstants.MESSAGE, "Please provide valid action", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
@@ -723,6 +952,64 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
             throw e;
         }
     }
+
+	private void sendApproveOrRejectFuelPriceRequest(Integer petrolPumpId, String fuelType, Double price, String action) {
+		try {
+			// Find all managers of the petrol pump (assuming roleId = 1 is Manager)
+			List<User> managers = userRepository.findManagersByPetrolPumpId(petrolPumpId);
+
+			if (managers == null || managers.isEmpty()) {
+				log.warn("No managers found for petrol pump {}", petrolPumpId);
+				return;
+			}
+
+			String title = "Fuel Price " + action;
+			String body = String.format("Fuel type %s price update %s. New Price: %.2f",
+					fuelType, action.toLowerCase(), price);
+
+			// Save notification in DB
+			NotificationDetails notification = new NotificationDetails();
+			notification.setTitle(title);
+			notification.setSubject(body);
+			notification.setNotificationType("Fuel Price Update");
+			notification.setStatus("Completed");
+			notification.setPetrolPumpId(petrolPumpId);
+			notification = notificationDetailsRepository.save(notification);
+
+			List<UserNoticeMapping> mappings = new ArrayList<>();
+			for (User manager : managers) {
+				UserNoticeMapping mapping = new UserNoticeMapping();
+				mapping.setSenderId(null); // system notification
+				mapping.setReceiverId(manager.getId());
+				mapping.setNotificationId(notification.getId());
+				mapping.setIsRead(false);
+				mappings.add(mapping);
+			}
+			userNoticeMappingRepository.saveAll(mappings);
+
+			// Push notification to devices
+			List<String> deviceTokens = managers.stream()
+					.map(User::getDeviceId)
+					.filter(Objects::nonNull)
+					.filter(token -> !token.isEmpty())
+					.toList();
+
+			if (!deviceTokens.isEmpty()) {
+				NotificationRequestNew request = new NotificationRequestNew();
+				request.setTitle(title);
+				request.setBody(body);
+				request.setDeviceTokens(deviceTokens);
+				request.setData(Map.of("action", "FuelPrice" + action));
+
+				PushNotificationService.sendNotificationToMultipleDevices(request);
+			}
+
+			log.info("Fuel price {} notification sent to managers of petrol pump {}", action, petrolPumpId);
+
+		} catch (Exception e) {
+			log.error("Error while sending fuel price {} notification: {}", action, e.getMessage(), e);
+		}
+	}
 
 	@Override
 	public Map<String, Object> getAllFuelTypeOfPetrolPump(Integer petrolPumpId) {
@@ -840,17 +1127,12 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 		try {
 			Optional<PetrolPumpDropDown> dropDownOpt =
 					petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, pumpId);
-
-			System.err.println(dropDownOpt.get());
-
 			if (dropDownOpt.isPresent()) {
 				PetrolPumpDropDown dropdown = dropDownOpt.get();
 				String[] values = dropdown.getValue().split(",");
 				List<String> updatedValues = new ArrayList<>();
-
 				boolean found = false;
 				String baseValue = value.trim().toLowerCase();
-
 				for (String val : values) {
 					String cleanVal = val.trim();
 					String cleanBase = cleanVal.split("#")[0].toLowerCase();
@@ -860,9 +1142,6 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 						found = true;
 					}
 				}
-
-                System.err.println("Values after deletion: " + updatedValues.stream().collect(Collectors.toList()));
-
 				if (!found) return false;
 
 				dropdown.setValue(String.join(",", updatedValues));
@@ -880,12 +1159,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 					}
 					default -> throw new IllegalArgumentException("Invalid dropdown key: " + key);
 				}
-
 				return true;
 			}
-
 			return false;
-
 		} catch (Exception e) {
 			return false;
 		}
