@@ -247,5 +247,7 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
                                                  @Param("pumpId") Integer pumpId);
 
 
+    @Query("SELECT c FROM CreditDetails c WHERE c.id IN :creditIds")
+    List<CreditDetails> findByIds(List<Integer> creditIds);
 
 }

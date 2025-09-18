@@ -166,10 +166,17 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 	Optional<User> findByMobile(String mobile);
 
 
-	@Query("SELECT new com.efuel.response.AttendantListResponse(u.id, u.fullName) " +
-			"FROM User u " +
-			"JOIN PetrolPumpEmployee ppe ON u.id = ppe.employeeId " +
-			"WHERE ppe.petrolPumpId = :petrolPumpId AND u.role.id = 2")
+//	@Query("SELECT new com.efuel.response.AttendantListResponse(u.id, u.fullName) " +
+//			"FROM User u " +
+//			"JOIN PetrolPumpEmployee ppe ON u.id = ppe.employeeId " +
+//			"WHERE ppe.petrolPumpId = :petrolPumpId AND u.role.id = 2")
+    @Query("SELECT new com.efuel.response.AttendantListResponse(u.id, u.fullName) " +
+        "FROM User u " +
+        "JOIN PetrolPumpEmployee ppe ON u.id = ppe.employeeId " +
+        "JOIN Shift s ON s.user.id = u.id " +
+        "WHERE ppe.petrolPumpId = :petrolPumpId " +
+        "AND u.role.id = 2 " +
+        "AND s.status = 'Ongoing'")
 	List<AttendantListResponse> findAttendantsByPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
 
@@ -196,7 +203,29 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 	List<User> findByRoleIdsAndPetrolPumpId(@Param("targetRoleIds") List<Integer> targetRoleIds,
 											@Param("petrolPumpId") Integer petrolPumpId);
 
-	@Query("""
+    @Query(value = """
+    SELECT u.* 
+    FROM users_detail u
+    LEFT JOIN petrol_pump_employee pe ON pe.employee_id = u.id
+    WHERE 
+        (
+            (u.role_id IN (:targetRoleIds) AND u.role_id != 2)
+            
+            OR 
+            
+            (u.role_id = 2 AND u.id = :assignedToUserId)
+        )
+      AND pe.petrol_pump_id = :petrolPumpId
+      AND TRIM(UPPER(u.status)) = 'ACTIVE'
+    """, nativeQuery = true)
+    List<User> findByRoleIdsAndPetrolPumpId(
+            @Param("targetRoleIds") List<Integer> targetRoleIds,
+            @Param("petrolPumpId") Integer petrolPumpId,
+            @Param("assignedToUserId") Integer assignedToUserId
+    );
+
+
+    @Query("""
 SELECT new com.efuel.response.UserPetrolPumpIdResponse(
     u,
     pp.id,

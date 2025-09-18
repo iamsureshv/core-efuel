@@ -353,7 +353,9 @@ public class CreditServiceImpl implements CreditService {
 
         // ✅ Save all
         vehicleRepository.saveAll(vehicleList);
-        creditRepository.saveAll(creditList);
+        List<CreditDetails> saveAllCreditDetails = creditRepository.saveAll(creditList);
+
+        List<Integer> creditId = saveAllCreditDetails.stream().map(CreditDetails::getId).collect(Collectors.toList());
 
         CreditAmount creditAmount = new CreditAmount();
         creditAmount.setTotalCreditGivenAmount(totalAmount);
@@ -362,7 +364,7 @@ public class CreditServiceImpl implements CreditService {
         creditAmount.setStatus(status);
         creditAmountRepository.save(creditAmount);
 
-        CompletableFuture.runAsync(() -> sendCreditNotification(createdByUser.getId(), petrolPumpId, CreditRequestType.FUEL));
+        CompletableFuture.runAsync(() -> sendCreditNotification(createdByUser.getId(), petrolPumpId, CreditRequestType.FUEL, creditId));
 
         log.info("Total execution time: {} ms", (System.currentTimeMillis() - startTime));
         return EfuelConstants.FUEL_TYPE_CREDIT_SUCCESSFULL;
@@ -554,7 +556,7 @@ public class CreditServiceImpl implements CreditService {
 
         boolean isAdmin = createdByUser.getRole().getId() == 3;
         String status = isAdmin ? EfuelConstants.APPROVED : EfuelConstants.PENDING;
-
+        List<Integer> creditId = new ArrayList<>();
         for (NonFuelTypeInput request : requests) {
 
             if (!customerId.equals(request.getCustomerId())) {
@@ -604,8 +606,9 @@ public class CreditServiceImpl implements CreditService {
                     creditDetails.setApprovedDate(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
                 }
                 creditDetails.setIsApprovedRequest(isAdmin);
-                creditRepository.save(creditDetails);
+                CreditDetails saveCreditDetails = creditRepository.save(creditDetails);
                 totalCreditAmount += product.getPrice();
+                creditId.add(saveCreditDetails.getId());
             }
         }
 
@@ -616,7 +619,7 @@ public class CreditServiceImpl implements CreditService {
         creditAmount.setTotalCreditGivenAmount(totalCreditAmount);
         creditAmountRepository.save(creditAmount);
 
-        sendCreditNotification(createdByUserId, petrolPumpId, CreditRequestType.NON_FUEL);
+        sendCreditNotification(createdByUserId, petrolPumpId, CreditRequestType.NON_FUEL, creditId);
 
         return EfuelConstants.NON_FUEL_CREDIT_SUCCESSSFULL;
     }
@@ -695,7 +698,7 @@ public class CreditServiceImpl implements CreditService {
 //    }
 
 
-    private void sendCreditNotification(Integer senderUserId, Integer petrolPumpId, CreditRequestType creditRequestType) {
+    private void sendCreditNotification(Integer senderUserId, Integer petrolPumpId, CreditRequestType creditRequestType, List creditId) {
         try {
             User senderUser = userRepository.findById(senderUserId)
                     .orElseThrow(() -> new RuntimeException("Sender user not found for ID: " + senderUserId));
@@ -709,17 +712,43 @@ public class CreditServiceImpl implements CreditService {
                 targetRoleIds.add(3);
             } else if (senderRoleId == 1) {
                 // Manager → Admin only
+                targetRoleIds.add(2);
                 targetRoleIds.add(3);
             } else {
-                log.info("Admin created the credit. No approval or notification needed.");
-                return;
+                targetRoleIds.add(2);
             }
 
-            List<User> recipients = userRepository.findByRoleIdsAndPetrolPumpId(targetRoleIds, petrolPumpId);
+            List<User> recipients;
+
+            if (targetRoleIds.contains(2)) {
+                // ✅ Get the assigned user only (not all role=2 users)
+                List<CreditDetails> credit = creditRepository
+                        .findByIds(creditId); // or fetch credit by id in your method
+
+                Integer assignedUserId = credit.get(0).getAssignedToUserId();
+
+                recipients = userRepository.findByRoleIdsAndPetrolPumpId(
+                                List.of(2),
+                                petrolPumpId,
+                                assignedUserId)
+                        .stream()
+                        .filter(user -> !user.getId().equals(senderUserId)) // exclude sender
+                        .toList();
+
+            } else {
+                // ✅ Manager/Admin flow → existing logic
+                recipients = userRepository.findByRoleIdsAndPetrolPumpId(targetRoleIds, petrolPumpId)
+                        .stream()
+                        .filter(user -> !user.getId().equals(senderUserId)) // exclude sender
+                        .toList();
+            }
+
+
             if (recipients == null || recipients.isEmpty()) {
                 log.warn("No users found with roles {} at petrol pump ID: {}", targetRoleIds, petrolPumpId);
                 return;
             }
+
 
             String roleName = String.valueOf(senderUser.getRole().getRoleName()); // assuming Role entity has getName()
             String raisedByName=senderUser.getFullName();
