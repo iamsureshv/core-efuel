@@ -416,6 +416,7 @@ class EmployeesScreenState extends ConsumerState<EmployeesScreen> {
         ),
         onTap: () {
           ref.invalidate(getEmployeeAttendanceProvider);
+          ref.invalidate(getEmployeeDetailsProvider);
           NavUtil.navigateToPushScreen(
             context,
             ViewEmployeeScreen(employeeDetail: employee),
