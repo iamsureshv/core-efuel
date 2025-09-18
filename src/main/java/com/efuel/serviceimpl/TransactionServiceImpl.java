@@ -41,4 +41,9 @@ public class TransactionServiceImpl implements TransactionService {
             throw e;
         }
     }
+
+    @Override
+    public Map<String, Object> createTransactionPayment(String transactionPaymentInput, MultipartFile ccmsFile, MultipartFile itpsFile, MultipartFile upiPaymentFile, MultipartFile onlinePaymentFile, MultipartFile bankOrCdmsFile) {
+        return Map.of();
+    }
 }

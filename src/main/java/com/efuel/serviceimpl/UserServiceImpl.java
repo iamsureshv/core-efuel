@@ -129,8 +129,7 @@ public class UserServiceImpl implements UserService {
             if (CollectionUtils.isNotEmpty(responses)) {
                 for (EmployeeResponse employeeResponse : responses) {
                     System.err.println(employeeResponse.getProfilePicture());
-//                    employeeResponse.setBase64Image(retrieveImageHelper.getDecryptedImageAsBase64(employeeResponse.getProfilePicture()));
-                    employeeResponse.setBase64Image(null);
+                    employeeResponse.setBase64Image(retrieveImageHelper.getDecryptedImageAsBase64(employeeResponse.getProfilePicture()));
                 }
                 return Map.of(EfuelConstants.MESSAGE, "All employee list", "employee_list", responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
@@ -266,15 +265,11 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
         throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
     }
 
-
-                DispensingUnitResponse response = unitMap.computeIfAbsent(unitId, id -> new DispensingUnitResponse(id, unitSerialNo, null,unitImage, new ArrayList<>()));
-
     List<DispensingUnit> units = dispensingUnitRepository.findByPetrolPumpIdWithNozzles(petrolPumpId);
 
     if (units.isEmpty()) {
         throw new RuntimeException("No Dispensing unit data available, please add to see.");
     }
-
 
     List<DispensingUnitResponse> responses = units.stream()
             .map(du -> {
@@ -492,8 +487,9 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
 
                         for (String fileName : fileNames) {
                             try {
+                                String base64Image = retrieveImageHelper.getDecryptedImageAsBase64(fileName.trim());
                                 ImageDetailsResponse imageDetails = new ImageDetailsResponse();
-                                imageDetails.setCertificateImages(null);
+                                imageDetails.setCertificateImages(base64Image);
                                 imageDetails.setImageName(fileName.trim());
                                 imageDetailsList.add(imageDetails);
                             } catch (Exception e) {
@@ -599,7 +595,6 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
         }
     }
 
-    @Override
     public Map<String, Object> getComplianceDetailsByDate(String date, Integer petrolPumpId) {
         try {
             Compliance compliance = complianceRepository.findByComplianceDateAndPetrolPumpId(date, petrolPumpId);
@@ -619,7 +614,7 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                 response.setToiletMaintannce(
                         new ComplianceResponse.ImageDto(
                                 compliance.getToiletMaintenance(),
-                                null
+                                retrieveImageHelper.getDecryptedImageAsBase64(compliance.getToiletMaintenance())
                         )
                 );
             }
@@ -632,7 +627,7 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                                 try {
                                     return new ComplianceResponse.ImageDto(
                                             image,
-                                            null
+                                            retrieveImageHelper.getDecryptedImageAsBase64(image)
                                     );
                                 } catch (Exception e) {
                                     return null; // skip problematic images
@@ -651,7 +646,7 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                                 try {
                                     return new ComplianceResponse.ImageDto(
                                             image,
-                                            null
+                                            retrieveImageHelper.getDecryptedImageAsBase64(image)
                                     );
                                 } catch (Exception e) {
                                     return null; // skip problematic images
@@ -760,7 +755,7 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
             profileResponse.setMobileNo(user.getMobile());
             profileResponse.setEmail(user.getEmailId());
             profileResponse.setRole(user.getRole().getRoleName().toString());
-            profileResponse.setBase64Image(user.getProfilePicture() != null ? user.getProfilePicture() : null);
+            profileResponse.setBase64Image(user.getProfilePicture() != null ? retrieveImageHelper.getDecryptedImageAsBase64(user.getProfilePicture()) : null);
             profileResponse.setNotificationType(petrolPump.getNotificationType());
             PetrolPumpResponse petrolPumpResponse = new PetrolPumpResponse();
             petrolPumpResponse.setPetrolPumpAddress(petrolPump.getAddress());
@@ -1023,10 +1018,10 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
             }
             User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
             EmployeeResponse employeeResponse = EmployeeResponse.builder()
-                    .panResponse(new PanResponse(user.getPanCardNo(), user.getPanCardDoc(), null))
-                    .aadharResponse(new AadharResponse(user.getAadharCardNo(), user.getAadharCardDoc(), null))
-                    .policeVerificationResponse(new PoliceVerificationResponse(user.getPoliceVerificationDoc(), null))
-                    .bankPassbookResponse(new BankPassbookResponse(user.getBankPassbook(), null))
+                    .panResponse(new PanResponse(user.getPanCardNo(), user.getPanCardDoc(), retrieveImageHelper.getDecryptedImageAsBase64(user.getPanCardDoc())))
+                    .aadharResponse(new AadharResponse(user.getAadharCardNo(), user.getAadharCardDoc(), retrieveImageHelper.getDecryptedImageAsBase64(user.getAadharCardDoc())))
+                    .policeVerificationResponse(new PoliceVerificationResponse(user.getPoliceVerificationDoc(), retrieveImageHelper.getDecryptedImageAsBase64(user.getPoliceVerificationDoc())))
+                    .bankPassbookResponse(new BankPassbookResponse(user.getBankPassbook(), retrieveImageHelper.getDecryptedImageAsBase64(user.getBankPassbook())))
                     .build();
             return Map.of(EfuelConstants.MESSAGE, "employee document response", "employee_doc_list", employeeResponse, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {

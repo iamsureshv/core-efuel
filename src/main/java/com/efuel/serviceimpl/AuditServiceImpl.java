@@ -184,9 +184,6 @@ public class AuditServiceImpl implements AuditService {
             }
             AuditResponse auditResponse = auditRepository.getAuditResponse(petrolPumpId, date, auditReportType);
             if (auditResponse != null){
-
-//                String base64Image  = retrieveImageHelper.getDecryptedImageAsBase64(auditResponse.getAuditDocName());
-//                auditResponse.setBase64Image(base64Image);
                 return Map.of(EfuelConstants.MESSAGE, "audit details", "audit_data", auditResponse, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
             return Map.of(EfuelConstants.MESSAGE, "audit details not found", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);

@@ -1,14 +1,11 @@
 package com.efuel.controller;
 
-import java.io.IOException;
-import java.nio.file.Files;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
 import com.efuel.constants.EfuelConstants;
-import com.efuel.helper.FileHelper;
 import com.efuel.helper.NotificationRequestNew;
 import com.efuel.helper.PushNotificationService;
 import com.efuel.helper.RetrieveImageHelper;
@@ -26,10 +23,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.Resource;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -79,7 +73,6 @@ public class AuthController {
 	private final UserNoticeMappingRepository userNoticeMappingRepository;
     private final DensityRegisterNotificationSettingRepository densityRegisterNotificationSettingRepository;
     private final DensityDetailsRepository densityDetailsRepository;
-    private final FileHelper fileHelper;
 
 
 	@PostMapping("/login")
@@ -896,40 +889,6 @@ public class AuthController {
             // update DensityRegisterNotificationSetting updatedAt
             setting.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
             densityRegisterNotificationSettingRepository.save(setting);
-        }
-    }
-
-
-    @GetMapping("/{folderName}/{fileName}")
-    public ResponseEntity<?> getImage(
-            @PathVariable String folderName,
-            @PathVariable String fileName,
-            HttpServletResponse response
-    ) {
-        try {
-            Resource image = fileHelper.fetchImage(folderName, fileName);
-
-            String contentType = Files.probeContentType(image.getFile().toPath());
-            if (contentType == null) {
-                contentType = "application/octet-stream";
-            }
-
-            return ResponseEntity.ok()
-                    .contentType(MediaType.parseMediaType(contentType))
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
-                    .body(image);
-
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(Map.of());
-        } catch (IOException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of()
-            );
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of()
-            );
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of()
-            );
         }
     }
 

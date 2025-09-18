@@ -41,35 +41,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 //			"WHERE pe.petrolPumpId = :petrolPumpId AND s.shiftDate = :todayDate")
 //	List<EmployeeResponse> getAllEmployeeByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId, @Param("todayDate") String todayDate);
 
-//	@Query("""
-//    SELECT new com.efuel.response.EmployeeResponse(
-//        u.id,
-//        u.fullName,
-//        u.emailId,
-//        u.profilePicture,
-//        u.designation,
-//        u.mobile,
-//        u.secondaryContact,
-//        u.bloodGroup,
-//        u.dateOfJoining,
-//        null,
-//        CASE
-//            WHEN s.status = 'Ongoing' THEN 'InShift'
-//            WHEN s.id IS NOT NULL THEN 'OffShift'
-//            ELSE 'OffShift'
-//        END,
-//        null,
-//        null,
-//        null,
-//        null
-//    )
-//    FROM User u
-//    JOIN PetrolPumpEmployee pe ON pe.employeeId = u.id
-//    LEFT JOIN Shift s ON s.user.id = u.id AND s.shiftDate = :todayDate AND s.petrolPumpId = :petrolPumpId
-//    WHERE pe.petrolPumpId = :petrolPumpId AND TRIM(UPPER(u.status)) = 'ACTIVE' AND u.role.id IN (1, 2)
-//""")
-
-    @Query("""
+	@Query("""
     SELECT new com.efuel.response.EmployeeResponse(
         u.id,
         u.fullName,
