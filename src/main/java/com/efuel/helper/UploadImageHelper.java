@@ -137,7 +137,7 @@ public class UploadImageHelper {
                 continue;
             }
 
-            String fileName = file.getOriginalFilename();
+            String fileName = System.currentTimeMillis() + "_"+file.getOriginalFilename();
             // Optional: sanitize file name
             // fileName = fileName.replaceAll("[^a-zA-Z0-9.\\-]", "_");
 
