@@ -1,10 +1,13 @@
 package com.efuel.controller;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.net.URLConnection;
 import java.nio.file.Files;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import com.efuel.constants.EfuelConstants;
@@ -26,11 +29,9 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -898,37 +899,74 @@ public class AuthController {
     }
 
 
+//    @GetMapping("/{folderName}/{fileName}")
+//    public ResponseEntity<?> getImage(
+//            @PathVariable String folderName,
+//            @PathVariable String fileName,
+//            HttpServletResponse response
+//    ) {
+//        try {
+//            Resource image = fileHelper.fetchImage(folderName, fileName);
+//
+//            String contentType = Files.probeContentType(image.getFile().toPath());
+//            if (contentType == null) {
+//                contentType = "application/octet-stream";
+//            }
+//
+//            return ResponseEntity.ok()
+//                    .contentType(MediaType.parseMediaType(contentType))
+//                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
+//                    .body(image);
+//
+//        } catch (IllegalArgumentException e) {
+//            return ResponseEntity.badRequest().body(Map.of());
+//        } catch (IOException e) {
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of()
+//            );
+//        } catch (RuntimeException e) {
+//            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of()
+//            );
+//        } catch (Exception e) {
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of()
+//            );
+//        }
+//    }
+
+
     @GetMapping("/{folderName}/{fileName}")
     public ResponseEntity<?> getImage(
             @PathVariable String folderName,
-            @PathVariable String fileName,
-            HttpServletResponse response
+            @PathVariable String fileName
     ) {
         try {
+            // ✅ Fetch image resource
             Resource image = fileHelper.fetchImage(folderName, fileName);
 
-            String contentType = Files.probeContentType(image.getFile().toPath());
+            // ✅ Use faster content type detection (only by file extension)
+            String contentType = URLConnection.guessContentTypeFromName(fileName);
             if (contentType == null) {
                 contentType = "application/octet-stream";
             }
 
+            // ✅ Stream the file directly instead of loading into memory
+            InputStreamResource resource = new InputStreamResource(image.getInputStream());
+
             return ResponseEntity.ok()
                     .contentType(MediaType.parseMediaType(contentType))
+                    .cacheControl(CacheControl.maxAge(30, TimeUnit.DAYS).cachePublic()) // ✅ Enable caching
                     .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
-                    .body(image);
+                    .body(resource);
 
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(Map.of());
+            return ResponseEntity.badRequest().body(Map.of("error", "Invalid input"));
+        } catch (FileNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "File not found"));
         } catch (IOException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of()
-            );
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of()
-            );
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "I/O error"));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of()
-            );
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Unexpected error"));
         }
     }
+
 
 }

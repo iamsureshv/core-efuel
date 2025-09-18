@@ -139,7 +139,7 @@ public class AuditServiceImpl implements AuditService {
             auditRepository.save(auditBuilder.build());
 
             return Map.of(
-                    EfuelConstants.MESSAGE, "Submission successful, The " + auditType + " audit has been uploaded",
+                    EfuelConstants.MESSAGE, "Submission successful the " + auditType + " audit has been uploaded",
                     EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
             );
 
