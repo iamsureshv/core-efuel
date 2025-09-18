@@ -16,6 +16,7 @@ import com.efuel.service.UserService;
 import com.efuel.util.EfuelUtil;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -23,7 +24,6 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -1710,8 +1710,8 @@ public class CreditServiceImpl implements CreditService {
 
             if (creditDetails.getDriverPhoto() != null) {
                 try {
-                    String driverPhotoEncoded = retrieveAndEncodePhoto(creditDetails.getDriverPhoto());
-                    response.setDriverPhoto(driverPhotoEncoded);
+//                    String driverPhotoEncoded = retrieveAndEncodePhoto(creditDetails.getDriverPhoto());
+                    response.setDriverPhoto(creditDetails.getDriverPhoto());
                 } catch (Exception e) {
                     log.error("Error retrieving driver photo for creditId: " + creditDetails.getId(), e);
                     response.setDriverPhoto(null);
@@ -1720,8 +1720,8 @@ public class CreditServiceImpl implements CreditService {
 
             if (creditDetails.getReceiptPhoto() != null) {
                 try {
-                    String receiptPhotoEncoded = retrieveAndEncodePhoto(creditDetails.getReceiptPhoto());
-                    response.setReceiptPhoto(receiptPhotoEncoded);
+//                    String receiptPhotoEncoded = retrieveAndEncodePhoto(creditDetails.getReceiptPhoto());
+                    response.setReceiptPhoto(creditDetails.getReceiptPhoto());
                 } catch (Exception e) {
                     log.error("Error retrieving receipt photo for creditId: " + creditDetails.getId(), e);
                     response.setReceiptPhoto(null);
@@ -1786,7 +1786,7 @@ public class CreditServiceImpl implements CreditService {
         vehicleDetail.setGivenLitres(vehicleDetails.getGivenLitres());
         try {
             if (creditDetails.getDriverPhoto() != null) {
-                vehicleDetail.setDriverPhoto(retrieveAndEncodePhoto(creditDetails.getDriverPhoto()));
+                vehicleDetail.setDriverPhoto(creditDetails.getDriverPhoto());
             }
         } catch (Exception e) {
             log.error("Error retrieving driver photo for creditId: {}", creditDetails.getId(), e);
@@ -1795,7 +1795,7 @@ public class CreditServiceImpl implements CreditService {
 
         try {
             if (creditDetails.getReceiptPhoto() != null) {
-                vehicleDetail.setReceiptPhoto(retrieveAndEncodePhoto(creditDetails.getReceiptPhoto()));
+                vehicleDetail.setReceiptPhoto(creditDetails.getReceiptPhoto());
             }
         } catch (Exception e) {
             log.error("Error retrieving receipt photo for creditId: {}", creditDetails.getId(), e);

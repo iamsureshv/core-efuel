@@ -476,14 +476,9 @@ public class ExpenseServiceImpl implements ExpenseService {
         }
 
         ExpenseDetails expense = optional.get();
-        String base64Receipt = null;
-
-        if (expense.getDgFuelReceipt() != null) {
-            base64Receipt = retrieveImageHelper.getDecryptedImageAsBase64(expense.getDgFuelReceipt());
-        }
 
         return new MediaExpenseResponse(
-                base64Receipt,
+                null,
                 expense.getDgFuelReceipt(),
                 expense.getVolume(),
                 expense.getTotalAmount(),
@@ -556,15 +551,6 @@ public class ExpenseServiceImpl implements ExpenseService {
         ExpenseDetailsResponse response = expenseRepository.findExpenseDetails(expenseId, petrolPumpId)
                 .orElseThrow(() -> new RuntimeException(
                         "Expense not found for ID: " + expenseId + " and Petrol Pump ID: " + petrolPumpId));
-
-        if (response.getBillImage() != null) {
-            try {
-                String base64Image = retrieveImageHelper.getDecryptedImageAsBase64(response.getBillImage());
-                response.setBillImageBase64(base64Image);
-            } catch (Exception e) {
-                throw new RuntimeException("Failed to decrypt and load the image for expense ID: " + expenseId, e);
-            }
-        }
         return response;
     }
 
@@ -771,12 +757,12 @@ public class ExpenseServiceImpl implements ExpenseService {
 
                         // Set decrypted bill image base64
                         if (response.getBillImage() != null) {
-                            response.setBillImageBase64(retrieveImageHelper.getDecryptedImageAsBase64(response.getBillImage()));
+                            response.setBillImageBase64(response.getBillImage());
                         }
 
                         // Set decrypted DG fuel receipt base64
                         if (response.getDgFuelReceipt() != null) {
-                            response.setDgFuelReceiptBase64(retrieveImageHelper.getDecryptedImageAsBase64(response.getDgFuelReceipt()));
+                            response.setDgFuelReceiptBase64(response.getDgFuelReceipt());
                         }
                     } catch (Exception e) {
                         throw new RuntimeException("Error processing image data for expense ID: " + response.getId(), e);
