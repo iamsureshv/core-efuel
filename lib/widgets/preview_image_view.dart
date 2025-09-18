@@ -1,4 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/utility/base_image_api.dart';
 import 'package:efuelsoft/widgets/pdf_viewer_widget.dart';
 import 'package:photo_view/photo_view.dart';
 
@@ -132,6 +133,7 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
 
   Widget buildSmartPhotoView(dynamic source) {
     const placeholder = ImageAndSvgUtils.NO_IMAGE_JPG;
+    final url = BaseApiImage.baseImageUrl(source);
 
     try {
       if (source == null) {
@@ -181,9 +183,9 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
       }
 
       // Network
-      if (source is String && source.startsWith('http')) {
+      if (source is String && url.startsWith('http')) {
         return PhotoView(
-          imageProvider: NetworkImage(source),
+          imageProvider: NetworkImage(url),
           backgroundDecoration:
               const BoxDecoration(color: Constant.BLACK_PRIMARY),
         );

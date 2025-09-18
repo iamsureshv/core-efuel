@@ -473,10 +473,9 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
         ),
         onTap: () {
           if (_isValidImage(image)) {
-            final url = BaseApiImage.baseImageUrl(image!);
             NavUtil.navigateToPushScreen(
               context,
-              ImagePreviewPage(imageUrls: [url]),
+              ImagePreviewPage(imageUrls: [image]),
             );
           } else {
             Utils.showToasts(
