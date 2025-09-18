@@ -353,7 +353,7 @@ class PaymentCard extends ConsumerWidget {
               ],
             ),
           const SizedBox(height: 16),
-          if (title != "Cash")
+          if (title != "Cash Hand Over to the Owner")
             DottedBoxCaptureButton(
               initialFile: imageFile,
               onImageSelected: onImageSelected,

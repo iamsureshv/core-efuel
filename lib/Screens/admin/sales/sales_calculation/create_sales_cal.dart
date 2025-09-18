@@ -496,7 +496,7 @@ class _SalesCalculationPageState
       }
 
       final imageRequired =
-          (carryForward > 0 || amount > 0) && paymentType != "Cash";
+          (carryForward > 0 || amount > 0) && paymentType != "Cash Hand Over to the Owner";
       if (imageRequired && !hasImage) {
         Utils.showToasts(
           "Please attach image for $paymentType.",
@@ -572,7 +572,7 @@ class _SalesCalculationPageState
         return false;
       }
 
-      if (itpsCarryForward.isNotEmpty && !hasImage && paymentType != "Cash") {
+      if (itpsCarryForward.isNotEmpty && !hasImage && paymentType != "Cash Hand Over to the Owner") {
         Utils.showToasts(
           "Please attach image for $paymentType.",
           context,

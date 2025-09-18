@@ -557,7 +557,7 @@ for (var entry in data.creditPaymentResponses ?? []) {
         //   0.0,
         //   (sum, e) => sum + ((e['amount'] as num?)?.toDouble() ?? 0.0),
         // );
-        double totalCreditReceived = groupedCreditReceived['Cash']
+        double totalCreditReceived = groupedCreditReceived['Cash Hand Over to the Owner']
         ?.fold<double>(
           0.0,
           (sum, e) => sum + ((e['amount'] as num?)?.toDouble() ?? 0.0),
