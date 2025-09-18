@@ -113,7 +113,7 @@ class _CertificateListState extends ConsumerState<CertificateList> {
                 Constant.CONTAINER_SIZE_16,
               ),
             ),
-            SizedBox(height: Constant.CONTAINER_SIZE_30),
+            SizedBox(height: Constant.CONTAINER_SIZE_16),
             ElevatedButton.icon(
               onPressed: () => _showAddCertificateSheet(context),
               style: AppStyles.alertBoxButtonStyle(),
@@ -173,8 +173,7 @@ class _CertificateListState extends ConsumerState<CertificateList> {
                   ),
                 ),
                 subtitle: Text(
-                  Utils.toSlashDateFormat(cert.expireDate ?? "") ??
-                      "No Expiry Date",
+                  Utils.toSlashDateFormat(cert.expireDate ?? ""),
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,

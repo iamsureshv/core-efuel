@@ -1,4 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/utility/base_image_api.dart';
 
 class CertificateDetailsScreen extends ConsumerStatefulWidget {
   final int id;
@@ -120,12 +121,14 @@ class _CertificateDetailsScreenState
     final fileName = image.imageName ?? "Unnamed";
     final base64Data = image.certificateImages;
 
+    final baseImageIssueApi = BaseApiImage.baseImageUrl(fileName);
+
     return GestureDetector(
       onTap: () {
-        if (base64Data?.isNotEmpty == true) {
+        if (baseImageIssueApi.isNotEmpty == true) {
           NavUtil.navigateToPushScreen(
             context,
-            ImagePreviewPage(imageUrls: [base64Data ?? ""]),
+            ImagePreviewPage(imageUrls: [baseImageIssueApi]),
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -181,9 +184,8 @@ class _CertificateDetailsScreenState
   void _deleteCertificate() {
     Utils.showCustomDialogueBox(
       context: context,
-      title: "Confirm Deletion?",
-      message:
-          "Are you sure you want to delete this? This action cannot be undone.",
+      title: StringsUtil.CONFIRM_DELETION_HEADER,
+      message: StringsUtil.CONFIRM_DELETION_MESSAGE,
       onConfirm: () async {
         setState(() => _isLoading = true);
 

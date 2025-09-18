@@ -39,7 +39,7 @@ class StringsUtil {
   static const TOKEN = 'TOKEN';
   static const USERNAME = 'USERNAME';
   static const USERROLE = 'USERROLE';
-  static const USERROLEID ='USERROLEID';
+  static const USERROLEID = 'USERROLEID';
   static const ISSUBCRIBED = 'ISSUBCRIBED';
   static const ISINITIALSETUP = 'ISINITIALSETUP';
   static const ISFIRSTTIME = 'ISFIRSTTIME';
@@ -203,6 +203,10 @@ class StringsUtil {
   static const DELETE_VALUE = 'delete';
 
 //Confirm Dialog
+
+  static const CONFIRM_DELETION_HEADER = "Confirm Deletion?";
+  static const CONFIRM_DELETION_MESSAGE =
+      "Are you sure you want to delete this? This action cannot be undone.";
 
   static const CONFIRM_DELETE_HEADER = "Delete User";
   static const CONFIRM_DELETE_MESSAGE =
