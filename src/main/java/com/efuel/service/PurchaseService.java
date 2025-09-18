@@ -33,4 +33,7 @@ public interface PurchaseService {
 
     List<PurchaseDetails> getPurchasesBetweenDatesAndPump(LocalDate startDate, LocalDate endDate, Integer petrolPumpId);
 
+//    ResponseEntity<byte[]> fetchFile(String fileName);
+
+    public Resource fetchImage(String folderName, String fileName);
 }

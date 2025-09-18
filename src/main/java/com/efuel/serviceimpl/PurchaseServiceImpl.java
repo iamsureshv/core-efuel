@@ -165,6 +165,53 @@ public class PurchaseServiceImpl implements PurchaseService {
         }
     }
 
+//    public ResponseEntity<byte[]> fetchFile(String fileName) {
+//        try {
+//            File directory = new File(uploadPath);
+//            boolean isEncodedString = true;
+//            byte[] data = FileHelper.findDecodedImage(directory, fileName, isEncodedString);
+//
+//            if (data == null) {
+//                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+//                        .body(("File not found or failed to decode: " + fileName).getBytes());
+//            }
+//
+//            String contentType = getContentType(fileName);
+//
+//            return ResponseEntity.ok()
+//                    .contentType(MediaType.parseMediaType(contentType))
+//                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
+//                    .body(data);
+//
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                    .body(("Error fetching file: " + e.getMessage()).getBytes());
+//        }
+//    }
+
+
+    private String resolveFolderPath(String folderName) {
+        return switch (folderName.toLowerCase()) {
+            case "pictures" -> uploadPath;
+            default -> throw new IllegalArgumentException("Invalid folder name: " + folderName);
+        };
+    }
+
+    public Resource fetchImage(String folderName, String fileName) {
+        if (folderName == null || folderName.isBlank() || fileName == null || fileName.isBlank()) {
+            throw new IllegalArgumentException("Folder name and file name must be provided.");
+        }
+
+        String folderPath = resolveFolderPath(folderName);
+
+        File file = new File(folderPath, fileName);
+        if (!file.exists()) {
+            throw new RuntimeException("File not found: " + file.getAbsolutePath());
+        }
+
+        return new FileSystemResource(file);
+    }
 
 
 

@@ -637,26 +637,9 @@ public Map<String, List<Map<String, String>>> getLastSixMonthsReport(Integer pet
             );
         }
 
-			if (density.getImage() != null) {
-				res.setBase64Image(null);
-			}
-			preDecantationDensityCheckRepository.findByDensityDetailsId(density.getId()).ifPresent(pre -> {
-				PreDecantationDensityCheckResponse preRes = new PreDecantationDensityCheckResponse();
-				BeanUtils.copyProperties(pre, preRes);
-				res.setPreDecantation(preRes);
-			});
-			postDecantationDensityCheckRepository.findByDensityDetailsId(density.getId()).ifPresent(post -> {
-				PostDecantationCheckResponse postRes = new PostDecantationCheckResponse();
-				BeanUtils.copyProperties(post, postRes);
-				res.setPostDecantation(postRes);
-			});
-			receiptDetailsRepository.findByDensityDetailsId(density.getId()).ifPresent(receipt -> {
-				ReceiptDetailsResponse receiptRes = new ReceiptDetailsResponse();
-				BeanUtils.copyProperties(receipt, receiptRes);
-				res.setReceiptDetails(receiptRes);
-			});
         // Collect all IDs in one go
         List<Integer> ids = densityList.stream().map(DensityDetails::getId).toList();
+
         // Fetch related entities in bulk
         Map<Integer, PreDecantationDensityCheck> preMap =
                 preDecantationDensityCheckRepository.findByDensityDetailsIdIn(ids).stream()
@@ -733,7 +716,7 @@ public Map<String, List<Map<String, String>>> getLastSixMonthsReport(Integer pet
 
 
     @Override
-	  public List<DensityDetailsResponse> getDensityDetailsBetweenDates(String startDate, String endDate,
+	public List<DensityDetailsResponse> getDensityDetailsBetweenDates(String startDate, String endDate,
 			Integer petrolPumpId) {
 		List<DensityDetails> densities = findByStoreDateBetweenInJava(startDate, endDate, petrolPumpId);
 

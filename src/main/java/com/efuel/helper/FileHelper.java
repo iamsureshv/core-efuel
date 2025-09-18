@@ -1,19 +1,12 @@
 package com.efuel.helper;
 
 import org.apache.commons.codec.binary.Base64;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.Resource;
-import org.springframework.stereotype.Service;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.*;
-@Service
-public class FileHelper {
 
-    @Value("${shift.upload.path}")
-    private String uploadPath;
+public class FileHelper {
 
     public static byte[] findDecodedImage(File directory, String fileName, boolean isEncodedString) throws IOException {
         String actualFile = directory.getAbsolutePath() + File.separator + fileName;
@@ -50,29 +43,4 @@ public class FileHelper {
         ImageIO.write(bi, format, baos);
         return baos.toByteArray();
     }
-
-
-
-    private String resolveFolderPath(String folderName) {
-        return switch (folderName.toLowerCase()) {
-            case "pictures" -> uploadPath;
-            default -> throw new IllegalArgumentException("Invalid folder name: " + folderName);
-        };
-    }
-
-    public Resource fetchImage(String folderName, String fileName) {
-        if (folderName == null || folderName.isBlank() || fileName == null || fileName.isBlank()) {
-            throw new IllegalArgumentException("Folder name and file name must be provided.");
-        }
-
-        String folderPath = resolveFolderPath(folderName);
-
-        File file = new File(folderPath, fileName);
-        if (!file.exists()) {
-            throw new RuntimeException("File not found: " + file.getAbsolutePath());
-        }
-
-        return new FileSystemResource(file);
-    }
-
 }
