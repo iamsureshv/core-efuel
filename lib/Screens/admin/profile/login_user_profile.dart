@@ -189,11 +189,11 @@ class LoginUserProfileScreenState
         final decodedBytes = base64Decode(profile.base64Image!);
         profileImage = MemoryImage(decodedBytes);
       } else {
-        profileImage = const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
+        profileImage = const AssetImage(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG);
       }
     } catch (e) {
       // Fallback to placeholder on error
-      profileImage = const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
+      profileImage = const AssetImage(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG);
     }
 
     return Container(

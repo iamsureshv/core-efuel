@@ -83,7 +83,7 @@ class Fuels {
 class TankAndStock {
   int? tankNumber;
   int? tankCapacity;
-  int? currentStock;
+  double? currentStock;
   String? lastUpdated;
 
   TankAndStock(

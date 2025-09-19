@@ -6,11 +6,9 @@ class NetworkUrl {
   static const bool STUB_DATA = false;
 
   // Base URLs
-static const String BASE_URL = 'http://34.205.228.234:9091/'; // AWS
+  static const String BASE_URL = 'http://34.205.228.234:9091/'; // AWS
 
-
-  // static const String BASE_URL = 'http://192.168.1.9:9091/'; // Local
-
+  //static const String BASE_URL = 'http://192.168.1.25:9091/'; // Local
 
   // -------------------Auth -------------------
   static const String loginUrl = "efuel/auth/login";
@@ -123,6 +121,8 @@ static const String BASE_URL = 'http://34.205.228.234:9091/'; // AWS
   // ------------------- Sales -------------------
   static const String getSalesCalculationUrl =
       "efuel/sales/getallyesterdaysales";
+  static const String getAllSalesCalculationDetailsUrl =
+      "efuel/stock/dsrDetails";
   static const String totalFuelRevenueUrl = "efuel/sales/fuelrevenudetails";
   static const String createSalesCalculationUrl =
       "efuel/salesCalculation/addsalescalculation";
@@ -164,7 +164,7 @@ static const String BASE_URL = 'http://34.205.228.234:9091/'; // AWS
       "efuel/dashboard/creditandpayment";
 
   // ------------------- Complaints / Compliance -------------------
-  
+
   static const String allComplainesUrl = "efuel/user/getallcompiancedate";
   static const String createComplainesUrl = "efuel/user/createcompliance";
   static const String editComplainesUrl = "efuel/user/editcompliance";
@@ -299,14 +299,17 @@ static const String BASE_URL = 'http://34.205.228.234:9091/'; // AWS
   static const String notificaionUrl = "efuel/user/sendall";
   static const String markAsReadUrl = "efuel/user/markselectedread";
 
-  static const String booleanApprovedRequestUrl ="efuel/user/booleanapprovedrequest";
-  static const String densitylistUrl ="efuel/densityDetails/getAllDatesForSubmittedOrnot?petrolPumpId=";
-  static const String tankDetails ="efuel/user/getAllTankAndFuelTypes?petrolPumpId=";
-  static const String getTankAndFuelType ="efuel/salesCalculation/getTankAndFuelType?petrolPumpId=";
+  static const String booleanApprovedRequestUrl =
+      "efuel/user/booleanapprovedrequest";
+  static const String densitylistUrl =
+      "efuel/densityDetails/getAllDatesForSubmittedOrnot?petrolPumpId=";
+  static const String tankDetails =
+      "efuel/user/getAllTankAndFuelTypes?petrolPumpId=";
+  static const String getTankAndFuelType =
+      "efuel/salesCalculation/getTankAndFuelType?petrolPumpId=";
 
   // static const String booleanApprovedRequestUrl =
   //     "efuel/user/booleanapprovedrequest";
   // static const String densitylistUrl =
   //     "efuel/densityDetails/getAllDatesForSubmittedOrnot?petrolPumpId=";
-
 }

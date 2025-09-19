@@ -65,6 +65,7 @@ import 'package:efuelsoft/model/price_details_model.dart';
 import 'package:efuelsoft/model/profit_and_loss_by_month_model.dart';
 import 'package:efuelsoft/model/purchase_list_model.dart';
 import 'package:efuelsoft/model/sales_calculation_list.dart';
+import 'package:efuelsoft/model/sales_calculation_model/get_daily_sales_register_model.dart';
 import 'package:efuelsoft/model/sales_calculation_model/report_summary_model.dart';
 import 'package:efuelsoft/model/sales_calculation_model/view_sales_calculation_model.dart';
 import 'package:efuelsoft/model/shift_add_and_delete_model.dart';
@@ -2020,6 +2021,36 @@ class LoginService {
       throw 'Failed to load data';
     }
   }
+
+
+ Future<GetDailySalesRegisterModel> getAllSalesCalculationService(
+      String partUrl) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.getAPIData(partUrl);
+
+    if (response != null) {
+      var decodedData = json.decode(response);
+
+      // ✅ Correct handling for a JSON Map
+      if (decodedData is Map<String, dynamic>) {
+        // if (decodedData.containsKey("message")) {
+        GetDailySalesRegisterModel parsedModel =
+            GetDailySalesRegisterModel.fromJson(decodedData);
+        Utils.printLog('Parsed JSON: In Services $parsedModel');
+        return parsedModel;
+        // } else if (decodedData.containsKey("error")) {
+        //   throw decodedData["error"];
+        // } else {
+        //   throw "Unexpected response format";
+        // }
+      } else {
+        throw "Unexpected JSON structure (expected Map)";
+      }
+    } else {
+      throw 'Failed to load data';
+    }
+  } 
 
   Future<MeeterReadingModel> getMeeterReadingService(String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();

@@ -52,6 +52,7 @@ class _AddNewAuditReportBottomSheetState
     if (widget.isEdit) {
       final auditData = widget.auditData;
       auditId = auditData?.id ?? 0;
+      Utils.printLog("Edit the Audit : ${auditData?.reportName ?? ""}");
       descriptionController.text = auditData?.reportName ?? "";
 
       _initialValues = {
