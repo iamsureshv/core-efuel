@@ -39,7 +39,7 @@ public class DensityDetailsController {
 
 	@PostMapping("/registerDensityDetails")
 	public ResponseEntity<?> registerDensityDetails(@RequestPart("data") String data,
-			@RequestPart("multipartFile") List<MultipartFile>multipartFiles) {
+			@RequestPart("multipartFile") List<List<MultipartFile>> multipartFiles) {
 		try {
 			ObjectMapper objectMapper = new ObjectMapper();
 			// Expecting a JSON array string
@@ -57,7 +57,7 @@ public class DensityDetailsController {
 
 	@PutMapping("/updateDensityDetails")
 	public ResponseEntity<Map<String, Object>> updateDensityDetails(@RequestPart("data") String data,
-																	@RequestPart("multipartFile") List<MultipartFile> files) {
+																	@RequestPart("multipartFile")  List<List<MultipartFile>> files) {
 
 		try {
 			// Convert JSON string to Java object
