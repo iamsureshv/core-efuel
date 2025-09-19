@@ -1155,6 +1155,27 @@ class Utils {
     return await file.writeAsBytes(bytes);
   }
 
+  static Future<File> localFilenameToFile(String fileName) async {
+  final dir = await getTemporaryDirectory(); // or getApplicationDocumentsDirectory()
+  final filePath = '${dir.path}/$fileName';
+  final file = File(filePath);
+
+  if (!await file.exists()) {
+    throw Exception("File not found at $filePath");
+  }
+
+  return file;
+}
+
+
+    static Future<File> baseURLToFile(String baseURL, String fileName) async {
+    final bytes = base64Decode(baseURL);
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/$fileName');
+    return await file.writeAsBytes(bytes);
+  }
+
+
   static Future<String> encodeFileToBase64(File file) async {
     final bytes = await file.readAsBytes();
     return base64Encode(bytes);

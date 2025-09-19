@@ -226,7 +226,7 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
               NavUtil.navigateToPushScreen(
                 context,
                 ImagePreviewPage(
-                  imageUrls: [filePath],
+                  imageUrls: [imageName],
                 ),
               );
             },

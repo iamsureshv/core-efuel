@@ -33,7 +33,11 @@ class ImageAndSvgUtils {
   static const DASHBOARD_ICON = "assets/svgs/Dashboard.svg";
   static const DESCRIPTION_SVG = "assets/svgs/description.svg";
   static const IMAGE_PLACEHOLDER_SVG = "assets/svgs/image_placehold.svg";
+  static const PROFILE_PLACEHOLDER_SVG = "assets/svgs/profile_placeholder.svg";
+  static const PROFILE_PLACEHOLDER_PNG = "assets/images/profile_placeholder.png";
 
+  // profile_placeholder.png
+ 
   static const DENSITY_SVG = "assets/svgs/density.svg";
   static const DOWNLOAD_IOS = "assets/svgs/download.svg";
   static const PASSWORD_IOS = "assets/svgs/Change password.svg";

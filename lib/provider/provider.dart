@@ -3754,8 +3754,8 @@ final updateDespensingUnitProvider =
       String jsonKeyName = params['jsonKeyName'];
       String fileKeyName = params['filekeyname'];
       var body = params['jsonData'] as Map<String, dynamic>;
-      File capturedImage = params['selectedImage'];
-
+      File capturedImage = params['selectedImage']??File("");
+      Utils.printLog(" capturedImage  :::: $capturedImage");
       String url = '${NetworkUrl.BASE_URL}$partUrl';
 
       var responseData = await loginService.putMultipartFormDataServices(
@@ -3770,6 +3770,65 @@ final updateDespensingUnitProvider =
     throw (StringsUtil.NO_CONNECTION_TEXT);
   }
 });
+
+
+// final updateDespensingUnitProvider =
+//     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+//   (ref, params) async {
+//     final networkConnected = ref.watch(networkProvider);
+//     if (!networkConnected) {
+//       throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+//     }
+
+//     try {
+//       final loginService = ref.read(loginApiProvider);
+//       final String partUrl = params['url'];
+//       final String jsonKeyName = params['jsonKeyName'];
+//       final Map<String, dynamic> body = params['jsonData'] as Map<String, dynamic>;
+//       final String url = '${NetworkUrl.BASE_URL}$partUrl';
+
+//       final dynamic imageParam = params['selectedImage'];
+//       final String? fileKeyName = params['filekeyname'];
+
+//       File? capturedImage;
+//       if (imageParam != null && imageParam is File) {
+//         capturedImage = imageParam;
+//         Utils.printLog("Captured image path: ${capturedImage.path}");
+//       } else {
+//         Utils.printLog("No image selected for update.");
+//       }
+
+//       SuccessErrorMessageModel response;
+//       if (capturedImage != null && fileKeyName != null) {
+//         response = await loginService.putMultipartFormDataServices(
+//           url,
+//           jsonKeyName,
+//           json.encode(body),
+//           fileKeyName,
+//           capturedImage,
+//           "",
+//         );
+//       } else {
+//         response = await loginService.putMultipartFormDataServices(
+//           url,
+//           jsonKeyName,
+//           json.encode(body),
+//           "",
+//           File(""),
+//           ""
+//         );
+//       }
+
+//       Utils.printLog("Response in Provider: $response");
+//       return response;
+//     } catch (e, st) {
+//       Utils.printLog("updateDespensingUnitProvider Error: $e");
+//       Utils.printLog("Stack Trace: $st");
+//       throw Exception("Failed to update dispensing unit: $e");
+//     }
+//   },
+// );
+
 
 final getDensityDetails =
     FutureProvider.family<DensityRegisterDetail, String>((ref, params) async {

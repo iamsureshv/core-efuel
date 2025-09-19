@@ -133,70 +133,221 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
   }
 
   Widget buildSmartPhotoView(dynamic source) {
-    const placeholder = ImageAndSvgUtils.NO_IMAGE_JPG;
-    final url = BaseApiImage.baseImageUrl(source);
+  const placeholder = ImageAndSvgUtils.NO_IMAGE_JPG;
 
-    try {
-      if (source == null) {
-        return _buildPlaceholderPhotoView(placeholder);
-      }
-
-      File? file;
-
-      if (source is File) {
-        file = source;
-      } else if (source is String) {
-        if (source.trim().startsWith('JVBER')) {
-          // Base64 encoded PDF
-          final pdfBytes = base64Decode(source);
-          final tempDir = Directory.systemTemp;
-          file = File('${tempDir.path}/temp_invoice.pdf')
-            ..writeAsBytesSync(pdfBytes);
-        } else {
-          final f = File(source);
-          if (f.existsSync()) file = f;
-        }
-      }
-
-      if (file != null && file.path.toLowerCase().endsWith('.pdf')) {
-        return PDFViewWidget(filePath: file.path);
-      }
-
-      if (file != null) {
-        return PhotoView(
-          imageProvider: FileImage(file),
-          backgroundDecoration:
-              const BoxDecoration(color: Constant.BLACK_PRIMARY),
-        );
-      }
-
-      // Base64 image
-      if (source is String &&
-          (source.startsWith('data:image') ||
-              (source.length > 100 && !source.startsWith('http')))) {
-        final base64Str =
-            source.contains(',') ? source.split(',').last : source;
-        return PhotoView(
-          imageProvider: MemoryImage(base64Decode(base64Str)),
-          backgroundDecoration:
-              const BoxDecoration(color: Constant.BLACK_PRIMARY),
-        );
-      }
-
-      // Network
-      if (source is String && url.startsWith('http')) {
-        return PhotoView(
-          imageProvider: NetworkImage(url),
-          backgroundDecoration:
-              const BoxDecoration(color: Constant.BLACK_PRIMARY),
-        );
-      }
-    } catch (e) {
-      debugPrint('Error rendering image/pdf: $e');
+  try {
+    if (source == null) {
+      return _buildPlaceholderPhotoView(placeholder);
     }
 
-    return _buildPlaceholderPhotoView(placeholder);
+    File? file;
+
+    // --- 1. Local File ---
+    if (source is File) {
+      file = source;
+    } else if (source is String) {
+      // Base64 encoded PDF
+      if (source.trim().startsWith('JVBER')) {
+        final pdfBytes = base64Decode(source);
+        final tempDir = Directory.systemTemp;
+        file = File('${tempDir.path}/temp_invoice.pdf')
+          ..writeAsBytesSync(pdfBytes);
+      } else {
+        final f = File(source);
+        if (f.existsSync()) file = f;
+      }
+    }
+
+    // --- 2. Local PDF ---
+    if (file != null && file.path.toLowerCase().endsWith('.pdf')) {
+      return PDFViewWidget(filePath: file.path);
+    }
+
+    // --- 3. Local Image ---
+    if (file != null) {
+      return PhotoView(
+        imageProvider: FileImage(file),
+        backgroundDecoration:
+            const BoxDecoration(color: Constant.BLACK_PRIMARY),
+      );
+    }
+
+    // --- 4. Base64 Image ---
+    if (source is String &&
+        (source.startsWith('data:image') ||
+            (source.length > 100 && !source.startsWith('http')))) {
+      final base64Str =
+          source.contains(',') ? source.split(',').last : source;
+      return PhotoView(
+        imageProvider: MemoryImage(base64Decode(base64Str)),
+        backgroundDecoration:
+            const BoxDecoration(color: Constant.BLACK_PRIMARY),
+      );
+    }
+
+    // --- 5. Network PDF ---
+    if (source is String && source.toLowerCase().endsWith('.pdf')) {
+      return PDFUrlViewWidget(filePath: BaseApiImage.baseImageUrl(source));
+    }
+
+    // --- 6. Network Image ---
+    if (source is String && source.startsWith('http')) {
+      return PhotoView(
+        imageProvider: NetworkImage(BaseApiImage.baseImageUrl(source)),
+        backgroundDecoration:
+            const BoxDecoration(color: Constant.BLACK_PRIMARY),
+      );
+    }
+  } catch (e) {
+    debugPrint('Error rendering image/pdf: $e');
   }
+
+  // --- 7. Fallback ---
+  return _buildPlaceholderPhotoView(placeholder);
+}
+
+
+//   Widget buildSmartPhotoView(dynamic source) {
+//   const placeholder = ImageAndSvgUtils.NO_IMAGE_JPG;
+//   final url = BaseApiImage.baseImageUrl(source);
+
+//   try {
+//     if (source == null) {
+//       return _buildPlaceholderPhotoView(placeholder);
+//     }
+
+//     File? file;
+
+//     // --- 1. Local File ---
+//     if (source is File) {
+//       file = source;
+//     } else if (source is String) {
+//       if (source.trim().startsWith('JVBER')) {
+//         // Base64 encoded PDF
+//         final pdfBytes = base64Decode(source);
+//         final tempDir = Directory.systemTemp;
+//         file = File('${tempDir.path}/temp_invoice.pdf')
+//           ..writeAsBytesSync(pdfBytes);
+//       } else {
+//         final f = File(source);
+//         if (f.existsSync()) file = f;
+//       }
+//     }
+
+//     // --- 2. Local PDF ---
+//     if (file != null && file.path.toLowerCase().endsWith('.pdf')) {
+//       return PDFViewWidget(filePath: file.path);
+//     }
+
+//     // --- 3. Local Image ---
+//     if (file != null) {
+//       return PhotoView(
+//         imageProvider: FileImage(file),
+//         backgroundDecoration:
+//             const BoxDecoration(color: Constant.BLACK_PRIMARY),
+//       );
+//     }
+
+//     // --- 4. Base64 Image ---
+//     if (source is String &&
+//         (source.startsWith('data:image') ||
+//             (source.length > 100 && !source.startsWith('http')))) {
+//       final base64Str =
+//           source.contains(',') ? source.split(',').last : source;
+//       return PhotoView(
+//         imageProvider: MemoryImage(base64Decode(base64Str)),
+//         backgroundDecoration:
+//             const BoxDecoration(color: Constant.BLACK_PRIMARY),
+//       );
+//     }
+
+//     // --- 5. Network PDF ---
+//     if (source is String && url.toLowerCase().endsWith('.pdf')) {
+//       // Directly open PDFViewWidget with network URL
+//       return PDFUrlViewWidget(filePath: url);
+//     }
+
+//     // --- 6. Network Image ---
+//     if (source is String && url.startsWith('http')) {
+//       return PhotoView(
+//         imageProvider: NetworkImage(url),
+//         backgroundDecoration:
+//             const BoxDecoration(color: Constant.BLACK_PRIMARY),
+//       );
+//     }
+//   } catch (e) {
+//     debugPrint('Error rendering image/pdf: $e');
+//   }
+
+//   return _buildPlaceholderPhotoView(placeholder);
+// }
+
+
+  // Widget buildSmartPhotoView(dynamic source) {
+  //   const placeholder = ImageAndSvgUtils.NO_IMAGE_JPG;
+  //   final url = BaseApiImage.baseImageUrl(source);
+
+  //   try {
+  //     if (source == null) {
+  //       return _buildPlaceholderPhotoView(placeholder);
+  //     }
+
+  //     File? file;
+
+  //     if (source is File) {
+  //       file = source;
+  //     } else if (source is String) {
+  //       if (source.trim().startsWith('JVBER')) {
+  //         // Base64 encoded PDF
+  //         final pdfBytes = base64Decode(source);
+  //         final tempDir = Directory.systemTemp;
+  //         file = File('${tempDir.path}/temp_invoice.pdf')
+  //           ..writeAsBytesSync(pdfBytes);
+  //       } else {
+  //         final f = File(source);
+  //         if (f.existsSync()) file = f;
+  //       }
+  //     }
+
+  //     if (file != null && file.path.toLowerCase().endsWith('.pdf')) {
+  //       return PDFViewWidget(filePath: file.path);
+  //     }
+
+  //     if (file != null) {
+  //       return PhotoView(
+  //         imageProvider: FileImage(file),
+  //         backgroundDecoration:
+  //             const BoxDecoration(color: Constant.BLACK_PRIMARY),
+  //       );
+  //     }
+
+  //     // Base64 image
+  //     if (source is String &&
+  //         (source.startsWith('data:image') ||
+  //             (source.length > 100 && !source.startsWith('http')))) {
+  //       final base64Str =
+  //           source.contains(',') ? source.split(',').last : source;
+  //       return PhotoView(
+  //         imageProvider: MemoryImage(base64Decode(base64Str)),
+  //         backgroundDecoration:
+  //             const BoxDecoration(color: Constant.BLACK_PRIMARY),
+  //       );
+  //     }
+
+  //     // Network
+  //     if (source is String && url.startsWith('http')) {
+  //       return PhotoView(
+  //         imageProvider: NetworkImage(url),
+  //         backgroundDecoration:
+  //             const BoxDecoration(color: Constant.BLACK_PRIMARY),
+  //       );
+  //     }
+  //   } catch (e) {
+  //     debugPrint('Error rendering image/pdf: $e');
+  //   }
+
+  //   return _buildPlaceholderPhotoView(placeholder);
+  // }
 
   Widget loadPDFViewWidget(String path) {
     if (path.trim().startsWith('JVBER')) {

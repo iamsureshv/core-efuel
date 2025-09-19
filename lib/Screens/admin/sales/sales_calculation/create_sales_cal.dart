@@ -66,7 +66,6 @@ class _SalesCalculationPageState
 
   @override
   Widget build(BuildContext context) {
-
     return WillPopScope(
       onWillPop: () async {
         if (_mainTabController.index > 0) {
@@ -123,7 +122,8 @@ class _SalesCalculationPageState
                         onPressed: () {
                           String formattedDate = "";
                           try {
-                            Utils.printLog(" widget.saleDate   :: ${widget.saleDate}");
+                            Utils.printLog(
+                                " widget.saleDate   :: ${widget.saleDate}");
                             DateTime parsedDate =
                                 DateTime.parse(widget.saleDate ?? "");
                             formattedDate = DateFormat("dd-MM-yyyy HH:mm")
@@ -376,7 +376,7 @@ class _SalesCalculationPageState
 
     for (var request in fuelSaleRequests) {
       final unit = request.dispensingUnit;
-      final hasImage = request.receiptCopy?.isNotEmpty ?? false;
+      final hasImage = request.receiptCopy != null ?? false;
       final hasDate = request.date?.isNotEmpty ?? false;
       final hasTime = request.time?.isNotEmpty ?? false;
       final readings = request.nozzleReadings;
@@ -495,8 +495,8 @@ class _SalesCalculationPageState
         continue;
       }
 
-      final imageRequired =
-          (carryForward > 0 || amount > 0) && paymentType != "Cash Hand Over to the Owner";
+      final imageRequired = (carryForward > 0 || amount > 0) &&
+          paymentType != "Cash Hand Over to the Owner";
       if (imageRequired && !hasImage) {
         Utils.showToasts(
           "Please attach image for $paymentType.",
@@ -572,7 +572,9 @@ class _SalesCalculationPageState
         return false;
       }
 
-      if (itpsCarryForward.isNotEmpty && !hasImage && paymentType != "Cash Hand Over to the Owner") {
+      if (itpsCarryForward.isNotEmpty &&
+          !hasImage &&
+          paymentType != "Cash Hand Over to the Owner") {
         Utils.showToasts(
           "Please attach image for $paymentType.",
           context,

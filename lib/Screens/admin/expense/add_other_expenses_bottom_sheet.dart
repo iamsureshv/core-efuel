@@ -67,20 +67,6 @@ class _AddOtherDGFuellingBottomSheetState
       "description": descriptionController.text,
       "amount": amountController.text,
     };
-
-    if (receiptImageFile?.isNotEmpty ?? false) {
-      _base64ToFile(receiptImageFile!, 'receipt_image.jpg').then((file) {
-        setState(() => receiptImage = file);
-        ref.read(selectedImageProvider.notifier).setImage(file);
-      });
-    }
-  }
-
-  Future<File> _base64ToFile(String base64Str, String fileName) async {
-    final bytes = base64Decode(base64Str);
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/$fileName');
-    return await file.writeAsBytes(bytes);
   }
 
   Future<void> _captureReceipt() async {
@@ -92,13 +78,11 @@ class _AddOtherDGFuellingBottomSheetState
       (croppedImage) async {
         setState(() {
           receiptImage = File(croppedImage.path);
-          ref.read(selectedImageProvider.notifier).setImage(receiptImage!);
         });
       },
       onDocumentPicked: (docFile) async {
         setState(() {
           receiptImage = File(docFile.path);
-          ref.read(selectedImageProvider.notifier).setImage(receiptImage!);
         });
       },
     );
@@ -315,7 +299,7 @@ class _AddOtherDGFuellingBottomSheetState
         ? GestureDetector(
             onTap: () => NavUtil.navigateToPushScreen(
               context,
-              ImagePreviewPage(imageUrls: [receiptImage]),
+              ImagePreviewPage(imageUrls: [receiptImage!.path]),
             ),
             child: Container(
               padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
@@ -342,18 +326,55 @@ class _AddOtherDGFuellingBottomSheetState
                     context: context,
                     onRemove: () {
                       setState(() => receiptImage = null);
-                      ref.invalidate(selectedImageProvider);
                     },
                   ),
                 ],
               ),
             ),
           )
-        : DottedBoxCaptureButton(
-            onPressed: _captureReceipt,
-            title: 'Capture and upload physical Bill',
-            buttonText: 'Capture Receipt',
-          );
+        : receiptImageFile != null
+            ? GestureDetector(
+                onTap: () => NavUtil.navigateToPushScreen(
+                  context,
+                  ImagePreviewPage(imageUrls: [receiptImageFile]),
+                ),
+                child: Container(
+                  padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
+                  decoration: BoxDecoration(
+                    color: Constant.WHITE_SECONDARY,
+                    borderRadius:
+                        BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+                  ),
+                  child: Row(
+                    children: [
+                      SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+                      SizedBox(width: Constant.SIZE_10),
+                      Expanded(
+                        child: Text(
+                          receiptImageFile ?? "",
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_14,
+                          ),
+                        ),
+                      ),
+                      Utils.buildPopupMenu(
+                        context: context,
+                        onRemove: () {
+                          setState(() => receiptImageFile = null);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : DottedBoxCaptureButton(
+                onPressed: _captureReceipt,
+                title: 'Capture and upload physical Bill',
+                buttonText: 'Capture Receipt',
+              );
   }
 
   Widget _buildActionButtons(BuildContext context) {
