@@ -27,7 +27,7 @@ class _AddCertificateBottomSheetState
   final TextEditingController _dateController = TextEditingController();
   final List<File> _receiptImages = [];
   final Map<String, dynamic> _initialValues = {};
-
+ List<File> images = [];
   int _certificateId = 0;
   int _petrolPumpId = 0;
   bool _isLoading = false;
@@ -62,21 +62,21 @@ class _AddCertificateBottomSheetState
   }
 
   Future<void> _decodeBase64Images(List<ImageDetails> details) async {
-    List<File> images = [];
+   
     for (var detail in details) {
-      if (detail.certificateImages != null &&
-          detail.certificateImages!.isNotEmpty) {
-        final file = await _base64ToFile(
-          detail.certificateImages!,
-          detail.imageName ?? 'file.png',
-        );
-        images.add(file);
+      if (detail.imageName != null &&
+          detail.imageName!.isNotEmpty) {
+        // final file = await _base64ToFile(
+        //   detail.certificateImages!,
+        //   detail.imageName ?? 'file.png',
+        // );
+        images.add(File(detail.imageName??""));
       }
     }
 
     if (mounted) {
       setState(() {
-        _receiptImages.addAll(images);
+        // _receiptImages.addAll(images);
         _initialValues["image"] = images.map((f) => f.path).toList();
       });
     }
@@ -184,7 +184,7 @@ class _AddCertificateBottomSheetState
       return;
     }
 
-    if (_receiptImages.isEmpty) {
+    if (widget.isEdit!=true &&    _receiptImages.isEmpty) {
       Utils.showToasts(
           StringsUtil.PLEASE_UPLOAD_CERTIFICATE, context, ToastGravity.CENTER);
       return;
@@ -284,7 +284,7 @@ class _AddCertificateBottomSheetState
                     buttonText: StringsUtil.UPLOAD_CERTIFICATE,
                   ),
                 SizedBox(height: Constant.CONTAINER_SIZE_12),
-                if (_receiptImages.isNotEmpty) _buildImageList(),
+                 (_receiptImages.isNotEmpty) ?_buildImageList(_receiptImages):_buildImageList(images),
                 SizedBox(height: Constant.CONTAINER_SIZE_24),
                 _buildActions(context),
                 SizedBox(height: Constant.CONTAINER_SIZE_20),
@@ -336,14 +336,14 @@ class _AddCertificateBottomSheetState
     );
   }
 
-  Widget _buildImageList() {
+  Widget _buildImageList( List<File> img) {
     return Column(
-      children: _receiptImages.map((image) {
-        final name = image.path.split('/').last;
+      children: img.map((image) {
+        final name = image.path;
         return GestureDetector(
           onTap: () => NavUtil.navigateToPushScreen(
             context,
-            ImagePreviewPage(imageUrls: [image]),
+            ImagePreviewPage(imageUrls: [image.path]),
           ),
           child: Container(
             padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
@@ -361,7 +361,7 @@ class _AddCertificateBottomSheetState
                 SizedBox(width: Constant.SIZE_10),
                 Expanded(
                   child: Text(
-                    name,
+                    name.split('/').last,
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
@@ -372,7 +372,10 @@ class _AddCertificateBottomSheetState
                 ),
                 Utils.buildPopupMenu(
                   context: context,
-                  onRemove: () => setState(() => _receiptImages.remove(image)),
+                  onRemove: () => setState(() {
+_receiptImages.remove(image);
+images.remove(image);
+                  }),
                 ),
               ],
             ),

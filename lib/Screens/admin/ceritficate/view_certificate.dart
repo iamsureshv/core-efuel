@@ -128,7 +128,7 @@ class _CertificateDetailsScreenState
         if (baseImageIssueApi.isNotEmpty == true) {
           NavUtil.navigateToPushScreen(
             context,
-            ImagePreviewPage(imageUrls: [baseImageIssueApi]),
+            ImagePreviewPage(imageUrls: [fileName]),
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(

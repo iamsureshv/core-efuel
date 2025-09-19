@@ -292,12 +292,12 @@ class _DispensingUnitListScreenState
                     if (i != nozzles.length - 1) const DividerWidget(),
                   ],
                   const SizedBox(height: 20),
-                  if (unit.dispensingUnitImage != null)
+                  if (unit.dispensingUnitImageName != null)
                     GestureDetector(
                       onTap: () => NavUtil.navigateToPushScreen(
                         context,
                         ImagePreviewPage(
-                          imageUrls: [unit.dispensingUnitImage],
+                          imageUrls: [unit.dispensingUnitImageName],
                         ),
                       ),
                       child: Text(

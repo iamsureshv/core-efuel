@@ -20,6 +20,7 @@ class AddComplainsBottomSheet extends ConsumerStatefulWidget {
 class _AddComplainsBottomSheetState
     extends ConsumerState<AddComplainsBottomSheet> {
   File? receiptImage;
+  File? editImage;
   String? originalImagePath;
   late final ImagePicker picker = ImagePicker();
   int petrolPumpId = 0;
@@ -49,13 +50,13 @@ class _AddComplainsBottomSheetState
     complainesId = widget.data?.id ?? 0;
     originalImagePath = imagePath;
 
-    if (base64Image.isNotEmpty && imagePath.isNotEmpty) {
-      final file = await _base64ToFile(base64Image, imagePath);
+    // if (base64Image.isNotEmpty && imagePath.isNotEmpty) {
+    //   final file = await _base64ToFile(base64Image, imagePath);
       setState(() {
-        receiptImage = file;
+        editImage = File(imagePath);
       });
-      ref.read(selectedImageProvider.notifier).setImage(file);
-    }
+      // ref.read(selectedImageProvider.notifier).setImage(file);
+    // }
   }
 
   Future<File> _base64ToFile(String base64Str, String fileName) async {
@@ -157,7 +158,7 @@ class _AddComplainsBottomSheetState
             onTap: () {
               NavUtil.navigateToPushScreen(
                 context,
-                ImagePreviewPage(imageUrls: [receiptImage!]),
+                ImagePreviewPage(imageUrls: [receiptImage!.path]),
               );
             },
             child: Container(
@@ -172,7 +173,7 @@ class _AddComplainsBottomSheetState
                   SizedBox(width: Constant.SIZE_10),
                   Expanded(
                     child: Text(
-                      receiptImage!.path.split('/').last,
+             (receiptImage!.path.isEmpty) ?      editImage!.path :  receiptImage!.path.split('/').last,
                       style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_PRIMARY,
@@ -192,7 +193,52 @@ class _AddComplainsBottomSheetState
               ),
             ),
           )
-        : DottedBoxCaptureButton(
+        :  editImage!=null?    GestureDetector(
+            onTap: () {
+              NavUtil.navigateToPushScreen(
+                context,
+                ImagePreviewPage(imageUrls: [editImage!.path]),
+              );
+            },
+            child: Container(
+              padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
+              decoration: BoxDecoration(
+                color: Constant.WHITE_SECONDARY,
+                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+              ),
+              child: Row(
+                children: [
+                  SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+                  SizedBox(width: Constant.SIZE_10),
+                  Expanded(
+                    child: Text(
+             (receiptImage != null)
+    ? receiptImage!.path.split('/').last
+    : (editImage != null ? editImage!.path.split('/').last : ''),
+
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14,
+                      ),
+                    ),
+                  ),
+                  Utils.buildPopupMenu(
+                    context: context,
+                    onRemove: () {
+                      setState(() => receiptImage = null   );
+                      ref.invalidate(selectedImageProvider);
+                      setState(() {
+                        receiptImage = null ;
+                        editImage=null;
+                      });
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ): DottedBoxCaptureButton(
             onPressed: _captureReceipt,
             title: 'Max file size: 2 MB.',
             buttonText: 'Choose',

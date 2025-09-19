@@ -292,7 +292,7 @@ class ApiHelper {
       request.headers['Content-Type'] = 'application/form-data';
       request.headers['Accept'] = 'application/json';
       // if (file != null) {
-      if (file != null && file.path.isNotEmpty) {
+      if (file != null && file.path.isNotEmpty &&fileKeyName.isNotEmpty) {
         // Create multipart using filepath, string or bytes
         var pic = await http.MultipartFile.fromPath(fileKeyName, file.path);
         // Add multipart to request

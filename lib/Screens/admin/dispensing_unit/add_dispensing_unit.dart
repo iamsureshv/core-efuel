@@ -30,6 +30,7 @@ class _AddDispensingUnit extends ConsumerState<AddDispensingUnit> {
   File? receiptImage;
   String? receiptImageFile;
   Map<String, String> tankNumberToFuelType = {}; // New map
+  String? editdefaultimage;
 
   @override
   void initState() {
@@ -86,48 +87,48 @@ class _AddDispensingUnit extends ConsumerState<AddDispensingUnit> {
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
   }
 
+  void _prepopulateEditData() {
+    if (widget.isEdit && widget.despensingUnit != null) {
+      serialNumberController.text = widget.despensingUnit!.unitSerialNo ?? '';
+      unitId = widget.despensingUnit!.id;
+      final filename = widget.despensingUnit!.dispensingUnitImageName;
+      Utils.printLog("filename :::::: $filename");
+      setState(() {});
+      editdefaultimage = filename ?? "";
+      Utils.printLog("editdefaultimage :::::: $editdefaultimage");
+      // ref.read(selectedImageProvider.notifier).setImage(File(receiptImageFile??""));
 
+      // if (receiptImageFile?.isNotEmpty ?? false) {
+      //   Utils.base64ToFile(receiptImageFile!, filename ?? "Receipt.png")
+      //       .then((file) {
+      //     setState(() {
+      //       receiptImage = file;
+      //     });
+      //     ref.read(selectedImageProvider.notifier).setImage(file);
+      //   });
+      // }
 
-void _prepopulateEditData() {
-  if (widget.isEdit && widget.despensingUnit != null) {
-    serialNumberController.text = widget.despensingUnit!.unitSerialNo ?? '';
-    unitId = widget.despensingUnit!.id;
-    final filename = widget.despensingUnit!.dispensingUnitImageName;
+      final nozzleList = widget.despensingUnit!.nozzleResponses ?? [];
 
-    receiptImageFile = widget.despensingUnit?.dispensingUnitImage ?? "";
+      setState(() {
+        nozzleInputs.clear();
+        for (var nozzle in nozzleList) {
+          nozzleInputs.add(
+            NozzleInput(
+              nozzleNumberController: TextEditingController(
+                  text: nozzle.nozzleNumber?.toString() ?? ''),
+              fuelTypeController:
+                  TextEditingController(text: nozzle.fuelType ?? ''),
+              nozzleId: nozzle.nozzleId,
+              tankNumber: nozzle.tankNumber.toString(),
+            ),
+          );
+        }
 
-    if (receiptImageFile?.isNotEmpty ?? false) {
-      Utils.base64ToFile(receiptImageFile!, filename ?? "Receipt.png")
-          .then((file) {
-        setState(() {
-          receiptImage = file;
-        });
-        ref.read(selectedImageProvider.notifier).setImage(file);
+        _initialData = _captureCurrentData();
       });
     }
-
-    final nozzleList = widget.despensingUnit!.nozzleResponses ?? [];
-
-    setState(() {
-      nozzleInputs.clear();
-      for (var nozzle in nozzleList) {
-        nozzleInputs.add(
-          NozzleInput(
-            nozzleNumberController: TextEditingController(
-                text: nozzle.nozzleNumber?.toString() ?? ''),
-            fuelTypeController:
-                TextEditingController(text: nozzle.fuelType ?? ''),
-            nozzleId: nozzle.nozzleId,
-            tankNumber: nozzle.tankNumber.toString(), 
-          ),
-        );
-      }
-
-      _initialData = _captureCurrentData();
-    });
   }
-}
-
 
   Map<String, dynamic> _captureCurrentData() {
     return {
@@ -222,16 +223,16 @@ void _prepopulateEditData() {
     final formNotifier = ref.read(dispensingUnitFormProvider.notifier);
     final nozzleControllers =
         nozzleInputs.map((input) => input.nozzleNumberController).toList();
-    final fuelTypes = nozzleInputs.map((input) => input.fuelTypeController.text).toList();
- final tankNumbers = nozzleInputs.map((input) => input.tankNumber?.trim()).toList();
+    final fuelTypes =
+        nozzleInputs.map((input) => input.fuelTypeController.text).toList();
+    final tankNumbers =
+        nozzleInputs.map((input) => input.tankNumber?.trim()).toList();
 
-  final isFormValid = formNotifier.validateForm(
-    serialNumber: serialNumberController.text,
-    nozzleControllers: nozzleControllers,
-    fuelTypes: fuelTypes,
-    tankNumbers: tankNumbers
-
-  );
+    final isFormValid = formNotifier.validateForm(
+        serialNumber: serialNumberController.text,
+        nozzleControllers: nozzleControllers,
+        fuelTypes: fuelTypes,
+        tankNumbers: tankNumbers);
 
     if (!isFormValid) {
       Utils.showToasts(
@@ -271,7 +272,7 @@ void _prepopulateEditData() {
     }
 
     final selectedImage = ref.watch(selectedImageProvider);
-    if (selectedImage == null) {
+    if (widget.isEdit != true && selectedImage == null) {
       Utils.showToasts("Please upload the dispensing unit image", context,
           ToastGravity.CENTER);
       return;
@@ -287,6 +288,8 @@ void _prepopulateEditData() {
           : " Are you sure you want add this ${serialNumberController.text} dispensing unit ? Make sure all fields are filled accurately before proceeding.",
       onConfirm: () async {
         setState(() => _isLoading = true);
+
+        Utils.printLog("Selected Image from provider $selectedImage");
 
         try {
           final params = {
@@ -462,6 +465,9 @@ void _prepopulateEditData() {
   }
 
   Widget _buildImageSection(BuildContext context, File? selectedImage) {
+    Utils.printLog("editdefaultimage build image :::: $editdefaultimage");
+    Utils.printLog(
+        "selectedImage build image :::: ${selectedImage?.path ?? ""}");
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: AppStyles.cardContainerDecoration(context),
@@ -479,158 +485,212 @@ void _prepopulateEditData() {
             buttonText: 'Choose',
           ),
           const SizedBox(height: 10),
-          if (selectedImage != null)
-            GestureDetector(
-              onTap: () {
-                NavUtil.navigateToPushScreen(
-                  context,
-                  ImagePreviewPage(imageUrls: [selectedImage]),
-                );
-              },
-              child: Container(
-                padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
-                decoration: BoxDecoration(
-                  color: Constant.WHITE_SECONDARY,
-                  borderRadius:
-                      BorderRadius.circular(Constant.CONTAINER_SIZE_12),
-                ),
-                child: Row(
-                  children: [
-                    SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
-                    SizedBox(width: Constant.SIZE_10),
-                    Expanded(
-                      child: Text(
-                        selectedImage.path.split('/').last,
-                        style: AppStyles.customTextStyle(
+          (selectedImage != null)
+              ? GestureDetector(
+                  onTap: () {
+                    Utils.printLog(
+                        "selectedImage :::: ${selectedImage?.path ?? ""}");
+                    NavUtil.navigateToPushScreen(
+                      context,
+                      ImagePreviewPage(imageUrls: [selectedImage?.path ?? ""]),
+                    );
+                  },
+                  child: Container(
+                    padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
+                    decoration: BoxDecoration(
+                      color: Constant.WHITE_SECONDARY,
+                      borderRadius:
+                          BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+                    ),
+                    child: Row(
+                      children: [
+                        SvgPicture.asset(
+                            ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+                        SizedBox(width: Constant.SIZE_10),
+                        Expanded(
+                          child: Text(
+                            // (selectedImage == null || selectedImage.path.isEmpty)
+                            //           ? (editdefaultimage ?? "")
+                            //           :
+                            selectedImage.path.split('/').last,
+
+                            style: AppStyles.customTextStyle(
+                              context,
+                              Constant.BLACK_PRIMARY,
+                              Constant.FONT_WEIGHT_400,
+                              Constant.CONTAINER_SIZE_14,
+                            ),
+                          ),
+                        ),
+                        Utils.buildPopupMenu(
+                          context: context,
+                          onRemove: () {
+                            setState(() => selectedImage = null);
+                            ref.invalidate(selectedImageProvider);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : editdefaultimage != null
+                  ? GestureDetector(
+                      onTap: () {
+                        Utils.printLog(
+                            "selectedImage :::: ${selectedImage?.path ?? ""}");
+                        NavUtil.navigateToPushScreen(
                           context,
-                          Constant.BLACK_PRIMARY,
-                          Constant.FONT_WEIGHT_400,
-                          Constant.CONTAINER_SIZE_14,
+                          ImagePreviewPage(imageUrls: [editdefaultimage ?? ""]),
+                        );
+                      },
+                      child: Container(
+                        padding:
+                            EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
+                        decoration: BoxDecoration(
+                          color: Constant.WHITE_SECONDARY,
+                          borderRadius:
+                              BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+                        ),
+                        child: Row(
+                          children: [
+                            SvgPicture.asset(
+                                ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+                            SizedBox(width: Constant.SIZE_10),
+                            Expanded(
+                              child: Text(
+                                // (selectedImage == null || selectedImage.path.isEmpty)
+                                //           ? (editdefaultimage ?? "")
+                                //           :
+                                editdefaultimage ?? "",
+
+                                style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  Constant.FONT_WEIGHT_400,
+                                  Constant.CONTAINER_SIZE_14,
+                                ),
+                              ),
+                            ),
+                            Utils.buildPopupMenu(
+                              context: context,
+                              onRemove: () {
+                                setState(() => editdefaultimage = null);
+                              },
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                    Utils.buildPopupMenu(
-                      context: context,
-                      onRemove: () {
-                        setState(() => selectedImage = null);
-                        ref.invalidate(selectedImageProvider);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
+                    )
+                  : Container(),
         ],
       ),
     );
   }
 
-List<Widget> _buildNozzleFields(
-  BuildContext context,
-  DispensingUnitFormState formState,
-) {
-  List<Widget> widgets = [];
+  List<Widget> _buildNozzleFields(
+    BuildContext context,
+    DispensingUnitFormState formState,
+  ) {
+    List<Widget> widgets = [];
 
-  for (int i = 0; i < nozzleInputs.length; i++) {
-    final tankError = formState.tankNumberErrors.length > i
-    ? formState.tankNumberErrors[i]
-    : null;
-    widgets.add(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _buildSelectionField(
-                  context: context,
-                  title: "Tank No",
-                   errorText: tankError,
-                  items: tankNumbers,
-                  selectedValue: nozzleInputs[i].tankNumber,
-                  selectedFilter: nozzleInputs[i].tankNumber != null,
-                  onItemSelected: (value) {
-                    if (nozzleInputs.any(
-                        (n) => n != nozzleInputs[i] && n.tankNumber == value)) {
-                      Utils.showToasts(
-                        "Tank $value is already assigned to another nozzle.",
-                        context,
-                        ToastGravity.CENTER,
-                      );
-                      return;
-                    }
+    for (int i = 0; i < nozzleInputs.length; i++) {
+      final tankError = formState.tankNumberErrors.length > i
+          ? formState.tankNumberErrors[i]
+          : null;
+      widgets.add(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _buildSelectionField(
+                    context: context,
+                    title: "Tank No",
+                    errorText: tankError,
+                    items: tankNumbers,
+                    selectedValue: nozzleInputs[i].tankNumber,
+                    selectedFilter: nozzleInputs[i].tankNumber != null,
+                    onItemSelected: (value) {
+                      if (nozzleInputs.any((n) =>
+                          n != nozzleInputs[i] && n.tankNumber == value)) {
+                        Utils.showToasts(
+                          "Tank $value is already assigned to another nozzle.",
+                          context,
+                          ToastGravity.CENTER,
+                        );
+                        return;
+                      }
 
-                    setState(() {
-                      nozzleInputs[i].tankNumber = value;
+                      setState(() {
+                        nozzleInputs[i].tankNumber = value;
 
-                      final autoFuel = tankNumberToFuelType[value] ?? '';
-                      nozzleInputs[i].fuelTypeController.text = autoFuel;
+                        final autoFuel = tankNumberToFuelType[value] ?? '';
+                        nozzleInputs[i].fuelTypeController.text = autoFuel;
 
-                      ref
-                          .read(dispensingUnitFormProvider.notifier)
-                          .updateFuelTypeAt(i, autoFuel);
-                    });
-                  },
-                ),
-              ),
-              if (nozzleInputs.length > 2 && i >= 2)
-                Positioned(
-                  top: -16,
-                  right: -6,
-                  child: IconButton(
-                    icon: const Icon(Icons.close, color: Colors.red),
-                    onPressed: () => _removeNozzleInput(i),
+                        ref
+                            .read(dispensingUnitFormProvider.notifier)
+                            .updateFuelTypeAt(i, autoFuel);
+                      });
+                    },
                   ),
                 ),
-            ],
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: CommonTextFieldWidget(
-                  header: "Nozzle number*",
-                  placeholder: "Enter Number",
-                  controller: nozzleInputs[i].nozzleNumberController,
-                  onChanged: (value) {
-                    ref
-                        .read(dispensingUnitFormProvider.notifier)
-                        .updateNozzleNumberAt(i, value);
-                  },
-                  errorText: formState.nozzleNumberErrors.length > i
-                      ? formState.nozzleNumberErrors[i]
-                      : null,
-                  isTransparent: true,
-                  isNumberEnable: true,
+                if (nozzleInputs.length > 2 && i >= 2)
+                  Positioned(
+                    top: -16,
+                    right: -6,
+                    child: IconButton(
+                      icon: const Icon(Icons.close, color: Colors.red),
+                      onPressed: () => _removeNozzleInput(i),
+                    ),
+                  ),
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: CommonTextFieldWidget(
+                    header: "Nozzle number*",
+                    placeholder: "Enter Number",
+                    controller: nozzleInputs[i].nozzleNumberController,
+                    onChanged: (value) {
+                      ref
+                          .read(dispensingUnitFormProvider.notifier)
+                          .updateNozzleNumberAt(i, value);
+                    },
+                    errorText: formState.nozzleNumberErrors.length > i
+                        ? formState.nozzleNumberErrors[i]
+                        : null,
+                    isTransparent: true,
+                    isNumberEnable: true,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: CommonTextFieldWidget(
-                  header: "Fuel Type*",
-                  placeholder: "Fuel Type",
-                  isReadOnly: true,
-                  controller: nozzleInputs[i].fuelTypeController,
-                  errorText: formState.fuelTypeErrors.length > i
-                      ? formState.fuelTypeErrors[i]
-                      : null,
-                  isTransparent: true,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: CommonTextFieldWidget(
+                    header: "Fuel Type*",
+                    placeholder: "Fuel Type",
+                    isReadOnly: true,
+                    controller: nozzleInputs[i].fuelTypeController,
+                    errorText: formState.fuelTypeErrors.length > i
+                        ? formState.fuelTypeErrors[i]
+                        : null,
+                    isTransparent: true,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          if (i < nozzleInputs.length - 1) const DividerWidget(),
-          const SizedBox(height: 16),
-        ],
-      ),
-    );
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (i < nozzleInputs.length - 1) const DividerWidget(),
+            const SizedBox(height: 16),
+          ],
+        ),
+      );
+    }
+
+    return widgets;
   }
-
-  return widgets;
-}
-
-
 
   void _handleDelete() {
     Utils.showCustomDialogueBox(
@@ -718,12 +778,14 @@ Widget _buildSelectionField({
           //   ),
           // ),
           decoration: BoxDecoration(
-  borderRadius: BorderRadius.circular(Constant.SIZE_08),
-  border: Border.all(
-    color: errorText != null ? Constant.RED_PRIMARY : Constant.BLACK_SECONDARY,
-    width: 0.8,
-  ),
-),
+            borderRadius: BorderRadius.circular(Constant.SIZE_08),
+            border: Border.all(
+              color: errorText != null
+                  ? Constant.RED_PRIMARY
+                  : Constant.BLACK_SECONDARY,
+              width: 0.8,
+            ),
+          ),
 
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
