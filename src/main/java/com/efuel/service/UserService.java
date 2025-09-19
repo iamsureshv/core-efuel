@@ -52,11 +52,11 @@ public interface UserService {
 
     Map<String, Object> editAdminProfile(String userData, MultipartFile file) throws Exception;
 
-    Map<String, Object> addEmployee(String employeeData);
+    Map<String, Object> addEmployee(String employeeData, MultipartFile profileImage, MultipartFile panImage, MultipartFile aadharImage, MultipartFile bankPassbookImage, MultipartFile policeVerificationImage) throws Exception;
 
     Map<String, Object> removeEmployee(Integer employeeId);
 
-    Map<String, Object> editEmployee(String employeeData);
+    Map<String, Object> editEmployee(String employeeData, MultipartFile profileImage, MultipartFile panImage, MultipartFile aadharImage, MultipartFile bankPassbookImage, MultipartFile policeVerificationImage) throws Exception;
 
     Map<String, Object> getAllEmployeePanAddharPolicVerification(Integer userId) throws Exception;
 
