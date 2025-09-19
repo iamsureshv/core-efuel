@@ -322,13 +322,8 @@ public class ExpenseServiceImpl implements ExpenseService {
         }
 
         if (billImage != null && !billImage.isEmpty()) {
-            MultipleImageResponse receiptUploadResponse = uploadImageHelper.uploadImages(billImage);
-            if (EfuelConstants.SUCCESS.equals(receiptUploadResponse.getStatus()) && !receiptUploadResponse.getFileNames().isEmpty()) {
-                String filePath = receiptUploadResponse.getFileNames().get(0);
-                expenseDetails.setBillImage(filePath);
-            } else {
-                throw new RuntimeException("Failed to upload bill image");
-            }
+            String fileName = uploadImageHelper.uploadImages(billImage).getFileNames().get(0);
+            expenseDetails.setBillImage(fileName);
         }
 
         expenseRepository.save(expenseDetails);
@@ -602,16 +597,8 @@ public class ExpenseServiceImpl implements ExpenseService {
                 existingExpense.setDescription(otherExpensesInput.getDescription());
                 existingExpense.setUpdatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST());
                 if (billImage != null && !billImage.isEmpty()) {
-                    MultipleImageResponse receiptUploadResponse = uploadImageHelper.uploadImages(billImage);
-
-                    if (EfuelConstants.SUCCESS.equals(receiptUploadResponse.getStatus()) &&
-                            !receiptUploadResponse.getFileNames().isEmpty()) {
-
-                        String uploadedImageName = receiptUploadResponse.getFileNames().get(0);
-                        existingExpense.setBillImage(uploadedImageName);
-                    } else {
-                        throw new RuntimeException("Failed to upload bill image");
-                    }
+                    String fileName = uploadImageHelper.uploadImages(billImage).getFileNames().get(0);
+                    existingExpense.setBillImage(fileName);
                 }
                 expenseRepository.save(existingExpense);
             } else {

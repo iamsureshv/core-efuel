@@ -21,7 +21,7 @@ public interface SaleCalculationService {
 
     SalesExpensesResponse getExpenseSummary(Integer petrolPumpId, String date);
 
-	String saveSalesCalculation(Integer petrolPumpId,Integer userId, SalesCalculationInput salesCalculationInput);
+	String saveSalesCalculation(Integer petrolPumpId,Integer userId, SalesCalculationInput salesCalculationInput) throws Exception;
 
 	String storeStockData(Integer petrolPumpId,List<ClosingVolumeInput> closingVolumeInputs, String date);
 

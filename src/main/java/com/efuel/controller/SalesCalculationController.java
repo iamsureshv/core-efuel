@@ -91,6 +91,7 @@ public class SalesCalculationController {
 		return ResponseEntity.ok(summary);
 	}
 
+
 	@PostMapping("/addsalescalculation")
 	public ResponseEntity<?> addSalesCalculation(
 			@RequestParam Integer petrolPumpId,

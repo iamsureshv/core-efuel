@@ -13,6 +13,6 @@ public class FuelSaleRequest {
 	private String dispensingUnit;
 	private String date;
 	private String time;
-	private String receiptCopy;
+	private MultipartFile receiptCopy;
 	private List<NozzleReadingRequest> nozzleReadings;
 }
