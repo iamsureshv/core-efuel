@@ -28,6 +28,7 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
     _currentIndex = widget.initialIndex;
     _controller = PageController(initialPage: widget.initialIndex);
     Utils.printLog("the image data : ${widget.imageUrls.length}");
+    Utils.printLog("images data :: ${widget.imageUrls.first}");
   }
 
   @override
