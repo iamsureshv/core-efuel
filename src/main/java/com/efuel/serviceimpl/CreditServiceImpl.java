@@ -44,6 +44,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 @Service
@@ -1370,14 +1371,14 @@ public class CreditServiceImpl implements CreditService {
                 boolean isCompleted = false;
 
                 if (creditCompleteInput.getDriverPhoto() != null) {
-                    creditDetails.setDriverPhoto(saveBase64File(creditCompleteInput.getDriverPhoto(), EfuelConstants.DRIVER, creditDetails.getId()));
+                    creditDetails.setDriverPhoto(uploadImageHelper.uploadImages(List.of(creditCompleteInput.getDriverPhoto())).getFileNames().get(0));
                     isCompleted = true;
                 } else if (!savedDriverPhotos.isEmpty() && driverIndex < savedDriverPhotos.size()) {
                     creditDetails.setDriverPhoto(savedDriverPhotos.get(driverIndex++));
                     isCompleted = true;
                 }
                 if (creditCompleteInput.getReceiptPhoto() != null) {
-                    creditDetails.setReceiptPhoto(saveBase64File(creditCompleteInput.getReceiptPhoto(), EfuelConstants.RECEIPT, creditDetails.getId()));
+                    creditDetails.setReceiptPhoto(uploadImageHelper.uploadImages(List.of(creditCompleteInput.getReceiptPhoto())).getFileNames().get(0));
                     isCompleted = true;
                 } else if (!savedReceiptPhotos.isEmpty() && receiptIndex < savedReceiptPhotos.size()) {
                     creditDetails.setReceiptPhoto(savedReceiptPhotos.get(receiptIndex++));
@@ -1500,22 +1501,26 @@ public class CreditServiceImpl implements CreditService {
                     }
                 }
 
+                if (isEdited){
+                    //send push notification for edited credit requests
+                    sendCreditNotification(saveCreditDetails.getUser().getId(), saveCreditDetails.getPetrolPumpId(), saveCreditDetails.getCreditRequestType(), List.of(saveCreditDetails.getId()));
 
+                }
             }
             StringBuilder statusMessage = new StringBuilder();
 
             if (!pendingCreditIds.isEmpty()) {
-                statusMessage.append("Credit requests updated successfully. ");
+                statusMessage.append("Credit requests updated successfully ");
             }
             if (!completedFuelCreditIds.isEmpty()) {
-                statusMessage.append("The fuel has been successfully dispensed on credit. ");
+                statusMessage.append("The fuel has been successfully dispensed on credit ");
             }
             if (!completedNonFuelCreditIds.isEmpty()) {
-                statusMessage.append("Non-fuel has been successfully delivered to the customer. ");
+                statusMessage.append("Non-fuel has been successfully delivered to the customer ");
             }
 
             if (!unchangedCreditIds.isEmpty()) {
-                statusMessage.append("No changes detected for creditIds: ");
+                statusMessage.append("No changes detected for creditIds ");
             }
 
 
@@ -1523,30 +1528,30 @@ public class CreditServiceImpl implements CreditService {
         }
 
 
-        private String saveBase64File(String base64Data, String fileType, Integer creditId) throws IOException {
-            if (base64Data == null || base64Data.trim().isEmpty()) {
-                throw new IllegalArgumentException(fileType + " Base64 data cannot be null or empty for creditId: " + creditId);
-            }
-
-            byte[] decodedBytes;
-            try {
-                decodedBytes = Base64.getDecoder().decode(base64Data);
-            } catch (IllegalArgumentException e) {
-                log.error("Invalid Base64 format for {} photo for creditId: {}", fileType, creditId, e);
-                throw new IllegalArgumentException("Invalid Base64 format for " + fileType + " photo for creditId: " + creditId, e);
-            }
-            String timestamp = new SimpleDateFormat("yyyyMMdd_HHmm").format(new Date());
-            String fileName = fileType + "_" + creditId + "_" + timestamp;
-            Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
-            Path filePath = directoryPath.resolve(fileName).normalize();
-
-            Files.createDirectories(directoryPath);
-            Files.write(filePath, decodedBytes);
-
-            log.info("{} photo saved at: {}", fileType, filePath.toString());
-
-            return fileName;
-        }
+//        private String saveBase64File(String base64Data, String fileType, Integer creditId) throws IOException {
+//            if (base64Data == null || base64Data.trim().isEmpty()) {
+//                throw new IllegalArgumentException(fileType + " Base64 data cannot be null or empty for creditId: " + creditId);
+//            }
+//
+//            byte[] decodedBytes;
+//            try {
+//                decodedBytes = Base64.getDecoder().decode(base64Data);
+//            } catch (IllegalArgumentException e) {
+//                log.error("Invalid Base64 format for {} photo for creditId: {}", fileType, creditId, e);
+//                throw new IllegalArgumentException("Invalid Base64 format for " + fileType + " photo for creditId: " + creditId, e);
+//            }
+//            String timestamp = new SimpleDateFormat("yyyyMMdd_HHmm").format(new Date());
+//            String fileName = fileType + "_" + creditId + "_" + timestamp;
+//            Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
+//            Path filePath = directoryPath.resolve(fileName).normalize();
+//
+//            Files.createDirectories(directoryPath);
+//            Files.write(filePath, decodedBytes);
+//
+//            log.info("{} photo saved at: {}", fileType, filePath.toString());
+//
+//            return fileName;
+//        }
 
         private String saveMultipartFile(MultipartFile file, String fileType, Integer customerId) throws IOException {
             String fileName = fileType + "_" + customerId + "_" + System.currentTimeMillis() ;
@@ -2538,6 +2543,13 @@ public class CreditServiceImpl implements CreditService {
                     keyMap.put(EfuelConstants.CREATED_BY, cd.getCreatedBy() != null ? cd.getCreatedBy() : "Unknown Creator");
                     keyMap.put(EfuelConstants.COMPANY_NAME, cd.getCustomer() != null ? cd.getCustomer().getCompanyName() : "Unknown Company");
 //                    keyMap.put(EfuelConstants.REJECTED_REMARK,cd.getGivenRemarks())
+
+                    AtomicReference<String> assignedToName = new AtomicReference<>("Not Assigned");
+                    if (cd.getAssignedToUserId() != null) {
+                        userRepository.findById(cd.getAssignedToUserId())
+                                .ifPresent(u -> assignedToName.set(u.getFullName()));
+                    }
+                    keyMap.put(EfuelConstants.ASSIGNED_TO_USER_NAME, assignedToName.get());
                     keyMap.put(EfuelConstants.APPROVED_DATE, cd.getApprovedDate() != null
                             ? cd.getApprovedDate().atZone(ZoneId.systemDefault()).toLocalDateTime().format(formatter)
                             : "Not Approved");
