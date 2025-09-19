@@ -118,9 +118,11 @@ public class AuthController {
 			// ✅ Mark current user as logged in with this device
 			user.setIsLogin(true);
 			user.setDeviceId(request.getDeviceId());
-			userRepository.save(user);
+			User saveUser = userRepository.save(user);
 
-			return ResponseEntity.ok(buildAuthResponse(user, userPumpResp, emailOrMobile));
+            System.err.println(saveUser);
+
+			return ResponseEntity.ok(buildAuthResponse(saveUser, userPumpResp, emailOrMobile));
 
 		} catch (BadCredentialsException ex) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
@@ -166,6 +168,7 @@ public class AuthController {
 			response.setMobileNumber(user.getMobile());
 			response.setAlreadyLoggedInDeviceId(user.getDeviceId());
 			response.setAnotherDeviceLoggedIn(true);
+            response.setIsInitialSetupComplete(user.getIsInitialSetUp());
 
 			return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
 		}
