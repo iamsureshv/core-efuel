@@ -243,15 +243,25 @@ public class DensityServiceImpl implements DensityService {
 
 
     @Override
-    public Map<String, Object> saveDensityDetails(List<DensityDetailsFullRequest> requests, List<List<MultipartFile>> filesList) {
-        if (requests == null || filesList == null || requests.size() != filesList.size()) {
-            throw new IllegalArgumentException("Mismatch between request and file list sizes");
+    @Transactional
+    public Map<String, Object> saveDensityDetails(List<DensityDetailsFullRequest> requests, List<MultipartFile> files) {
+        if (requests == null) {
+            throw new IllegalArgumentException("Requests must not be null.");
         }
 
-        for (int i = 0; i < requests.size(); i++) {
-            DensityDetailsFullRequest request = requests.get(i);
-            List<MultipartFile> files = filesList.get(i);
+        // 🔹 Group files by fuelType (based on filename prefix before "_")
+        Map<String, List<MultipartFile>> filesGroupedByFuelType = (files == null ? Collections.<MultipartFile>emptyList() : files)
+                .stream()
+                .filter(f -> f != null && !f.isEmpty())
+                .collect(Collectors.groupingBy(file -> {
+                    String original = file.getOriginalFilename();
+                    if (original == null || !original.contains("_")) {
+                        throw new IllegalArgumentException("File name must contain fuelType as prefix, e.g., HSD_1.jpg");
+                    }
+                    return original.split("_")[0]; // fuelType before "_"
+                }));
 
+        for (DensityDetailsFullRequest request : requests) {
             String fuelType = request.getDensityDetailsRequest().getFuelType();
             String date = request.getDensityDetailsRequest().getDate();
 
@@ -272,15 +282,16 @@ public class DensityServiceImpl implements DensityService {
             // ✅ Create new density details
             DensityDetails densityDetails = new DensityDetails();
 
-            // 🔹 Upload all images & join them into comma-separated string
-            if (files != null && !files.isEmpty()) {
+            // ✅ Upload images for this fuelType
+            List<MultipartFile> requestFiles = filesGroupedByFuelType.getOrDefault(fuelType, Collections.emptyList());
+            if (!requestFiles.isEmpty()) {
                 try {
-                    MultipleImageResponse res = uploadImageHelper.uploadImages(files);
+                    MultipleImageResponse res = uploadImageHelper.uploadImages(requestFiles);
                     String joinedFileNames = String.join(",", res.getFileNames());
                     densityDetails.setImage(joinedFileNames);
                 } catch (Exception e) {
                     e.printStackTrace();
-                    return Map.of(EfuelConstants.MESSAGE, "Image upload failed for entry " + i);
+                    return Map.of(EfuelConstants.MESSAGE, "Image upload failed for fuelType " + fuelType);
                 }
             }
 
@@ -436,31 +447,40 @@ public class DensityServiceImpl implements DensityService {
 
     @Override
     @Transactional
-    public Map<String, Object> updateDensityDetails(List<DensityDetailsFullRequest> requests, List<List<MultipartFile>> filesList) {
-        if (requests == null || filesList == null || requests.size() != filesList.size()) {
-            throw new IllegalArgumentException("Mismatch between request and file list sizes.");
+    public Map<String, Object> updateDensityDetails(List<DensityDetailsFullRequest> requests, List<MultipartFile> files) {
+        if (requests == null || files == null) {
+            throw new IllegalArgumentException("Requests and files must not be null.");
         }
 
-        for (int i = 0; i < requests.size(); i++) {
-            DensityDetailsFullRequest request = requests.get(i);
-            List<MultipartFile> files = filesList.get(i);
+        // 🔹 Group files by fuelType (based on filename prefix before "_")
+        Map<String, List<MultipartFile>> filesGroupedByFuelType = files.stream()
+                .filter(f -> f != null && !f.isEmpty())
+                .collect(Collectors.groupingBy(file -> {
+                    String original = file.getOriginalFilename();
+                    if (original == null || !original.contains("_")) {
+                        throw new IllegalArgumentException("File name must contain fuelType as prefix, e.g., HSD_1.jpg");
+                    }
+                    return original.split("_")[0]; // fuelType before "_"
+                }));
 
+        for (DensityDetailsFullRequest request : requests) {
             Integer densityId = request.getDensityDetailsRequest().getId();
             if (densityId == null) {
-                throw new IllegalArgumentException("DensityDetails ID must be provided for update at index " + i);
+                throw new IllegalArgumentException("DensityDetails ID must be provided.");
             }
 
-            Optional<DensityDetails> optionalDensity = densityDetailsRepository.findById(densityId);
-            if (optionalDensity.isEmpty()) {
-                throw new IllegalArgumentException("No DensityDetails record found with ID: " + densityId);
-            }
+            DensityDetails densityDetails = densityDetailsRepository.findById(densityId)
+                    .orElseThrow(() -> new IllegalArgumentException("No DensityDetails record found with ID: " + densityId));
 
-            DensityDetails densityDetails = optionalDensity.get();
+            String fuelType = request.getDensityDetailsRequest().getFuelType();
 
-            // ✅ Handle new images (append to existing ones)
-            if (files != null && !files.isEmpty()) {
+            // ✅ Get files for this fuelType
+            List<MultipartFile> requestFiles = filesGroupedByFuelType.getOrDefault(fuelType, Collections.emptyList());
+
+            // ✅ Upload images if available
+            if (!requestFiles.isEmpty()) {
                 try {
-                    MultipleImageResponse res = uploadImageHelper.uploadImages(files);
+                    MultipleImageResponse res = uploadImageHelper.uploadImages(requestFiles);
 
                     String existingImages = densityDetails.getImage();
                     List<String> newFileNames = res.getFileNames();
@@ -474,12 +494,12 @@ public class DensityServiceImpl implements DensityService {
                     densityDetails.setImage(existingImages);
                 } catch (Exception e) {
                     e.printStackTrace();
-                    return Map.of(EfuelConstants.MESSAGE, "Image upload failed at index " + i);
+                    return Map.of(EfuelConstants.MESSAGE, "Image upload failed for fuelType " + fuelType);
                 }
             }
 
             // ✅ Update main density details
-            densityDetails.setFuelType(request.getDensityDetailsRequest().getFuelType());
+            densityDetails.setFuelType(fuelType);
             densityDetails.setStoreDate(request.getDensityDetailsRequest().getDate());
             densityDetails.setRemark(request.getDensityDetailsRequest().getRemark());
             densityDetails.setPetrolPumpId(request.getDensityDetailsRequest().getPetrolpumpId());
@@ -535,7 +555,6 @@ public class DensityServiceImpl implements DensityService {
 
         return Map.of(EfuelConstants.MESSAGE, "Density details updated successfully.");
     }
-
 
 
 

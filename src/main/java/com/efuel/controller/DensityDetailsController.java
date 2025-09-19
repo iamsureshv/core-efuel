@@ -39,14 +39,14 @@ public class DensityDetailsController {
 
 	@PostMapping("/registerDensityDetails")
 	public ResponseEntity<?> registerDensityDetails(@RequestPart("data") String data,
-			@RequestPart("multipartFile") List<List<MultipartFile>> multipartFiles) {
+			@RequestPart("multipartFile") List<MultipartFile> files) {
 		try {
 			ObjectMapper objectMapper = new ObjectMapper();
 			// Expecting a JSON array string
 			List<DensityDetailsFullRequest> requests = Arrays.asList(
 					objectMapper.readValue(data, DensityDetailsFullRequest[].class));
 
-			Map<String, Object> message = densityService.saveDensityDetails(requests, multipartFiles);
+			Map<String, Object> message = densityService.saveDensityDetails(requests, files);
 			return ResponseEntity.ok(message);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -57,7 +57,7 @@ public class DensityDetailsController {
 
 	@PutMapping("/updateDensityDetails")
 	public ResponseEntity<Map<String, Object>> updateDensityDetails(@RequestPart("data") String data,
-																	@RequestPart("multipartFile")  List<List<MultipartFile>> files) {
+																	@RequestPart("multipartFile")  List<MultipartFile> files) {
 
 		try {
 			// Convert JSON string to Java object

@@ -14,9 +14,9 @@ import com.efuel.response.DensityDetailsResponse;
 
 @Service
 public interface DensityService {
-	public Map<String, Object> saveDensityDetails(List<DensityDetailsFullRequest> requests, List<List<MultipartFile>> filesList);
+	public Map<String, Object> saveDensityDetails(List<DensityDetailsFullRequest> requests, List<MultipartFile> files);
 
-	public Map<String, Object> updateDensityDetails(List<DensityDetailsFullRequest> requests,  List<List<MultipartFile>> filesList);
+	public Map<String, Object> updateDensityDetails(List<DensityDetailsFullRequest> requests,  List<MultipartFile> files);
 
 	public Map<String, List<Map<String, String>>> getLastSixMonthsReport(Integer petrolpumpId);
 
