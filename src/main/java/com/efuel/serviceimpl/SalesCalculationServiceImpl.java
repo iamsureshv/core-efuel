@@ -579,9 +579,17 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
             // ✅ Process normal payments
 		salesCalculationInput.getSalePaymentInputs().forEach(payment -> {
-            try {
+			String imageName = null;
+			if(payment.getPaymentImage()!=null && !payment.getPaymentImage().isEmpty())
+			{
+                try {
+                    imageName = uploadImageHelper.uploadImages(List.of(payment.getPaymentImage())).getFileNames().get(0);
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+            }
                 salesPayments.add(SalesPayment.builder()
-                        .paymentImage(uploadImageHelper.uploadImages(List.of(payment.getPaymentImage())).getFileNames().get(0))
+                        .paymentImage(imageName)
                         .paymentType(payment.getPaymentType())
                         .amount(payment.getAmount())
                         .date(storedDate)
@@ -590,16 +598,22 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
                         .salesCalculationId(saleCalculationId)
                         .petrolPumpId(petrolPumpId)
                         .build());
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
         });
 
 
 		salesCalculationInput.getUpiPaymentInputs().forEach(upiPayment ->{
+			String imageName=null;
+			if(upiPayment.getPaymentImage()!=null && !upiPayment.getPaymentImage().isEmpty())
+			{
+				try {
+					imageName = uploadImageHelper.uploadImages(List.of(upiPayment.getPaymentImage())).getFileNames().get(0);
+				} catch (Exception e) {
+					throw new RuntimeException(e);
+				}
+			}
 			try {
 				salesPayments.add(SalesPayment.builder()
-						.paymentImage(uploadImageHelper.uploadImages(List.of(upiPayment.getPaymentImage())).getFileNames().get(0))
+						.paymentImage(imageName)
 						.paymentType(upiPayment.getPaymentType())
 						.amount(upiPayment.getAmount())
 						.date(storedDate)
