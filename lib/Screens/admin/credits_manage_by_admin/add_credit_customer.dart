@@ -58,24 +58,24 @@ class _AddCreditCustomerScreenState
 
         identityFile = profileData.identityProofBase64 ?? "";
         if (identityFile != null && identityFile!.isNotEmpty) {
-          _base64ToFile(
-                  identityFile!, profileData.identityProof ?? "identity.png")
-              .then((file) {
-            setState(() {
-              aadharImage = file;
-            });
-          });
+          // _base64ToFile(
+          //         identityFile!, profileData.identityProof ?? "identity.png")
+          //     .then((file) {
+          //   setState(() {
+          //     aadharImage = file;
+          //   });
+          // });
         }
 
         chequeFile = profileData.identityProofBase64 ?? "";
         if (chequeFile != null && chequeFile!.isNotEmpty) {
-          _base64ToFile(
-                  chequeFile!, profileData.identityProof ?? "blank_cheque.png")
-              .then((file) {
-            setState(() {
-              bankPassbookImage = file;
-            });
-          });
+          // _base64ToFile(
+          //         chequeFile!, profileData.identityProof ?? "blank_cheque.png")
+          //     .then((file) {
+          //   setState(() {
+          //     bankPassbookImage = file;
+          //   });
+          // });
         }
 
         WidgetsBinding.instance.addPostFrameCallback((_) {

@@ -85,7 +85,7 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
                       onTap: () {
                         //TODO
                         NavUtil.navigateToPushScreen(context,
-                            ImagePreviewPage(imageUrls: [fuelData.invoicePdf]));
+                            ImagePreviewPage(imageUrls: [fuelData.invoicePdfFileName]));
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(

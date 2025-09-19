@@ -99,7 +99,7 @@ class _PreviewFuelPurchaseScreenState
     return GestureDetector(
       onTap: () {
         NavUtil.navigateToPushScreen(
-            context, ImagePreviewPage(imageUrls: [selectedImage]));
+            context, ImagePreviewPage(imageUrls: [selectedImage.path]));
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
