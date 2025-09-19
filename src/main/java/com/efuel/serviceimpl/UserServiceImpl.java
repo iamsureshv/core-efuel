@@ -817,7 +817,7 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
 
     @Transactional(rollbackOn = Exception.class)
     @Override
-    public Map<String, Object> addEmployee(String employeeData) {
+    public Map<String, Object> addEmployee(String employeeData, MultipartFile profileImage, MultipartFile panImage, MultipartFile aadharImage, MultipartFile bankPassbookImage, MultipartFile policeVerificationImage) throws Exception {
         try {
             EmployeeInput input = EfuelUtil.convertToJson(employeeData, EmployeeInput.class);
             if (input != null) {
@@ -849,30 +849,30 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                         .bloodGroup(input.getBloodGroup())
                         .dateOfJoining(input.getDateOfJoin())
                         .profilePicture(
-                                input.getProfileBase64() != null
-                                        ? uploadImageHelper.saveBase64Image(input.getProfileBase64())
+                                profileImage != null && !profileImage.isEmpty()
+                                        ? uploadImageHelper.uploadImages(List.of(profileImage)).getFileNames().get(0)
                                         : null
                         )
                         .panCardNo(input.getPanCardInput().getPanNo())
                         .panCardDoc(
-                                input.getPanCardInput() != null && input.getPanCardInput().getPanBase64() != null
-                                        ? uploadImageHelper.saveBase64Image(input.getPanCardInput().getPanBase64())
+                                panImage != null && !panImage.isEmpty()
+                                        ? uploadImageHelper.uploadImages(List.of(panImage)).getFileNames().get(0)
                                         : null
                         )
                         .aadharCardNo(input.getAadharInput().getAddharNo())
                         .aadharCardDoc(
-                                input.getAadharInput() != null && input.getAadharInput().getAddharBase64() != null
-                                        ? uploadImageHelper.saveBase64Image(input.getAadharInput().getAddharBase64())
+                                aadharImage != null && !aadharImage.isEmpty()
+                                        ? uploadImageHelper.uploadImages(List.of(aadharImage)).getFileNames().get(0)
                                         : null
                         )
                         .bankPassbook(
-                                input.getBankPassbookInput() != null && input.getBankPassbookInput().getBankPassbookBase64() != null
-                                        ? uploadImageHelper.saveBase64Image(input.getBankPassbookInput().getBankPassbookBase64())
+                                bankPassbookImage != null && !bankPassbookImage.isEmpty()
+                                        ? uploadImageHelper.uploadImages(List.of(bankPassbookImage)).getFileNames().get(0)
                                         : null
                         )
                         .policeVerificationDoc(
-                                input.getPoliceVerificationInput() != null && input.getPoliceVerificationInput().getPoliceVerificationBase64() != null
-                                        ? uploadImageHelper.saveBase64Image(input.getPoliceVerificationInput().getPoliceVerificationBase64())
+                                policeVerificationImage != null && !policeVerificationImage.isEmpty()
+                                        ? uploadImageHelper.uploadImages(List.of(policeVerificationImage)).getFileNames().get(0)
                                         : null
                         )
 
@@ -902,8 +902,8 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                         .build();
                 petrolPumpEmployeeRepository.save(petrolPumpEmployee);
 
-                String messageBody = "Hi, This password: " + password + " is for Employee: " + savedUser.getFullName();
-                String messageSubject = savedUser.getFullName() + "'s password details";
+//                String messageBody = "Hi, This password: " + password + " is for Employee: " + savedUser.getFullName();
+//                String messageSubject = savedUser.getFullName() + "'s password details";
 
 //          mailHelper.sendEmailForPass(creatorEmail, messageBody, messageSubject);
 
@@ -940,7 +940,7 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
     }
 
     @Override
-    public Map<String, Object> editEmployee(String employeeData) {
+    public Map<String, Object> editEmployee(String employeeData, MultipartFile profileImage, MultipartFile panImage, MultipartFile aadharImage, MultipartFile bankPassbookImage, MultipartFile policeVerificationImage) throws Exception {
         try {
             EmployeeInput input = EfuelUtil.convertToJson(employeeData, EmployeeInput.class);
             if (input != null) {
@@ -965,45 +965,31 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                 Optional.ofNullable(input.getBloodGroup()).ifPresent(employee::setBloodGroup);
                 Optional.ofNullable(input.getFullName()).ifPresent(employee::setFullName);
                 Optional.ofNullable(input.getDateOfJoin()).ifPresent(employee::setDateOfJoining);
-                Optional.ofNullable(input.getProfileBase64()).ifPresent(base64 -> {
+                if (profileImage != null && !profileImage.isEmpty()) {
                     EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getProfilePicture());
-                    String profileFileName = uploadImageHelper.saveBase64Image(base64);
+                    String profileFileName = uploadImageHelper.uploadImages(List.of(profileImage)).getFileNames().get(0);
                     employee.setProfilePicture(profileFileName);
-                });
-                Optional.ofNullable(input.getPanCardInput()).ifPresent(panCardInput -> {
-                    Optional.ofNullable(panCardInput.getPanNo()).ifPresent(employee::setPanCardNo);
-                    Optional.ofNullable(panCardInput.getPanBase64()).ifPresent(base64 -> {
-                        EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPanCardDoc());
-                        String panDocName = uploadImageHelper.saveBase64Image(base64);
-                        employee.setPanCardDoc(panDocName);
-                    });
-                });
-
-                Optional.ofNullable(input.getAadharInput()).ifPresent(aadharInput -> {
-                    Optional.ofNullable(aadharInput.getAddharNo()).ifPresent(employee::setAadharCardNo);
-                    Optional.ofNullable(aadharInput.getAddharBase64()).ifPresent(base64 -> {
-                        EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getAadharCardDoc());
-                        String aadharDocName = uploadImageHelper.saveBase64Image(base64);
-                        employee.setAadharCardDoc(aadharDocName);
-                    });
-                });
-
-                Optional.ofNullable(input.getBankPassbookInput()).ifPresent(bankPassbookInput -> {
-                    Optional.ofNullable(bankPassbookInput.getBankPassbookBase64()).ifPresent(base64 -> {
-                        EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getBankPassbook());
-                        String bankDocName = uploadImageHelper.saveBase64Image(base64);
-                        employee.setBankPassbook(bankDocName);
-                    });
-                });
-
-                Optional.ofNullable(input.getPoliceVerificationInput()).ifPresent(policeVerificationInput -> {
-                    Optional.ofNullable(policeVerificationInput.getPoliceVerificationBase64()).ifPresent(base64 -> {
-                        EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPoliceVerificationDoc());
-                        String policeVerificationDoc = uploadImageHelper.saveBase64Image(base64);
-                        employee.setPoliceVerificationDoc(policeVerificationDoc);
-                    });
-                });
-
+                }
+                if (panImage != null && !panImage.isEmpty()) {
+                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPanCardDoc());
+                    String panFileName = uploadImageHelper.uploadImages(List.of(panImage)).getFileNames().get(0);
+                    employee.setPanCardDoc(panFileName);
+                }
+                if (aadharImage != null && !aadharImage.isEmpty()) {
+                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getAadharCardDoc());
+                    String aadharFileName = uploadImageHelper.uploadImages(List.of(aadharImage)).getFileNames().get(0);
+                    employee.setAadharCardDoc(aadharFileName);
+                }
+                if (bankPassbookImage != null && !bankPassbookImage.isEmpty()) {
+                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getBankPassbook());
+                    String bankPassbookFileName = uploadImageHelper.uploadImages(List.of(bankPassbookImage)).getFileNames().get(0);
+                    employee.setBankPassbook(bankPassbookFileName);
+                }
+                if (policeVerificationImage != null && !policeVerificationImage.isEmpty()) {
+                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPoliceVerificationDoc());
+                    String policeVerificationFileName = uploadImageHelper.uploadImages(List.of(policeVerificationImage)).getFileNames().get(0);
+                    employee.setPoliceVerificationDoc(policeVerificationFileName);
+                }
                 userRepository.save(employee);
 
                 return Map.of(EfuelConstants.MESSAGE, "Profile updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);

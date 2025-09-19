@@ -490,9 +490,9 @@ public class UserController {
        This api for add Employee  details of a petrol pump
    */
     @PostMapping("/addemployee")
-    public ResponseEntity<?> addEmployee(@RequestPart String employeedetails){
+    public ResponseEntity<?> addEmployee(@RequestPart String employeedetails, @RequestPart MultipartFile profileImage, @RequestPart MultipartFile panImage, @RequestPart MultipartFile aadharImage, @RequestPart MultipartFile bankPassbookImage, @RequestPart MultipartFile policeVerificationImage){
         try {
-            Map<String, Object> response = userService.addEmployee(employeedetails);
+            Map<String, Object> response = userService.addEmployee(employeedetails, profileImage, panImage, aadharImage, bankPassbookImage, policeVerificationImage);
             return ResponseEntity.ok(response);
         } catch (DataIntegrityViolationException ex) {
             log.error("Duplicate entry error: {}", ex.getMessage(), ex);
@@ -502,7 +502,7 @@ public class UserController {
             }
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Collections.singletonMap(EfuelConstants.MESSAGE, "Data integrity error occurred."));
-        } catch (RuntimeException e) {
+        } catch (Exception e) {
             log.info(e.getMessage());
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -538,11 +538,11 @@ public class UserController {
       This api for update Employee  details of a petrol pump
   */
     @PutMapping("/updateemployee")
-    public ResponseEntity<?> updateEmployee(@RequestPart String employeedetails){
+    public ResponseEntity<?> updateEmployee(@RequestPart String employeedetails, @RequestPart MultipartFile profileImage, @RequestPart MultipartFile panImage, @RequestPart MultipartFile aadharImage, @RequestPart MultipartFile bankPassbookImage, @RequestPart MultipartFile policeVerificationImage){
         try {
-            Map<String, Object> response = userService.editEmployee(employeedetails);
+            Map<String, Object> response = userService.editEmployee(employeedetails, profileImage, panImage, aadharImage, bankPassbookImage, policeVerificationImage);
             return ResponseEntity.ok(response);
-        }catch (RuntimeException e){
+        }catch (Exception e){
             log.info(e.getMessage());
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
