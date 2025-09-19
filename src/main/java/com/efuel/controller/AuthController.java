@@ -103,6 +103,7 @@ public class AuthController {
 			}
 
 			User user = userPumpResp.getUser();
+            System.err.println(user);
 
 			authenticationManager.authenticate(
 					new UsernamePasswordAuthenticationToken(emailOrMobile, request.getPassword())

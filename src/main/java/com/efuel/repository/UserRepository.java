@@ -41,7 +41,47 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 //			"WHERE pe.petrolPumpId = :petrolPumpId AND s.shiftDate = :todayDate")
 //	List<EmployeeResponse> getAllEmployeeByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId, @Param("todayDate") String todayDate);
 
-	@Query("""
+//	@Query("""
+//    SELECT new com.efuel.response.EmployeeResponse(
+//        u.id,
+//        u.fullName,
+//        u.emailId,
+//        u.profilePicture,
+//        u.designation,
+//        u.mobile,
+//        u.secondaryContact,
+//        u.bloodGroup,
+//        u.dateOfJoining,
+//        null,
+//        CASE
+//            WHEN s.status = 'Ongoing' THEN 'InShift'
+//            WHEN s.id IS NOT NULL THEN 'OffShift'
+//            ELSE 'OffShift'
+//        END,
+//        null,
+//        null,
+//        null,
+//        null
+//    )
+//    FROM User u
+//    JOIN PetrolPumpEmployee pe ON pe.employeeId = u.id
+//    LEFT JOIN Shift s
+//      ON s.id = (
+//         SELECT MAX(s2.id)
+//         FROM Shift s2
+//         WHERE s2.user.id = u.id
+//           AND s2.shiftDate = :todayDate
+//           AND s2.petrolPumpId = :petrolPumpId
+//      )
+//    WHERE pe.petrolPumpId = :petrolPumpId
+//      AND TRIM(UPPER(u.status)) = 'ACTIVE'
+//      AND u.role.id IN (1, 2)
+//      Order BY u.fullName ASC
+//""")
+//	List<EmployeeResponse> getAllEmployeeByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId, @Param("todayDate") String todayDate);
+
+
+    @Query("""
     SELECT new com.efuel.response.EmployeeResponse(
         u.id,
         u.fullName,
@@ -70,15 +110,14 @@ public interface UserRepository extends JpaRepository<User, Integer> {
          SELECT MAX(s2.id)
          FROM Shift s2
          WHERE s2.user.id = u.id
-           AND s2.shiftDate = :todayDate
            AND s2.petrolPumpId = :petrolPumpId
       )
     WHERE pe.petrolPumpId = :petrolPumpId 
       AND TRIM(UPPER(u.status)) = 'ACTIVE' 
       AND u.role.id IN (1, 2)
-      Order BY u.fullName ASC
+    ORDER BY u.fullName ASC
 """)
-	List<EmployeeResponse> getAllEmployeeByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId, @Param("todayDate") String todayDate);
+    List<EmployeeResponse> getAllEmployeeByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
 	@Query(value = "SELECT u.* FROM users_detail u " +
 			"LEFT JOIN petrol_pump_employee pe ON pe.employee_id = u.id " +

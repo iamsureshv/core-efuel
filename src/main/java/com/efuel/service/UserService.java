@@ -20,7 +20,7 @@ public interface UserService {
 
     User createUser(AddUserInput request);
 
-    Map<String, Object> getAllEmployee(Integer petrolPumpId, String todayDate) throws Exception;
+    Map<String, Object> getAllEmployee(Integer petrolPumpId) throws Exception;
 
     Map<String, Object> addDispensingUnit(String dispensingUnitData, MultipartFile file) throws Exception;
 

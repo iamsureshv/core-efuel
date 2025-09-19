@@ -118,14 +118,13 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Map<String, Object> getAllEmployee(Integer petrolPumpId, String todayDate) throws Exception {
+    public Map<String, Object> getAllEmployee(Integer petrolPumpId) throws Exception {
         try {
-            if (petrolPumpId == null || todayDate == null) {
+            if (petrolPumpId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
 
-            List<EmployeeResponse> responses = userRepository.getAllEmployeeByPetrolPumpId(petrolPumpId, todayDate);
-            System.err.println(responses.size());
+            List<EmployeeResponse> responses = userRepository.getAllEmployeeByPetrolPumpId(petrolPumpId);
             if (CollectionUtils.isNotEmpty(responses)) {
                 for (EmployeeResponse employeeResponse : responses) {
                     System.err.println(employeeResponse.getProfilePicture());
