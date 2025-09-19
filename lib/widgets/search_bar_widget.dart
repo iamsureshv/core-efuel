@@ -13,12 +13,14 @@ class SearchBarWidget extends ConsumerWidget {
   final String placeholder;
   final TextEditingController controller;
   final Function(String)? onChanged;
+  final Function()? onClear;
 
   const SearchBarWidget(
       {super.key,
       required this.placeholder,
       required this.controller,
-      this.onChanged});
+      this.onChanged,
+      this.onClear});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,7 +30,7 @@ class SearchBarWidget extends ConsumerWidget {
       ],
       controller: controller,
       onChanged: (value) {
-        Utils.printLog("Value data : ${value}");
+        Utils.printLog("Value data : $value");
         onChanged?.call(value);
         ref.watch(searchQueryProvider.notifier).state = value;
       },
@@ -53,6 +55,7 @@ class SearchBarWidget extends ConsumerWidget {
                   color: Constant.BLACK_SECONDARY,
                 ),
                 onPressed: () {
+                  onClear?.call();
                   onChanged?.call(controller.text);
                   controller.clear();
                   ref.invalidate(searchQueryProvider);
@@ -60,8 +63,8 @@ class SearchBarWidget extends ConsumerWidget {
               )
             : const SizedBox(),
 
-        contentPadding: const EdgeInsets.symmetric(
-          vertical: 10,
+        contentPadding: EdgeInsets.symmetric(
+          vertical: Constant.SIZE_10,
         ),
         hintText: placeholder,
         hintStyle: AppStyles.customTextStyle(
@@ -74,27 +77,27 @@ class SearchBarWidget extends ConsumerWidget {
         fillColor: Constant.WHITE_PRIMARY,
         // Default Border
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(Constant.SIZE_10),
           borderSide: const BorderSide(
-            color: Color(0xFF666666),
+            color: Constant.BLACK_SECONDARY,
             width: 0.3,
           ),
         ),
 
         // Focused Border (When clicked)
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(Constant.SIZE_10),
           borderSide: const BorderSide(
-            color: Constant.GREEN_PRIMARY, // Green Border when focused
+            color: Constant.GREEN_PRIMARY,
             width: 1.5,
           ),
         ),
 
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(Constant.SIZE_10),
           borderSide: const BorderSide(
-            color: Color(0xFF666666),
-            width: 0.2, // Reduced width
+            color: Constant.BLACK_SECONDARY,
+            width: 0.2,
           ),
         ),
       ),

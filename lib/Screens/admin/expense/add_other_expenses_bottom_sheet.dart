@@ -34,6 +34,7 @@ class _AddOtherDGFuellingBottomSheetState
   int petrolPumpId = 0;
   int expanceId = 0;
   bool isLoading = false;
+  String? editdefaultimage;
 
   Map<String, String> _initialValues = {};
 
@@ -69,19 +70,21 @@ class _AddOtherDGFuellingBottomSheetState
     };
 
     if (receiptImageFile?.isNotEmpty ?? false) {
-      _base64ToFile(receiptImageFile!, 'receipt_image.jpg').then((file) {
-        setState(() => receiptImage = file);
-        ref.read(selectedImageProvider.notifier).setImage(file);
-      });
+      editdefaultimage = receiptImageFile ?? "";
+
+      // _base64ToFile(receiptImageFile!, 'receipt_image.jpg').then((file) {
+      // setState(() => receiptImage = file);
+      //   ref.read(selectedImageProvider.notifier).setImage(file);
+      // });
     }
   }
 
-  Future<File> _base64ToFile(String base64Str, String fileName) async {
-    final bytes = base64Decode(base64Str);
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/$fileName');
-    return await file.writeAsBytes(bytes);
-  }
+  // Future<File> _base64ToFile(String base64Str, String fileName) async {
+  //   final bytes = base64Decode(base64Str);
+  //   final dir = await getTemporaryDirectory();
+  //   final file = File('${dir.path}/$fileName');
+  //   return await file.writeAsBytes(bytes);
+  // }
 
   Future<void> _captureReceipt() async {
     final picker = ImagePicker();
@@ -315,7 +318,7 @@ class _AddOtherDGFuellingBottomSheetState
         ? GestureDetector(
             onTap: () => NavUtil.navigateToPushScreen(
               context,
-              ImagePreviewPage(imageUrls: [receiptImage]),
+              ImagePreviewPage(imageUrls: [editdefaultimage]),
             ),
             child: Container(
               padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),

@@ -1,3 +1,5 @@
+import 'package:efuelsoft/common/app_imports.dart';
+
 class CreateSalesCalculationModel {
   double? openingBalance;
   List<FuelSaleRequests>? fuelSaleRequests;
@@ -93,7 +95,7 @@ class CreateSalesCalculationModel {
 class FuelSaleRequests {
   int? id;
   String? dispensingUnit;
-  String? receiptCopy;
+  File? receiptCopy;
   String? date;
   String? time;
   List<NozzleReadings>? nozzleReadings;
@@ -109,7 +111,7 @@ class FuelSaleRequests {
   FuelSaleRequests.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     dispensingUnit = json['dispensingUnit'];
-    receiptCopy = json['receiptCopy'];
+    receiptCopy = json['receiptCopy'] ?? File("");
     date = json['date'];
     time = json['time'];
     if (json['nozzleReadings'] != null) {
