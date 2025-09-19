@@ -64,9 +64,9 @@ public class UserController {
    This API works in the case of getting all the details of an employee
     */
     @GetMapping("/viewallemployee")
-    public ResponseEntity<?> getAllEmployeeDetails(@RequestParam Integer petrolPumpId, @RequestParam String date) throws Exception {
+    public ResponseEntity<?> getAllEmployeeDetails(@RequestParam Integer petrolPumpId) throws Exception {
         try {
-            Map<String, Object> response = userService.getAllEmployee(petrolPumpId, date);
+            Map<String, Object> response = userService.getAllEmployee(petrolPumpId);
             return ResponseEntity.ok(response);
         }catch (RuntimeException e){
             if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
