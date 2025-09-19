@@ -169,7 +169,6 @@ public class AuthController {
 			response.setAlreadyLoggedInDeviceId(user.getDeviceId());
 			response.setAnotherDeviceLoggedIn(true);
             response.setIsInitialSetupComplete(user.getIsInitialSetUp());
-
 			return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
 		}
 		return null;
