@@ -81,6 +81,7 @@ class _ViewAuditReportBottomSheetState
                           child: IconButton(
                             onPressed: () {
                               NavUtil.onBackPressed(context);
+                              Utils.printLog("Edit the Audit calling");
                               showDialog(
                                 context: context,
                                 barrierDismissible: false,

@@ -1,7 +1,8 @@
 import 'package:efuelsoft/Screens/admin/sales/create_dsr_notifier.dart';
 import 'package:efuelsoft/Screens/admin/sales/preview_daily_sales_register.dart';
-import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/common/app_imports.dart' hide MeterReading;
 import 'package:efuelsoft/model/create_dsr_api_model.dart';
+import 'package:efuelsoft/model/sales_calculation_model/get_daily_sales_register_model.dart';
 import 'package:efuelsoft/model/view_daily_sales_register_model.dart';
 import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
 import 'package:efuelsoft/provider/selectImageProvider.dart';
@@ -38,6 +39,7 @@ class _CreateDailySalesRegisterState
 
   final Map<String, TextEditingController> dispenserControllers = {};
   final Map<String, TextEditingController> nozzleControllers = {};
+  List<String> fuelTypes = [];
 
   TextEditingController getDippingController(String tab, int tank) {
     dippingControllers.putIfAbsent(tab, () => {});
@@ -229,8 +231,14 @@ class _CreateDailySalesRegisterState
 
   @override
   Widget build(BuildContext context) {
+    var params = jsonEncode({
+      'petrolPumpId': petrolPumpId,
+      'partUrl': NetworkUrl.getAllSalesCalculationDetailsUrl,
+      "yesterDayDate": _formatApiDate(),
+    });
     final selectedImage = ref.watch(fuelTypeImageProvider)[selectedTabName];
-
+    final getSalesRegisterData =
+        ref.watch(getAllDailySalesRegisterProvider(params));
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: CustomAppBar(
@@ -247,88 +255,119 @@ class _CreateDailySalesRegisterState
         color: Constant.WHITE_SECONDARY,
         child: Stack(
           children: [
-            SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildTabButtons(),
-                  const SizedBox(height: 16),
-                  _buildDipDetails(),
-                  const SizedBox(height: 16),
-                  _buildMeterReading(),
-                  const SizedBox(height: 16),
-                  _buildSalesCalculationFields(),
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: AppStyles.cardContainerDecoration(context),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Image",
-                          style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_PRIMARY,
-                              FontWeight.w600,
-                              Constant.CONTAINER_SIZE_20),
-                        ),
-                        const SizedBox(height: 16),
-                        DottedBoxCaptureButton(
-                          onPressed: () => takePicture(selectedTabName),
-                          title:
-                              'Capture and upload physical daily sales report',
-                          buttonText: 'Capture Receipt',
-                        ),
-                        const SizedBox(height: 10),
-                        if (selectedImage != null)
-                          GestureDetector(
-                            onTap: () {
-                              NavUtil.navigateToPushScreen(
-                                context,
-                                ImagePreviewPage(imageUrls: [selectedImage]),
-                              );
-                            },
-                            child: Container(
-                              padding: EdgeInsets.only(
-                                  left: Constant.CONTAINER_SIZE_12),
-                              decoration: BoxDecoration(
-                                color: Constant.WHITE_SECONDARY,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Row(
-                                children: [
-                                  SvgPicture.asset(
-                                      ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      selectedImage.path.split('/').last,
-                                      style: AppStyles.customTextStyle(
-                                        context,
-                                        Constant.BLACK_PRIMARY,
-                                        Constant.FONT_WEIGHT_400,
-                                        Constant.CONTAINER_SIZE_14,
-                                      ),
-                                    ),
-                                  ),
-                                  Utils.buildPopupMenu(
-                                    context: context,
-                                    onRemove: () {
-                                      ref.invalidate(selectedImageProvider);
-                                    },
-                                  ),
-                                ],
-                              ),
+            getSalesRegisterData.when(
+              data: (salesData) {
+                if (salesData.fuels!.isNotEmpty) {
+                  fuelTypes =
+                      salesData.fuels!.map((e) => e.fuelType ?? "").toList();
+                }
+
+                final selectedFuel = salesData.fuels!.firstWhere(
+                  (fuel) => fuel.fuelType == selectedTabName,
+                  orElse: () => Fuels(),
+                );
+                Utils.printLog(
+                    "selectedTabName $selectedTabName, selectedFuel ${selectedFuel.meterReading}");
+                final tankAndStock = selectedFuel.tankAndStock ?? [];
+                final meterReading = selectedFuel.meterReading ?? [];
+                final yesterdaySale = selectedFuel.yesterdaySale ?? [];
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildTabButtons(),
+                      const SizedBox(height: 16),
+                      _buildDipDetails(tankAndStock),
+                      const SizedBox(height: 16),
+                      _buildMeterReading(meterReading),
+                      const SizedBox(height: 16),
+                      _buildSalesCalculationFields(yesterdaySale),
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: AppStyles.cardContainerDecoration(context),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Image",
+                              style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  FontWeight.w600,
+                                  Constant.CONTAINER_SIZE_20),
                             ),
-                          ),
-                        const SizedBox(height: 36),
-                      ],
-                    ),
-                  )
-                ],
+                            const SizedBox(height: 16),
+                            DottedBoxCaptureButton(
+                              onPressed: () => takePicture(selectedTabName),
+                              title:
+                                  'Capture and upload physical daily sales report',
+                              buttonText: 'Capture Receipt',
+                            ),
+                            const SizedBox(height: 10),
+                            if (selectedImage != null)
+                              GestureDetector(
+                                onTap: () {
+                                  NavUtil.navigateToPushScreen(
+                                    context,
+                                    ImagePreviewPage(
+                                        imageUrls: [selectedImage]),
+                                  );
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.only(
+                                      left: Constant.CONTAINER_SIZE_12),
+                                  decoration: BoxDecoration(
+                                    color: Constant.WHITE_SECONDARY,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      SvgPicture.asset(ImageAndSvgUtils
+                                          .IMAGE_PLACEHOLDER_SVG),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          selectedImage.path.split('/').last,
+                                          style: AppStyles.customTextStyle(
+                                            context,
+                                            Constant.BLACK_PRIMARY,
+                                            Constant.FONT_WEIGHT_400,
+                                            Constant.CONTAINER_SIZE_14,
+                                          ),
+                                        ),
+                                      ),
+                                      Utils.buildPopupMenu(
+                                        context: context,
+                                        onRemove: () {
+                                          ref.invalidate(selectedImageProvider);
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            const SizedBox(height: 36),
+                          ],
+                        ),
+                      )
+                    ],
+                  ),
+                );
+              },
+              loading: () => Center(child: ColorLoader3()),
+              error: (err, stack) => Center(
+                child: Text(
+                  "$err",
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    FontWeight.w500,
+                    Constant.CONTAINER_SIZE_16,
+                  ),
+                ),
               ),
             ),
           ],
@@ -395,7 +434,7 @@ class _CreateDailySalesRegisterState
                 }
               }
 
-              // ✅ No validation errors, proceed
+              
               Utils.printLog("Sales Entry $salesEntries");
 
               if (salesEntries.isEmpty) {
@@ -655,126 +694,223 @@ class _CreateDailySalesRegisterState
         );
   }
 
-  // Group
-  Widget _buildDipDetails() {
-    var params = jsonEncode({
-      'petrolPumpId': petrolPumpId,
-      'partUrl': NetworkUrl.getTankUrl,
-      "yesterDayDate": _formatApiDate(),
-      'fuelType': selectedTabName
-    });
+  // // Group
+  // Widget _buildDipDetails(List<TankAndStock> data) {
 
-    return ref.watch(getTankAndStockProvider(params)).when(
-          data: (data) {
-            if (data == null ||
-                data.fuelStockLog == null ||
-                data.fuelStockLog!.isEmpty) {
-              return Center(
-                child: Container(
-                  width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
-                  decoration: AppStyles.cardContainerDecoration(context),
-                  child: const Center(
-                    child: Text("No stock and tank details available"),
-                  ),
-                ),
-              );
-            }
+  //   // var params = jsonEncode({
+  //   //   'petrolPumpId': petrolPumpId,
+  //   //   'partUrl': NetworkUrl.getTankUrl,
+  //   //   "yesterDayDate": _formatApiDate(),
+  //   //   'fuelType': selectedTabName
+  //   // });
 
-            List<Widget> dipRows = [];
-            List<Widget> stockDetailRows = [];
+  //   // return ref.watch(getTankAndStockProvider(params)).when(
+  //   //       data: (data) {
+  //           if (data == null ||
+  //               data == null ||
+  //               data.isEmpty) {
+  //             return Center(
+  //               child: Container(
+  //                 width: double.infinity,
+  //                 padding:
+  //                     const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+  //                 decoration: AppStyles.cardContainerDecoration(context),
+  //                 child: const Center(
+  //                   child: Text("No stock and tank details available"),
+  //                 ),
+  //               ),
+  //             );
+  //           }
 
-            for (var log in data.fuelStockLog!) {
-              int tankNumber = log.tankNumber!;
-              double closingStock = log.closingStock ?? 0.0;
-              // Controllers
-              final dippingController =
-                  getDippingController(selectedTabName, tankNumber);
-              final waterdippingController =
-                  getWaterDippingController(selectedTabName, tankNumber);
+  //           List<Widget> dipRows = [];
+  //           List<Widget> stockDetailRows = [];
 
-              final openingController =
-                  getOpeningStockController(selectedTabName, tankNumber);
-              final receiptController =
-                  getReceiptController(selectedTabName, tankNumber);
-              final totalController =
-                  getTotalStockController(selectedTabName, tankNumber);
+  //           for (var log in data) {
+  //             int tankNumber = log.tankNumber!;
+  //             double closingStock = log.currentStock ?? 0.0;
+  //             // Controllers
+  //             final dippingController =
+  //                 getDippingController(selectedTabName, tankNumber);
+  //             final waterdippingController =
+  //                 getWaterDippingController(selectedTabName, tankNumber);
 
-              // Pre-fill opening stock
-              openingController.text = closingStock.toString();
+  //             final openingController =
+  //                 getOpeningStockController(selectedTabName, tankNumber);
+  //             final receiptController =
+  //                 getReceiptController(selectedTabName, tankNumber);
+  //             final totalController =
+  //                 getTotalStockController(selectedTabName, tankNumber);
 
-              // Listener: Calculate total stock only if receipt is not empty
-              receiptController.addListener(() {
-                final receipt = double.tryParse(receiptController.text);
-                final opening = double.tryParse(openingController.text) ?? 0.0;
+  //             // Pre-fill opening stock
+  //             openingController.text = closingStock.toString();
 
-                if (receipt != null) {
-                  totalController.text = (opening + receipt).toStringAsFixed(2);
-                } else {
-                  totalController.text = "";
-                }
-              });
+  //             // Listener: Calculate total stock only if receipt is not empty
+  //             receiptController.addListener(() {
+  //               final receipt = double.tryParse(receiptController.text);
+  //               final opening = double.tryParse(openingController.text) ?? 0.0;
 
-              dipRows.add(
-                _buildTankRow(
-                  context,
-                  'Tank $tankNumber',
-                  dippingController,
-                  waterdippingController,
-                ),
-              );
+  //               if (receipt != null) {
+  //                 totalController.text = (opening + receipt).toStringAsFixed(2);
+  //               } else {
+  //                 totalController.text = "";
+  //               }
+  //             });
 
-              // Add Stock Detail Rows
-              stockDetailRows.addAll([
-                _buildStockRow(
-                  context,
-                  'Tank $tankNumber',
-                  openingController,
-                  receiptController,
-                  '',
-                  false,
-                ),
-                _buildSingleField(
-                  context,
-                  "Total Stock",
-                  totalController,
-                  enabled: false,
-                ),
-                const SizedBox(height: 8),
-              ]);
-            }
+  //             dipRows.add(
+  //               _buildTankRow(
+  //                 context,
+  //                 'Tank $tankNumber',
+  //                 dippingController,
+  //                 waterdippingController,
+  //               ),
+  //             );
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildSection(
-                  context,
-                  title: 'Dip Details',
-                  children: dipRows,
-                ),
-                const SizedBox(height: 16),
-                _buildSection(
-                  context,
-                  title: 'Stock Details',
-                  children: stockDetailRows,
-                ),
-              ],
-            );
-          },
-          loading: () => Center(child: ColorLoader3()),
-          error: (err, stack) => Center(
-            child: Text(
-              "$err",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                FontWeight.w500,
-                Constant.CONTAINER_SIZE_16,
-              ),
-            ),
+  //             // Add Stock Detail Rows
+  //             stockDetailRows.addAll([
+  //               _buildStockRow(
+  //                 context,
+  //                 'Tank $tankNumber',
+  //                 openingController,
+  //                 receiptController,
+  //                 '',
+  //                 false,
+  //               ),
+  //               _buildSingleField(
+  //                 context,
+  //                 "Total Stock",
+  //                 totalController,
+  //                 enabled: false,
+  //               ),
+  //               const SizedBox(height: 8),
+  //             ]);
+  //           }
+
+  //           return Column(
+  //             crossAxisAlignment: CrossAxisAlignment.start,
+  //             children: [
+  //               _buildSection(
+  //                 context,
+  //                 title: 'Dip Details',
+  //                 children: dipRows,
+  //               ),
+  //               const SizedBox(height: 16),
+  //               _buildSection(
+  //                 context,
+  //                 title: 'Stock Details',
+  //                 children: stockDetailRows,
+  //               ),
+  //             ],
+  //           );
+  //         }
+  //         // loading: () => Center(child: ColorLoader3()),
+  //         // error: (err, stack) => Center(
+  //         //   child: Text(
+  //         //     "$err",
+  //         //     style: AppStyles.customTextStyle(
+  //         //       context,
+  //         //       Constant.BLACK_PRIMARY,
+  //         //       FontWeight.w500,
+  //         //       Constant.CONTAINER_SIZE_16,
+  //         //     ),
+  //         //   ),
+  //         // ),
+  //      // );
+  //   }
+
+  Widget _buildDipDetails(List<TankAndStock> data) {
+    if (data == null || data.isEmpty) {
+      return Center(
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+          decoration: AppStyles.cardContainerDecoration(context),
+          child: const Center(
+            child: Text("No stock and tank details available"),
           ),
-        );
+        ),
+      );
+    }
+
+    List<Widget> dipRows = [];
+    List<Widget> stockDetailRows = [];
+
+    for (var log in data) {
+      int tankNumber = log.tankNumber!;
+      double closingStock = log.currentStock ?? 0.0;
+
+      // Controllers
+      final dippingController =
+          getDippingController(selectedTabName, tankNumber);
+      final waterdippingController =
+          getWaterDippingController(selectedTabName, tankNumber);
+
+      final openingController =
+          getOpeningStockController(selectedTabName, tankNumber);
+      final receiptController =
+          getReceiptController(selectedTabName, tankNumber);
+      final totalController =
+          getTotalStockController(selectedTabName, tankNumber);
+
+      // Pre-fill opening stock
+      openingController.text = closingStock.toString();
+
+      // Listener: Calculate total stock only if receipt is not empty
+      receiptController.addListener(() {
+        final receipt = double.tryParse(receiptController.text);
+        final opening = double.tryParse(openingController.text) ?? 0.0;
+
+        if (receipt != null) {
+          totalController.text = (opening + receipt).toStringAsFixed(2);
+        } else {
+          totalController.text = "";
+        }
+      });
+
+      dipRows.add(
+        _buildTankRow(
+          context,
+          'Tank $tankNumber',
+          dippingController,
+          waterdippingController,
+        ),
+      );
+
+      // Add Stock Detail Rows
+      stockDetailRows.addAll([
+        _buildStockRow(
+          context,
+          'Tank $tankNumber',
+          openingController,
+          receiptController,
+          '',
+          false,
+        ),
+        _buildSingleField(
+          context,
+          "Total Stock",
+          totalController,
+          enabled: false,
+        ),
+        const SizedBox(height: 8),
+      ]);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSection(
+          context,
+          title: 'Dip Details',
+          children: dipRows,
+        ),
+        const SizedBox(height: 16),
+        _buildSection(
+          context,
+          title: 'Stock Details',
+          children: stockDetailRows,
+        ),
+      ],
+    );
   }
 
   Widget _buildDualFieldRow(
@@ -819,96 +955,167 @@ class _CreateDailySalesRegisterState
     );
   }
 
-  Widget _buildMeterReading() {
-    var params = jsonEncode({
-      'petrolPumpId': petrolPumpId,
-      'partUrl': NetworkUrl.getMeterReadingUrl,
-      "yesterDayDate": _formatApiDate(),
-      'fuelType': selectedTabName
-    });
+  // Widget _buildMeterReading() {
+  //   // var params = jsonEncode({
+  //   //   'petrolPumpId': petrolPumpId,
+  //   //   'partUrl': NetworkUrl.getMeterReadingUrl,
+  //   //   "yesterDayDate": _formatApiDate(),
+  //   //   'fuelType': selectedTabName
+  //   // });
 
-    return ref.watch(getMeterReadingProvider(params)).when(
-          data: (data) {
-            if (data == null || data.meterReading == null) {
-              return Center(
-                  child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 15, horizontal: 10),
-                      decoration: AppStyles.cardContainerDecoration(context),
-                      child: const Center(
-                          child: Text("No Meter Reading Available"))));
-            }
+  //   // return ref.watch(getMeterReadingProvider(params)).when(
+  //        // data: (data) {
+  //           if (data == null || data.meterReading == null) {
+  //             return Center(
+  //                 child: Container(
+  //                     width: double.infinity,
+  //                     padding: const EdgeInsets.symmetric(
+  //                         vertical: 15, horizontal: 10),
+  //                     decoration: AppStyles.cardContainerDecoration(context),
+  //                     child: const Center(
+  //                         child: Text("No Meter Reading Available"))));
+  //           }
 
-            List<Widget> sections = [];
+  //           List<Widget> sections = [];
 
-            for (var unit in data.meterReading!) {
-              final serialNo = unit.unitSerialNo;
-              final dispenserController = getDispenserController(serialNo!);
-              dispenserController.text = serialNo;
+  //           for (var unit in data.meterReading!) {
+  //             final serialNo = unit.unitSerialNo;
+  //             final dispenserController = getDispenserController(serialNo!);
+  //             dispenserController.text = serialNo;
 
-              // Serial number field
-              sections.add(_buildSingleField(
-                context,
-                "Dispensing Unit SNo*",
-                dispenserController,
-                enabled: false,
-              ));
+  //             // Serial number field
+  //             sections.add(_buildSingleField(
+  //               context,
+  //               "Dispensing Unit SNo*",
+  //               dispenserController,
+  //               enabled: false,
+  //             ));
 
-              // Iterate all nozzles directly (even if duplicates)
-              final nozzles = unit.nozzles!;
-              for (int i = 0; i < nozzles.length; i += 2) {
-                final nozzle1 = nozzles[i];
-                final nozzle2 =
-                    (i + 1 < nozzles.length) ? nozzles[i + 1] : null;
+  //             // Iterate all nozzles directly (even if duplicates)
+  //             final nozzles = unit.nozzles!;
+  //             for (int i = 0; i < nozzles.length; i += 2) {
+  //               final nozzle1 = nozzles[i];
+  //               final nozzle2 =
+  //                   (i + 1 < nozzles.length) ? nozzles[i + 1] : null;
 
-                final nozzle1Controller =
-                    getNozzleController(serialNo, i, nozzle1.nozzleNumber!);
-                final nozzle2Controller = nozzle2 != null
-                    ? getNozzleController(
-                        serialNo, i + 1, nozzle2.nozzleNumber!)
-                    : TextEditingController();
+  //               final nozzle1Controller =
+  //                   getNozzleController(serialNo, i, nozzle1.nozzleNumber!);
+  //               final nozzle2Controller = nozzle2 != null
+  //                   ? getNozzleController(
+  //                       serialNo, i + 1, nozzle2.nozzleNumber!)
+  //                   : TextEditingController();
 
-                // Set text to the controller if needed
-                nozzle1Controller.text =
-                    nozzle1.closingNozzle?.toString() ?? '';
-                if (nozzle2 != null) {
-                  nozzle2Controller.text =
-                      nozzle2.closingNozzle?.toString() ?? '';
-                }
+  //               // Set text to the controller if needed
+  //               nozzle1Controller.text =
+  //                   nozzle1.closingNozzle?.toString() ?? '';
+  //               if (nozzle2 != null) {
+  //                 nozzle2Controller.text =
+  //                     nozzle2.closingNozzle?.toString() ?? '';
+  //               }
 
-                sections.add(
-                  _buildDualFieldRow(
-                      context,
-                      "Nozzle ${nozzle1.nozzleNumber}",
-                      nozzle1Controller,
-                      nozzle2 != null ? "Nozzle ${nozzle2.nozzleNumber}" : "",
-                      nozzle2Controller,
-                      "",
-                      enabled: false),
-                );
-              }
-              sections.add(const Divider());
-            }
-            return _buildSection(
-              context,
-              title: 'Meter Readings',
-              children: sections,
-            );
-          },
-          loading: () => Center(child: ColorLoader3()),
-          error: (err, stack) => Center(
-            child: Text(
-              "$err",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                FontWeight.w500,
-                Constant.CONTAINER_SIZE_16,
-              ),
-            ),
+  //               sections.add(
+  //                 _buildDualFieldRow(
+  //                     context,
+  //                     "Nozzle ${nozzle1.nozzleNumber}",
+  //                     nozzle1Controller,
+  //                     nozzle2 != null ? "Nozzle ${nozzle2.nozzleNumber}" : "",
+  //                     nozzle2Controller,
+  //                     "",
+  //                     enabled: false),
+  //               );
+  //             }
+  //             sections.add(const Divider());
+  //           }
+  //           return _buildSection(
+  //             context,
+  //             title: 'Meter Readings',
+  //             children: sections,
+  //           );
+  //         },
+  //         // loading: () => Center(child: ColorLoader3()),
+  //         // error: (err, stack) => Center(
+  //         //   child: Text(
+  //         //     "$err",
+  //         //     style: AppStyles.customTextStyle(
+  //         //       context,
+  //         //       Constant.BLACK_PRIMARY,
+  //         //       FontWeight.w500,
+  //         //       Constant.CONTAINER_SIZE_16,
+  //         //     ),
+  //         //   ),
+  //         // ),
+  //       );
+  // }
+
+  Widget _buildMeterReading(List<MeterReading>? data) {
+    if (data == null || data == null) {
+      return Center(
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+          decoration: AppStyles.cardContainerDecoration(context),
+          child: const Center(
+            child: Text("No Meter Reading Available"),
+          ),
+        ),
+      );
+    }
+
+    List<Widget> sections = [];
+
+    for (var unit in data) {
+      final serialNo = unit.unitSerialNo;
+      final dispenserController = getDispenserController(serialNo!);
+      dispenserController.text = serialNo;
+
+      // Serial number field
+      sections.add(
+        _buildSingleField(
+          context,
+          "Dispensing Unit SNo*",
+          dispenserController,
+          enabled: false,
+        ),
+      );
+
+      // Iterate nozzles, pairing them into rows of 2
+      final nozzles = unit.nozzles!;
+      for (int i = 0; i < nozzles.length; i += 2) {
+        final nozzle1 = nozzles[i];
+        final nozzle2 = (i + 1 < nozzles.length) ? nozzles[i + 1] : null;
+
+        final nozzle1Controller =
+            getNozzleController(serialNo, i, nozzle1.nozzleNumber!);
+        final nozzle2Controller = nozzle2 != null
+            ? getNozzleController(serialNo, i + 1, nozzle2.nozzleNumber!)
+            : TextEditingController();
+
+        // Set text to controllers
+        nozzle1Controller.text = nozzle1.closingNozzle?.toString() ?? '';
+        if (nozzle2 != null) {
+          nozzle2Controller.text = nozzle2.closingNozzle?.toString() ?? '';
+        }
+
+        sections.add(
+          _buildDualFieldRow(
+            context,
+            "Nozzle ${nozzle1.nozzleNumber}",
+            nozzle1Controller,
+            nozzle2 != null ? "Nozzle ${nozzle2.nozzleNumber}" : "",
+            nozzle2Controller,
+            "",
+            enabled: false,
           ),
         );
+      }
+      sections.add(const Divider());
+    }
+
+    return _buildSection(
+      context,
+      title: 'Meter Readings',
+      children: sections,
+    );
   }
 
   Widget _buildSalesRow(
@@ -1023,115 +1230,174 @@ class _CreateDailySalesRegisterState
     );
   }
 
-  Widget _buildSalesCalculationFields() {
-    var params = jsonEncode({
-      'petrolPumpId': petrolPumpId,
-      'partUrl': NetworkUrl.getSalesCalculationUrl,
-      "yesterDayDate": _formatApiDate(),
-      'fuelType': selectedTabName
-    });
+  // Widget _buildSalesCalculationFields() {
+  //   // var params = jsonEncode({
+  //   //   'petrolPumpId': petrolPumpId,
+  //   //   'partUrl': NetworkUrl.getSalesCalculationUrl,
+  //   //   "yesterDayDate": _formatApiDate(),
+  //   //   'fuelType': selectedTabName
+  //   // });
 
-    return ref.watch(getDailySalesProvider(params)).when(
-          data: (data) {
-            if (data == null || data.sale == null) {
-              return Center(
-                child: Container(
-                  width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
-                  decoration: AppStyles.cardContainerDecoration(context),
-                  child: const Center(
-                    child: Text("Sales not found"),
-                  ),
-                ),
-              );
-            }
-            final sale = data.sale!;
+  //   // return ref.watch(getDailySalesProvider(params)).when(
+  //         data: (data) {
+  //           if (data == null || data.sale == null) {
+  //             return Center(
+  //               child: Container(
+  //                 width: double.infinity,
+  //                 padding:
+  //                     const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+  //                 decoration: AppStyles.cardContainerDecoration(context),
+  //                 child: const Center(
+  //                   child: Text("Sales not found"),
+  //                 ),
+  //               ),
+  //             );
+  //           }
+  //           final sale = data.sale!;
 
-            List<Widget> salesDetailRows = [];
+  //           List<Widget> salesDetailRows = [];
 
-            for (var log in sale) {
-              int tankNumber = log.tankNumber!;
+  //           for (var log in sale) {
+  //             int tankNumber = log.tankNumber!;
 
-              final testingQuandityController =
-                  getTestingQuantitySalesController(
-                      selectedTabName, tankNumber);
+  //             final testingQuandityController =
+  //                 getTestingQuantitySalesController(
+  //                     selectedTabName, tankNumber);
 
-              final yesterdaySalesController =
-                  getYesterdaySalesController(selectedTabName, tankNumber);
-              final todaySalesController =
-                  getTodaySalesController(selectedTabName, tankNumber);
-              final cumulativeSalesController =
-                  getCumulativeSalesController(selectedTabName, tankNumber);
+  //             final yesterdaySalesController =
+  //                 getYesterdaySalesController(selectedTabName, tankNumber);
+  //             final todaySalesController =
+  //                 getTodaySalesController(selectedTabName, tankNumber);
+  //             final cumulativeSalesController =
+  //                 getCumulativeSalesController(selectedTabName, tankNumber);
 
-              // 👇 Prefill from API (skip Testing Quantity)
-              yesterdaySalesController.text = log.todaysSales?.toString() ?? '';
-              todaySalesController.text = log.todaysSales?.toString() ?? '';
-              cumulativeSalesController.text =
-                  log.cumulativeSales?.toString() ?? '';
+  //             // 👇 Prefill from API (skip Testing Quantity)
+  //             yesterdaySalesController.text = log.todaysSales?.toString() ?? '';
+  //             todaySalesController.text = log.todaysSales?.toString() ?? '';
+  //             cumulativeSalesController.text =
+  //                 log.cumulativeSales?.toString() ?? '';
 
-              salesDetailRows.addAll([
-                _buildSalesRow(
-                  context,
-                  'Tank $tankNumber',
-                  testingQuandityController,
-                  todaySalesController,
-                  'Cumulative Sales',
-                  true,
-                ),
-                _buildSalesRow1(
-                  context,
-                  yesterdaySalesController,
-                  cumulativeSalesController,
-                  'Cumulative Sales',
-                  true,
-                ),
-                const SizedBox(height: 8),
-              ]);
-            }
+  //             salesDetailRows.addAll([
+  //               _buildSalesRow(
+  //                 context,
+  //                 'Tank $tankNumber',
+  //                 testingQuandityController,
+  //                 todaySalesController,
+  //                 'Cumulative Sales',
+  //                 true,
+  //               ),
+  //               _buildSalesRow1(
+  //                 context,
+  //                 yesterdaySalesController,
+  //                 cumulativeSalesController,
+  //                 'Cumulative Sales',
+  //                 true,
+  //               ),
+  //               const SizedBox(height: 8),
+  //             ]);
+  //           }
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildSection(
-                  context,
-                  title: 'Sales Details',
-                  children: salesDetailRows,
-                ),
-              ],
-            );
-          },
-          loading: () => Center(child: ColorLoader3()),
-          error: (err, stack) => Center(
-            child: Text(
-              "$err",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                FontWeight.w500,
-                Constant.CONTAINER_SIZE_16,
-              ),
-            ),
+  //           return Column(
+  //             crossAxisAlignment: CrossAxisAlignment.start,
+  //             children: [
+  //               _buildSection(
+  //                 context,
+  //                 title: 'Sales Details',
+  //                 children: salesDetailRows,
+  //               ),
+  //             ],
+  //           );
+  //         },
+  //         // loading: () => Center(child: ColorLoader3()),
+  //         // error: (err, stack) => Center(
+  //         //   child: Text(
+  //         //     "$err",
+  //         //     style: AppStyles.customTextStyle(
+  //         //       context,
+  //         //       Constant.BLACK_PRIMARY,
+  //         //       FontWeight.w500,
+  //         //       Constant.CONTAINER_SIZE_16,
+  //         //     ),
+  //         //   ),
+  //         // ),
+  //       );
+  // }
+
+  Widget _buildSalesCalculationFields(List<YesterdaySale?> data) {
+    if (data == null || data == null) {
+      return Center(
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+          decoration: AppStyles.cardContainerDecoration(context),
+          child: const Center(
+            child: Text("Sales not found"),
           ),
-        );
+        ),
+      );
+    }
+
+    final sale = data!;
+    List<Widget> salesDetailRows = [];
+
+    for (var log in sale) {
+      int tankNumber = log?.tankNumber ?? 0;
+
+      final testingQuandityController =
+          getTestingQuantitySalesController(selectedTabName, tankNumber);
+
+      final yesterdaySalesController =
+          getYesterdaySalesController(selectedTabName, tankNumber);
+      final todaySalesController =
+          getTodaySalesController(selectedTabName, tankNumber);
+      final cumulativeSalesController =
+          getCumulativeSalesController(selectedTabName, tankNumber);
+
+      // Prefill from API (skip Testing Quantity)
+      yesterdaySalesController.text = log?.todaysSales?.toString() ?? '';
+      todaySalesController.text = log?.todaysSales?.toString() ?? '';
+      cumulativeSalesController.text = log?.cumulativeSales?.toString() ?? '';
+
+      salesDetailRows.addAll([
+        _buildSalesRow(
+          context,
+          'Tank $tankNumber',
+          testingQuandityController,
+          todaySalesController,
+          'Cumulative Sales',
+          true,
+        ),
+        _buildSalesRow1(
+          context,
+          yesterdaySalesController,
+          cumulativeSalesController,
+          'Cumulative Sales',
+          true,
+        ),
+        const SizedBox(height: 8),
+      ]);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSection(
+          context,
+          title: 'Sales Details',
+          children: salesDetailRows,
+        ),
+      ],
+    );
   }
 
   Widget _buildTabButtons() {
-    List<String> fuelTypes = [];
     if (widget.isEdit) {
       for (var reportItem in widget.report!) {
-        // 🛠️ Loop over all report items
         fuelTypes.addAll(
             reportItem.fuelTypes?.map((entry) => entry.group ?? '').toList() ??
                 []);
       }
       fuelTypes = fuelTypes.toSet().toList(); // 🛠️ Remove duplicates
-    } else {
-      final dropdownData = ref.watch(dropdownProvider);
-
-      fuelTypes = Utils.getDropdownItems("fuel_type", dropdownData)
-          .where((item) => item != "Others")
-          .toList();
     }
 
     // Debug log for checking available fuel types
@@ -1154,9 +1420,6 @@ class _CreateDailySalesRegisterState
     bool isSelected = selectedTabIndex == index;
     return GestureDetector(
       onTap: () {
-        ref.invalidate(getTankAndStockProvider);
-        ref.invalidate(getMeterReadingProvider);
-        ref.invalidate(getDailySalesProvider);
         setState(() {
           selectedTabIndex = index;
           selectedTabName = title;

@@ -17,6 +17,7 @@ import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
 import 'package:efuelsoft/model/non_fuel_stock_level_model.dart';
 import 'package:efuelsoft/model/payment_recived_model.dart';
 import 'package:efuelsoft/model/profit_and_loss_by_month_model.dart';
+import 'package:efuelsoft/model/sales_calculation_model/get_daily_sales_register_model.dart';
 import 'package:efuelsoft/model/sales_calculation_model/report_summary_model.dart';
 import 'package:efuelsoft/model/sales_calculation_model/view_sales_calculation_model.dart';
 import 'package:efuelsoft/model/tank_details_model.dart';
@@ -1564,6 +1565,36 @@ final getDailySalesProvider =
       var loginService = ref.watch(loginApiProvider);
 
       var responseData = await loginService.getSalesCalculationService(url);
+
+      return responseData;
+      // }
+    } catch (e) {
+      throw e.toString();
+    }
+  } else {
+    throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+  }
+});
+
+final getAllDailySalesRegisterProvider =
+    FutureProvider.family<GetDailySalesRegisterModel, String>(
+        (ref, params) async {
+  final networkConnected = ref.watch(networkProvider);
+
+  Map<String, dynamic> decodedParams = jsonDecode(params);
+  String partUrl = decodedParams['partUrl'] ?? '';
+  int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
+  String fuelType = decodedParams['fuelType'] ?? '';
+  String yesterDayDate = decodedParams['yesterDayDate'] ?? '';
+
+  String url =
+      '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&date=$yesterDayDate';
+
+  if (networkConnected) {
+    try {
+      var loginService = ref.watch(loginApiProvider);
+
+      var responseData = await loginService.getAllSalesCalculationService(url);
 
       return responseData;
       // }
@@ -3899,7 +3930,7 @@ final getTankDetailsProvider =
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
- 
+
   String url = '${NetworkUrl.BASE_URL}$partUrl';
 
   if (networkConnected) {
@@ -3913,9 +3944,6 @@ final getTankDetailsProvider =
     throw Exception(StringsUtil.NO_CONNECTION_TEXT);
   }
 });
-
-
-
 
 final getProfitAndLossByMonthProvider =
     FutureProvider.family<ProfitAndLossByMonthModel, String>(
