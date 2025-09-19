@@ -135,9 +135,21 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 
 
 
+//	@Query(value = """
+//    SELECT nr.nozzle_id, nr.opening_reading, nr.closing_reading, nr.sale_volume, nr.sale_amount, nr.cumulative_volume,
+//           n.nozzle_number
+//    FROM nozzle_reading nr
+//    INNER JOIN fuel_sale fs ON nr.fuel_sale_id = fs.id
+//    INNER JOIN nozzle n ON nr.nozzle_id = n.id
+//    WHERE fs.dispensing_unit = :dispensingUnit
+//      AND nr.date LIKE CONCAT(:date, '%')
+//""", nativeQuery = true)
+//	List<Object[]> findSalesData(@Param("dispensingUnit") String dispensingUnit, @Param("date") String date);
+
+
 	@Query(value = """
     SELECT nr.nozzle_id, nr.opening_reading, nr.closing_reading, nr.sale_volume, nr.sale_amount, nr.cumulative_volume,
-           n.nozzle_number
+           n.nozzle_number, n.fuel_type
     FROM nozzle_reading nr
     INNER JOIN fuel_sale fs ON nr.fuel_sale_id = fs.id
     INNER JOIN nozzle n ON nr.nozzle_id = n.id
@@ -145,6 +157,7 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
       AND nr.date LIKE CONCAT(:date, '%')
 """, nativeQuery = true)
 	List<Object[]> findSalesData(@Param("dispensingUnit") String dispensingUnit, @Param("date") String date);
+
 
 
 	@Query(value = "SELECT TO_CHAR(TO_DATE(nr.date, 'DD-MM-YYYY'), 'YYYY-MM') AS saleMonth, " +

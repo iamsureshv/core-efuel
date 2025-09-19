@@ -845,6 +845,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				sale.setClosingNozzleReading((Double) obj[2]);
 				sale.setSalesVolume(formatDouble((Double) obj[3]));
 				sale.setSalesAmount(formatDouble((Double) obj[4]));
+				sale.setFuelType((String) obj[7]); // now from nozzle table
 				saleResponses.add(sale);
 			}
 

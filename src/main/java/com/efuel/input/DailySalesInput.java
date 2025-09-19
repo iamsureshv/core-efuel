@@ -2,6 +2,7 @@ package com.efuel.input;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -23,5 +24,5 @@ public class DailySalesInput {
 
     private List<SalesInput> sales;
 
-    private String  dailySalesReportImage;
+    private MultipartFile dailySalesReportImage;
 }

@@ -565,17 +565,7 @@ public class StockServiceImpl implements StockService {
                     sale.setIsApproved(roleId == 3);
 
                     if (salesInput.getDailySalesReportImage() != null && !salesInput.getDailySalesReportImage().isEmpty()) {
-                        String base64Image = salesInput.getDailySalesReportImage();
-                        base64Image = base64Image.replaceAll("[^A-Za-z0-9+/=]", "");
-                        byte[] imageBytes = Base64.getDecoder().decode(base64Image);
-
-                        File directory = new File(uploadPath);
-                        if (!directory.exists()) directory.mkdirs();
-                        String fileName = UUID.randomUUID().toString() + ".png";
-                        Path filePath = Paths.get(uploadPath, fileName);
-                        Files.write(filePath, imageBytes);
-
-                        sale.setDailySalesReport(fileName);
+                        sale.setDailySalesReport(uploadImageHelper.uploadImages(List.of(salesInput.getDailySalesReportImage())).getFileNames().get(0));
                     }
 
                     savedSale = saleRepository.save(sale);
@@ -660,26 +650,11 @@ public class StockServiceImpl implements StockService {
                     existingSale.setFuelType(salesInput.getFuelType());
 
                     if (salesInput.getDailySalesReportImage() != null && !salesInput.getDailySalesReportImage().isEmpty()) {
-                        String base64Image = salesInput.getDailySalesReportImage();
 
-                        base64Image = base64Image.replaceAll("[^A-Za-z0-9+/=]", "");
 
-                        try {
-                            byte[] imageBytes = Base64.getDecoder().decode(base64Image);
+                            existingSale.setDailySalesReport(uploadImageHelper.uploadImages(List.of(salesInput.getDailySalesReportImage())).getFileNames().get(0));
 
-                            File directory = new File(uploadPath);
-                            if (!directory.exists()) directory.mkdirs();
-
-                            String fileName = UUID.randomUUID().toString() + ".png";
-                            Path filePath = Paths.get(uploadPath, fileName);
-                            Files.write(filePath, imageBytes);
-
-                            existingSale.setDailySalesReport(fileName);
-                        } catch (IllegalArgumentException e) {
-                            throw new RuntimeException("Invalid base64 image format for FuelType: " + salesInput.getFuelType());
-                        }
                     }
-
                     saleRepository.save(existingSale);
 
                     for (SalesInput sale : salesInput.getSales()) {
