@@ -328,37 +328,47 @@ public class StockController {
         List<Sale> sales = stockService.getSalesBetweenDates(startDate, endDate, petrolPumpId);
         List<LocalDate> dateList = startDate.datesUntil(endDate.plusDays(1)).collect(Collectors.toList());
 
-        // Check if there is data to generate
-        boolean hasSalesData = !sales.isEmpty();
-        boolean hasDates = !dateList.isEmpty();
-
-        if (!hasSalesData && !hasDates) {
+        // ✅ If no sales data and no date range → return message
+        if ((sales == null || sales.isEmpty()) && (dateList == null || dateList.isEmpty())) {
             return ResponseEntity.badRequest()
                     .body(Collections.singletonMap("message", "No data found for the given date range."));
         }
 
-        // Generate Excel files
-        byte[] dsrBytes = stockService.generateDSRExcel(sales, petrolPumpId);
-        byte[] salesCalcBytes = stockService.generateSalesCalculationExcel(dateList, petrolPumpId);
+        byte[] dsrBytes = null;
+        byte[] salesCalcBytes = null;
 
-        // Check if generated files are empty
-        if ((dsrBytes == null || dsrBytes.length == 0) && (salesCalcBytes == null || salesCalcBytes.length == 0)) {
-            return ResponseEntity.badRequest()
-                    .body(Collections.singletonMap("message", "No data found to generate Excel files."));
+        // ✅ Generate only if there is data
+        if (sales != null && !sales.isEmpty()) {
+            dsrBytes = stockService.generateDSRExcel(sales, petrolPumpId);
         }
 
-        // Create ZIP
+        if (dateList != null && !dateList.isEmpty()) {
+            salesCalcBytes = stockService.generateSalesCalculationExcel(dateList, petrolPumpId);
+        }
+
+        // ✅ If both are null or empty → no files to return
+        if ((dsrBytes == null || dsrBytes.length == 0) && (salesCalcBytes == null || salesCalcBytes.length == 0)) {
+            return ResponseEntity.badRequest()
+                    .body(Collections.singletonMap("message", "No data available to generate Excel files."));
+        }
+
+        // ✅ Create ZIP only with non-empty files
         ByteArrayOutputStream zipOutputStream = new ByteArrayOutputStream();
         try (ZipOutputStream zos = new ZipOutputStream(zipOutputStream)) {
-            ZipEntry dsrEntry = new ZipEntry("dsr.xlsx");
-            zos.putNextEntry(dsrEntry);
-            zos.write(dsrBytes);
-            zos.closeEntry();
 
-            ZipEntry salesEntry = new ZipEntry("sales_calculation.xlsx");
-            zos.putNextEntry(salesEntry);
-            zos.write(salesCalcBytes);
-            zos.closeEntry();
+            if (dsrBytes != null && dsrBytes.length > 0) {
+                ZipEntry dsrEntry = new ZipEntry("dsr.xlsx");
+                zos.putNextEntry(dsrEntry);
+                zos.write(dsrBytes);
+                zos.closeEntry();
+            }
+
+            if (salesCalcBytes != null && salesCalcBytes.length > 0) {
+                ZipEntry salesEntry = new ZipEntry("sales_calculation.xlsx");
+                zos.putNextEntry(salesEntry);
+                zos.write(salesCalcBytes);
+                zos.closeEntry();
+            }
         }
 
         ByteArrayResource resource = new ByteArrayResource(zipOutputStream.toByteArray());

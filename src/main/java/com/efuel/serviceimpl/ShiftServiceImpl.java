@@ -917,8 +917,8 @@ public class ShiftServiceImpl implements ShiftService {
         String shiftEndTime = shift.getShiftEndTime() != null ? shift.getShiftEndTime().format(formatter) : null;
         String shiftStartDay = shift.getShiftStartTime() != null ? shift.getShiftStartTime().getDayOfWeek().toString() : null;
         String shiftEndDay = shift.getShiftEndTime() != null ? shift.getShiftEndTime().getDayOfWeek().toString() : null;
-        String shiftStartSelfie = shift.getShiftStartSelfie() != null ? getEncodedImageFromFile(shift.getShiftStartSelfie()) : null;
-        String shiftEndSelfie = shift.getShiftEndSelfie() != null ? getEncodedImageFromFile(shift.getShiftEndSelfie()) : null;
+        String shiftStartSelfie = shift.getShiftStartSelfie() != null ? shift.getShiftStartSelfie() : null;
+        String shiftEndSelfie = shift.getShiftEndSelfie() != null ? shift.getShiftEndSelfie() : null;
         String latitude = shift.getLocation() != null ? shift.getLocation().getLatitude() : null;
         String longitude = shift.getLocation() != null ? shift.getLocation().getLongitude() : null;
 
