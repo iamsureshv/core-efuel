@@ -83,9 +83,10 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
                     title: 'Invoice PDF',
                     child: GestureDetector(
                       onTap: () {
-                        //TODO
-                        NavUtil.navigateToPushScreen(context,
-                            ImagePreviewPage(imageUrls: [fuelData.invoicePdfFileName]));
+                        NavUtil.navigateToPushScreen(
+                            context,
+                            ImagePreviewPage(
+                                imageUrls: [fuelData.invoicePdfFileName]));
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(

@@ -1,5 +1,6 @@
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';
+import 'package:efuelsoft/utility/base_image_api.dart';
 
 class UpdateProfileBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -21,8 +22,9 @@ class _UpdateProfileBottomSheetState
   final _fullNameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
-
+  String? profileImage;
   File? imageFile;
+
   File? oldFileImage;
   bool _isLoading = false;
 
@@ -35,23 +37,14 @@ class _UpdateProfileBottomSheetState
     _fullNameController.text = widget.profile?.fullName ?? "";
     _phoneController.text = widget.profile?.mobileNo ?? "";
     _emailController.text = widget.profile?.companyEmail ?? "";
+    profileImage = widget.profile?.base64Image ?? "";
 
     if (widget.profile?.base64Image?.isNotEmpty == true) {
-      base64ToFile(widget.profile!.base64Image!, "profile_image.jpg")
-          .then((file) {
-        setState(() {
-          imageFile = file;
-          oldFileImage = file;
-        });
+      setState(() {
+        imageFile = File(profileImage ?? "");
+        oldFileImage = File(profileImage ?? "");
       });
     }
-  }
-
-  Future<File> base64ToFile(String base64String, String fileName) async {
-    final bytes = base64Decode(base64String);
-    final tempDir = await getTemporaryDirectory();
-    final file = File('${tempDir.path}/$fileName');
-    return await file.writeAsBytes(bytes);
   }
 
   int loginUserId = 0;
@@ -73,6 +66,7 @@ class _UpdateProfileBottomSheetState
     Utils.takePicture(context, picker, (croppedImage) {
       setState(() {
         imageFile = File(croppedImage.path);
+        oldFileImage = null;
       });
     });
   }
@@ -163,104 +157,15 @@ class _UpdateProfileBottomSheetState
     );
   }
 
-  // Widget _buildProfileImageTab() {
-  //   return SingleChildScrollView(
-  //     child: Column(
-  //       children: [
-  //         SizedBox(height: Constant.CONTAINER_SIZE_16),
-  //         ClipRRect(
-  //           borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_16),
-  //           child: imageFile != null
-  //               ? Stack(
-  //                   children: [
-  //                     Image.file(imageFile!,
-  //                         height: Constant.CONTAINER_SIZE_250,
-  //                         width: double.infinity,
-  //                         fit: BoxFit.cover),
-  //                     Positioned(
-  //                       bottom: 10,
-  //                       left: 0,
-  //                       right: 0,
-  //                       child: Padding(
-  //                         padding: const EdgeInsets.symmetric(horizontal: 18.0),
-  //                         child: GestureDetector(
-  //                           onTap: () {
-  //                             setState(() {
-  //                               imageFile = null;
-  //                             });
-  //                           },
-  //                           child: Container(
-  //                             height: 35,
-  //                             width: Constant.CONTAINER_SIZE_100,
-  //                             decoration: const BoxDecoration(
-  //                               color: Color(0xFFF3F3F3),
-  //                               borderRadius:
-  //                                   BorderRadius.all(Radius.circular(10)),
-  //                             ),
-  //                             child: Row(
-  //                               mainAxisAlignment: MainAxisAlignment.center,
-  //                               children: [
-  //                                 Text(
-  //                                   "Remove",
-  //                                   textAlign: TextAlign.center,
-  //                                   style: AppStyles.customTextStyle(
-  //                                     context,
-  //                                     Constant.BLACK_PRIMARY,
-  //                                     FontWeight.w500,
-  //                                     Constant.CONTAINER_SIZE_16,
-  //                                   ),
-  //                                 ),
-  //                               ],
-  //                             ),
-  //                           ),
-  //                         ),
-  //                       ),
-  //                     ),
-  //                   ],
-  //                 )
-  //               : Stack(
-  //                   children: [
-  //                     Image.asset(ImageAndSvgUtils.PLASEHOLDER_JPG,
-  //                         height: Constant.CONTAINER_SIZE_250,
-  //                         width: double.infinity,
-  //                         fit: BoxFit.cover),
-  //                   ],
-  //                 ),
-  //         ),
-  //         SizedBox(height: Constant.CONTAINER_SIZE_24),
-  //         SizedBox(
-  //           width: double.infinity,
-  //           height: Constant.CONTAINER_SIZE_50,
-  //           child: ElevatedButton(
-  //             style: ElevatedButton.styleFrom(
-  //               backgroundColor: Constant.GREEN_PRIMARY,
-  //               padding: EdgeInsets.symmetric(vertical: Constant.SIZE_10),
-  //               shape: RoundedRectangleBorder(
-  //                 borderRadius:
-  //                     BorderRadius.circular(Constant.CONTAINER_SIZE_12),
-  //               ),
-  //             ),
-  //             onPressed: imageFile != null ? _submitUpdate : captureReceipt,
-  //             child: Text(
-  //               imageFile != null ? "Save" : 'Upload',
-  //               style: AppStyles.customTextStyle(
-  //                 context,
-  //                 Constant.WHITE_PRIMARY,
-  //                 Constant.FONT_WEIGHT_500,
-  //                 Constant.CONTAINER_SIZE_16,
-  //               ),
-  //             ),
-  //           ),
-  //         ),
-  //         SizedBox(height: Constant.SIZE_10),
-  //       ],
-  //     ),
-  //   );
-  // }
-
   Widget _buildProfileImageTab() {
     final bool isUsingOldImage = imageFile?.path == oldFileImage?.path;
     final bool hasNewImage = imageFile != null && !isUsingOldImage;
+
+    final image = oldFileImage?.path ?? '';
+
+    final hasValidImage =
+        image.isNotEmpty && image != '-' && image.toLowerCase() != 'null';
+    final profileImage = hasValidImage ? BaseApiImage.baseImageUrl(image) : '';
 
     return SingleChildScrollView(
       child: Column(
@@ -270,7 +175,14 @@ class _UpdateProfileBottomSheetState
             borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_16),
             child: Stack(
               children: [
-                if (imageFile != null)
+                if (oldFileImage?.path != null)
+                  Image.network(
+                    profileImage ?? "",
+                    height: Constant.CONTAINER_SIZE_350,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  )
+                else if (imageFile != null)
                   Image.file(
                     imageFile!,
                     height: Constant.CONTAINER_SIZE_350,
@@ -294,7 +206,7 @@ class _UpdateProfileBottomSheetState
                       child: GestureDetector(
                         onTap: () {
                           setState(() {
-                            imageFile = null; // reset to placeholder
+                            imageFile = null;
                           });
                         },
                         child: Container(
@@ -479,12 +391,9 @@ class _UpdateProfileBottomSheetState
           Utils.showToasts(message!, context, ToastGravity.CENTER);
 
           if (imageFile != null && await imageFile!.exists()) {
-            final base64Image = await Utils.encodeFileToBase64(imageFile!);
-            // print("✅ Encoded: ${base64Image.substring(0, 50)}...");
-
             await SharedPreferenceUtils.saveDataInSF(
               StringsUtil.USERPROFILE,
-              base64Image,
+              imageFile,
             );
 
             final storedImage = await SharedPreferenceUtils.getStringValuesSF(

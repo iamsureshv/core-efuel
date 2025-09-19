@@ -2,6 +2,7 @@ import 'package:efuelsoft/Screens/admin/profile/settings_screen.dart';
 import 'package:efuelsoft/Screens/admin/profile/update_profile_details_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';
+import 'package:efuelsoft/utility/base_image_api.dart';
 
 class LoginUserProfileScreen extends ConsumerStatefulWidget {
   const LoginUserProfileScreen({super.key});
@@ -181,20 +182,25 @@ class LoginUserProfileScreenState
     );
   }
 
-  Widget _buildProfileHeader(profile) {
-    ImageProvider profileImage;
+  Widget _buildProfileHeader(ProfileResponse? profile) {
+    // File profileImage;
 
-    try {
-      if (profile?.base64Image != null && profile.base64Image!.isNotEmpty) {
-        final decodedBytes = base64Decode(profile.base64Image!);
-        profileImage = MemoryImage(decodedBytes);
-      } else {
-        profileImage = const AssetImage(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG);
-      }
-    } catch (e) {
-      // Fallback to placeholder on error
-      profileImage = const AssetImage(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG);
-    }
+    // try {
+    //   if (profile?.base64Image != null && profile.base64Image!.isNotEmpty) {
+    //     final decodedBytes = base64Decode(profile.base64Image!);
+    //     profileImage = MemoryImage(decodedBytes);
+    //   } else {
+    //     profileImage = const AssetImage(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG);
+    //   }
+    // } catch (e) {
+    //   // Fallback to placeholder on error
+    //   profileImage = const AssetImage(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG);
+    // }
+    final image = profile?.base64Image ?? '';
+
+    final hasValidImage =
+        image.isNotEmpty && image != '-' && image.toLowerCase() != 'null';
+    final profileImage = hasValidImage ? BaseApiImage.baseImageUrl(image) : '';
 
     return Container(
       decoration: const BoxDecoration(
@@ -214,12 +220,30 @@ class LoginUserProfileScreenState
                   margin: const EdgeInsets.all(16.0),
                   child: CircleAvatar(
                     radius: 48,
-                    backgroundImage: profileImage,
+                    backgroundColor: Constant.WHITE_SECONDARY,
+                    child: ClipOval(
+                      child: hasValidImage
+                          ? Image.network(
+                              profileImage,
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              height: double.infinity,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  _placeholderImage(),
+                              loadingBuilder:
+                                  (context, child, loadingProgress) {
+                                if (loadingProgress == null) return child;
+                                return _placeholderImage();
+                              },
+                            )
+                          : _placeholderImage(),
+                    ),
                   ),
                 ),
                 Positioned(
                   bottom: 0,
-                  right: 0,left: 0,
+                  right: 0,
+                  left: 0,
                   child: GestureDetector(
                     onTap: () {
                       ref.invalidate(addEmployeeProvider);
@@ -305,6 +329,13 @@ class LoginUserProfileScreenState
           const SizedBox(height: 20),
         ],
       ),
+    );
+  }
+
+  Widget _placeholderImage() {
+    return Padding(
+      padding: EdgeInsets.all(Constant.SIZE_08),
+      child: SvgPicture.asset(ImageAndSvgUtils.PROFILE_PLACEHOLDER_SVG),
     );
   }
 

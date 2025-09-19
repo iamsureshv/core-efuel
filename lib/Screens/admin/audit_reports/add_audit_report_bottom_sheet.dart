@@ -55,28 +55,12 @@ class _AddAuditReportBottomSheetState
     final data = widget.data!;
     auditId = data.id ?? 0;
     descriptionController.text = data.auditRemark ?? "";
-    receiptImageFile = data.base64Image;
-
-    if (receiptImageFile?.isNotEmpty == true) {
-      _base64ToFile(receiptImageFile!, data.auditDocName ?? "audit.png")
-          .then((file) {
-        setState(() {
-          receiptImage = file;
-        });
-      });
-    }
+    receiptImageFile = data.auditDocName;
 
     _initialValues = {
       "description": descriptionController.text,
       "receiptImage": receiptImageFile ?? "",
     };
-  }
-
-  Future<File> _base64ToFile(String base64Str, String fileName) async {
-    final bytes = base64Decode(base64Str);
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/$fileName');
-    return await file.writeAsBytes(bytes);
   }
 
   Future<void> _captureReceipt() async {
@@ -87,23 +71,16 @@ class _AddAuditReportBottomSheetState
       showDocument: true,
       (croppedImage) async {
         final file = File(croppedImage.path);
-        final base64String = base64Encode(await file.readAsBytes());
 
         setState(() {
           receiptImage = file;
-          receiptImageFile = base64String;
-          ref.read(selectedImageProvider.notifier).setImage(file);
         });
       },
       onDocumentPicked: (docFile) async {
         final file = File(docFile.path);
-        final bytes = await file.readAsBytes();
-        final base64String = base64Encode(bytes);
 
         setState(() {
           receiptImage = file;
-          receiptImageFile = base64String;
-          ref.read(selectedImageProvider.notifier).setImage(file);
         });
       },
     );
@@ -115,7 +92,7 @@ class _AddAuditReportBottomSheetState
       "receiptImage": receiptImageFile ?? "",
     });
 
-    if (receiptImage == null) {
+    if (receiptImage == null && receiptImageFile == null) {
       Utils.showToasts("Please upload report", context, ToastGravity.CENTER);
       return;
     }
@@ -128,9 +105,7 @@ class _AddAuditReportBottomSheetState
 
     Utils.showCustomDialogueBox(
       context: context,
-      title: widget.isEdit
-          ? "Confirm Update"
-          : StringsUtil.CONFIRM_SUBMISSION,
+      title: widget.isEdit ? "Confirm Update" : StringsUtil.CONFIRM_SUBMISSION,
       message: widget.isEdit
           ? StringsUtil.UPDATE_SUBMISSION_MSG
           : StringsUtil.CONFIRM_SUBMISSION_MSG,
@@ -276,7 +251,43 @@ class _AddAuditReportBottomSheetState
                 context: context,
                 onRemove: () {
                   setState(() => receiptImage = null);
-                  ref.invalidate(selectedImageProvider);
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+    } else if (receiptImageFile != null) {
+      return GestureDetector(
+        onTap: () => NavUtil.navigateToPushScreen(
+          context,
+          ImagePreviewPage(imageUrls: [receiptImageFile]),
+        ),
+        child: Container(
+          padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
+          decoration: BoxDecoration(
+            color: Constant.WHITE_SECONDARY,
+            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+          ),
+          child: Row(
+            children: [
+              SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+              SizedBox(width: Constant.SIZE_10),
+              Expanded(
+                child: Text(
+                  receiptImageFile ?? "",
+                  // receiptImage!.path.split('/').last,
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_400,
+                      Constant.CONTAINER_SIZE_14),
+                ),
+              ),
+              Utils.buildPopupMenu(
+                context: context,
+                onRemove: () {
+                  setState(() => receiptImage = null);
                 },
               ),
             ],
@@ -333,4 +344,3 @@ class _AddAuditReportBottomSheetState
     );
   }
 }
-//350

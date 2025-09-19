@@ -1156,25 +1156,24 @@ class Utils {
   }
 
   static Future<File> localFilenameToFile(String fileName) async {
-  final dir = await getTemporaryDirectory(); // or getApplicationDocumentsDirectory()
-  final filePath = '${dir.path}/$fileName';
-  final file = File(filePath);
+    final dir =
+        await getTemporaryDirectory(); // or getApplicationDocumentsDirectory()
+    final filePath = '${dir.path}/$fileName';
+    final file = File(filePath);
 
-  if (!await file.exists()) {
-    throw Exception("File not found at $filePath");
+    if (!await file.exists()) {
+      throw Exception("File not found at $filePath");
+    }
+
+    return file;
   }
 
-  return file;
-}
-
-
-    static Future<File> baseURLToFile(String baseURL, String fileName) async {
+  static Future<File> baseURLToFile(String baseURL, String fileName) async {
     final bytes = base64Decode(baseURL);
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/$fileName');
     return await file.writeAsBytes(bytes);
   }
-
 
   static Future<String> encodeFileToBase64(File file) async {
     final bytes = await file.readAsBytes();
@@ -1569,6 +1568,39 @@ class Utils {
       default:
         return Constant.BLACK_PRIMARY;
     }
+  }
+
+  // Utility method for safe file handling
+  static  File getValidFile(File? selectedImage) {
+    if (selectedImage == null) {
+      Utils.printLog("⚠️ selectedImage is null → returning empty File");
+      return File("");
+    }
+
+    final path = selectedImage.path.trim();
+
+    if (path.isEmpty) {
+      Utils.printLog("⚠️ selectedImage path is empty → returning empty File");
+      return File("");
+    }
+
+    // Check if path contains a directory separator
+    if (!(path.contains("/") || path.contains("\\"))) {
+      Utils.printLog(
+          "⚠️ selectedImage path has no directory → just a filename [$path] → returning empty File");
+      return File("");
+    }
+
+    // Check if file actually exists
+    final file = File(path);
+    if (!file.existsSync()) {
+      Utils.printLog(
+          "⚠️ File does not exist at path [$path] → returning empty File");
+      return File("");
+    }
+
+    Utils.printLog("✅ Valid file found at path [$path]");
+    return file;
   }
 
   static BottomNavigationBar buildBottomNavigationBar(

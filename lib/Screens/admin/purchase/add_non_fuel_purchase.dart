@@ -37,6 +37,8 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
   String? invoiceDate;
   String? deliveryDate;
 
+  String? receiptImageFile;
+
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
@@ -80,7 +82,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
       if (widget.isEdit) {
         final data = widget.nonFuelEditData!.nonFuelData!;
 
-        final pdfBase64Image = widget.nonFuelEditData!.invoicePdf;
+        final pdfBase64Image = widget.nonFuelEditData!.invoicePdfFileName;
 
         // Invoice text fields
         vendorNameController.text = data.vendorName ?? '';
@@ -115,6 +117,12 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
             .setInvoiceAmount((data.invoiceAmount ?? 0.0).toString());
 
         final productDetails = widget.nonFuelEditData!.productDetails ?? [];
+
+        receiptImageFile = pdfBase64Image;
+
+        ref
+            .read(selectedImageProvider.notifier)
+            .setImage(File(receiptImageFile ?? ""));
 
         setState(() {
           nozzleInputs.clear();
@@ -154,35 +162,119 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
             ),
           );
 
-          if (pdfBase64Image?.isNotEmpty ?? false) {
-            Utils.base64ToFile(
-                    pdfBase64Image!,
-                    widget.nonFuelEditData!.invoicePdfFileName ??
-                        "purchase.pdf")
-                .then((file) {
-              setState(() {
-                ref.read(selectedImageProvider.notifier).setImage(file);
-                _initialValues = {
-                  "vendorName": vendorNameController.text,
-                  "invoiceNo": invoiceNoController.text,
-                  "invoiceDate": invoiceDateController.text,
-                  "deliveryDate": delivaryDateController.text,
-                  "grossAmount": grossAmountController.text,
-                  "schemeDiscount": schemeDiscountController.text,
-                  "taxableAmount": taxableAmountController.text,
-                  "cgst": cgstController.text,
-                  "sgst": sgstController.text,
-                  "netTotal": netTotalController.text,
-                  "roundOff": roundOffController.text,
-                  "invoiceAmount": invoiceAmountController.text,
-                  "receiptImage": file.path
-                };
-              });
-            });
-          }
+          setState(() {
+            _initialValues = {
+              "vendorName": vendorNameController.text,
+              "invoiceNo": invoiceNoController.text,
+              "invoiceDate": invoiceDateController.text,
+              "deliveryDate": delivaryDateController.text,
+              "grossAmount": grossAmountController.text,
+              "schemeDiscount": schemeDiscountController.text,
+              "taxableAmount": taxableAmountController.text,
+              "cgst": cgstController.text,
+              "sgst": sgstController.text,
+              "netTotal": netTotalController.text,
+              "roundOff": roundOffController.text,
+              "invoiceAmount": invoiceAmountController.text,
+              "receiptImage": receiptImageFile ?? ""
+            };
+          });
         }
       }
     });
+  }
+
+  Widget _buildImageSection(selectedImage) {
+    return selectedImage != null
+        ? GestureDetector(
+            onTap: () => NavUtil.navigateToPushScreen(
+              context,
+              ImagePreviewPage(imageUrls: [selectedImage!.path]),
+            ),
+            child: Container(
+              padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
+              decoration: BoxDecoration(
+                color: Constant.WHITE_SECONDARY,
+                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+              ),
+              child: Row(
+                children: [
+                  SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+                  SizedBox(width: Constant.SIZE_10),
+                  Expanded(
+                    child: Text(
+                      selectedImage!.path.split('/').last,
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14,
+                      ),
+                    ),
+                  ),
+                  Utils.buildPopupMenu(
+                    context: context,
+                    onRemove: () {
+                      setState(() {
+                        selectedImage = null;
+                        ref.invalidate(selectedImageProvider);
+                        receiptImageFile = null;
+                      });
+                    },
+                  ),
+                ],
+              ),
+            ),
+          )
+        : receiptImageFile != null
+            ? GestureDetector(
+                onTap: () => NavUtil.navigateToPushScreen(
+                  context,
+                  ImagePreviewPage(imageUrls: [receiptImageFile]),
+                ),
+                child: Container(
+                  padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
+                  decoration: BoxDecoration(
+                    color: Constant.WHITE_SECONDARY,
+                    borderRadius:
+                        BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+                  ),
+                  child: Row(
+                    children: [
+                      SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+                      SizedBox(width: Constant.SIZE_10),
+                      Expanded(
+                        child: Text(
+                          receiptImageFile ?? "",
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_14,
+                          ),
+                        ),
+                      ),
+                      Utils.buildPopupMenu(
+                        context: context,
+                        onRemove: () {
+                          setState(() {
+                            selectedImage = null;
+                            ref.invalidate(selectedImageProvider);
+
+                            receiptImageFile = null;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : DottedBoxCaptureButton(
+                onPressed: captureReceipt,
+                title: 'Please upload the invoice for this purchase',
+                subtitle: "Supported formats: PDF maximum size 5MB",
+                buttonText: 'Upload Invoice',
+              );
   }
 
   void _calculateTotalAmount() {
@@ -318,58 +410,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  DottedBoxCaptureButton(
-                    onPressed: captureReceipt,
-                    title: 'Please upload the invoice for this purchase',
-                    subtitle: "Supported formats: PDF maximum size 5MB",
-                    buttonText: 'Upload Invoice',
-                  ),
-                  const SizedBox(height: 10),
-                  if (selectedImage != null)
-                    GestureDetector(
-                      onTap: () {
-                        NavUtil.navigateToPushScreen(context,
-                            ImagePreviewPage(imageUrls: [selectedImage]));
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Constant.WHITE_SECONDARY,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            SvgPicture.asset(
-                              ImageAndSvgUtils.FILE_PLASEHOLDER_SVG,
-                              color: Constant.BLACK_SECONDARY,
-                            ),
-                            // const Icon(Icons.image, color: Colors.black54),
-                            const SizedBox(width: 10),
-                            // Show only the file name
-                            Expanded(
-                              child: Text(
-                                selectedImage.path.split('/').last,
-                                style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.BLACK_PRIMARY,
-                                  Constant.FONT_WEIGHT_400,
-                                  Constant.CONTAINER_SIZE_14,
-                                ),
-                              ),
-                            ),
-
-                            Utils.buildPopupMenu(
-                              context: context,
-                              onRemove: () {
-                                ref.invalidate(selectedImageProvider);
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                  _buildImageSection(selectedImage),
                   const SizedBox(height: 14),
                 ],
               ),
@@ -1117,7 +1158,9 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                   );
                 },
           child: Container(
-            padding:  EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_12, vertical: Constant.CONTAINER_SIZE_16),
+            padding: EdgeInsets.symmetric(
+                horizontal: Constant.CONTAINER_SIZE_12,
+                vertical: Constant.CONTAINER_SIZE_16),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(

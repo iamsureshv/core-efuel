@@ -48,6 +48,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
     });
   }
 
+  String? receiptImageFile;
   @override
   void initState() {
     super.initState();
@@ -62,7 +63,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
       if (widget.isEdit) {
         final data = widget.fuelData!.fuelData!;
 
-        final pdfBase64Image = widget.fuelData!.invoicePdf;
+        final pdfBase64Image = widget.fuelData!.invoicePdfFileName;
 
         vendorNameController.text = data.vendorName ?? '';
         invoiceNoController.text = data.invoiceNo ?? '';
@@ -70,7 +71,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
         delivaryDateController.text = data.deliveryDate ?? '';
         roundOffController.text = data.roundOff?.toString() ?? '';
         inVoiceAmountController.text = data.invoiceAmount?.toString() ?? '';
-
+        //
         // Provider values
         invoiceNotifier.setId(data.purchaseId!);
         invoiceNotifier.setVendorName(data.vendorName ?? '');
@@ -80,7 +81,12 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
         invoiceNotifier.setRoundOff((data.roundOff ?? 0.0).toString());
         invoiceNotifier.setAmount((data.invoiceAmount ?? 0.0).toString());
 
-        // Prefill Fuel Entries
+        receiptImageFile = pdfBase64Image;
+
+        ref
+            .read(selectedImageProvider.notifier)
+            .setImage(File(receiptImageFile ?? ""));
+
         final productDetails = widget.fuelData?.fuelTypes ?? [];
 
         final fuelNotifier = ref.read(fuelListProvider.notifier);
@@ -98,27 +104,114 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
           fuelNotifier.addOrUpdate(entry);
         }
 
-        if (pdfBase64Image?.isNotEmpty ?? false) {
-          Utils.base64ToFile(pdfBase64Image!,
-                  widget.fuelData!.invoicePdfFileName ?? "purchase.pdf")
-              .then((file) {
-            setState(() {
-              ref.read(selectedImageProvider.notifier).setImage(file);
-
-              _initialValues = {
-                "vendorName": vendorNameController.text,
-                "invoiceNo": invoiceNoController.text,
-                "invoiceDate": invoiceDateController.text,
-                "deliveryDate": delivaryDateController.text,
-                "roundOff": roundOffController.text,
-                "invoiceAmount": inVoiceAmountController.text,
-                "receiptImage": file.path
-              };
-            });
-          });
-        }
+        setState(() {
+          _initialValues = {
+            "vendorName": vendorNameController.text,
+            "invoiceNo": invoiceNoController.text,
+            "invoiceDate": invoiceDateController.text,
+            "deliveryDate": delivaryDateController.text,
+            "roundOff": roundOffController.text,
+            "invoiceAmount": inVoiceAmountController.text,
+            "receiptImage": receiptImageFile ?? ""
+          };
+        });
       }
     });
+  }
+
+  Widget _buildImageSection(selectedImage) {
+    return selectedImage != null
+        ? GestureDetector(
+            onTap: () => NavUtil.navigateToPushScreen(
+              context,
+              ImagePreviewPage(imageUrls: [selectedImage!.path]),
+            ),
+            child: Container(
+              padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
+              decoration: BoxDecoration(
+                color: Constant.WHITE_SECONDARY,
+                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+              ),
+              child: Row(
+                children: [
+                  SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+                  SizedBox(width: Constant.SIZE_10),
+                  Expanded(
+                    child: Text(
+                      selectedImage!.path.split('/').last,
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14,
+                      ),
+                    ),
+                  ),
+                  Utils.buildPopupMenu(
+                    context: context,
+                    onRemove: () {
+                      setState(() {
+                        selectedImage = null;
+                        ref.invalidate(selectedImageProvider);
+                        receiptImageFile = null;
+                      });
+                    },
+                  ),
+                ],
+              ),
+            ),
+          )
+        : receiptImageFile != null
+            ? GestureDetector(
+                onTap: () => NavUtil.navigateToPushScreen(
+                  context,
+                  ImagePreviewPage(imageUrls: [receiptImageFile]),
+                ),
+                child: Container(
+                  padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
+                  decoration: BoxDecoration(
+                    color: Constant.WHITE_SECONDARY,
+                    borderRadius:
+                        BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+                  ),
+                  child: Row(
+                    children: [
+                      SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+                      SizedBox(width: Constant.SIZE_10),
+                      Expanded(
+                        child: Text(
+                          receiptImageFile ?? "",
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_14,
+                          ),
+                        ),
+                      ),
+                      Utils.buildPopupMenu(
+                        context: context,
+                        onRemove: () {
+                          setState(() {
+                            selectedImage = null;
+                            ref.invalidate(selectedImageProvider);
+
+                            receiptImageFile = null;
+                          });
+                          // Utils.printLog("Delete Clicked");
+                          // setState(() => receiptImageFile = null);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : DottedBoxCaptureButton(
+                onPressed: pickPdfFile,
+                title: 'Please upload the invoice for this purchase',
+                subtitle: "Supported formats: PDF maximum size 5MB",
+                buttonText: 'Upload Invoice',
+              );
   }
 
   @override
@@ -180,12 +273,12 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
               final jsonInvoiceData = ref.read(invoiceProvider).toJson();
 
               final isValidate = ref.read(invoiceProvider.notifier).validateAll(
-                  vendorName: vendorNameController.text,
-                  invoiceDate: invoiceDateController.text,
-                  // deliveryDate: deliveryDate,
-                  invoiceNo: invoiceNoController.text,
-                  roundOff: roundOffController.text,
-                );
+                    vendorName: vendorNameController.text,
+                    invoiceDate: invoiceDateController.text,
+                    // deliveryDate: deliveryDate,
+                    invoiceNo: invoiceNoController.text,
+                    roundOff: roundOffController.text,
+                  );
 
               if (isValidate == false) {
                 Utils.showToasts(StringsUtil.MANDATORY_FIELDS_TEXT, context,
@@ -251,58 +344,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  if (selectedImage == null)
-                    DottedBoxCaptureButton(
-                      onPressed: pickPdfFile,
-                      title: 'Please upload the invoice for this purchase',
-                      subtitle: "Supported formats: PDF maximum size 5MB",
-                      buttonText: 'Upload Invoice',
-                    ),
-                  const SizedBox(height: 10),
-                  if (selectedImage != null)
-                    GestureDetector(
-                      onTap: () {
-                        NavUtil.navigateToPushScreen(context,
-                            ImagePreviewPage(imageUrls: [selectedImage]));
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.only(
-                          left: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Constant.WHITE_SECONDARY,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            SvgPicture.asset(
-                              ImageAndSvgUtils.FILE_PLASEHOLDER_SVG,
-                              color: Constant.BLACK_SECONDARY,
-                            ),
-                            const SizedBox(width: 10),
-                            // Show only the file name
-                            Expanded(
-                              child: Text(
-                                selectedImage.path.split('/').last,
-                                style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.BLACK_PRIMARY,
-                                  Constant.FONT_WEIGHT_400,
-                                  Constant.CONTAINER_SIZE_14,
-                                ),
-                              ),
-                            ),
-
-                            Utils.buildPopupMenu(
-                              context: context,
-                              onRemove: () {
-                                ref.invalidate(selectedImageProvider);
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                  _buildImageSection(selectedImage),
                   const SizedBox(height: 14),
                 ],
               ),

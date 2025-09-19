@@ -193,11 +193,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   Widget _buildTopSection(BoxConstraints constraints, WidgetRef ref) {
     return SizedBox(
-      height: constraints.maxHeight * 0.22, // 22% of parent height
+      height: constraints.maxHeight * 0.22, 
       child: Stack(
         children: [
           Container(
-            height: constraints.maxHeight * 0.13, // 13% of parent height
+            height: constraints.maxHeight * 0.13, 
             color: Constant.GREEN_PRIMARY,
           ),
           Positioned(

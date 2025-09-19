@@ -99,7 +99,7 @@ class _PreviewNonFuelPurchaseScreenState
     return GestureDetector(
       onTap: () {
         NavUtil.navigateToPushScreen(
-            context, ImagePreviewPage(imageUrls: [selectedImage]));
+            context, ImagePreviewPage(imageUrls: [selectedImage.path]));
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -113,7 +113,6 @@ class _PreviewNonFuelPurchaseScreenState
               ImageAndSvgUtils.FILE_PLASEHOLDER_SVG,
               color: Constant.BLACK_SECONDARY,
             ),
-            // const Icon(Icons.image, color: Colors.black54),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -235,7 +234,7 @@ class _PreviewNonFuelPurchaseScreenState
                 ? _updateNonFuelTypeJsonData()
                 : _addNonFuelTypeJsonData(),
             'filekeyname': "invoicePdf",
-            "invoicePdf": selectedImage,
+            "invoicePdf": Utils.getValidFile(selectedImage),
             'url': widget.isEdit
                 ? NetworkUrl.updateNonFuelPurchaseUrl
                 : NetworkUrl.addNonFuelPurchaseUrl,
@@ -389,10 +388,14 @@ class _PreviewNonFuelPurchaseScreenState
               ),
             ),
             // Add divider except for the last item
-            if (index != entries.length - 1) Padding(
-              padding: const EdgeInsets.symmetric(vertical:   8.0),
-              child:  Divider(color: Constant.BLACK_SECONDARY_1.withOpacity(0.1), height: 0.06,),
-            ),
+            if (index != entries.length - 1)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                child: Divider(
+                  color: Constant.BLACK_SECONDARY_1.withOpacity(0.1),
+                  height: 0.06,
+                ),
+              ),
           ],
         );
       }),

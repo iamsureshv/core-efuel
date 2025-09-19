@@ -88,7 +88,7 @@ class _PreviewFuelPurchaseScreenState
           _buildInvoiceDetails(),
           const SizedBox(height: 16),
           ..._buildFuelTypeCards(),
-           const SizedBox(height: 32),
+          const SizedBox(height: 32),
         ],
       ),
     );
@@ -113,7 +113,6 @@ class _PreviewFuelPurchaseScreenState
               ImageAndSvgUtils.FILE_PLASEHOLDER_SVG,
               color: Constant.BLACK_SECONDARY,
             ),
-            // const Icon(Icons.image, color: Colors.black54),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -242,66 +241,19 @@ class _PreviewFuelPurchaseScreenState
               ),
             ),
             // Add divider except for the last item
-            if (index != entries.length - 1) Padding(
-              padding: const EdgeInsets.symmetric(vertical:   8.0),
-              child:  Divider(color: Constant.BLACK_SECONDARY_1.withOpacity(0.1), height: 0.06,),
-            ),
+            if (index != entries.length - 1)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                child: Divider(
+                  color: Constant.BLACK_SECONDARY_1.withOpacity(0.1),
+                  height: 0.06,
+                ),
+              ),
           ],
         );
       }),
-
-
-
     );
   }
-
-  // Widget _buildDetails(Map<String, String> data) {
-  //   return Column(
-  //     children: data.entries.map((entry) {
-  //       return Padding(
-  //         padding: const EdgeInsets.symmetric(vertical: 6),
-  //         child: Row(
-  //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //           children: [
-  //             // Left side key
-  //             Expanded(
-  //               child: Text(
-  //                 entry.key,
-  //                 style: AppStyles.customTextStyle(
-  //                   context,
-  //                   Constant.BLACK_SECONDARY,
-  //                   FontWeight.w400,
-  //                   Constant.CONTAINER_SIZE_14,
-  //                 ),
-  //               ),
-  //             ),
-  //             const Text(": "),
-  //             Expanded(
-  //               child: Row(
-  //                 mainAxisAlignment: MainAxisAlignment.end,
-  //                 children: [
-  //                   Flexible(
-  //                     child: Text(
-  //                       entry.value,
-  //                       textAlign: TextAlign.right,
-  //                       style: AppStyles.customTextStyle(
-  //                         context,
-  //                         Constant.BLACK_PRIMARY,
-  //                         FontWeight.w500,
-  //                         Constant.CONTAINER_SIZE_16,
-  //                       ),
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //             ),
-  //           ],
-  //         ),
-  //       );
-
-  //     }).toList(),
-  //   );
-  // }
 
   Widget _buildSubmitButton(File? selectedImage) {
     return SizedBox(
@@ -358,7 +310,10 @@ class _PreviewFuelPurchaseScreenState
             'jsonFuelTypesData':
                 widget.isEdit ? _getUpdatedFuelData() : _getAddedFuelData(),
             'filekeyname': "invoicePdf",
-            "invoicePdf": selectedImage,
+            "invoicePdf": Utils.getValidFile(selectedImage),
+
+            // "invoicePdf":
+            //     selectedImage?.path != null ? selectedImage : File(""),
             'url': widget.isEdit
                 ? NetworkUrl.updatePurchaseUrl
                 : NetworkUrl.addPurchaseUrl,

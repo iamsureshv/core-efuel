@@ -94,7 +94,7 @@ class NonFuelPurchasePreviewScreen extends ConsumerWidget {
                     child: GestureDetector(
                       onTap: () {
                         NavUtil.navigateToPushScreen(context,
-                            ImagePreviewPage(imageUrls: [fuelData.invoicePdf]));
+                            ImagePreviewPage(imageUrls: [fuelData.invoicePdfFileName]));
                       },
                       child: Row(
                         children: [
