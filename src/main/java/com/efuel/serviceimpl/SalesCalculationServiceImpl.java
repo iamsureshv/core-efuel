@@ -579,9 +579,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
             // ✅ Process normal payments
 		salesCalculationInput.getSalePaymentInputs().forEach(payment -> {
-			if (payment.getPaymentImage() == null) {
-				payment.setPaymentImage(null);
-			}
             try {
                 salesPayments.add(SalesPayment.builder()
                         .paymentImage(uploadImageHelper.uploadImages(List.of(payment.getPaymentImage())).getFileNames().get(0))
@@ -600,10 +597,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 
 		salesCalculationInput.getUpiPaymentInputs().forEach(upiPayment ->{
-			if(upiPayment.getPaymentImage()==null){
-				upiPayment.setPaymentImage(null);
-			}
-
 			try {
 				salesPayments.add(SalesPayment.builder()
 						.paymentImage(uploadImageHelper.uploadImages(List.of(upiPayment.getPaymentImage())).getFileNames().get(0))
