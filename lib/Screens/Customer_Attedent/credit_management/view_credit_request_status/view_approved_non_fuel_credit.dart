@@ -131,6 +131,7 @@ class CreditPendingApprovalState
                           _buildVehicleDetailsCard(data),
                           const SizedBox(height: 16),
                           Expanded(child: _buildLubricantsList(data)),
+                          
                         ],
                       ),
                     );

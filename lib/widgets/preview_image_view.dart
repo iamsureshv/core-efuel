@@ -28,6 +28,7 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
     _currentIndex = widget.initialIndex;
     _controller = PageController(initialPage: widget.initialIndex);
     Utils.printLog("the image data : ${widget.imageUrls.length}");
+    Utils.printLog("images data :: ${widget.imageUrls.first}");
   }
 
   @override
@@ -198,7 +199,6 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
   }
 
   Widget loadPDFViewWidget(String path) {
-    // Check if the path is base64 PDF data (starts with 'JVBER')
     if (path.trim().startsWith('JVBER')) {
       try {
         final pdfBytes = base64Decode(path);

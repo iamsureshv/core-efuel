@@ -30,7 +30,7 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
       loginUserId = userId;
       petrolPumpId = pumpId;
 
-      // ✅ Add product only after IDs are set
+     
       productList.add(NonFuleSaleModel(
           id: uuid.v4(),
           productCategory: "",
@@ -91,7 +91,7 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
           product.productType!.isEmpty ||
           product.paymentType!.isEmpty ||
           product.total == 0.0) {
-        // Show error and return early
+       
         Utils.showToasts(
             StringsUtil.MANDATORY_FIELDS_TEXT, context, ToastGravity.CENTER);
 

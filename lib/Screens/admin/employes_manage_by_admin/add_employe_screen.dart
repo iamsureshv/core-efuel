@@ -88,26 +88,30 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
   }
 
   void _initFiles(EmployeeList employee, EmployeeDocList empDoc) async {
-    if (employee.base64Image?.isNotEmpty == true) {
-      profileImage = await _base64ToFile(employee.base64Image!, "profile.png");
-    }
-    if (empDoc.aadharResponse?.aadharBase64?.isNotEmpty == true) {
-      aadharImage = await _base64ToFile(
-          empDoc.aadharResponse!.aadharBase64!, "aadhar.png");
-    }
-    if (empDoc.panResponse?.panBase64?.isNotEmpty == true) {
-      panImage = await _base64ToFile(empDoc.panResponse!.panBase64!, "pan.png");
-    }
-    if (empDoc.bankPassbookResponse?.bankBase64?.isNotEmpty == true) {
-      bankPassbookImage = await _base64ToFile(
-          empDoc.bankPassbookResponse!.bankBase64!, "passbook.png");
-    }
-    if (empDoc.policeVerificationResponse?.policeVerificationDoc?.isNotEmpty ==
-        true) {
-      policeVerificationImage = await _base64ToFile(
-          empDoc.policeVerificationResponse!.policeVerificationDoc!,
-          "police.png");
-    }
+    // File imageFile = await Utils.urlToFile(
+    //     "http://34.205.228.234:9091/efuel/auth/pictures/12a2a0f0-efa2-4560-be31-edf91ca7fc49.png");
+
+    // Utils.printLog("the image file : ${imageFile.path}");
+    // // if (employee.base64Image?.isNotEmpty == true) {
+    // profileImage = imageFile;
+    // }
+    // if (empDoc.aadharResponse?.aadharBase64?.isNotEmpty == true) {
+    //   aadharImage = await _base64ToFile(
+    //       empDoc.aadharResponse!.aadharBase64!, "aadhar.png");
+    // }
+    // if (empDoc.panResponse?.panBase64?.isNotEmpty == true) {
+    //   panImage = await _base64ToFile(empDoc.panResponse!.panBase64!, "pan.png");
+    // }
+    // if (empDoc.bankPassbookResponse?.bankBase64?.isNotEmpty == true) {
+    //   bankPassbookImage = await _base64ToFile(
+    //       empDoc.bankPassbookResponse!.bankBase64!, "passbook.png");
+    // }
+    // if (empDoc.policeVerificationResponse?.policeVerificationDoc?.isNotEmpty ==
+    //     true) {
+    //   policeVerificationImage = await _base64ToFile(
+    //       empDoc.policeVerificationResponse!.policeVerificationDoc!,
+    //       "police.png");
+    // }
 
     setState(() {});
   }

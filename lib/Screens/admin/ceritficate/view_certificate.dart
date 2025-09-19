@@ -120,6 +120,7 @@ class _CertificateDetailsScreenState
   Widget _buildImageTile(ImageDetails image) {
     final fileName = image.imageName ?? "Unnamed";
     final base64Data = image.certificateImages;
+    Utils.printLog("fileName: ${fileName}");
 
     final baseImageIssueApi = BaseApiImage.baseImageUrl(fileName);
 
