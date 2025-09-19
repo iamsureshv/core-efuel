@@ -1,4 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/utility/base_image_api.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
 
@@ -56,7 +57,7 @@ class _AddCreditCustomerScreenState
             profileData.creditTerms?.interestRate.toString() ?? "";
         _addressController.text = profileData.address ?? "";
 
-        identityFile = profileData.identityProofBase64 ?? "";
+        identityFile = profileData.identityProof ?? "";
         if (identityFile != null && identityFile!.isNotEmpty) {
           // _base64ToFile(
           //         identityFile!, profileData.identityProof ?? "identity.png")
@@ -67,7 +68,7 @@ class _AddCreditCustomerScreenState
           // });
         }
 
-        chequeFile = profileData.identityProofBase64 ?? "";
+        chequeFile = profileData.bankCheque ?? "";
         if (chequeFile != null && chequeFile!.isNotEmpty) {
           // _base64ToFile(
           //         chequeFile!, profileData.identityProof ?? "blank_cheque.png")
@@ -339,7 +340,7 @@ class _AddCreditCustomerScreenState
                       icon: ImageAndSvgUtils.IDENTITY_PROOF_SVG,
                       text:
                           'Attach a clear image of your identity proof for verification',
-                      imageFile: aadharImage,
+                      imageFile: (aadharImage==null  || aadharImage!.path.isEmpty)? File(identityFile??"") :aadharImage,
                     ),
                   ),
                   _sectionCard(
@@ -349,7 +350,7 @@ class _AddCreditCustomerScreenState
                       icon: ImageAndSvgUtils.BLANK_CHECK_SVG,
                       text:
                           'Upload a clear image of the blank cheque for verification.',
-                      imageFile: bankPassbookImage,
+                      imageFile: (bankPassbookImage == null || bankPassbookImage!.path.isEmpty)?File(chequeFile??""):bankPassbookImage,
                     ),
                   ),
                   _sectionCard(
@@ -1110,45 +1111,7 @@ class _AddCreditCustomerScreenState
 
     return Column(
       children: [
-        Row(
-          children: [
-            imageFile != null
-                ? GestureDetector(
-                    onTap: () {
-                      if (imageFile != null) {
-                        NavUtil.navigateToPushScreen(
-                          context,
-                          ImagePreviewPage(imageUrls: [imageFile]),
-                        );
-                      }
-                    },
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: imageFile == null
-                          ? SvgPicture.asset(
-                              ImageAndSvgUtils.IDENTITY_PROOF_SVG,
-                              height: Constant.CONTAINER_SIZE_100,
-                              width: Constant.CONTAINER_SIZE_100,
-                            )
-                          : isPdf
-                              ? const Icon(Icons.picture_as_pdf,
-                                  size: 36, color: Colors.red)
-                              : Image.file(imageFile,
-                                  height: 50, width: 50, fit: BoxFit.cover),
-                    ),
-                  )
-                : SvgPicture.asset(icon, height: 60, width: 60),
-            const SizedBox(width: 12),
-            Expanded(
-                child: Text(
-              text,
-              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
-            )),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Container(
+    (imageFile==null || imageFile!.path.isEmpty) ?Container(
           height: 36,
           child: OutlinedButton.icon(
             onPressed: () => pickImage(title),
@@ -1174,7 +1137,65 @@ class _AddCreditCustomerScreenState
                   borderRadius: BorderRadius.circular(10)),
             ),
           ),
+        ): GestureDetector(
+           onTap: () {
+                          if (imageFile != null) {
+                            NavUtil.navigateToPushScreen(
+                              context,
+                              ImagePreviewPage(imageUrls: [imageFile!.path]),
+                            );
+                          }
+                        },
+          child: Container(
+            decoration: BoxDecoration(
+                            color: Constant.WHITE_SECONDARY,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal:   8.0   ) ,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  imageFile != null
+                      ? Expanded(
+                        child: Text(
+                                          imageFile.path.split("/").last,
+                                          style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                                              Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
+                                              softWrap: true,
+                                        ),
+                      )
+                      : SvgPicture.asset(icon, height: 60, width: 60),
+                  const SizedBox(width: 12),
+                  Utils.buildPopupMenu(
+                    context: context,
+                    onRemove: () {
+                      if(title=="Identity Proof"){
+    setState(() {
+      identityFile = null;
+      aadharImage=null;
+       ref.invalidate(selectedImageProvider);
+
+    });
+                      }else{
+                        setState(() {
+      chequeFile = null;
+      bankPassbookImage=null;
+       ref.invalidate(selectedImageProvider);
+
+    });
+                      }
+                  
+                     
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
+    
+        
       ],
     );
   }
