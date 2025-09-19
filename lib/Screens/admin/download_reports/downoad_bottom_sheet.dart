@@ -309,16 +309,6 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
           count++;
         }
 
-        // int count = 1;
-        // String filePath =
-        //     '${downloadsDir.path}/$baseFileName$count.$fileExtension';
-
-        // // Avoid overwriting existing files
-        // while (File(filePath).existsSync()) {
-        //   count++;
-        //   filePath = '${downloadsDir.path}/$baseFileName$count.$fileExtension';
-        // }
-
         final file = File(filePath);
         await file.writeAsBytes(byteArray);
 
