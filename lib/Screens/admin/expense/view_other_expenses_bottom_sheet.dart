@@ -127,7 +127,7 @@ class _ViewOtherExpensesBottomSheetState
       children: [
         Expanded(
           child: Text(
-            (widget.status.toLowerCase() == 'Approved')
+            (widget.status.toLowerCase() == 'approved')
                 ? "Approved Expense Details"
                 : "Pending Expense Details",
             style: AppStyles.customTextStyle(
@@ -223,13 +223,13 @@ class _ViewOtherExpensesBottomSheetState
     );
   }
 
-  Widget _buildImagePreview(BuildContext context, dynamic data) {
+  Widget _buildImagePreview(BuildContext context, ViewOtherExpanseModel data) {
     if (data.billImage == null) return const SizedBox();
 
     return GestureDetector(
       onTap: () => NavUtil.navigateToPushScreen(
         context,
-        ImagePreviewPage(imageUrls: [data.billImageBase64]),
+        ImagePreviewPage(imageUrls: [data.billImage]),
       ),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -239,7 +239,7 @@ class _ViewOtherExpensesBottomSheetState
         ),
         child: Row(
           children: [
-            const Icon(Icons.image, color: Colors.black54),
+            SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
             const SizedBox(width: 10),
             Expanded(
               child: Text(

@@ -34,9 +34,9 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
         _dateControllers[du] = TextEditingController(text: req.date ?? "");
         _timeControllers[du] = TextEditingController(text: req.time ?? "");
 
-        if (req.receiptCopy != null && req.receiptCopy!.isNotEmpty) {
+        if (req.receiptCopy != null && req.receiptCopy!.path.isNotEmpty) {
           try {
-            final bytes = base64Decode(req.receiptCopy!);
+            final bytes = base64Decode(req.receiptCopy!.path);
             final tempDir = Directory.systemTemp;
             final file = File('${tempDir.path}/$du-receipt.png');
             file.writeAsBytesSync(bytes);
@@ -168,7 +168,7 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                     const SizedBox(height: 10),
                     ...List.generate(nozzles.length, (index) {
                       final item = nozzles[index];
-                   
+
                       return Column(
                         children: [
                           _buildNozzleSection(

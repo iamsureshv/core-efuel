@@ -22,9 +22,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   int loginUserId = 0;
   int petrolPumpId = 0;
   String mobileNumber = '';
-  // bool _isInitialized = true;
+  bool _isInitialized = true;
 
- late String profileImage = "";
+  late String profileImage = "";
 
   final revenueViewTypeProvider = StateProvider<String>((ref) => 'Month');
 
@@ -41,20 +41,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-    // final profile =
-    //     await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
+    final profile =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
 
-    // final baseImageIssueApi = BaseApiImage.baseImageUrl(profile);
+    final baseImageIssueApi = BaseApiImage.baseImageUrl(profile);
 
     if (!mounted) return;
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
-      // _isInitialized = true;
+      _isInitialized = true;
 
-      // if (profile != null && profile.isNotEmpty) {
-      //   profileImage = baseImageIssueApi;
-      // }
+      if (profile != null && profile.isNotEmpty) {
+        profileImage = baseImageIssueApi;
+      }
     });
 
     ref.read(dropdownProvider.notifier).fetchDropdownData(pumpId);
@@ -62,9 +62,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // if (!_isInitialized) {
-    //   return Center(child: ColorLoader3());
-    // }
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     return WillPopScope(
       onWillPop: () async {
         Utils.showExitConfirmationDialog(context);
@@ -72,6 +72,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       },
       child: Scaffold(
         key: _scaffoldKey,
+        resizeToAvoidBottomInset: false,
         backgroundColor: Constant.WHITE_SECONDARY,
         appBar: _buildAppBar(),
         bottomNavigationBar: Utils.buildBottomNavigationBar(0, ref, context),
@@ -164,14 +165,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           },
           child: CircleAvatar(
             radius: 16,
-            backgroundImage: profileImage.isNotEmpty
-                ? NetworkImage(profileImage) // ✅ Correct
-                : null, // show fallback if no image
+            backgroundImage:
+                profileImage.isNotEmpty ? NetworkImage(profileImage) : null,
             child: profileImage.isEmpty
-                ? Icon(Icons.person, size: 16) // fallback placeholder
+                ? Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: SvgPicture.asset(
+                      ImageAndSvgUtils.PROFILE_PLACEHOLDER_SVG,
+                    ),
+                )
                 : null,
           ),
-          // child: CircleAvatar(radius: 16, backgroundImage: profileImage),
         ),
         const SizedBox(width: 16),
         GestureDetector(
