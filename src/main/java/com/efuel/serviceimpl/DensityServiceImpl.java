@@ -257,6 +257,7 @@ public class DensityServiceImpl implements DensityService {
                     String original = file.getOriginalFilename();
                     if (original == null || !original.contains("_")) {
                         throw new IllegalArgumentException("File name must contain fuelType as prefix, e.g., HSD_1.jpg");
+                    }
                     return original.split("_")[0]; // fuelType before "_"
                 }));
 
