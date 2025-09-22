@@ -35,5 +35,5 @@ public interface PurchaseService {
 
 //    ResponseEntity<byte[]> fetchFile(String fileName);
 
-    public Resource fetchImage(String folderName, String fileName);
+//    public Resource fetchImage(String folderName, String fileName);
 }

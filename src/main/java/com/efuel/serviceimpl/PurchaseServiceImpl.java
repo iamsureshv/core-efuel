@@ -52,12 +52,8 @@ public class PurchaseServiceImpl implements PurchaseService {
     private final PurchaseFuelTypeRepository purchaseFuelTypeRepository;
     private final PetrolPumpRepository petrolPumpRepository;
     private final PurchaseProductRepository purchaseProductRepository;
-    private final DropDownRepository dropDownRepository;
     private final UploadImageHelper uploadImageHelper;
-    private final RetrieveImageHelper retrieveImageHelper;
     private final ProductsDetailsRepository productsDetailsRepository;
-    private final FuelStockLogRepository fuelStockLogRepository;
-    private final FuelStockRepository fuelStockRepository;
     private final NonFuelStockRepository nonFuelStockRepository;
     private final PetrolPumpDropDownRepository petrolPumpDropDownRepository;
     private final NonFuelProductsRepository nonFuelProductsRepository;
@@ -104,6 +100,8 @@ public class PurchaseServiceImpl implements PurchaseService {
             if (fuelData.getFuelTypes() != null && !fuelData.getFuelTypes().isEmpty()) {
                 validateUniqueFuelTypes(fuelData.getFuelTypes());
 
+                List<PurchaseFuelType> purchaseFuelTypes = new ArrayList<>();
+
                 for (FuelTypeInput typeInput : fuelData.getFuelTypes()) {
                     PurchaseFuelType typeEntity = new PurchaseFuelType();
                     typeEntity.setPurchaseDetails(savedPurchase);
@@ -113,44 +111,9 @@ public class PurchaseServiceImpl implements PurchaseService {
                     typeEntity.setVat(typeInput.getVat());
                     typeEntity.setTcs(typeInput.getTcs());
                     typeEntity.setAmount(typeInput.getAmount());
-                    purchaseFuelTypeRepository.save(typeEntity);
-
-//                    List<FuelStock> existingStocks = fuelStockRepository.findByPetrolPumpIdAndFuelType(
-//                            pump.getId(), typeInput.getFuelType());
-//
-//                    FuelStock fuelStock;
-//                    double openingStock;
-//                    double receipt = typeInput.getLitres();
-//                    double closingStock;
-//
-//                    if (!existingStocks.isEmpty()) {
-//                        // Use the first available tank's stock record
-//                        fuelStock = existingStocks.get(0);
-//                        openingStock = fuelStock.getCurrentStock();
-//                        closingStock = openingStock + receipt;
-//                        fuelStock.setCurrentStock(closingStock);
-//                    } else {
-//                        openingStock = 0.0;
-//                        closingStock = receipt;
-//                        fuelStock = new FuelStock();
-//                        fuelStock.setPetrolPumpId(pump.getId());
-//                        fuelStock.setFuelType(typeInput.getFuelType());
-//                        fuelStock.setCurrentStock(closingStock);
-//                    }
-//
-//                    fuelStock = fuelStockRepository.save(fuelStock);
-//
-//                    FuelStockLog log = FuelStockLog.builder()
-//                            .fuelStockId(fuelStock.getId())
-//                            .fuelStock(fuelStock)
-//                            .openingStock(openingStock)
-//                            .receipt(receipt)
-//                            .currentStock(closingStock)
-//                            .saleId(null)
-//                            .build();
-//
-//                    fuelStockLogRepository.save(log);
+                    purchaseFuelTypes.add(typeEntity);
                 }
+                purchaseFuelTypeRepository.saveAll(purchaseFuelTypes);
             }
             return EfuelConstants.FUEL_PURCHASE_SUCCESSFULL;
 
@@ -165,56 +128,6 @@ public class PurchaseServiceImpl implements PurchaseService {
         }
     }
 
-//    public ResponseEntity<byte[]> fetchFile(String fileName) {
-//        try {
-//            File directory = new File(uploadPath);
-//            boolean isEncodedString = true;
-//            byte[] data = FileHelper.findDecodedImage(directory, fileName, isEncodedString);
-//
-//            if (data == null) {
-//                return ResponseEntity.status(HttpStatus.NOT_FOUND)
-//                        .body(("File not found or failed to decode: " + fileName).getBytes());
-//            }
-//
-//            String contentType = getContentType(fileName);
-//
-//            return ResponseEntity.ok()
-//                    .contentType(MediaType.parseMediaType(contentType))
-//                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
-//                    .body(data);
-//
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-//                    .body(("Error fetching file: " + e.getMessage()).getBytes());
-//        }
-//    }
-
-
-    private String resolveFolderPath(String folderName) {
-        return switch (folderName.toLowerCase()) {
-            case "pictures" -> uploadPath;
-            default -> throw new IllegalArgumentException("Invalid folder name: " + folderName);
-        };
-    }
-
-    public Resource fetchImage(String folderName, String fileName) {
-        if (folderName == null || folderName.isBlank() || fileName == null || fileName.isBlank()) {
-            throw new IllegalArgumentException("Folder name and file name must be provided.");
-        }
-
-        String folderPath = resolveFolderPath(folderName);
-
-        File file = new File(folderPath, fileName);
-        if (!file.exists()) {
-            throw new RuntimeException("File not found: " + file.getAbsolutePath());
-        }
-
-        return new FileSystemResource(file);
-    }
-
-
-
     private String getContentType(String fileName) {
         String lower = fileName.toLowerCase();
         if (lower.endsWith(".pdf")) return "application/pdf";
@@ -222,104 +135,6 @@ public class PurchaseServiceImpl implements PurchaseService {
         if (lower.endsWith(".jpeg") || lower.endsWith(".jpg")) return "image/jpeg";
         return "application/octet-stream";
     }
-
-//    @Override
-//    public String saveNonFuelPurchase(NonFuelPurchaseInput fuelData, MultipartFile invoicePdf) {
-//        try {
-//            if (purchaseRepository.existsByInvoiceNo(fuelData.getInvoiceNo())) {
-//                throw new RuntimeException("Invoice number already exists. Please use a unique invoice number.");
-//            }
-//
-//            if (invoicePdf != null && !invoicePdf.isEmpty()) {
-//                MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(invoicePdf));
-//                if (EfuelConstants.SUCCESS.equals(response.getStatus()) && !response.getFileNames().isEmpty()) {
-//                    fuelData.setInvoicePdf(response.getFileNames().get(0));
-//                }
-//            }
-//
-//            Optional<PetrolPump> optionalPump = petrolPumpRepository.findById(fuelData.getPetrolPumpId());
-//            if (optionalPump.isEmpty()) {
-//                throw new RuntimeException("Petrol Pump not found with ID: " + fuelData.getPetrolPumpId());
-//            }
-//
-//            validateUniqueProducts(fuelData.getProductInputs());
-//
-//            PetrolPump pump = optionalPump.get();
-//
-//            PurchaseDetails purchase = new PurchaseDetails();
-//            purchase.setInvoicePdf(fuelData.getInvoicePdf());
-//            purchase.setVendorName(fuelData.getVendorName());
-//            purchase.setInvoiceDate(fuelData.getInvoiceDate());
-//            purchase.setDeliveryDate(fuelData.getDeliveryDate());
-//            purchase.setInvoiceNo(fuelData.getInvoiceNo());
-//            purchase.setRoundOff(fuelData.getRoundOff());
-//            purchase.setCgst(fuelData.getCgst());
-//            purchase.setSgst(fuelData.getSgst());
-//            purchase.setGrossAmount(fuelData.getGrossAmount());
-//            purchase.setSchemaDiscount(fuelData.getSchemaDiscount());
-//            purchase.setTaxableAmount(fuelData.getTaxableAmount());
-//            purchase.setNetTotal(fuelData.getNetTotal());
-//            purchase.setInvoiceAmount(fuelData.getInvoiceAmount());
-//            purchase.setPetrolPump(pump);
-//            purchase.setPurchaseRequestType(EfuelConstants.NON_FUEL);
-//
-//            PurchaseDetails savedPurchase = purchaseRepository.save(purchase);
-//
-//            if (fuelData.getProductInputs() != null && !fuelData.getProductInputs().isEmpty()) {
-//                for (ProductInput input : fuelData.getProductInputs()) {
-//                    appendToDropdownIfMissing("product_category", input.getProductCategory(), pump.getId(), input);
-//                    appendToDropdownIfMissing("product_type", input.getProductType(), pump.getId(), input);
-//                    appendToDropdownIfMissing("product_name", input.getProductName(), pump.getId(), input);
-//
-//                    PurchaseProduct product = new PurchaseProduct();
-//                    product.setPurchaseDetails(savedPurchase);
-//                    product.setProductName(input.getProductName());
-//                    product.setProductCategory(input.getProductCategory());
-//                    product.setProductType(input.getProductType());
-//                    product.setPrice(input.getPrice());
-//                    product.setUomQuantity(input.getUomQuantity());
-//                    purchaseProductRepository.save(product);
-//
-//                    Optional<NonFuelStock> stockOpt = nonFuelStockRepository
-//                            .findByPetrolPumpIdAndProductNameAndProductCategoryAndProductType(
-//                                    pump.getId(),
-//                                    input.getProductName(),
-//                                    input.getProductCategory(),
-//                                    input.getProductType());
-//
-//                    if (stockOpt.isPresent()) {
-//                        NonFuelStock stock = stockOpt.get();
-//                        stock.setQuantity((stock.getQuantity() != null ? stock.getQuantity() : 0) + input.getUomQuantity());
-//                        nonFuelStockRepository.save(stock);
-//                    } else {
-//                        NonFuelStock newStock = NonFuelStock.builder()
-//                                .petrolPumpId(pump.getId())
-//                                .productName(input.getProductName())
-//                                .productCategory(input.getProductCategory())
-//                                .productType(input.getProductType())
-//                                .quantity(input.getUomQuantity())
-//                                .price(input.getPrice())
-//                                .status("ACTIVE")
-//                                .build();
-//                        nonFuelStockRepository.save(newStock);
-//                    }
-//                }
-//            }
-//
-//            saveFinalProductDetailsFromMap(); // Save products once at end
-//
-//            return EfuelConstants.NON_FUEL_PURCHASE_SUCCESSFULL;
-//
-//        } catch (DataIntegrityViolationException ex) {
-//            if (ex.getMessage().contains("purchase_details_invoice_no_key")) {
-//                throw new RuntimeException("Invoice number already exists. Please use a unique invoice number.");
-//            }
-//            throw new RuntimeException("Data integrity error: " + ex.getMessage());
-//        } catch (Exception e) {
-//            log.error("Error while saving non-fuel purchase", e);
-//            throw new RuntimeException("Failed to save non-fuel purchase: " + e.getMessage());
-//        }
-//    }
 
     @Override
     public String saveNonFuelPurchase(NonFuelPurchaseInput fuelData, MultipartFile invoicePdf) {

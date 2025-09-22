@@ -161,38 +161,38 @@ public class PurchaseController {
 //        return purchaseService.fetchImage(folderName, fileName);
 //    }
 
-    @GetMapping("/{folderName}/{fileName}")
-    public ResponseEntity<?> getImage(
-            @PathVariable String folderName,
-            @PathVariable String fileName,
-            HttpServletResponse response
-    ) {
-        try {
-            Resource image = purchaseService.fetchImage(folderName, fileName);
-
-            String contentType = Files.probeContentType(image.getFile().toPath());
-            if (contentType == null) {
-                contentType = "application/octet-stream";
-            }
-
-            return ResponseEntity.ok()
-                    .contentType(MediaType.parseMediaType(contentType))
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
-                    .body(image);
-
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(Map.of());
-        } catch (IOException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of()
-            );
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of()
-            );
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of()
-            );
-        }
-    }
+//    @GetMapping("/{folderName}/{fileName}")
+//    public ResponseEntity<?> getImage(
+//            @PathVariable String folderName,
+//            @PathVariable String fileName,
+//            HttpServletResponse response
+//    ) {
+//        try {
+//            Resource image = purchaseService.fetchImage(folderName, fileName);
+//
+//            String contentType = Files.probeContentType(image.getFile().toPath());
+//            if (contentType == null) {
+//                contentType = "application/octet-stream";
+//            }
+//
+//            return ResponseEntity.ok()
+//                    .contentType(MediaType.parseMediaType(contentType))
+//                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
+//                    .body(image);
+//
+//        } catch (IllegalArgumentException e) {
+//            return ResponseEntity.badRequest().body(Map.of());
+//        } catch (IOException e) {
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of()
+//            );
+//        } catch (RuntimeException e) {
+//            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of()
+//            );
+//        } catch (Exception e) {
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of()
+//            );
+//        }
+//    }
 
     @PutMapping(value = "/updatefuelpurchase", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> updateFuelPurchase(
