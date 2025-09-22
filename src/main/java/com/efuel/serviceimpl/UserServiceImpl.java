@@ -134,7 +134,6 @@ public class UserServiceImpl implements UserService {
 
             // Convert input JSON to DispensingUnitInput object
             DispensingUnitInput input = EfuelUtil.convertToJson(dispensingUnitData, DispensingUnitInput.class);
-            System.err.println(input);
             if (input == null) {
                 throw new RuntimeException("Parsing error");
             }

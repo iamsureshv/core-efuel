@@ -1,7 +1,6 @@
 package com.efuel.controller;
 
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -9,7 +8,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.springframework.core.io.Resource;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -17,7 +15,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
 import com.efuel.constants.EfuelConstants;
 import com.efuel.helper.DensityExcelExporter;
 import com.efuel.input.DensityDetailsFullRequest;
@@ -25,7 +22,6 @@ import com.efuel.response.DensityDetailsResponse;
 import com.efuel.service.DensityService;
 import com.efuel.service.TankService;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
@@ -90,10 +86,6 @@ public class DensityDetailsController {
 			response.put("data", null);
 			return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
 		}
-
-//		response.put("status", HttpStatus.OK.value());
-//		response.put("message", "Density details fetched successfully");
-//		response.put("data", result);
 		return new ResponseEntity<>(result, HttpStatus.OK);
 	}
 
@@ -131,45 +123,6 @@ public class DensityDetailsController {
 		Map<String, Object> response = tankService.getAllTankByFuelType(petrolPumpId, fuelType);
 		return ResponseEntity.ok(response);
 	}
-
-//	@GetMapping("/excel-report")
-//	public ResponseEntity<Resource> downloadReport(
-//			@RequestParam Integer petrolPumpId,
-//			@RequestParam String startDate,
-//			@RequestParam String endDate) {
-//		try {
-////			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-//			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-//			LocalDateTime start = LocalDate.parse(startDate, formatter).atStartOfDay();
-//			LocalDateTime end = LocalDate.parse(endDate, formatter).atTime(23, 59, 59);
-//
-//			ByteArrayInputStream stream = densityService.generateExcelReport(petrolPumpId, start, end);
-//			InputStreamResource resource = new InputStreamResource(stream);
-//
-//			return ResponseEntity.ok()
-//					.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=density_report.xlsx")
-//					.contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-//					.body(resource);
-//		} catch (Exception e) {
-//			if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
-//				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-//						.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=error.txt")
-//						.contentType(MediaType.TEXT_PLAIN)
-//						.body(new InputStreamResource(new ByteArrayInputStream(e.getMessage().getBytes())));
-//			} else if (e.getMessage().equalsIgnoreCase("Failed to fetch density details for report generation.")) {
-//				return ResponseEntity.status(HttpStatus.NOT_FOUND)
-//						.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=error.txt")
-//						.contentType(MediaType.TEXT_PLAIN)
-//						.body(new InputStreamResource(new ByteArrayInputStream(e.getMessage().getBytes())));
-//			} else {
-//				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-//						.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=error.txt")
-//						.contentType(MediaType.TEXT_PLAIN)
-//						.body(null);
-//			}
-//
-//		}
-//	}
 
 @GetMapping("/excel-report")
 public ResponseEntity<?> downloadReport(

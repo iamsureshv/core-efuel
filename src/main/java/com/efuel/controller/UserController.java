@@ -20,7 +20,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.util.*;
 
 @Slf4j
@@ -947,41 +946,6 @@ public class UserController {
                     .body(Collections.singletonMap("error", e.getMessage()));
         }
     }
-
-//    @PostMapping("/logout")
-//    public ResponseEntity<Map<String, Object>> logout(Authentication authentication) {
-//        try {
-//            if (authentication != null && authentication.isAuthenticated()) {
-//                String username = authentication.getName();
-//                log.info("Attempting logout for user: {}", username);
-//
-//                Optional<User> optionalUser = userRepository.findByEmailIdIgnoreCaseOrMobile(username, username);
-//
-//                if (optionalUser.isPresent()) {
-//                    User user = optionalUser.get();
-//                    userRepository.save(user);
-//                    log.info("Device ID cleared for user: {}", user.getId());
-//                } else {
-//                    log.warn("User not found during logout: {}", username);
-//                }
-//            } else {
-//                log.warn("Authentication is null or not authenticated");
-//            }
-//
-//            SecurityContextHolder.clearContext();
-//
-//            return ResponseEntity.ok(Map.of(
-//                    EfuelConstants.MESSAGE, "User logged out successfully",
-//                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
-//            ));
-//        } catch (Exception e) {
-//            log.error("Error occurred during logout: {}", e.getMessage(), e);
-//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
-//                    EfuelConstants.MESSAGE, "Logout failed",
-//                    EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
-//            ));
-//        }
-//    }
 
     @PostMapping("/logout")
     public ResponseEntity<Map<String, Object>> logout(Authentication authentication) {

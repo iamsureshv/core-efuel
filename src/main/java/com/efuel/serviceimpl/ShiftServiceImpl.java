@@ -18,12 +18,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -73,47 +71,9 @@ public class ShiftServiceImpl implements ShiftService {
         if (!expectedMonth.equalsIgnoreCase(shiftRequest.getMonth().split("-")[0])) {
             throw new IllegalArgumentException("Enter correct month. The month should be: " + expectedMonth);
         }
-//        Shift lastShift = shiftRepository.findTopByUserIdOrderByShiftStartTimeDesc(shiftRequest.getUserId())
-//                .orElse(null);
-
-//        if (lastShift != null && lastShift.getShiftEndTime() != null) {
-//            LocalDateTime lastShiftEnd = lastShift.getShiftEndTime();
-
-//            long gapInSeconds = Duration.between(lastShiftEnd, shiftRequest.getShiftStart()).getSeconds();
-//            if (gapInSeconds < 8 * 3600) {
-//                throw new IllegalArgumentException("There must be at least an 8-hour gap between consecutive shifts. Current gap: "
-//                        + (gapInSeconds / 3600) + " hours, "
-//                        + ((gapInSeconds % 3600) / 60) + " minutes, "
-//                        + (gapInSeconds % 60) + " seconds.");
-//            }
-//        }
-//
-//        LocalTime shiftStartTime = shiftRequest.getShiftStart().toLocalTime();
-//        if (shiftStartTime.isAfter(LocalTime.of(23, 0))) {
-//            throw new IllegalArgumentException("You already completed assigned shift");
-//        }
-//
         User user = userRepository.findById(shiftRequest.getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
-//
-//        LocalDateTime shiftEnd = shiftRequest.getShiftStart().plusHours(8);
-//        boolean hasOverlappingShiftStart = shiftRepository.existsByUserAndShiftStartTimeBetween(
-//                user,
-//                shiftRequest.getShiftStart(),
-//                shiftEnd
-//        );
-//
-//        boolean hasOverlappingShiftEnd = shiftRepository.existsByUserAndShiftEndTimeBetween(
-//                user,
-//                shiftRequest.getShiftStart(),
-//                shiftEnd
-//        );
-//
-//        if (hasOverlappingShiftStart || hasOverlappingShiftEnd) {
-//            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You have already completed a shift during this time.");
-//        }
-
-        // ✅ Check if employee is on leave during this shift start
+        // Check if employee is on leave during this shift start
         boolean onLeave = leaveRepository.existsActiveLeaveDuringShift(
                 user,
                 shiftRequest.getShiftStart()
@@ -275,7 +235,6 @@ public class ShiftServiceImpl implements ShiftService {
 
 
     public void saveAndNotifyShiftEvent(User attendant, Integer petrolPumpId, String eventType, Shift shift) {
-//        String roleName = attendant.getRole() != null ? String.valueOf(attendant.getRole().getRoleName()) : "User";
         String roleName = getRoleName(attendant);
 
         NotificationDetails notification = new NotificationDetails();
@@ -429,13 +388,6 @@ public class ShiftServiceImpl implements ShiftService {
 
         log.info("Checking existing leaves for user={} between {} and {}",
                 leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
-
-//        List<Leaves> existingLeaves = leaveRepository.findOverlappingLeaves(
-//                leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
-
-//        if (!existingLeaves.isEmpty()) {
-//            throw new RuntimeException("Leave request already exists for this day.");
-//        }
 
         Optional<Shift> existingShift = shiftRepository.findByUserIdAndShiftStartDate(
                 leaveInput.getUserId(), startDate
@@ -643,21 +595,7 @@ public class ShiftServiceImpl implements ShiftService {
             LocalDateTime startLocalDateTime = LocalDateTime.parse(startDate, inputFormatter);
             LocalDateTime endLocalDateTime = null;
 
-//            if (endDate != null && !endDate.isBlank()) {
-//                endLocalDateTime = LocalDateTime.parse(endDate, inputFormatter);
-//            }
-
             List<Shift> shifts = shiftRepository.findShiftsByUserAndStartDate(userId, startLocalDateTime);
-
-
-//            List<Shift> shifts = shiftRepository.findByStartDateAndUserId(userId,startDate);
-//            if (endLocalDateTime != null) {
-//                // ✅ Use start + end
-//                shifts = shiftRepository.findShiftsByUserAndDateRange(userId, startLocalDateTime, endLocalDateTime);
-//            } else {
-//                // ✅ Only start date filter
-//                shifts = shiftRepository.findShiftsByUserAndStartDate(userId, startLocalDateTime);
-//            }
 
             return shifts.stream()
                     .filter(shift -> "PRESENT".equalsIgnoreCase(shift.getStatus()) || "Ongoing".equalsIgnoreCase(shift.getStatus()))
@@ -838,50 +776,6 @@ public class ShiftServiceImpl implements ShiftService {
         leave.setEndTime(leaveInput.getEndTime().atStartOfDay());
         leave.setPurpose(leaveInput.getPurpose());
     }
-
-
-
-
-//    @Transactional
-//    public CombinedPendingRequestsResponse getPendingLeaveRequestsAndFuelUpdateRequest(Integer petrolPumpId) {
-//        List<Leaves> pendingLeaves = leaveRepository.findByStatusAndPetrolPumpId(EfuelConstants.PENDING, petrolPumpId);
-//        List<PendingFuelApprovalResponse> responses = fuelApprovalRepository.getPendingFuelApproval(petrolPumpId);
-//
-//        List<PendingLeaveResponse> leaveResponses = new ArrayList<>();
-//
-//
-//        if (CollectionUtils.isNotEmpty(pendingLeaves)) {
-//            leaveResponses = pendingLeaves.stream()
-//                    .filter(leave -> leave.getCreatedDate() != null)
-//                    .map(leave -> PendingLeaveResponse.builder()
-//                            .leaveId(leave.getId())
-//                            .type(leave.getLeaveType())
-//                            .startTime(leave.getStartTime())
-//                            .endTime(leave.getEndTime())
-//                            .purpose(leave.getPurpose())
-//                            .status(leave.getStatus())
-//                            .employeeName(leave.getUser().getFullName())
-//                            .role(leave.getUser().getRole().getRoleName().name())
-//                            .build())
-//                    .collect(Collectors.toList());
-//        }
-//
-////        if (CollectionUtils.isNotEmpty(fuelApprovals)) {
-////            fuelResponses = fuelApprovals.stream()
-////                    .filter(fuel -> fuel.getCreatedTime() != null)
-////                    .map(fuel -> PendingFuelApprovalResponse.builder()
-////                            .id(fuel.getId())
-////                            .fuelType(fuel.getFuelType())
-////                            .price(fuel.getPrice())
-////                            .petrolPumpId(fuel.getPetrolPumpId())
-////                            .status(fuel.getStatus())
-////                            .remark(fuel.getRemark())
-////                            .build())
-////                    .collect(Collectors.toList());
-////        }
-//
-//        return new CombinedPendingRequestsResponse(leaveResponses, responses);
-//    }
 
     @Transactional
     public CombinedPendingRequestsResponse getPendingLeaveRequestsAndFuelUpdateRequest(Integer petrolPumpId) {

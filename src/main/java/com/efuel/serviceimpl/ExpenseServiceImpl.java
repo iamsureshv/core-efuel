@@ -1,6 +1,5 @@
 package com.efuel.serviceimpl;
 
-import com.amazonaws.services.applicationdiscovery.model.ResourceNotFoundException;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.helper.NotificationRequestNew;
 import com.efuel.helper.PushNotificationService;
@@ -33,15 +32,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
-import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.Month;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -57,7 +51,6 @@ public class ExpenseServiceImpl implements ExpenseService {
     private final UploadImageHelper uploadImageHelper;
     private final ExpenseRepository expenseRepository;
     private final AdminApprovalsRepository adminApprovalsRepository;
-    private final RetrieveImageHelper retrieveImageHelper;
     private final UserRepository userRepository;
     private final NotificationDetailsRepository notificationDetailsRepository;
     private final UserNoticeMappingRepository userNoticeMappingRepository;
@@ -116,7 +109,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                     }
                 }
                 expenseRepository.save(expenseDetails);
-                // ✅ Check approval setting before notifying
+                //  Check approval setting before notifying
                 Optional<AdminApprovals> approvalOpt =
                         adminApprovalsRepository.findByPetrolPumpIdAndApproveMandatoryAndIsActiveTrue(
                                 dgFuellingInput.getPetrolPumpId(),
@@ -197,42 +190,6 @@ public class ExpenseServiceImpl implements ExpenseService {
         userNoticeMappingRepository.saveAll(mappings);
     }
 
-
-//    public List<MonthlyDGFuelingResponse> getAllDGFuelings(Integer petrolPumpId) {
-//        try {
-//            List<Object[]> result = expenseRepository.findGroupedDGFuelExpensesByPetrolPumpId(petrolPumpId);
-//            System.out.println("Total records fetched: " + result.size());
-//
-//            Map<String, List<DGFuelingResponse>> groupedByMonth = result.stream()
-//                    .map(row -> {
-//                        String monthYear = row[0] != null ? row[0].toString() : "Unknown-Month"; // Ensure no null keys
-//                        return new DGFuelingResponse(
-//                                monthYear,
-//                                Integer.parseInt(row[1].toString()),
-//                                userRepository.findById(Integer.parseInt(row[2].toString()))
-//                                        .map(User::getFullName)
-//                                        .orElse("User Not Found"),
-//                                row[3] != null ? Double.parseDouble(row[3].toString()) : null,
-//                                Double.parseDouble(row[4].toString()),
-//                                row[5].toString()
-//                        );
-//                    })
-//                    .collect(Collectors.groupingBy(DGFuelingResponse::getCreatedDate)); // Ensure safe grouping
-//
-//
-//            List<MonthlyDGFuelingResponse> finalResponse = groupedByMonth.entrySet().stream()
-//                    .filter(entry -> entry.getKey() != null && !entry.getKey().equals("Unknown-Month")) // Remove invalid entries
-//                    .map(entry -> new MonthlyDGFuelingResponse(entry.getKey(), entry.getValue()))
-//                    .collect(Collectors.toList());
-//
-//
-//            return finalResponse;
-//
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//            throw new RuntimeException("Failed to fetch DG Fuel records: " + e.getMessage());
-//        }
-//    }
 
 
     @Override
@@ -683,7 +640,6 @@ public class ExpenseServiceImpl implements ExpenseService {
                 row.createCell(3).setCellValue(expense.getExpenseDate());
                 row.createCell(4).setCellValue(expense.getExpenseType());
             }
-//            workbook.write(out);
             try (ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
                 workbook.write(bos);
                 return bos.toByteArray();
@@ -837,7 +793,6 @@ public class ExpenseServiceImpl implements ExpenseService {
         notification.setTitle(title);
         notification.setBody(body);
         notification.setDeviceTokens(List.of(manager.getDeviceId()));
-//        notification.setData(Map.of(EfuelConstants.ACTION, action));
 
         notification.setData(Map.of(
                 "type", "EXPENSE_" + action.toUpperCase(),

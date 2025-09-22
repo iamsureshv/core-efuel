@@ -2,10 +2,7 @@ package com.efuel.controller;
 
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.CSOReportInput;
-import com.efuel.model.CSOReport;
 import com.efuel.response.CSOReportResponse;
-import com.efuel.response.ReportMonthSerialResponse;
-import com.efuel.response.StockReportResponse;
 import com.efuel.service.ReportService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -13,9 +10,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.io.IOException;
-import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;

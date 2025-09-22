@@ -159,26 +159,6 @@ public class ProfitAndLossServiceImpl implements ProfitAndLossService {
         }
     }
 
-//    @Override
-//    public Map<String, Object> getProfitAndLossDetails(Integer petrolPumpId, String monthYear) {
-//        try {
-//            if (petrolPumpId == null || monthYear == null){
-//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-//            }
-//            ProfitAndLossResponse response = profitLossRepository.getProfitAndLoss(petrolPumpId, monthYear);
-//            if (response != null){
-//                response.setFuelResponseForProfitLosses(fuelRevenueRepository.findByProfitLossId(response.getId()));
-//                response.setNonFuelResponseForProfitLosses(nonFuelRevenueRepository.findByProfitLossId(response.getId()));
-//                response.setExpenseResponseForProfitLosses(profitLossExpenseRepository.findByProfitLossId(response.getId()));
-//                return Map.of(EfuelConstants.MESSAGE, "Profit and loss details", "data",response, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-//            }
-//            return Map.of(EfuelConstants.MESSAGE, "Profit and loss details not found", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-//        } catch (Exception e) {
-//            log.error("Error on getting profit and loss details: {}", e.getMessage());
-//            throw e;
-//        }
-//    }
-
     public Map<String, Object> getProfitAndLossDetails(Integer petrolPumpId, String monthYear){
         try {
             if (petrolPumpId == null || monthYear == null) {
