@@ -250,6 +250,7 @@ public class AuthController {
 			AuthResponse authResponse = new AuthResponse();
 			authResponse.setToken(token);
 			authResponse.setUserId(user.getId());
+            authResponse.setRoleId(user.getRole().getId());
 			authResponse.setMessage(EfuelConstants.LOGIN_SUCCESSFUL);
 			authResponse.setEmail(user.getEmailId());
 			authResponse.setName(user.getFullName());
@@ -262,7 +263,7 @@ public class AuthController {
 			authResponse.setPetrolpumpId(userPumpResp.getPetrolPumpId());
 			authResponse.setAlreadyLoggedInDeviceId(null);
 			authResponse.setAnotherDeviceLoggedIn(null);
-
+            authResponse.setIsInitialSetupComplete(user.getIsInitialSetUp());
 			return ResponseEntity.ok(authResponse);
 
 		} catch (Exception ex) {
