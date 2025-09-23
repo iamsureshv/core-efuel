@@ -1429,9 +1429,9 @@ public class StockServiceImpl implements StockService {
                     SalesData data = new SalesData();
                     data.setTankNumber((Integer) row[0]);
                     data.setTestingQuantity((Integer) row[1]);
-                    data.setTodaysSales(row[2] != null ? ((Number) row[2]).doubleValue() : null);
-                    data.setCumulativeSales(row[3] != null ? ((Number) row[3]).doubleValue() : null);
-                    data.setYesterdaysSales(row[4] != null ? ((Number) row[4]).doubleValue() : null);
+                    data.setYesterdaysSales(row[2] != null ? ((Number) row[2]).doubleValue() : null);
+                    data.setTodaysSales(row[3] != null ? ((Number) row[3]).doubleValue() : null);
+                    data.setCumulativeSales(row[4] != null ? ((Number) row[4]).doubleValue() : null);
                     return data;
                 }).toList();
 
