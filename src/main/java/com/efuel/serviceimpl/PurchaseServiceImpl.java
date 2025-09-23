@@ -1,9 +1,6 @@
 package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
-import com.efuel.helper.FileHelper;
-import com.efuel.helper.PushNotificationService;
-import com.efuel.helper.RetrieveImageHelper;
 import com.efuel.helper.UploadImageHelper;
 import com.efuel.input.FuelPurchaseInput;
 import com.efuel.input.FuelTypeInput;
@@ -21,22 +18,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.Resource;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
-import java.sql.Timestamp;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -312,7 +299,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         }
 
         if (existsInCommon) {
-            System.out.println("❌ Skipping appending '" + value + "' because it already exists (with or without #true).");
+            System.out.println("Skipping appending '" + value + "' because it already exists (with or without #true).");
             return;
         }
 
@@ -483,7 +470,6 @@ public class PurchaseServiceImpl implements PurchaseService {
         responseMap.put(EfuelConstants.PETROL_PUMP_ID, sample.getPetrolPump().getId());
         responseMap.put(EfuelConstants.INVOICE_PDF_FILE_NAME, sample.getInvoicePdf());
         if (sample.getInvoicePdf() != null) {
-//            String base64Receipt = retrieveImageHelper.getDecryptedImageAsBase64(sample.getInvoicePdf());
             responseMap.put(EfuelConstants.INVOICE_PDF, null);
         }
 

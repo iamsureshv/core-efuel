@@ -44,7 +44,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	private final NonFuelSaleRepository nonFuelSaleRepository;
 	private final ExpenseRepository expenseRepository;
 	private final AdvanceSalaryRepository advanceSalaryRepository;
-//	private final FuelDetailsRepository fuelDetailsRepository;
 	private final FuelSaleRepository fuelSaleRepository;
 	private final SaleCalculationRepository saleCalculationRepository;
 	private final FuelDetailsTableRepository fuelDetailsTableRepository;
@@ -494,7 +493,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			throw new RuntimeException("You cannot add sales calculation for a future date.");
 		}
 
-		// ✅ Check if calculation already exists for this date
+		// ✅ Check if calculation alrea.dy exists for this date
 		String inputFormattedDate = inputLocalDate.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
 		Optional<SaleCalculation> existingCalculation = saleCalculationRepository.findCalculation(petrolPumpId, inputFormattedDate);
 		if (existingCalculation.isPresent()) {

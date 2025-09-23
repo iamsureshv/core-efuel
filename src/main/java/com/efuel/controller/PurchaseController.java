@@ -1,6 +1,6 @@
 package com.efuel.controller;
 
-import com.amazonaws.services.ec2.model.Purchase;
+
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.*;
 import com.efuel.model.PurchaseDetails;
@@ -10,22 +10,16 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.core.io.Resource;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
-import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -156,44 +150,6 @@ public class PurchaseController {
         }
     }
 
-//    @GetMapping("/{folderName}/{fileName}")
-//    public ResponseEntity<?> getFile(@RequestParam String folderName, @RequestParam String fileName) {
-//        return purchaseService.fetchImage(folderName, fileName);
-//    }
-
-//    @GetMapping("/{folderName}/{fileName}")
-//    public ResponseEntity<?> getImage(
-//            @PathVariable String folderName,
-//            @PathVariable String fileName,
-//            HttpServletResponse response
-//    ) {
-//        try {
-//            Resource image = purchaseService.fetchImage(folderName, fileName);
-//
-//            String contentType = Files.probeContentType(image.getFile().toPath());
-//            if (contentType == null) {
-//                contentType = "application/octet-stream";
-//            }
-//
-//            return ResponseEntity.ok()
-//                    .contentType(MediaType.parseMediaType(contentType))
-//                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
-//                    .body(image);
-//
-//        } catch (IllegalArgumentException e) {
-//            return ResponseEntity.badRequest().body(Map.of());
-//        } catch (IOException e) {
-//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of()
-//            );
-//        } catch (RuntimeException e) {
-//            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of()
-//            );
-//        } catch (Exception e) {
-//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of()
-//            );
-//        }
-//    }
-
     @PutMapping(value = "/updatefuelpurchase", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> updateFuelPurchase(
             @RequestPart("fuelData") String fuelDataJson,
@@ -281,9 +237,4 @@ public class PurchaseController {
             }
         }
     }
-
-
-
-
-
 }

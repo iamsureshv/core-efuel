@@ -3,7 +3,6 @@ package com.efuel.controller;
 import com.amazonaws.services.applicationdiscovery.model.ResourceNotFoundException;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.*;
-import com.efuel.model.AdvanceSalary;
 import com.efuel.model.Customer;
 import com.efuel.response.*;
 import com.efuel.service.CreditService;
@@ -13,11 +12,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
 import jakarta.persistence.EntityNotFoundException;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -25,7 +22,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.text.ParseException;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -106,11 +102,6 @@ public class CreditController {
                         .body(Collections.singletonMap(EfuelConstants.ERROR, message));
             }
         }
-//        catch (Exception e){
-//            e.printStackTrace();
-//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-//                    .body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
-//        }
     }
 
 

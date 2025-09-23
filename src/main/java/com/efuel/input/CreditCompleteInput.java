@@ -20,8 +20,8 @@ public class CreditCompleteInput {
     private Integer vehicleId;
     private Double givenQuantity;
     private Double givenLitres;
-    private MultipartFile driverPhoto;
-    private MultipartFile receiptPhoto;
+    private String driverPhoto;
+    private String receiptPhoto;
     private Double totalAmount;
     private Double requestedQuantity;
     private Double requestedLitres;
