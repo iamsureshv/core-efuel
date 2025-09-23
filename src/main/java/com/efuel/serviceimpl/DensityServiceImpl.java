@@ -178,8 +178,8 @@ public class DensityServiceImpl implements DensityService {
     @Override
     @Transactional
     public Map<String, Object> updateDensityDetails(List<DensityDetailsFullRequest> requests, List<MultipartFile> files) {
-        if (requests == null || files == null) {
-            throw new IllegalArgumentException("Requests and files must not be null.");
+        if (requests == null) {
+            throw new IllegalArgumentException("Requests must not be null.");
         }
 
         // 🔹 Group files by fuelType (based on filename prefix before "_")

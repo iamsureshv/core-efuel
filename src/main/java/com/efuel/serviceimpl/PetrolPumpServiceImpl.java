@@ -54,6 +54,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	private final NotificationDetailsRepository notificationDetailsRepository;
 	private final UserNoticeMappingRepository userNoticeMappingRepository;
 	private final PetrolPumpDropDownRepository petrolPumpDropDownRepository;
+    private final DropDownRepository dropDownRepository;
 
 	@Transactional(rollbackOn = Exception.class)
 	@Override
@@ -379,7 +380,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
     }).collect(Collectors.toList());
     sellerMarginRepository.saveAll(sellerMargins);
 
-  List<NonFuelStockInput> nonFuelInputs = Optional.ofNullable(req.getNonFuelStock()).orElse(Collections.emptyList())
+  List<NonFuelStockInput> nonFuelInputs = Optional.ofNullable(req.getNonFuelStock()).orElse(Collections.emptyList());
       
 	updatePetrolPumpDropdownIfMissing("productCategory", nonFuelInputs, savedPump.getId());
 	updatePetrolPumpDropdownIfMissing("productType", nonFuelInputs, savedPump.getId());
