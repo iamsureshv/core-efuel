@@ -36,9 +36,13 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
   bool _isLoading = false;
   File? profileImage;
   File? aadharImage;
+  File? editaadharImage;
   File? panImage;
+  File? editpanImage;
   File? bankPassbookImage;
+  File? editbankPassbookImage;
   File? policeVerificationImage;
+
 
   @override
   void initState() {
@@ -64,6 +68,10 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
 
         _aadharController.text = empDoc.aadharResponse?.aadharNo ?? "";
         _panController.text = empDoc.panResponse?.panNo ?? "";
+
+        Utils.printLog(" empDoc.panResponse   ::${empDoc.panResponse?.docName }");
+        Utils.printLog(" empDoc.aadharResponse   ::${empDoc.aadharResponse?.docName }");
+        Utils.printLog(" empDoc.aadharResponse   ::${empDoc.bankPassbookResponse?.docName }");
       }
     }
   }
@@ -553,6 +561,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                           responseData = await ref.read(
                               updateEmployeeDetailsProvider(params).future);
                         } else {
+                          Utils.printLog("api call add employee in screen");
                           responseData = await ref
                               .read(addEmployeeDetailsProvider(params).future);
                         }
@@ -894,20 +903,20 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
       "bloodGroup": _selectedBloodGroup,
       "dateOfJoin": _dateController.text,
       "designation": _selectedDesignation,
-      "profileBase64": convertToBase64(profileImage),
+      "profileBase64": "$profileImage",
       "panCardInput": {
         "panNo": _panController.text,
-        "panBase64": convertToBase64(panImage),
+        "panBase64": "$panImage",
       },
       "aadharInput": {
         "addharNo": _aadharController.text,
-        "addharBase64": convertToBase64(aadharImage),
+        "addharBase64": "$aadharImage",
       },
       "bankPassbookInput": {
-        "bankPassbookBase64": convertToBase64(bankPassbookImage),
+        "bankPassbookBase64": "$bankPassbookImage",
       },
       "policeVerificationInput": {
-        "policeVerificationBase64": convertToBase64(policeVerificationImage),
+        "policeVerificationBase64": policeVerificationImage,
       }
     };
   }

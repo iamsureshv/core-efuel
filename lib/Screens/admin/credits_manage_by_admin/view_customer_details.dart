@@ -261,6 +261,7 @@ class CustomerDetailsScreen extends ConsumerWidget {
               imageUrls: [fileName],
             ),
           );
+          Utils.printLog("fileName ::; $fileName");
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Image not available')),

@@ -2417,6 +2417,50 @@ class LoginService {
     }
   }
 
+
+Future<SuccessErrorMessageModel> postMultipleBaselistFormDataServices(
+  String partUrl,
+  String keyName,
+  String requestData,
+  dynamic customerId,
+  List<File> driverImages,
+  List<File> receiptImages,
+  String remarks,
+) async {
+  Utils.printLog("📤 Sending Request Data: $requestData");
+
+  ApiCallPresentor presenter = ApiCallPresentor();
+
+  try {
+    final response = await presenter.asyncPostMultipleListBaseUploadPresenter(
+      partUrl,
+      keyName,
+      requestData,
+      customerId,
+      driverImages,
+      receiptImages,
+      remarks,
+    );
+
+    if (response != null) {
+      final jsonResponse = json.decode(response);
+      final responseData = SuccessErrorMessageModel.fromJson(jsonResponse);
+
+      Utils.printLog("✅ Parsed Response Data: $responseData");
+      return responseData;
+    } else {
+      Utils.printLog("❌ Response was null");
+      throw Exception('Failed to load data');
+    }
+  } catch (e) {
+    Utils.printLog("❌ Exception in service method: $e");
+    throw Exception('Service Error: $e');
+  }
+}
+
+
+  
+
   Future<SuccessErrorMessageModel> postMultiplePurchaseFormDataServices(
       String url,
       String fuelDataKey,
@@ -2448,6 +2492,7 @@ class LoginService {
 
     if (response != null) {
       // var jsonResponse. = json.decode(response);
+           Utils.printLog("Entered in serive class");
       SuccessErrorMessageModel responseData =
           SuccessErrorMessageModel.fromJson(response);
       Utils.printLog("responseData in Service: $responseData");

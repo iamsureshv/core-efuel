@@ -252,6 +252,47 @@ class ApiCallPresentor {
     } else {}
   }
 
+
+
+  Future<String?> asyncPostMultipleListBaseUploadPresenter(
+  String url,
+  String keyName,
+  String requestData,
+  dynamic customerId,
+  List<File> driverImages,
+  List<File> receiptImages,
+  String remarks,
+) async {
+  try {
+    final response = await appDataManager.apiHelper.asyncPostListMultipleUploadHelper(
+      url,
+      keyName,
+      requestData,
+      customerId,
+      driverImages,
+      receiptImages,
+      remarks,
+    );
+
+    if (response != null) {
+      Utils.printLog("📦 Response status code: ${response.statusCode}");
+
+      final responseData = await response.stream.toBytes();
+      final responseString = String.fromCharCodes(responseData);
+
+      Utils.printLog("✅ Response body: $responseString");
+      return responseString;
+    } else {
+      Utils.printLog("❌ Null response received");
+      return null;
+    }
+  } catch (e) {
+    Utils.printLog("❌ Exception in presenter: $e");
+    return null;
+  }
+}
+
+
   Future asyncPostMultiplePurchaseUploadPresenter(
       String url,
       String fuelDataKey,

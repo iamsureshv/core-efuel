@@ -942,181 +942,368 @@ class ApprovedRequestFuelDetailsState
         "LOG: [INIT_CTRL] creditId=${request.creditId} fuelType=${_normFuel(request.fuelType)} approved=${request.approvedLitres} requested=${request.requestedLitres}");
   }
 
+  // void _onSubmit(BuildContext context, WidgetRef ref,
+  //     AsyncValue<List<ViewFuelCreditPendingApprovalModel>> fuelCreditDetails) {
+  //   Utils.printLog("LOG: [SUBMIT] Button pressed $totalPrice");
+  //   fuelCreditDetails.when(
+  //     data: (data) async {
+  //       if (data == null || data.first.vehicleDetails == null) return;
+
+  //       bool hasValidationError = false;
+  //       List<Map<String, dynamic>> requestData = [];
+
+  //       for (var request in data.first.vehicleDetails!) {
+  //         var creditId = request.creditId.toString();
+  //         var driverImage = vehicleData[creditId]?['driverImage'];
+  //         var receiptImage = vehicleData[creditId]?['receiptImage'];
+
+  //         File? driverImageFile = (driverImage is String)
+  //             ? File(driverImage)
+  //             : driverImage as File?;
+  //         File? receiptImageFile = (receiptImage is String)
+  //             ? File(receiptImage)
+  //             : receiptImage as File?;
+
+  //         // String driverPhotoBase64 =
+  //         //     await Utils.encodeImageToBase64(driverImageFile);
+  //         // String receiptPhotoBase64 =
+  //         //     await Utils.encodeImageToBase64(receiptImageFile);
+
+  //         String givenLitresText =
+  //             givenLitersControllers[creditId]?.text.trim() ?? "";
+
+  //         String? requestedLitresText = isEdit
+  //             ? requestedLitersControllers[creditId]?.text.trim() ?? ""
+  //             : null;
+
+  //         double? givenLitres = double.tryParse(givenLitresText);
+  //         double? requestedLitres =
+  //             isEdit ? double.tryParse(requestedLitresText ?? "") : null;
+
+  //         // Validation
+  //         if (!isEdit && (givenLitres == null || givenLitres < 0)) {
+  //           hasValidationError = true;
+  //           Utils.showToasts(
+  //               "Given litres cannot be empty", context, ToastGravity.CENTER);
+  //           Utils.printLog(
+  //               "LOG: [SUBMIT_ERR] Given litres empty/invalid for creditId=$creditId");
+  //           break;
+  //         }
+  //         if (isEdit && (requestedLitres == null || requestedLitres <= 0)) {
+  //           hasValidationError = true;
+  //           Utils.showToasts("Requested litres cannot be empty", context,
+  //               ToastGravity.CENTER);
+  //           Utils.printLog(
+  //               "LOG: [SUBMIT_ERR] Requested litres empty/invalid for creditId=$creditId");
+  //           break;
+  //         }
+  //         if (!isEdit && (driverImage == null || receiptImage == null)) {
+  //           hasValidationError = true;
+  //           Utils.showToasts("Please select both driver and receipt images",
+  //               context, ToastGravity.CENTER);
+  //           Utils.printLog(
+  //               "LOG: [SUBMIT_ERR] Missing images for creditId=$creditId");
+  //           break;
+  //         }
+
+  //         if (isEdit) {
+  //           final totalAmount = calculateTotalAmount(
+  //             data,
+  //             isEdit,
+  //             givenLitersControllers,
+  //             requestedLitersControllers,
+  //             _fuelPriceMap,
+  //           );
+
+  //           requestData.add({
+  //             "creditId": request.creditId,
+  //             "vehicleId": request.vehicleId,
+  //             "totalAmount": totalAmount,
+  //             "requestedLitres": requestedLitres,
+  //           });
+  //         } else {
+  //           requestData.add({
+  //             "creditId": request.creditId,
+  //             "vehicleId": request.vehicleId,
+  //             "givenLitres": givenLitres,
+  //             "driverPhoto": driverImageFile?.path.split('/').last,
+  //             "receiptPhoto": receiptImageFile?.path.split('/').last,
+  //           });
+  //         }
+  //       }
+
+  //       if (hasValidationError) {
+  //         setState(() {
+  //           _isLoading = false;
+  //         });
+  //         return;
+  //       }
+
+  //       Utils.printLog("Paramd $requestData");
+
+  //       Utils.showCustomDialogueBox(
+  //         // ignore: use_build_context_synchronously
+  //         context: context,
+  //         title: isEdit
+  //             ? StringsUtil.CONFIRM_UPDATION
+  //             : StringsUtil.CONFIRM_SUBMISSION,
+  //         message: isEdit
+  //             ? StringsUtil.UPDATE_SUBMISSION_MSG
+  //             : StringsUtil.CONFIRM_SUBMISSION_MSG,
+  //         onConfirm: () => _submitFuelCreditData(
+  //           context,
+  //           ref,
+  //           fuelCreditDetails,
+  //           requestData,
+  //         ),
+  //       );
+  //     },
+  //     loading: () => const Center(child: CircularProgressIndicator()),
+  //     error: (err, stack) => Center(child: Text("$err")),
+  //   );
+  // }
+
+  // Future<void> _submitFuelCreditData(BuildContext context, WidgetRef ref,
+  //     fuelCreditDetails, List<Map<String, dynamic>> requestData) async {
+  //   Utils.printLog("Yes pressed");
+
+  //   setState(() {
+  //     _isLoading = true;
+  //   });
+
+  //   final params = {
+  //     'jsonData': requestData,
+  //     'jsonKeyName': 'creditData',
+  //     'customerId': widget.customerId,
+  //     'remarks': _remark.text.trim(),
+  //     'url': NetworkUrl.creditCompleteUrl,
+  //   };
+
+  //   String formattedParams = const JsonEncoder.withIndent("  ").convert(params);
+  //   Utils.printLog("Json Params: $formattedParams");
+
+  //   final responseData =
+  //       await ref.read(updatePendingFuelCreditProvider(params).future);
+
+  //   if (responseData != null) {
+  //     String? message = responseData.message?.isNotEmpty == true
+  //         ? responseData.message
+  //         : responseData.error ?? "Unknown error";
+
+  //     Utils.printLog("Final Message: $message");
+
+  //     if (message!.isNotEmpty && mounted) {
+  //       setState(() {
+  //         _isLoading = false;
+  //       });
+  //       ref.invalidate(getApprovedRequestProvider);
+  //       ref.invalidate(booleanApprovedReuestProvider);
+  //       await Utils.showSuccessDialogueBox(
+  //         // ignore: use_build_context_synchronously
+  //         context: context,
+  //         title: ImageAndSvgUtils.SUCESS,
+  //         message: message,
+  //         buttonLabel: "Non_Fuel",
+  //       );
+  //       // ignore: use_build_context_synchronously
+  //       NavUtil.onBackPressed(context);
+  //       NavUtil.navigateToWithReplacement(
+  //         // ignore: use_build_context_synchronously
+  //         context,
+  //         const ApprovedRequestList(),
+  //       );
+  //     }
+  //   } else {
+  //     setState(() {
+  //       _isLoading = false;
+  //     });
+  //   }
+  // }
+
+
   void _onSubmit(BuildContext context, WidgetRef ref,
-      AsyncValue<List<ViewFuelCreditPendingApprovalModel>> fuelCreditDetails) {
-    Utils.printLog("LOG: [SUBMIT] Button pressed $totalPrice");
-    fuelCreditDetails.when(
-      data: (data) async {
-        if (data == null || data.first.vehicleDetails == null) return;
+    AsyncValue<List<ViewFuelCreditPendingApprovalModel>> fuelCreditDetails) {
+  Utils.printLog("LOG: [SUBMIT] Button pressed $totalPrice");
+  fuelCreditDetails.when(
+    data: (data) async {
+      if (data == null || data.first.vehicleDetails == null) return;
 
-        bool hasValidationError = false;
-        List<Map<String, dynamic>> requestData = [];
+      bool hasValidationError = false;
+      List<Map<String, dynamic>> requestData = [];
 
-        for (var request in data.first.vehicleDetails!) {
-          var creditId = request.creditId.toString();
-          var driverImage = vehicleData[creditId]?['driverImage'];
-          var receiptImage = vehicleData[creditId]?['receiptImage'];
+      // ✅ Collect image files separately
+      List<File> driverImages = [];
+      List<File> receiptImages = [];
 
-          File? driverImageFile = (driverImage is String)
-              ? File(driverImage)
-              : driverImage as File?;
-          File? receiptImageFile = (receiptImage is String)
-              ? File(receiptImage)
-              : receiptImage as File?;
+      for (var request in data.first.vehicleDetails!) {
+        var creditId = request.creditId.toString();
+        var driverImage = vehicleData[creditId]?['driverImage'];
+        var receiptImage = vehicleData[creditId]?['receiptImage'];
 
-          String driverPhotoBase64 =
-              await Utils.encodeImageToBase64(driverImageFile);
-          String receiptPhotoBase64 =
-              await Utils.encodeImageToBase64(receiptImageFile);
+        File? driverImageFile = (driverImage is String)
+            ? File(driverImage)
+            : driverImage as File?;
+        File? receiptImageFile = (receiptImage is String)
+            ? File(receiptImage)
+            : receiptImage as File?;
 
-          String givenLitresText =
-              givenLitersControllers[creditId]?.text.trim() ?? "";
+        String givenLitresText =
+            givenLitersControllers[creditId]?.text.trim() ?? "";
 
-          String? requestedLitresText = isEdit
-              ? requestedLitersControllers[creditId]?.text.trim() ?? ""
-              : null;
+        String? requestedLitresText = isEdit
+            ? requestedLitersControllers[creditId]?.text.trim() ?? ""
+            : null;
 
-          double? givenLitres = double.tryParse(givenLitresText);
-          double? requestedLitres =
-              isEdit ? double.tryParse(requestedLitresText ?? "") : null;
+        double? givenLitres = double.tryParse(givenLitresText);
+        double? requestedLitres =
+            isEdit ? double.tryParse(requestedLitresText ?? "") : null;
 
-          // Validation
-          if (!isEdit && (givenLitres == null || givenLitres < 0)) {
-            hasValidationError = true;
-            Utils.showToasts(
-                "Given litres cannot be empty", context, ToastGravity.CENTER);
-            Utils.printLog(
-                "LOG: [SUBMIT_ERR] Given litres empty/invalid for creditId=$creditId");
-            break;
-          }
-          if (isEdit && (requestedLitres == null || requestedLitres <= 0)) {
-            hasValidationError = true;
-            Utils.showToasts("Requested litres cannot be empty", context,
-                ToastGravity.CENTER);
-            Utils.printLog(
-                "LOG: [SUBMIT_ERR] Requested litres empty/invalid for creditId=$creditId");
-            break;
-          }
-          if (!isEdit && (driverImage == null || receiptImage == null)) {
-            hasValidationError = true;
-            Utils.showToasts("Please select both driver and receipt images",
-                context, ToastGravity.CENTER);
-            Utils.printLog(
-                "LOG: [SUBMIT_ERR] Missing images for creditId=$creditId");
-            break;
-          }
-
-          if (isEdit) {
-            final totalAmount = calculateTotalAmount(
-              data,
-              isEdit,
-              givenLitersControllers,
-              requestedLitersControllers,
-              _fuelPriceMap,
-            );
-
-            requestData.add({
-              "creditId": request.creditId,
-              "vehicleId": request.vehicleId,
-              "totalAmount": totalAmount,
-              "requestedLitres": requestedLitres,
-            });
-          } else {
-            requestData.add({
-              "creditId": request.creditId,
-              "vehicleId": request.vehicleId,
-              "givenLitres": givenLitres,
-              "driverPhoto": driverPhotoBase64,
-              "receiptPhoto": receiptPhotoBase64,
-            });
-          }
+        // Validation
+        if (!isEdit && (givenLitres == null || givenLitres < 0)) {
+          hasValidationError = true;
+          Utils.showToasts(
+              "Given litres cannot be empty", context, ToastGravity.CENTER);
+          break;
+        }
+        if (isEdit && (requestedLitres == null || requestedLitres <= 0)) {
+          hasValidationError = true;
+          Utils.showToasts(
+              "Requested litres cannot be empty", context, ToastGravity.CENTER);
+          break;
+        }
+        if (!isEdit && (driverImage == null || receiptImage == null)) {
+          hasValidationError = true;
+          Utils.showToasts("Please select both driver and receipt images",
+              context, ToastGravity.CENTER);
+          break;
         }
 
-        if (hasValidationError) {
-          setState(() {
-            _isLoading = false;
+        if (isEdit) {
+          final totalAmount = calculateTotalAmount(
+            data,
+            isEdit,
+            givenLitersControllers,
+            requestedLitersControllers,
+            _fuelPriceMap,
+          );
+
+          requestData.add({
+            "creditId": request.creditId,
+            "vehicleId": request.vehicleId,
+            "totalAmount": totalAmount,
+            "requestedLitres": requestedLitres,
           });
-          return;
+        } else {
+          // ✅ Only send file names in JSON
+          requestData.add({
+            "creditId": request.creditId,
+            "vehicleId": request.vehicleId,
+            "givenLitres": givenLitres,
+            "driverPhoto": driverImageFile?.path.split('/').last,
+            "receiptPhoto": receiptImageFile?.path.split('/').last,
+          });
+
+          // ✅ Add to file lists
+          if (driverImageFile != null) driverImages.add(driverImageFile);
+          if (receiptImageFile != null) receiptImages.add(receiptImageFile);
+          Utils.printLog("driver image file :::$driverImages");
+          Utils.printLog("receiptImages image file :::$receiptImages");
         }
+      }
 
-        Utils.printLog("Paramd $requestData");
-
-        Utils.showCustomDialogueBox(
-          // ignore: use_build_context_synchronously
-          context: context,
-          title: isEdit
-              ? StringsUtil.CONFIRM_UPDATION
-              : StringsUtil.CONFIRM_SUBMISSION,
-          message: isEdit
-              ? StringsUtil.UPDATE_SUBMISSION_MSG
-              : StringsUtil.CONFIRM_SUBMISSION_MSG,
-          onConfirm: () => _submitFuelCreditData(
-            context,
-            ref,
-            fuelCreditDetails,
-            requestData,
-          ),
-        );
-      },
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (err, stack) => Center(child: Text("$err")),
-    );
-  }
-
-  Future<void> _submitFuelCreditData(BuildContext context, WidgetRef ref,
-      fuelCreditDetails, List<Map<String, dynamic>> requestData) async {
-    Utils.printLog("Yes pressed");
-
-    setState(() {
-      _isLoading = true;
-    });
-
-    final params = {
-      'jsonData': requestData,
-      'jsonKeyName': 'creditData',
-      'customerId': widget.customerId,
-      'remarks': _remark.text.trim(),
-      'url': NetworkUrl.creditCompleteUrl,
-    };
-
-    String formattedParams = const JsonEncoder.withIndent("  ").convert(params);
-    Utils.printLog("Json Params: $formattedParams");
-
-    final responseData =
-        await ref.read(updatePendingFuelCreditProvider(params).future);
-
-    if (responseData != null) {
-      String? message = responseData.message?.isNotEmpty == true
-          ? responseData.message
-          : responseData.error ?? "Unknown error";
-
-      Utils.printLog("Final Message: $message");
-
-      if (message!.isNotEmpty && mounted) {
+      if (hasValidationError) {
         setState(() {
           _isLoading = false;
         });
-        ref.invalidate(getApprovedRequestProvider);
-        ref.invalidate(booleanApprovedReuestProvider);
-        await Utils.showSuccessDialogueBox(
-          // ignore: use_build_context_synchronously
-          context: context,
-          title: ImageAndSvgUtils.SUCESS,
-          message: message,
-          buttonLabel: "Non_Fuel",
-        );
-        // ignore: use_build_context_synchronously
-        NavUtil.onBackPressed(context);
-        NavUtil.navigateToWithReplacement(
-          // ignore: use_build_context_synchronously
-          context,
-          const ApprovedRequestList(),
-        );
+        return;
       }
-    } else {
+
+      Utils.printLog("Paramd $requestData");
+
+      Utils.showCustomDialogueBox(
+        context: context,
+        title: isEdit
+            ? StringsUtil.CONFIRM_UPDATION
+            : StringsUtil.CONFIRM_SUBMISSION,
+        message: isEdit
+            ? StringsUtil.UPDATE_SUBMISSION_MSG
+            : StringsUtil.CONFIRM_SUBMISSION_MSG,
+        onConfirm: () => _submitFuelCreditData(
+          context,
+          ref,
+          fuelCreditDetails,
+          requestData,
+          driverImages,
+          receiptImages,
+        ),
+      );
+    },
+    loading: () => const Center(child: CircularProgressIndicator()),
+    error: (err, stack) => Center(child: Text("$err")),
+  );
+}
+
+
+Future<void> _submitFuelCreditData(
+    BuildContext context,
+    WidgetRef ref,
+    fuelCreditDetails,
+    List<Map<String, dynamic>> requestData,
+    List<File> driverImages,
+    List<File> receiptImages,
+  ) async {
+  Utils.printLog("Yes pressed");
+
+  setState(() {
+    _isLoading = true;
+  });
+
+  final params = {
+    'jsonData': requestData,
+    'jsonKeyName': 'creditData',
+    'customerId': widget.customerId,
+    'remarks': _remark.text.trim(),
+    'url': NetworkUrl.creditCompleteUrl,
+    'driverImages': driverImages,      
+    'receiptImages': receiptImages,    
+  };
+
+  Utils.printLog("Json Params: ${const JsonEncoder.withIndent("  ").convert(requestData)}");
+  Utils.printLog("Json Params in screen : ${const JsonEncoder.withIndent("  ").convert(requestData)}");
+
+  final responseData =
+      await ref.read(updatePendingFuelCreditProvider(params).future);
+
+  if (responseData != null) {
+    String? message = responseData.message?.isNotEmpty == true
+        ? responseData.message
+        : responseData.error ?? "Unknown error";
+
+    Utils.printLog("Final Message: $message");
+
+    if (message!.isNotEmpty && mounted) {
       setState(() {
         _isLoading = false;
       });
+      ref.invalidate(getApprovedRequestProvider);
+      ref.invalidate(booleanApprovedReuestProvider);
+      await Utils.showSuccessDialogueBox(
+        context: context,
+        title: ImageAndSvgUtils.SUCESS,
+        message: message,
+        buttonLabel: "Non_Fuel",
+      );
+      NavUtil.onBackPressed(context);
+      NavUtil.navigateToWithReplacement(
+        context,
+        const ApprovedRequestList(),
+      );
     }
+  } else {
+    setState(() {
+      _isLoading = false;
+    });
   }
+}
+
 }

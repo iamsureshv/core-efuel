@@ -160,7 +160,14 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
             file = f;
             Utils.printLog("📂 Source is a local file path: ${f.path}");
           } else {
-            Utils.printLog("⚠️ File does not exist at path: $source");
+                final url = BaseApiImage.baseImageUrl(source);
+        Utils.printLog("🌐 Rendering Image from network: $url");
+        return PhotoView(
+          imageProvider: NetworkImage(url),
+          backgroundDecoration:
+              const BoxDecoration(color: Constant.BLACK_PRIMARY),
+        );
+            // Utils.printLog("⚠️ File does not exist at path: $source");
           }
         }
       }

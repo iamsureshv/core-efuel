@@ -302,6 +302,8 @@ class _AddDispensingUnit extends ConsumerState<AddDispensingUnit> {
                 : NetworkUrl.addDespensingUnitUrl,
           };
 
+          Utils.printLog(" params :; $params");
+
           final response = widget.isEdit
               ? await ref.read(updateDespensingUnitProvider(params).future)
               : await ref.read(addDespensingUnitProvider(params).future);
@@ -400,11 +402,24 @@ class _AddDispensingUnit extends ConsumerState<AddDispensingUnit> {
                           _buildImageSection(context, selectedImage),
                           const SizedBox(height: 24),
                           Card(
+                            elevation: 0,
+                              shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(20), 
+  ),
                             color: Constant.WHITE_PRIMARY,
                             child: Padding(
-                              padding: const EdgeInsets.all(8.0),
+                              padding: const EdgeInsets.symmetric(  vertical:  8.0  ,horizontal: 16),
                               child: Column(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                          const SizedBox(height: 10),
+
+                                  Text("Dispensing Unit Details" ,style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20),),
+                                  SizedBox(height: Constant.CONTAINER_SIZE_20,),
+
+
+
                                   CommonTextFieldWidget(
                                     header: "Dispensing Unit SNo*",
                                     placeholder: "Enter Number",
@@ -434,11 +449,38 @@ class _AddDispensingUnit extends ConsumerState<AddDispensingUnit> {
           ],
         ),
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: SizedBox(
+      // floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      // floatingActionButton: SizedBox(
+      //   width: double.infinity,
+      //   child: Padding(
+      //     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      //     child: ElevatedButton(
+      //       onPressed: _handleSubmit,
+      //       style: ElevatedButton.styleFrom(
+      //         backgroundColor: Constant.GREEN_PRIMARY,
+      //         foregroundColor: Constant.WHITE_PRIMARY,
+      //         shape: RoundedRectangleBorder(
+      //           borderRadius: BorderRadius.circular(Constant.SIZE_10),
+      //         ),
+      //         padding: EdgeInsets.symmetric(vertical: Constant.SIZE_10),
+      //       ),
+      //       child: Text(
+      //         widget.isEdit ? 'Update' : 'Submit',
+      //         style: AppStyles.customTextStyle(
+      //           context,
+      //           Constant.WHITE_PRIMARY,
+      //           Constant.FONT_WEIGHT_500,
+      //           Constant.CONTAINER_SIZE_16,
+      //         ),
+      //       ),
+      //     ),
+      //   ),
+      // ),
+      bottomNavigationBar:  SizedBox(
+        height: 48,
         width: double.infinity,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           child: ElevatedButton(
             onPressed: _handleSubmit,
             style: ElevatedButton.styleFrom(
@@ -613,15 +655,15 @@ class _AddDispensingUnit extends ConsumerState<AddDispensingUnit> {
                     selectedValue: nozzleInputs[i].tankNumber,
                     selectedFilter: nozzleInputs[i].tankNumber != null,
                     onItemSelected: (value) {
-                      if (nozzleInputs.any((n) =>
-                          n != nozzleInputs[i] && n.tankNumber == value)) {
-                        Utils.showToasts(
-                          "Tank $value is already assigned to another nozzle.",
-                          context,
-                          ToastGravity.CENTER,
-                        );
-                        return;
-                      }
+                      // if (nozzleInputs.any((n) =>
+                      //     n != nozzleInputs[i] && n.tankNumber == value)) {
+                      //   Utils.showToasts(
+                      //     "Tank $value is already assigned to another nozzle.",
+                      //     context,
+                      //     ToastGravity.CENTER,
+                      //   );
+                      //   return;
+                      // }
 
                       setState(() {
                         nozzleInputs[i].tankNumber = value;

@@ -3151,45 +3151,148 @@ final updatePendingCreditProvider =
   }
 });
 
+// final updatePendingFuelCreditProvider =
+//     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+//         (ref, params) async {
+//   final networkConnected = ref.watch(networkProvider);
+//   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
+
+//   try {
+//     var loginService = ref.read(loginApiProvider);
+
+//     String customerId = params['customerId']?.toString() ?? "0";
+//     String partUrl = params['url'] as String? ?? "";
+//     String jsonKeyName = params['jsonKeyName'] as String? ?? "";
+
+//     List<Map<String, dynamic>> body = (params['jsonData'] as List<dynamic>)
+//         .map((e) => e as Map<String, dynamic>)
+//         .toList();
+
+//     String remarks = params['remarks'] as String? ?? "";
+
+//     File? driverImage = File("");
+//     File? receiptImage = File("");
+
+//     String url = '${NetworkUrl.BASE_URL}$partUrl';
+
+//     var responseData = await loginService.postMultipleBaseFormDataServices(
+//       url,
+//       jsonKeyName,
+//       json.encode(body),
+//       customerId,
+//       driverImage,
+//       receiptImage,
+//       remarks,
+//     );
+
+//     return responseData;
+//   } catch (e) {
+//     throw ('Failed to update credit');
+//   }
+// });
+
+
+// final updatePendingFuelCreditProvider =
+//     FutureProvider.family<SuccessErrorMessageModel, Map<dynamic, dynamic>>(
+//   (ref, params) async {
+//     final networkConnected = ref.watch(networkProvider);
+//     if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
+
+//     try {
+//       var loginService = ref.read(loginApiProvider);
+
+//       String customerId = params['customerId']?.toString() ?? "0";
+//       String partUrl = params['url'] as String? ?? "";
+//       String jsonKeyName = params['jsonKeyName'] as String? ?? "";
+
+//       List<Map<String, dynamic>> body = (params['jsonData'] as List<dynamic>)
+//           .map((e) => e as Map<String, dynamic>)
+//           .toList();
+
+//       String remarks = params['remarks'] as String? ?? "";
+
+//       // ✅ Read file lists from params
+//       List<File> driverImages = (params['driverImages'] as List<dynamic>)
+//           .map((e) => e as File)
+//           .toList();
+//       List<File> receiptImages = (params['receiptImages'] as List<dynamic>)
+//           .map((e) => e as File)
+//           .toList();
+
+
+//           Utils.printLog("driverImages :::: $driverImages    receiptImages ::::$receiptImages  ");
+
+//       String url = '${NetworkUrl.BASE_URL}$partUrl';
+
+//       // ✅ Pass file lists to the service method
+//       var responseData = await loginService.postMultipleBaselistFormDataServices(
+//         url,
+//         jsonKeyName,
+//         json.encode(body),
+//         customerId,
+//         driverImages,
+//         receiptImages,
+//         remarks,
+//       );
+
+//       return responseData;
+//     } catch (e) {
+//       throw ('Failed to update credit');
+//     }
+//   },
+// );
+
 final updatePendingFuelCreditProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
-        (ref, params) async {
-  final networkConnected = ref.watch(networkProvider);
-  if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
+    FutureProvider.family<SuccessErrorMessageModel, Map<dynamic, dynamic>>(
+  (ref, params) async {
+    final networkConnected = ref.watch(networkProvider);
+    if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
 
-  try {
-    var loginService = ref.read(loginApiProvider);
+    try {
+      final loginService = ref.read(loginApiProvider);
 
-    String customerId = params['customerId']?.toString() ?? "0";
-    String partUrl = params['url'] as String? ?? "";
-    String jsonKeyName = params['jsonKeyName'] as String? ?? "";
+      final String customerId = params['customerId']?.toString() ?? "0";
+      final String partUrl = params['url'] as String? ?? "";
+      final String jsonKeyName = params['jsonKeyName'] as String? ?? "";
+      final String remarks = params['remarks'] as String? ?? "";
 
-    List<Map<String, dynamic>> body = (params['jsonData'] as List<dynamic>)
-        .map((e) => e as Map<String, dynamic>)
-        .toList();
+      final List<Map<String, dynamic>> body = (params['jsonData'] as List<dynamic>)
+          .map((e) => e as Map<String, dynamic>)
+          .toList();
 
-    String remarks = params['remarks'] as String? ?? "";
+      final List<File> driverImages = (params['driverImages'] as List<dynamic>)
+          .whereType<File>()
+          .toList();
 
-    File? driverImage = File("");
-    File? receiptImage = File("");
+      final List<File> receiptImages = (params['receiptImages'] as List<dynamic>)
+          .whereType<File>()
+          .toList();
 
-    String url = '${NetworkUrl.BASE_URL}$partUrl';
+      Utils.printLog("driverImages: $driverImages");
+      Utils.printLog("receiptImages: $receiptImages");
 
-    var responseData = await loginService.postMultipleBaseFormDataServices(
-      url,
-      jsonKeyName,
-      json.encode(body),
-      customerId,
-      driverImage,
-      receiptImage,
-      remarks,
-    );
+      final String url = '${NetworkUrl.BASE_URL}$partUrl';
 
-    return responseData;
-  } catch (e) {
-    throw ('Failed to update credit');
-  }
-});
+      final responseData = await loginService.postMultipleBaselistFormDataServices(
+        url,
+        jsonKeyName,
+        json.encode(body),
+        customerId,
+        driverImages,
+        receiptImages,
+        remarks,
+      );
+
+      return responseData;
+    } catch (e, stack) {
+      Utils.printLog("❌ Error in updatePendingFuelCreditProvider: $e");
+      Utils.printLog("🪵 Stacktrace: $stack");
+      throw ('Failed to update credit');
+    }
+  },
+);
+
+
 
 final addDsrProvider =
     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
@@ -4465,9 +4568,10 @@ final getEmployeeDetailsProvider =
 final addEmployeeDetailsProvider =
     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
+          Utils.printLog("entered provider ");
   final networkConnected = ref.watch(networkProvider);
   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
-
+Utils.printLog("networkConnected  :: $networkConnected");
   try {
     var loginService = ref.read(loginApiProvider);
 
@@ -4476,6 +4580,7 @@ final addEmployeeDetailsProvider =
 
     Map<String, dynamic> employeeData =
         params['jsonEmployeeData'] as Map<String, dynamic>;
+        Utils.printLog("json employee data in provider ::: $employeeData");
 
     String url = '${NetworkUrl.BASE_URL}$partUrl';
 
@@ -4493,7 +4598,7 @@ final addEmployeeDetailsProvider =
       "",
       [],
     );
-
+    Utils.printLog(" responseData in provider ::: $responseData");
     return responseData;
   } catch (e) {
     throw ('Failed to update credit');

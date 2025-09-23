@@ -1158,12 +1158,15 @@ class _AddCreditCustomerScreenState
                 children: [
                   imageFile != null
                       ? Expanded(
-                        child: Text(
-                                          imageFile.path.split("/").last,
-                                          style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                                              Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
-                                              softWrap: true,
-                                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.only( left:8.0),
+                          child: Text(
+                                            imageFile.path.split("/").last,
+                                            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                                                Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
+                                                softWrap: true,
+                                          ),
+                        ),
                       )
                       : SvgPicture.asset(icon, height: 60, width: 60),
                   const SizedBox(width: 12),
