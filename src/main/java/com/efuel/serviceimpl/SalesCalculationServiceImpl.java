@@ -767,6 +767,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					FuelStockLog newLog = FuelStockLog.builder()
 							.fuelStockId(fuelStockId)
 							.currentStock(closingVolume)
+							.date(date)
 							.tankNumber(tankNumber)
 							.createdTime(formattedDate)
 							.build();
