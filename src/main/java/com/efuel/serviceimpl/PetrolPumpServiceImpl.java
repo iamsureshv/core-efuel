@@ -206,47 +206,98 @@ try {
     pump.setZipCode(pumpRequest.getZipCode());
     PetrolPump savedPump = petrolPumpRepository.save(pump);
 
-    List<String> inputFuelTypes = Optional.ofNullable(req.getFuelTypes())
-            .map(types -> Arrays.asList(types.split(",")))
-            .orElse(Collections.emptyList())
-            .stream()
-            .map(String::trim)
-            .distinct()
-            .toList();
-    List<String> existingFuelTypes = fuelDetailsTableRepository
-            .findByPetrolPumpId(savedPump.getId())
-            .stream()
-            .map(FuelDetailsTable::getFuelType)
-            .map(String::trim)
-            .toList();
+	// 1️⃣ Get input fuel types
+	List<String> inputFuelTypes = Optional.ofNullable(req.getFuelTypes())
+			.map(types -> Arrays.asList(types.split(",")))
+			.orElse(Collections.emptyList())
+			.stream()
+			.map(String::trim)
+			.filter(f -> !f.isBlank())
+			.distinct()
+			.toList();
 
-    List<String> newFuelTypes = inputFuelTypes.stream()
-            .filter(fuelType -> !existingFuelTypes.contains(fuelType))
-            .toList();
-    //Added details to the petrol pump DropDown Table
-    PetrolPumpDropDown petrolPumpDropDown = new PetrolPumpDropDown();
-    petrolPumpDropDown.setPetrolPumpId(req.getRequest().getPetrolPumpId());
-    petrolPumpDropDown.setKey("fuel_type");
-    petrolPumpDropDown.setValue(req.getFuelTypes());
+	if (!inputFuelTypes.isEmpty()) {
 
-    petrolPumpDropDownRepository.save(petrolPumpDropDown);
+		// 2️⃣ Get global dropdown for fuel_type
+		Optional<Dropdown> globalDropdownOpt = dropDownRepository.findByKey("fuel_type");
+		Set<String> globalValues = new HashSet<>();
+		if (globalDropdownOpt.isPresent() && globalDropdownOpt.get().getValue() != null) {
+			globalValues.addAll(Arrays.stream(globalDropdownOpt.get().getValue().split(","))
+					.map(String::trim)
+					.map(String::toLowerCase)
+					.toList());
+		}
+
+		// 3️⃣ Get existing petrol pump dropdown
+		PetrolPumpDropDown pumpDropdown = petrolPumpDropDownRepository
+				.findByKeyAndPetrolPumpId("fuel_type", savedPump.getId())
+				.orElseGet(() -> {
+					PetrolPumpDropDown d = new PetrolPumpDropDown();
+					d.setPetrolPumpId(savedPump.getId());
+					d.setKey("fuel_type");
+					d.setValue("");
+					return d;
+				});
+
+		// 4️⃣ Extract existing base values (ignore #true)
+		Set<String> existingPumpValues = new HashSet<>();
+		if (pumpDropdown.getValue() != null && !pumpDropdown.getValue().isBlank()) {
+			String[] parts = pumpDropdown.getValue().split(",");
+			for (String part : parts) {
+				String base = part.split("#")[0].trim(); // ignore #true
+				existingPumpValues.add(base.toLowerCase());
+			}
+		}
+
+		// 5️⃣ Process each input fuel type
+		List<String> valuesToAdd = new ArrayList<>();
+		List<FuelDetailsTable> fuelDetailsToSave = new ArrayList<>();
+
+		for (String fuelType : inputFuelTypes) {
+			String lowerFuelType = fuelType.toLowerCase();
+
+			// ✅ Check in global dropdown and pump dropdown
+			if (!globalValues.contains(lowerFuelType) && !existingPumpValues.contains(lowerFuelType)) {
+				valuesToAdd.add(fuelType + "#true");
+				existingPumpValues.add(lowerFuelType);
+			}
+
+			// Always add to FuelDetailsTable
+			FuelDetailsTable fuelDetails = new FuelDetailsTable();
+			fuelDetails.setFuelType(fuelType);
+			fuelDetails.setPetrolPumpId(savedPump.getId());
+			fuelDetails.setQuantity("1L");
+			fuelDetailsToSave.add(fuelDetails);
+		}
+
+		// 6️⃣ Merge new values into existing petrol pump dropdown
+		if (!valuesToAdd.isEmpty()) {
+			String existingValues = Optional.ofNullable(pumpDropdown.getValue()).orElse("");
+			List<String> allValues = new ArrayList<>();
+
+			// Add existing values as-is
+			if (!existingValues.isBlank()) {
+				allValues.addAll(Arrays.stream(existingValues.split(","))
+						.map(String::trim)
+						.filter(s -> !s.isBlank())
+						.toList());
+			}
+
+			// Add only new #true values
+			allValues.addAll(valuesToAdd);
+
+			pumpDropdown.setValue(String.join(",", allValues));
+			petrolPumpDropDownRepository.save(pumpDropdown);
+		}
+
+		// 7️⃣ Save FuelDetailsTable
+		if (!fuelDetailsToSave.isEmpty()) {
+			fuelDetailsTableRepository.saveAll(fuelDetailsToSave);
+		}
+	}
 
 
-    List<FuelDetailsTable> newFuelDetailsList = newFuelTypes.stream()
-            .map(fuelType -> {
-                FuelDetailsTable fuelDetails = new FuelDetailsTable();
-                fuelDetails.setFuelType(fuelType);
-                fuelDetails.setPetrolPumpId(savedPump.getId());
-                fuelDetails.setQuantity("1L");
-                return fuelDetails;
-            })
-            .toList();
-
-    if (!newFuelDetailsList.isEmpty()) {
-        fuelDetailsTableRepository.saveAll(newFuelDetailsList);
-    }
-
-    List<String> productNames = Optional.ofNullable(req.getNonFuelProducts())
+	List<String> productNames = Optional.ofNullable(req.getNonFuelProducts())
             .map(products -> Arrays.asList(products.split(",")))
             .orElse(Collections.emptyList());
 
@@ -341,8 +392,11 @@ try {
 //		List<String> inputTypes = nonFuelInputs.stream().map(NonFuelStockInput::getProductType).filter(Objects::nonNull).map(String::trim).distinct().toList();
 //		List<String> inputNames = nonFuelInputs.stream().map(NonFuelStockInput::getProductName).filter(Objects::nonNull).map(String::trim).distinct().toList();
 
-    updatePetrolPumpDropdownIfMissing("product", nonFuelInputs, savedPump.getId());
-    List<NonFuelStock> existingNonFuelStocks = nonfuelStockRepository.findByPetrolPumpId(savedPump.getId());
+	updatePetrolPumpDropdownIfMissing("productCategory", nonFuelInputs, savedPump.getId());
+	updatePetrolPumpDropdownIfMissing("productType", nonFuelInputs, savedPump.getId());
+	updatePetrolPumpDropdownIfMissing("productName", nonFuelInputs, savedPump.getId());
+
+	List<NonFuelStock> existingNonFuelStocks = nonfuelStockRepository.findByPetrolPumpId(savedPump.getId());
     Set<String> existingNonFuelKeys = existingNonFuelStocks.stream()
             .map(nfs -> nfs.getProductCategory() + "|" + nfs.getProductType() + "|" + nfs.getProductName())
             .collect(Collectors.toSet());
@@ -517,57 +571,145 @@ catch (IllegalArgumentException | EntityNotFoundException ex) {
 		entry.setPetrolPumpId(petrolPumpId);
 		petrolPumpDropDownRepository.save(entry);
 	}
+//
+//	private void updatePetrolPumpDropdownIfMissing(String key, List<NonFuelStockInput> nonFuelInputs, Integer petrolPumpId) {
+//		if (nonFuelInputs == null || nonFuelInputs.isEmpty()) return;
+//
+//		String snakeKey = toSnakeCase(key);
+//		System.err.println(snakeKey);
+//
+//		// Fetch existing dropdown for this key, or create new
+//		PetrolPumpDropDown dropdown = petrolPumpDropDownRepository
+//				.findByKeyAndPetrolPumpId(snakeKey, petrolPumpId)
+//				.orElseGet(() -> {
+//					PetrolPumpDropDown d = new PetrolPumpDropDown();
+//					d.setKey(snakeKey);
+//					d.setPetrolPumpId(petrolPumpId);
+//					d.setValue(""); // start empty
+//					return d;
+//				});
+//
+//		// Fetch all dropdowns for this petrol pump to prevent duplicates across keys
+//		List<PetrolPumpDropDown> allDropdowns = petrolPumpDropDownRepository.findByPetrolPumpId(petrolPumpId);
+//		Set<String> existingBaseValues = allDropdowns.stream()
+//				.flatMap(d -> Arrays.stream(d.getValue().split(",")))
+//				.map(v -> v.split("#")[0].trim().toLowerCase()) // only value, ignore #true
+//				.filter(s -> !s.isEmpty())
+//				.collect(Collectors.toSet());
+//
+//		// Collect new values that are not already present in any dropdown
+//		List<String> newDropdownValues = new ArrayList<>();
+//		for (NonFuelStockInput input : nonFuelInputs) {
+//			String value = switch (snakeKey) {
+//				case "product_category" -> input.getCategory();
+//				case "product_type"     -> input.getProductType();
+//				case "product_name"     -> input.getProductName();
+//				default -> null;
+//			};
+//
+//			if (value != null && !value.isBlank()) {
+//				String cleanValue = value.trim();
+//				if (!existingBaseValues.contains(cleanValue.toLowerCase())) {
+//					newDropdownValues.add(cleanValue + "#true"); // mark only new ones
+//					existingBaseValues.add(cleanValue.toLowerCase()); // avoid duplicates in same run
+//				}
+//			}
+//		}
+//
+//		// Merge: existing dropdown values (keep original #true) + new ones
+//		List<String> existingValues = new ArrayList<>();
+//		if (dropdown.getValue() != null && !dropdown.getValue().isBlank()) {
+//			existingValues.addAll(Arrays.asList(dropdown.getValue().split(",")));
+//		}
+//
+//		existingValues.addAll(newDropdownValues);
+//		dropdown.setValue(String.join(",", existingValues));
+//
+//		// Save updated dropdown
+//		petrolPumpDropDownRepository.save(dropdown);
+//	}
+//
+//	private String toSnakeCase(String key) {
+//		return key.replaceAll("([a-z])([A-Z]+)", "$1_$2").toLowerCase();
+//	}
+
 
 	private void updatePetrolPumpDropdownIfMissing(String key, List<NonFuelStockInput> nonFuelInputs, Integer petrolPumpId) {
 		if (nonFuelInputs == null || nonFuelInputs.isEmpty()) return;
 
+		String snakeKey = toSnakeCase(key);
+
+		// Fetch existing dropdown for this petrol pump key
 		PetrolPumpDropDown dropdown = petrolPumpDropDownRepository
-				.findByKeyAndPetrolPumpId(key, petrolPumpId)
+				.findByKeyAndPetrolPumpId(snakeKey, petrolPumpId)
 				.orElseGet(() -> {
 					PetrolPumpDropDown d = new PetrolPumpDropDown();
-					d.setKey(key);
+					d.setKey(snakeKey);
 					d.setPetrolPumpId(petrolPumpId);
-					d.setValue("");
+					d.setValue(""); // start empty
 					return d;
 				});
 
-		Set<String> existingBaseValues = new HashSet<>();
-		if (dropdown.getValue() != null && !dropdown.getValue().isBlank()) {
-			existingBaseValues.addAll(Arrays.stream(dropdown.getValue().split("\\|"))
-					.map(val -> val.split("#")[0].trim().toLowerCase())
+		// Fetch all existing values in the master dropdown for this key
+		PetrolPumpDropDown masterDropdown = petrolPumpDropDownRepository
+				.findByKeyAndPetrolPumpId(snakeKey, null) // assuming master entries have petrolPumpId=null
+				.orElse(null);
+
+		Set<String> masterValues = new HashSet<>();
+		if (masterDropdown != null && masterDropdown.getValue() != null && !masterDropdown.getValue().isBlank()) {
+			masterValues.addAll(Arrays.stream(masterDropdown.getValue().split(","))
+					.map(v -> v.split("#")[0].trim().toLowerCase())
+					.filter(s -> !s.isEmpty())
 					.toList());
 		}
 
-		List<String> newDropdownValues = new ArrayList<>();
+		// Existing petrol pump values
+		Set<String> existingValues = new HashSet<>();
+		if (dropdown.getValue() != null && !dropdown.getValue().isBlank()) {
+			existingValues.addAll(Arrays.stream(dropdown.getValue().split(","))
+					.map(v -> v.split("#")[0].trim().toLowerCase())
+					.filter(s -> !s.isEmpty())
+					.toList());
+		}
 
+		// Collect new values: only add if NOT in master AND not already in petrol pump
+		List<String> newDropdownValues = new ArrayList<>();
 		for (NonFuelStockInput input : nonFuelInputs) {
-			String value = switch (key) {
-				case "productCategory" -> input.getCategory();
-				case "productType" -> input.getProductType();
-				case "productName" -> input.getProductName();
+			String value = switch (snakeKey) {
+				case "product_category" -> input.getCategory();
+				case "product_type"     -> input.getProductType();
+				case "product_name"     -> input.getProductName();
 				default -> null;
 			};
 
 			if (value != null && !value.isBlank()) {
-				String base = value.trim().toLowerCase();
-				if (!existingBaseValues.contains(base)) {
-					newDropdownValues.add(value.trim() + "#true");
-					existingBaseValues.add(base);
+				String cleanValue = value.trim();
+				String lowerValue = cleanValue.toLowerCase();
+				if (!masterValues.contains(lowerValue) && !existingValues.contains(lowerValue)) {
+					newDropdownValues.add(cleanValue + "#true");
+					existingValues.add(lowerValue); // avoid duplicates in same run
 				}
 			}
 		}
 
-		if (!newDropdownValues.isEmpty()) {
-			String existingValue = dropdown.getValue() != null ? dropdown.getValue().trim() : "";
-			String combinedValue = Stream.concat(
-					Arrays.stream(existingValue.split("\\|")).filter(s -> !s.isBlank()),
-					newDropdownValues.stream()
-			).distinct().collect(Collectors.joining("|"));
-
-			dropdown.setValue(combinedValue);
-			petrolPumpDropDownRepository.save(dropdown);
+		// Merge: existing + new
+		List<String> allValues = new ArrayList<>();
+		if (dropdown.getValue() != null && !dropdown.getValue().isBlank()) {
+			allValues.addAll(Arrays.asList(dropdown.getValue().split(",")));
 		}
+		allValues.addAll(newDropdownValues);
+		dropdown.setValue(String.join(",", allValues));
+
+		// Save updated dropdown
+		petrolPumpDropDownRepository.save(dropdown);
 	}
+
+	private String toSnakeCase(String key) {
+		return key.replaceAll("([a-z])([A-Z]+)", "$1_$2").toLowerCase();
+	}
+
+
+
 
 	public String checkAndUpdateSubscriptionStatus(Integer petrolPumpId) {
 		Optional<SubscriptionDetails> optional = subscriptionDetailsRepository.findByPetrolPumpId(petrolPumpId);

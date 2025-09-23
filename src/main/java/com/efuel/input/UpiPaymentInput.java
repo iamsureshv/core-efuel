@@ -14,5 +14,5 @@ public class UpiPaymentInput {
     private String paymentType;
     private Double amount;
     private Double carryForward;
-    private MultipartFile paymentImage;
+    private String paymentImage;
 }

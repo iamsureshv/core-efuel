@@ -14,6 +14,6 @@ public class SalePaymentInput {
     private String paymentType;
     private Double amount;
     private Double carryForward;
-    private MultipartFile paymentImage;
+    private String paymentImage;
     private String utrNo;
 }

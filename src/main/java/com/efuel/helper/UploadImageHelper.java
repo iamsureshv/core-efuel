@@ -140,4 +140,127 @@ public class UploadImageHelper {
 			throw new RuntimeException("Failed to save video");
 		}
 	}
+
+//	public String saveBase64Image(String base64Image) {
+//		try {
+//			base64Image = base64Image.replaceAll("[^A-Za-z0-9+/=]", "");
+//
+//			byte[] imageBytes = Base64.getDecoder().decode(base64Image);
+//
+//			File directory = new File(uploadPath);
+//			if (!directory.exists()) directory.mkdirs();
+//
+//			String fileName = UUID.randomUUID().toString() + ".png";
+//			Path filePath = Paths.get(uploadPath, fileName);
+//			Files.write(filePath, imageBytes);
+//
+//			return fileName;
+//		} catch (IOException e) {
+//			throw new RuntimeException("Failed to store base64 image: " + e.getMessage());
+//		}
+//	}
+
+//	public String saveBase64Image(String base64Image) {
+//		try {
+//			String extension = "png"; // default extension
+//
+//			// Check if FE sent data URI (data:image/png;base64,...)
+//			if (base64Image.startsWith("data:image/")) {
+//				// Extract extension and actual base64
+//				int slashIndex = base64Image.indexOf('/');
+//				int semicolonIndex = base64Image.indexOf(';');
+//				if (slashIndex > 0 && semicolonIndex > slashIndex) {
+//					extension = base64Image.substring(slashIndex + 1, semicolonIndex);
+//				}
+//				base64Image = base64Image.substring(base64Image.indexOf(",") + 1);
+//			}
+//
+//			// Clean any non-base64 characters
+//			base64Image = base64Image.replaceAll("[^A-Za-z0-9+/=]", "");
+//			byte[] imageBytes = Base64.getDecoder().decode(base64Image);
+//
+//			// Detect image type from bytes if raw base64
+//			if (imageBytes.length >= 4) {
+//				if (imageBytes[0] == (byte) 0xFF && imageBytes[1] == (byte) 0xD8) {
+//					extension = "jpg";
+//				} else if (imageBytes[0] == (byte) 0x89 && imageBytes[1] == (byte) 0x50) {
+//					extension = "png";
+//				} else if (imageBytes[0] == (byte) 0x47 && imageBytes[1] == (byte) 0x49) {
+//					extension = "gif";
+//				}
+//			}
+//
+//			// Create upload directory if not exists
+//			File directory = new File(uploadPath);
+//			if (!directory.exists()) directory.mkdirs();
+//
+//			// Generate unique filename
+//			String fileName = UUID.randomUUID().toString() + "." + extension;
+//			Path filePath = Paths.get(uploadPath, fileName);
+//			Files.write(filePath, imageBytes);
+//
+//			return fileName;
+//
+//		} catch (IOException e) {
+//			throw new RuntimeException("Failed to store base64 image: " + e.getMessage(), e);
+//		}
+//	}
+
+
+	public String saveBase64Image(String base64Data) {
+		try {
+			String extension = "bin"; // default fallback extension
+
+			// If FE sends data URI (like data:image/png;base64,...)
+			if (base64Data.startsWith("data:")) {
+				int slashIndex = base64Data.indexOf('/');
+				int semicolonIndex = base64Data.indexOf(';');
+				if (slashIndex > 0 && semicolonIndex > slashIndex) {
+					extension = base64Data.substring(slashIndex + 1, semicolonIndex);
+				}
+				base64Data = base64Data.substring(base64Data.indexOf(",") + 1);
+			}
+
+			// Clean and decode base64
+			base64Data = base64Data.replaceAll("[^A-Za-z0-9+/=]", "");
+			byte[] fileBytes = Base64.getDecoder().decode(base64Data);
+
+			// Detect common file types from magic numbers
+			if (fileBytes.length >= 4) {
+				if (fileBytes[0] == (byte) 0xFF && fileBytes[1] == (byte) 0xD8) {
+					extension = "jpg";
+				} else if (fileBytes[0] == (byte) 0x89 && fileBytes[1] == (byte) 0x50) {
+					extension = "png";
+				} else if (fileBytes[0] == (byte) 0x47 && fileBytes[1] == (byte) 0x49) {
+					extension = "gif";
+				} else if (fileBytes[0] == (byte) 0x25 && fileBytes[1] == (byte) 0x50) {
+					extension = "pdf";
+				} else if (fileBytes[0] == (byte) 0x50 && fileBytes[1] == (byte) 0x4B) {
+					extension = "zip"; // includes docx, xlsx, etc.
+				}
+			}
+
+			// Optionally: restrict only to allowed types
+			List<String> allowedTypes = List.of("jpg","jpeg","png","gif","pdf");
+			if (!allowedTypes.contains(extension.toLowerCase())) {
+				throw new RuntimeException("Unsupported file type: " + extension);
+			}
+
+			// Create upload directory if not exists
+			File directory = new File(uploadPath);
+			if (!directory.exists()) directory.mkdirs();
+
+			// Generate unique filename
+			String fileName = UUID.randomUUID().toString() + "." + extension;
+			Path filePath = Paths.get(uploadPath, fileName);
+			Files.write(filePath, fileBytes);
+
+			return fileName;
+
+		} catch (IOException e) {
+			throw new RuntimeException("Failed to store base64 file: " + e.getMessage(), e);
+		}
+	}
+
+
 }
