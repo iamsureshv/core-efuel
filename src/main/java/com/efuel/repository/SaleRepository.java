@@ -18,17 +18,20 @@ import java.util.Set;
 public interface SaleRepository extends JpaRepository<Sale, Integer> {
 
     @Query(value = """
-    SELECT * FROM sales_calculation sc
+    SELECT sc.tank_number, sc.testing_quantity, sc.yesterday_sales,
+           sc.todays_sales, sc.cumulative_sales
+    FROM sales_calculation sc
     LEFT JOIN sale s ON s.id = sc.sale_id
     WHERE s.petrol_pump_id = :petrolPumpId
-    AND s.sale_date LIKE CONCAT(:saleDate, '%')
-    AND s.fuel_type = :fuelType
+      AND s.sale_date LIKE CONCAT(:saleDate, '%')
+      AND s.fuel_type = :fuelType
 """, nativeQuery = true)
     List<Object[]> findByPetrolPumpIdAndCreatedDate(
             @Param("petrolPumpId") Integer petrolPumpId,
             @Param("saleDate") String saleDate,
             @Param("fuelType") String fuelType
     );
+
     @Query("SELECT new com.efuel.response.SaleDateWithUserResponse(s.saleDate, s.user.fullName) FROM Sale s WHERE s.petrolPumpId = :petrolPumpId")
     Set<SaleDateWithUserResponse> getAllFuelSoldDatesWithUserName(@Param("petrolPumpId") Integer petrolPumpId);
 
