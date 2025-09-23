@@ -250,64 +250,6 @@ class Utils {
         fontSize: Constant.CONTAINER_SIZE_16);
   }
 
-  /**
-   * it will display one alert box where we can take picture from gallery and camera
-   * */
-
-  // static Future<void> takePicture(
-  //   BuildContext context,
-  //   ImagePicker picker,
-  //   Function(File) onImagePicked, {
-  //   bool showDocument = false,
-  //   String? customFileName,
-  //   bool isShowOnlyCamera = false,
-  //   Function(File)? onDocumentPicked,
-  // }) async {
-  //   if (isShowOnlyCamera) {
-  //     final pickedFile = await picker.pickImage(
-  //       source: ImageSource.camera,
-  //       imageQuality: 50,
-  //     );
-  //     if (pickedFile != null) {
-  //       _cropImage(
-  //           context, File(pickedFile.path), onImagePicked, customFileName);
-  //     }
-  //     return;
-  //   }
-
-  //   // Pass showDocument to the bottom sheet
-  //   final _PickOption? selectedOption = await _showSourcePickerDialog(
-  //     context,
-  //     showDocument: showDocument,
-  //   );
-
-  //   if (selectedOption == null) return;
-
-  //   if (selectedOption == _PickOption.camera ||
-  //       selectedOption == _PickOption.gallery) {
-  //     final pickedFile = await picker.pickImage(
-  //       source: selectedOption == _PickOption.camera
-  //           ? ImageSource.camera
-  //           : ImageSource.gallery,
-  //       imageQuality: 50,
-  //     );
-  //     if (pickedFile != null) {
-  //       _cropImage(
-  //           context, File(pickedFile.path), onImagePicked, customFileName);
-  //     }
-  //   } else if (selectedOption == _PickOption.document) {
-  //     if (onDocumentPicked != null) {
-  //       _pickPdfFile(context, onDocumentPicked);
-  //     } else {
-  //       Utils.showToasts(
-  //         "Document picker not supported here",
-  //         context,
-  //         ToastGravity.CENTER,
-  //       );
-  //     }
-  //   }
-  // }
-
   static Future<File> _resizeImage(Map<String, dynamic> args) async {
     final String path = args['path'];
     final String tempDir = args['tempDir'];
@@ -521,50 +463,6 @@ class Utils {
   /**
    * it will help to crop image 
    * */
-
-  // static Future<void> _cropImage(BuildContext context, File imgFile,
-  //     Function(File) onImagePicked, String? customFileName) async {
-  //   final croppedFile = await ImageCropper().cropImage(
-  //     sourcePath: imgFile.path,
-  //     uiSettings: [
-  //       AndroidUiSettings(
-  //         toolbarTitle: "Crop Image",
-  //         toolbarColor: Constant.GREEN_PRIMARY,
-  //         statusBarColor: Constant.GREEN_PRIMARY,
-  //         toolbarWidgetColor: Constant.WHITE_PRIMARY,
-  //         cropFrameColor: Constant.GREEN_PRIMARY,
-  //         activeControlsWidgetColor: Constant.GREEN_PRIMARY,
-  //         initAspectRatio: CropAspectRatioPreset.original,
-  //         lockAspectRatio: false,
-  //         hideBottomControls: true,
-  //         showCropGrid: false,
-  //         aspectRatioPresets: [
-  //           CropAspectRatioPreset.original,
-  //           CropAspectRatioPreset.square,
-  //           CropAspectRatioPreset.ratio4x3,
-  //           CropAspectRatioPresetCustom(),
-  //         ],
-  //       ),
-  //       IOSUiSettings(title: "Crop Image"),
-  //     ],
-  //   );
-
-  //   if (croppedFile != null) {
-  //     // Create a valid filename (fallback if not passed)
-  //     final fileName = customFileName ??
-  //         "receipt_${DateTime.now().millisecondsSinceEpoch}.jpg";
-
-  //     // Save inside app's temp directory with new name
-  //     final directory = await getTemporaryDirectory();
-  //     final newPath = "${directory.path}/$fileName";
-
-  //     final renamedFile = await File(croppedFile.path).copy(newPath);
-
-  //     imageCache.clear();
-  //     onImagePicked(renamedFile);
-  //   }
-  // }
-
   static Future<void> _cropImage(
     BuildContext context,
     File imgFile,
