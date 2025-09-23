@@ -243,7 +243,7 @@ class FuelCard extends StatelessWidget {
             child: Utils.buildPopupMenus(
               context: context,
               isShowIconVeritcal: true,
-              color: Constant.GREEN_PRIMARY,
+              color: Constant.GREEN_PRIMARY.withOpacity(0.8),
               menuItems: [
                 PopupMenuEntryData(
                   label: 'Edit',

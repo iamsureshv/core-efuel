@@ -1,7 +1,6 @@
 import 'package:efuelsoft/Screens/CommonScreens/splash_screen.dart';
 import 'package:efuelsoft/Screens/admin/admin_approvals_list.dart';
 import 'package:efuelsoft/Screens/admin/admin_notification.dart';
-import 'package:efuelsoft/Screens/admin/approval_screens/credit_request_approvals/credit_approval_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/firebase_options.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -87,19 +86,6 @@ Future<void> backgroundMessageHandler(RemoteMessage message) async {
 
 Future<void> handleNotification(String action) async {
   final normalized = action.trim();
-  // String userrole="";
-  //  fetchLoginUserDetails() async {
-  //   final pumpId =
-  //       await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
-
-        
-
-  //    userrole =
-  //       await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERROLE);
-
-  
-  // }
 
   switch (normalized) {
     // === Existing routes ===
@@ -124,7 +110,7 @@ Future<void> handleNotification(String action) async {
     case 'credit created':
       navigatorKey.currentState?.pushNamed('/notifictions');
       break;
- case 'Credit Created':
+    case 'Credit Created':
       navigatorKey.currentState?.pushNamed('/notifictions');
       break;
     // === Advance Salary ===
@@ -197,8 +183,8 @@ Future<void> handleNotification(String action) async {
         '/adminapprovals',
         arguments: ApprovalTab.salesCalculation,
       );
-       case 'LEAVEAPPROVED':
-     navigatorKey.currentState?.pushNamed('/notifictions');
+    case 'LEAVEAPPROVED':
+      navigatorKey.currentState?.pushNamed('/notifictions');
       break;
     case 'ADVANCE SALARY APPROVED':
       navigatorKey.currentState?.pushNamed(
@@ -206,11 +192,9 @@ Future<void> handleNotification(String action) async {
       );
       break;
 
-          case 'LEAVEREJECTED':
-     navigatorKey.currentState?.pushNamed('/notifictions');
+    case 'LEAVEREJECTED':
+      navigatorKey.currentState?.pushNamed('/notifictions');
       break;
-   
-   
 
     case 'ADVANCE SALARY REJECTED':
       navigatorKey.currentState?.pushNamed(
@@ -225,17 +209,17 @@ Future<void> handleNotification(String action) async {
       );
 
       break;
-       case 'CREDITAPPROVED':
-        final    userrole =
-        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
-       Utils.printLog("userrole ::: $userrole");
-          userrole==StringsUtil.ROLE_MANAGER?
-     navigatorKey.currentState?.pushNamed(
-        '/managercreditapproved',
-      )
-:  navigatorKey.currentState?.pushNamed(
-        '/cacreditapproved',
-      );
+    case 'CREDITAPPROVED':
+      final userrole =
+          await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
+      Utils.printLog("userrole ::: $userrole");
+      userrole == StringsUtil.ROLE_MANAGER
+          ? navigatorKey.currentState?.pushNamed(
+              '/managercreditapproved',
+            )
+          : navigatorKey.currentState?.pushNamed(
+              '/cacreditapproved',
+            );
 
       break;
 
@@ -365,7 +349,7 @@ class _MyAppState extends ConsumerState<MyApp> {
         switch (settings.name) {
           case '/':
             return MaterialPageRoute(builder: (_) => const SplashScreen());
-                    // return MaterialPageRoute(builder: (_) =>  AddDispensingUnit(isEdit: false, isFirstTime: false, despensingUnit: DispensingUnit(),  ));
+          // return MaterialPageRoute(builder: (_) =>  AddDispensingUnit(isEdit: false, isFirstTime: false, despensingUnit: DispensingUnit(),  ));
           case '/login':
             return MaterialPageRoute(builder: (_) => const LoginScreen());
           case '/admin':
@@ -390,11 +374,11 @@ class _MyAppState extends ConsumerState<MyApp> {
             return MaterialPageRoute(
               builder: (_) => const CustomerAttendentDashboardScreen(),
             );
-              case '/cacreditapproved':
+          case '/cacreditapproved':
             return MaterialPageRoute(
               builder: (_) => const ApprovedRequestList(),
             );
-               case '/managercreditapproved':
+          case '/managercreditapproved':
             return MaterialPageRoute(
               builder: (_) => const AdminCreditListScreen(),
             );
@@ -432,5 +416,3 @@ class _MyAppState extends ConsumerState<MyApp> {
     );
   }
 }
-
-

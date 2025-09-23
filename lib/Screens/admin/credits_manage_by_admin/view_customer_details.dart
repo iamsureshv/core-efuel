@@ -10,14 +10,15 @@ class CustomerDetailsScreen extends ConsumerWidget {
     return creditCustomerData.when(
       data: (data) => _buildContent(context, data),
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, st) => Center(child: Text('Error: $e')),
+      error: (e, st) => Center(child: Text('$e')),
     );
   }
 
   Widget _buildContent(
       BuildContext context, ViewCreditCustomerProfileModel data) {
     final customer = data.profileData;
-    final vehicle = customer?.vehicle!.first;
+    final vehicle =
+        customer?.vehicle?.isNotEmpty == true ? customer!.vehicle!.first : null;
     final credit = customer?.creditTerms;
 
     return Expanded(
@@ -27,12 +28,12 @@ class CustomerDetailsScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 16),
+            // Customer Information
             Container(
               padding: const EdgeInsets.all(16),
               decoration: AppStyles.cardContainerDecoration(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   _sectionTitle(
                     context,
@@ -56,10 +57,11 @@ class CustomerDetailsScreen extends ConsumerWidget {
                         label: Text(
                           'Call',
                           style: AppStyles.customTextStyle(
-                              context,
-                              Constant.GREEN_PRIMARY,
-                              Constant.FONT_WEIGHT_500,
-                              Constant.CONTAINER_SIZE_14),
+                            context,
+                            Constant.GREEN_PRIMARY,
+                            Constant.FONT_WEIGHT_500,
+                            Constant.CONTAINER_SIZE_14,
+                          ),
                         ),
                         style: OutlinedButton.styleFrom(
                           shape: RoundedRectangleBorder(
@@ -79,20 +81,28 @@ class CustomerDetailsScreen extends ConsumerWidget {
                   _infoRow(
                     context,
                     'Phone Number',
-                    customer?.phoneNumber ?? '-',
+                    displayValue(customer?.phoneNumber),
                   ),
                   const DividerWidget(),
-                  _infoRow(context, 'Address', customer?.address ?? '-'),
+                  _infoRow(
+                    context,
+                    'Address',
+                    displayValue(customer?.address),
+                  ),
                   const DividerWidget(),
                   _infoRow(
                     context,
                     'Due amount',
-                    '₹ ${Utils.formatAmountWithComma(customer?.dueAmount)}',
+                    customer?.dueAmount == null
+                        ? '-'
+                        : '₹ ${Utils.formatAmountWithComma(customer!.dueAmount)}',
                   ),
                 ],
               ),
             ),
             SizedBox(height: Constant.CONTAINER_SIZE_16),
+
+            // Identity Proof
             Container(
               padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
               decoration: AppStyles.cardContainerDecoration(context),
@@ -101,12 +111,17 @@ class CustomerDetailsScreen extends ConsumerWidget {
                 children: [
                   _sectionTitle(context, 'Identity Proof'),
                   const SizedBox(height: 6),
-                  _fileDisplay(context, customer?.identityProof,
-                      customer?.identityProofBase64),
+                  _fileDisplay(
+                    context,
+                    customer?.identityProof,
+                    customer?.identityProofBase64,
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 8),
+
+            // Blank Cheque
             Container(
               padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
               decoration: AppStyles.cardContainerDecoration(context),
@@ -115,12 +130,17 @@ class CustomerDetailsScreen extends ConsumerWidget {
                 children: [
                   _sectionTitle(context, 'Blank Cheque'),
                   const SizedBox(height: 6),
-                  _fileDisplay(context, customer?.bankCheque,
-                      customer?.bankChequeBase64),
+                  _fileDisplay(
+                    context,
+                    customer?.bankCheque,
+                    customer?.bankChequeBase64,
+                  ),
                 ],
               ),
             ),
             SizedBox(height: Constant.CONTAINER_SIZE_16),
+
+            // Vehicle Information
             Container(
               padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
               decoration: AppStyles.cardContainerDecoration(context),
@@ -130,23 +150,36 @@ class CustomerDetailsScreen extends ConsumerWidget {
                   _sectionTitle(context, 'Vehicle Information'),
                   const SizedBox(height: 6),
                   _infoRow(
-                      context, 'Vehicle Type', vehicle?.vehicleType ?? '-'),
+                    context,
+                    'Vehicle Type',
+                    displayValue(vehicle?.vehicleType),
+                  ),
                   const DividerWidget(),
                   _infoRow(
-                      context, 'Vehicle Number', vehicle?.vehicleNumber ?? '-'),
-                  const DividerWidget(),
-                  _infoRow(context, 'Fuel Type', vehicle?.fuelType ?? '-'),
+                    context,
+                    'Vehicle Number',
+                    displayValue(vehicle?.vehicleNumber),
+                  ),
                   const DividerWidget(),
                   _infoRow(
-                      context,
-                      'Tank Capacity',
-                      vehicle?.tankCapacity != null
-                          ? '${vehicle!.tankCapacity} ltr'
-                          : '-'),
+                    context,
+                    'Fuel Type',
+                    displayValue(vehicle?.fuelType),
+                  ),
+                  const DividerWidget(),
+                  _infoRow(
+                    context,
+                    'Tank Capacity',
+                    vehicle?.tankCapacity != null
+                        ? '${vehicle!.tankCapacity} ltr'
+                        : '-',
+                  ),
                 ],
               ),
             ),
             SizedBox(height: Constant.CONTAINER_SIZE_16),
+
+            // Credit Terms
             Container(
               padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
               decoration: AppStyles.cardContainerDecoration(context),
@@ -155,17 +188,31 @@ class CustomerDetailsScreen extends ConsumerWidget {
                 children: [
                   _sectionTitle(context, 'Credit Terms'),
                   const SizedBox(height: 6),
-                  _infoRow(context, 'Start Date',
-                      Utils.toSlashDateFormat(credit?.startDate ?? "") ?? '-'),
+                  _infoRow(
+                    context,
+                    'Start Date',
+                    displayValue(
+                        Utils.toSlashDateFormat(credit?.startDate ?? "")),
+                  ),
                   const DividerWidget(),
-                  _infoRow(context, 'End Date',
-                      Utils.toSlashDateFormat(credit?.endDate ?? "") ?? '-'),
+                  _infoRow(
+                    context,
+                    'End Date',
+                    displayValue(
+                        Utils.toSlashDateFormat(credit?.endDate ?? "")),
+                  ),
                   const DividerWidget(),
-                  _infoRow(context, 'Repayment Terms',
-                      credit?.repaymentTerms ?? '-'),
+                  _infoRow(
+                    context,
+                    'Repayment Terms',
+                    displayValue(credit?.repaymentTerms),
+                  ),
                   const DividerWidget(),
-                  _infoRow(context, 'Interest Rate',
-                      credit?.interestRate?.toString() ?? '-'),
+                  _infoRow(
+                    context,
+                    'Interest Rate',
+                    displayValue(credit?.interestRate),
+                  ),
                 ],
               ),
             ),
@@ -214,10 +261,11 @@ class CustomerDetailsScreen extends ConsumerWidget {
             child: Text(
               label,
               style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_SECONDARY,
-                  FontWeight.w400,
-                  Constant.CONTAINER_SIZE_14),
+                context,
+                Constant.BLACK_SECONDARY,
+                FontWeight.w400,
+                Constant.CONTAINER_SIZE_14,
+              ),
             ),
           ),
           const Text(":"),
@@ -231,12 +279,15 @@ class CustomerDetailsScreen extends ConsumerWidget {
                   Expanded(
                     child: Align(
                       alignment: Alignment.topRight,
-                      child: Text(value.toString(),
-                          style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_PRIMARY,
-                              FontWeight.w500,
-                              Constant.CONTAINER_SIZE_16)),
+                      child: Text(
+                        value,
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          FontWeight.w500,
+                          Constant.CONTAINER_SIZE_16,
+                        ),
+                      ),
                     ),
                   ),
                   if (trailing != null) Container(child: trailing),
@@ -251,7 +302,9 @@ class CustomerDetailsScreen extends ConsumerWidget {
 
   Widget _fileDisplay(
       BuildContext context, String? fileName, String? identityProofBase64) {
-    if (fileName == null || fileName.isEmpty) return const Text('No file');
+    if (fileName == null || fileName.trim().isEmpty) {
+      return const Text('-');
+    }
     return GestureDetector(
       onTap: () async {
         if (fileName.isNotEmpty) {
@@ -282,21 +335,26 @@ class CustomerDetailsScreen extends ConsumerWidget {
               color: Constant.BLACK_SECONDARY,
             ),
             const SizedBox(width: 10),
-            if (fileName.isNotEmpty)
-              Expanded(
-                child: Text(
-                  fileName,
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_400,
-                    Constant.CONTAINER_SIZE_14,
-                  ),
+            Expanded(
+              child: Text(
+                fileName,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_14,
                 ),
               ),
+            ),
           ],
         ),
       ),
     );
+  }
+
+  String displayValue(dynamic value) {
+    if (value == null) return "-";
+    if (value is String && value.trim().isEmpty) return "-";
+    return value.toString();
   }
 }

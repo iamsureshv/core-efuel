@@ -1,5 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/utility/base_image_api.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
 
@@ -340,7 +339,10 @@ class _AddCreditCustomerScreenState
                       icon: ImageAndSvgUtils.IDENTITY_PROOF_SVG,
                       text:
                           'Attach a clear image of your identity proof for verification',
-                      imageFile: (aadharImage==null  || aadharImage!.path.isEmpty)? File(identityFile??"") :aadharImage,
+                      imageFile:
+                          (aadharImage == null || aadharImage!.path.isEmpty)
+                              ? File(identityFile ?? "")
+                              : aadharImage,
                     ),
                   ),
                   _sectionCard(
@@ -350,7 +352,10 @@ class _AddCreditCustomerScreenState
                       icon: ImageAndSvgUtils.BLANK_CHECK_SVG,
                       text:
                           'Upload a clear image of the blank cheque for verification.',
-                      imageFile: (bankPassbookImage == null || bankPassbookImage!.path.isEmpty)?File(chequeFile??""):bankPassbookImage,
+                      imageFile: (bankPassbookImage == null ||
+                              bankPassbookImage!.path.isEmpty)
+                          ? File(chequeFile ?? "")
+                          : bankPassbookImage,
                     ),
                   ),
                   _sectionCard(
@@ -686,70 +691,6 @@ class _AddCreditCustomerScreenState
                         });
                       }
 
-                      // try {
-                      //   final params = {
-                      //     'jsonKeyName': "customerDetail",
-                      //     'jsonData': getCustomerJsonData(),
-                      //     'jsonKeyName2': "vehicles",
-                      //     'jsonData2': getVehicleJsonData(),
-                      //     'filekeyname1': "identityProofFile",
-                      //     'image1': bankPassbookImage,
-                      //     'filekeyname2': "blankChequeFile",
-                      //     'image2': bankPassbookImage,
-                      //     'url': widget.isEdit
-                      //         ? NetworkUrl.editCreditCustomerUrl
-                      //         : "${NetworkUrl.addCreditCustomerUrl}?userId=$loginUserId",
-                      //   };
-
-                      //   final SuccessErrorMessageModel response;
-                      //   if (widget.isEdit) {
-                      //     response = await ref.read(
-                      //         updateCreditCustomerProvider(params).future);
-                      //   } else {
-                      //     response = await ref
-                      //         .read(addCreditCustomerProvider(params).future);
-                      //   }
-
-                      //   final message =
-                      //       response.message ?? 'Something went wrong';
-                      //   final statusCode = response.statusCode ?? 500;
-
-                      //   if (!mounted) return;
-
-                      //   setState(() => _isLoading = false);
-
-                      //   if (statusCode == 200) {
-                      //     ref.invalidate(getCreditCustomerListProvider);
-                      //     await Utils.showSuccessDialogueBox(
-                      //       // ignore: use_build_context_synchronously
-                      //       context: context,
-                      //       title: ImageAndSvgUtils.SUCESS,
-                      //       message: message,
-                      //       buttonLabel: "credit",
-                      //     );
-                      //     // ignore: use_build_context_synchronously
-                      //     NavUtil.onBackPressed(context);
-                      //     NavUtil.navigateToPushScreen(
-                      //         // ignore: use_build_context_synchronously
-                      //         context,
-                      //         const AdminCreditListScreen());
-                      //   } else {
-                      //     setState(() => _isLoading = false);
-                      //     Utils.showToasts(
-                      //       message,
-                      //       // ignore: use_build_context_synchronously
-                      //       context,
-                      //       ToastGravity.CENTER,
-                      //     );
-                      //   }
-                      // } catch (e) {
-                      //   if (mounted) {
-                      //     setState(() {
-                      //       _isLoading = false;
-                      //     });
-                      //   }
-                      // }
-
                       try {
                         final params = {
                           'jsonKeyName': "customerDetail",
@@ -757,7 +698,7 @@ class _AddCreditCustomerScreenState
                           'jsonKeyName2': "vehicles",
                           'jsonData2': getVehicleJsonData(),
                           'filekeyname1': "identityProofFile",
-                          'image1': bankPassbookImage,
+                          'image1': aadharImage,
                           'filekeyname2': "blankChequeFile",
                           'image2': bankPassbookImage,
                           'url': widget.isEdit
@@ -1111,94 +1052,96 @@ class _AddCreditCustomerScreenState
 
     return Column(
       children: [
-    (imageFile==null || imageFile!.path.isEmpty) ?Container(
-          height: 36,
-          child: OutlinedButton.icon(
-            onPressed: () => pickImage(title),
-            icon: SvgPicture.asset(
-              ImageAndSvgUtils.UPLOAD_SVG,
-              color: Constant.GREEN_PRIMARY,
-              height: 15,
-              width: 15,
-            ),
-            label: Text(
-              'Upload',
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.GREEN_PRIMARY,
-                Constant.FONT_WEIGHT_500,
-                Constant.CONTAINER_SIZE_14,
-              ),
-            ),
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Colors.green),
-              minimumSize: const Size.fromHeight(48),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
-            ),
-          ),
-        ): GestureDetector(
-           onTap: () {
-                          if (imageFile != null) {
-                            NavUtil.navigateToPushScreen(
-                              context,
-                              ImagePreviewPage(imageUrls: [imageFile!.path]),
-                            );
-                          }
-                        },
-          child: Container(
-            decoration: BoxDecoration(
-                            color: Constant.WHITE_SECONDARY,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal:   8.0   ) ,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  imageFile != null
-                      ? Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only( left:8.0),
-                          child: Text(
-                                            imageFile.path.split("/").last,
-                                            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                                                Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
-                                                softWrap: true,
-                                          ),
-                        ),
-                      )
-                      : SvgPicture.asset(icon, height: 60, width: 60),
-                  const SizedBox(width: 12),
-                  Utils.buildPopupMenu(
-                    context: context,
-                    onRemove: () {
-                      if(title=="Identity Proof"){
-    setState(() {
-      identityFile = null;
-      aadharImage=null;
-       ref.invalidate(selectedImageProvider);
-
-    });
-                      }else{
-                        setState(() {
-      chequeFile = null;
-      bankPassbookImage=null;
-       ref.invalidate(selectedImageProvider);
-
-    });
-                      }
-                  
-                     
-                    },
+        (imageFile == null || imageFile!.path.isEmpty)
+            ? Container(
+                height: 36,
+                child: OutlinedButton.icon(
+                  onPressed: () => pickImage(title),
+                  icon: SvgPicture.asset(
+                    ImageAndSvgUtils.UPLOAD_SVG,
+                    color: Constant.GREEN_PRIMARY,
+                    height: 15,
+                    width: 15,
                   ),
-                ],
+                  label: Text(
+                    'Upload',
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.GREEN_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_14,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Colors.green),
+                    minimumSize: const Size.fromHeight(48),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
+                  ),
+                ),
+              )
+            : GestureDetector(
+                onTap: () {
+                  if (imageFile != null) {
+                    NavUtil.navigateToPushScreen(
+                      context,
+                      ImagePreviewPage(imageUrls: [imageFile!.path]),
+                    );
+                  }
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Constant.WHITE_SECONDARY,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        SizedBox(width: Constant.SIZE_05),
+                        SvgPicture.asset(ImageAndSvgUtils.IMG_PLACEHOLDER),
+                        SizedBox(width: Constant.SIZE_05),
+                        imageFile != null
+                            ? Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 8.0),
+                                  child: Text(
+                                    imageFile.path.split("/").last,
+                                    style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        Constant.FONT_WEIGHT_400,
+                                        Constant.CONTAINER_SIZE_14),
+                                    softWrap: true,
+                                  ),
+                                ),
+                              )
+                            : SvgPicture.asset(icon, height: 60, width: 60),
+                        const SizedBox(width: 12),
+                        Utils.buildPopupMenu(
+                          context: context,
+                          onRemove: () {
+                            if (title == "Identity Proof") {
+                              setState(() {
+                                identityFile = null;
+                                aadharImage = null;
+                                ref.invalidate(selectedImageProvider);
+                              });
+                            } else {
+                              setState(() {
+                                chequeFile = null;
+                                bankPassbookImage = null;
+                                ref.invalidate(selectedImageProvider);
+                              });
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-        ),
-    
-        
       ],
     );
   }

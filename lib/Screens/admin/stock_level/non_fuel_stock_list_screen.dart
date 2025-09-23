@@ -51,7 +51,8 @@ class _NonFuelStockGroupedViewState
       data: (response) => Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(vertical:    8.0  , horizontal: 16.0  ),
+            padding:
+                const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
             child: SearchBarWidget(
               placeholder: "Search product name, type, or price",
               controller: _searchWord,
@@ -359,7 +360,7 @@ class NonFuelCard extends StatelessWidget {
             right: -5,
             top: -10,
             child: Utils.buildPopupMenus(
-              color: Constant.GREEN_PRIMARY,
+              color: Constant.GREEN_PRIMARY.withOpacity(0.8),
               context: context,
               isShowIconVeritcal: true,
               menuItems: [

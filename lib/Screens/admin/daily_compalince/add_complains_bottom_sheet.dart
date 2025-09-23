@@ -46,24 +46,10 @@ class _AddComplainsBottomSheetState
 
   void _initEditData() async {
     final imagePath = widget.data?.toiletMaintannce?.fileName ?? '';
-    final base64Image = widget.data?.toiletMaintannce?.image ?? '';
     complainesId = widget.data?.id ?? 0;
     originalImagePath = imagePath;
-
-    // if (base64Image.isNotEmpty && imagePath.isNotEmpty) {
-    //   final file = await _base64ToFile(base64Image, imagePath);
-      setState(() {
-        editImage = File(imagePath);
-      });
-      // ref.read(selectedImageProvider.notifier).setImage(file);
-    // }
-  }
-
-  Future<File> _base64ToFile(String base64Str, String fileName) async {
-    final bytes = base64Decode(base64Str);
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/$fileName');
-    return await file.writeAsBytes(bytes);
+    editImage = File(imagePath);
+    setState(() {});
   }
 
   Future<void> _captureReceipt() async {
@@ -78,7 +64,7 @@ class _AddComplainsBottomSheetState
           ref.read(selectedImageProvider.notifier).setImage(receiptImage!);
         });
       },
-      customFileName: "complaines_$currentDateTime.jpg",
+      customFileName: "compliance_$currentDateTime.jpg",
     );
   }
 
@@ -173,7 +159,9 @@ class _AddComplainsBottomSheetState
                   SizedBox(width: Constant.SIZE_10),
                   Expanded(
                     child: Text(
-             (receiptImage!.path.isEmpty) ?      editImage!.path :  receiptImage!.path.split('/').last,
+                      (receiptImage!.path.isEmpty)
+                          ? editImage!.path
+                          : receiptImage!.path.split('/').last,
                       style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_PRIMARY,
@@ -193,56 +181,60 @@ class _AddComplainsBottomSheetState
               ),
             ),
           )
-        :  editImage!=null?    GestureDetector(
-            onTap: () {
-              NavUtil.navigateToPushScreen(
-                context,
-                ImagePreviewPage(imageUrls: [editImage!.path]),
-              );
-            },
-            child: Container(
-              padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
-              decoration: BoxDecoration(
-                color: Constant.WHITE_SECONDARY,
-                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
-              ),
-              child: Row(
-                children: [
-                  SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
-                  SizedBox(width: Constant.SIZE_10),
-                  Expanded(
-                    child: Text(
-             (receiptImage != null)
-    ? receiptImage!.path.split('/').last
-    : (editImage != null ? editImage!.path.split('/').last : ''),
-
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_400,
-                        Constant.CONTAINER_SIZE_14,
+        : editImage != null
+            ? GestureDetector(
+                onTap: () {
+                  NavUtil.navigateToPushScreen(
+                    context,
+                    ImagePreviewPage(imageUrls: [editImage!.path]),
+                  );
+                },
+                child: Container(
+                  padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
+                  decoration: BoxDecoration(
+                    color: Constant.WHITE_SECONDARY,
+                    borderRadius:
+                        BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+                  ),
+                  child: Row(
+                    children: [
+                      SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+                      SizedBox(width: Constant.SIZE_10),
+                      Expanded(
+                        child: Text(
+                          (receiptImage != null)
+                              ? receiptImage!.path.split('/').last
+                              : (editImage != null
+                                  ? editImage!.path.split('/').last
+                                  : ''),
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_14,
+                          ),
+                        ),
                       ),
-                    ),
+                      Utils.buildPopupMenu(
+                        context: context,
+                        onRemove: () {
+                          setState(() => receiptImage = null);
+                          ref.invalidate(selectedImageProvider);
+                          setState(() {
+                            receiptImage = null;
+                            editImage = null;
+                          });
+                        },
+                      ),
+                    ],
                   ),
-                  Utils.buildPopupMenu(
-                    context: context,
-                    onRemove: () {
-                      setState(() => receiptImage = null   );
-                      ref.invalidate(selectedImageProvider);
-                      setState(() {
-                        receiptImage = null ;
-                        editImage=null;
-                      });
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ): DottedBoxCaptureButton(
-            onPressed: _captureReceipt,
-            title: 'Max file size: 2 MB.',
-            buttonText: 'Choose',
-          );
+                ),
+              )
+            : DottedBoxCaptureButton(
+                onPressed: _captureReceipt,
+                title: 'Max file size: 2 MB.',
+                buttonText: 'Choose',
+              );
   }
 
   Widget _buildActionButtons() {

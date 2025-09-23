@@ -297,8 +297,8 @@ class EmployeesScreenState extends ConsumerState<EmployeesScreen> {
               selectedFilter
                   ? ImageAndSvgUtils.CLOSE_SVG
                   : ImageAndSvgUtils.ARROW_DOWN_SVG,
-              height: Constant.CONTAINER_SIZE_12,
-              width: Constant.CONTAINER_SIZE_12,
+              height: Constant.SIZE_08,
+              width: Constant.SIZE_08,
             ),
           ],
         ),
@@ -320,9 +320,8 @@ class EmployeeCard extends StatelessWidget {
     final shiftStatus = employee.shiftStatus ?? '-';
     final image = employee.profilePicture ?? '';
 
-    final hasValidImage =
-        image.isNotEmpty && image != '-' && image.toLowerCase() != 'null';
-    final profileImage = hasValidImage ? BaseApiImage.baseImageUrl(image) : '';
+    final profileImage = BaseApiImage.baseImageUrl(image);
+    debugPrint("Employee ${employee.fullName} imageUrl: $profileImage");
 
     return Container(
       decoration: AppStyles.listCardContainerDecoration(context),
@@ -337,21 +336,17 @@ class EmployeeCard extends StatelessWidget {
             radius: Constant.CONTAINER_SIZE_20,
             backgroundColor: Constant.WHITE_SECONDARY,
             child: ClipOval(
-              child: hasValidImage
-                  ? Image.network(
-                      profileImage,
-                      fit: BoxFit.cover,
-                      width: Constant.CONTAINER_SIZE_40,
-                      height: Constant.CONTAINER_SIZE_40,
-                      errorBuilder: (context, error, stackTrace) =>
-                          _placeholderImage(),
-                      loadingBuilder: (context, child, loadingProgress) {
-                        if (loadingProgress == null) return child;
-                        return _placeholderImage();
-                      },
-                    )
-                  : _placeholderImage(),
-            ),
+                child: Image.network(
+              profileImage,
+              fit: BoxFit.cover,
+              width: Constant.CONTAINER_SIZE_40,
+              height: Constant.CONTAINER_SIZE_40,
+              errorBuilder: (context, error, stackTrace) => _placeholderImage(),
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return _placeholderImage();
+              },
+            )),
           ),
         ),
         title: Text(

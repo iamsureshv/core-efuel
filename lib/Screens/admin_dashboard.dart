@@ -45,6 +45,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
 
     final baseImageIssueApi = BaseApiImage.baseImageUrl(profile);
+    ref.read(dropdownProvider.notifier).fetchDropdownData(pumpId);
 
     if (!mounted) return;
     setState(() {
@@ -56,8 +57,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         profileImage = baseImageIssueApi;
       }
     });
-
-    ref.read(dropdownProvider.notifier).fetchDropdownData(pumpId);
   }
 
   @override
@@ -108,7 +107,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  Container(
+                  SizedBox(
                     height: constraints.maxHeight * 0.25,
                     width: double.infinity,
                     child: Column(
@@ -118,7 +117,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       ],
                     ),
                   ),
-                  Container(
+                  SizedBox(
                     height: constraints.maxHeight * 0.46,
                     width: double.infinity,
                     child: Column(
@@ -137,7 +136,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       ],
                     ),
                   ),
-                  Container(
+                  SizedBox(
                     height: constraints.maxHeight * 0.29,
                     width: double.infinity,
                     child: Column(

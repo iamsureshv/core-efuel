@@ -335,8 +335,6 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
             final filteredFiles =
                 widget.fuelTypeImages.values.expand((list) => list).toList();
 
-            // Utils.printLog("Filtered Images $filteredFiles");
-
             Utils.showCustomDialogueBox(
               context: context,
               title: widget.isEdit ? "Save Changes?" : "Confirm Submission",
