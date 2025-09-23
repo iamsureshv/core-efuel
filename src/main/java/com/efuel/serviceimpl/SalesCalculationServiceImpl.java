@@ -767,9 +767,8 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					FuelStockLog newLog = FuelStockLog.builder()
 							.fuelStockId(fuelStockId)
 							.currentStock(closingVolume)
-							.date(date)
+							.date(formattedDate)
 							.tankNumber(tankNumber)
-							.createdTime(formattedDate)
 							.build();
 					fuelStockLogRepository.save(newLog);
 				}
@@ -846,21 +845,8 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			DispensingUnitSalesDetailResponse unitResponse = new DispensingUnitSalesDetailResponse();
 			unitResponse.setDispensingUnit(unitNo);
 			unitResponse.setDispensingUnitSales(saleResponses);
-
-			if (fuelSale.getReceiptCopy() != null) {
-				try {
-					String filePath = uploadPath + File.separator + fuelSale.getReceiptCopy();
-					Path path = Paths.get(filePath);
-					if (Files.exists(path)) {
-						byte[] imageBytes = Files.readAllBytes(path);
-						String base64Image = Base64.getEncoder().encodeToString(imageBytes);
-						unitResponse.setReceiptCopy(base64Image);
-					}
-					unitResponse.setReceiptCopyFilePath(fuelSale.getReceiptCopy());
-				} catch (IOException e) {
-					unitResponse.setReceiptCopy(null);
-				}
-			}
+			unitResponse.setReceiptCopy(null);
+			unitResponse.setReceiptCopyFilePath(fuelSale.getReceiptCopy());
 			if (fuelSale.getDate() != null && fuelSale.getDate().contains(" ")) {
 				String[] parts = fuelSale.getDate().split(" ");
 				if (parts.length == 2) {
@@ -1446,49 +1432,57 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				}
 			}
 
+// ✅ Handle Sale Payments safely
+			if (salesCalculationInput.getSalePaymentInputs() != null) {
+				salesCalculationInput.getSalePaymentInputs().forEach(payment -> {
+					Optional<SalesPayment> existingPaymentOpt =
+							salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, payment.getPaymentType());
 
-			salesCalculationInput.getSalePaymentInputs().forEach(payment -> {
-				Optional<SalesPayment> existingPaymentOpt = salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, payment.getPaymentType());
+					if (existingPaymentOpt.isPresent()) {
+						SalesPayment existingPayment = existingPaymentOpt.get();
+						existingPayment.setAmount(payment.getAmount());
 
-				if (existingPaymentOpt.isPresent()) {
-					SalesPayment existingPayment = existingPaymentOpt.get();
-					existingPayment.setAmount(payment.getAmount());
+						// ✅ Fix: save image only if NOT empty
+						if (payment.getPaymentImage() != null && !payment.getPaymentImage().isEmpty()) {
+							try {
+								existingPayment.setPaymentImage(uploadImageHelper.saveBase64Image(payment.getPaymentImage()));
+							} catch (Exception e) {
+								throw new RuntimeException(e);
+							}
+						}
 
-					if (payment.getPaymentImage() != null && payment.getPaymentImage().isEmpty()) {
-                        try {
-                            existingPayment.setPaymentImage(uploadImageHelper.saveBase64Image(payment.getPaymentImage()));
-                        } catch (Exception e) {
-                            throw new RuntimeException(e);
-                        }
-                    }
+						salesPaymentRepository.save(existingPayment);
+					} else {
+						throw new RuntimeException(EfuelConstants.NO_PAYMENT_FOUND_FOR_TYPE + payment.getPaymentType());
+					}
+				});
+			}
 
-					salesPaymentRepository.save(existingPayment);
-				} else {
-					throw new RuntimeException(EfuelConstants.NO_PAYMENT_FOUND_FOR_TYPE + payment.getPaymentType());
-				}
-			});
+// ✅ Handle UPI Payments safely
+			if (salesCalculationInput.getUpiPaymentInputs() != null) {
+				salesCalculationInput.getUpiPaymentInputs().forEach(upiPayment -> {
+					Optional<SalesPayment> existingUpiPaymentOpt =
+							salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, upiPayment.getPaymentType());
 
-			salesCalculationInput.getUpiPaymentInputs().forEach(upiPayment -> {
-				Optional<SalesPayment> existingUpiPaymentOpt = salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, upiPayment.getPaymentType());
+					if (existingUpiPaymentOpt.isPresent()) {
+						SalesPayment existingUpiPayment = existingUpiPaymentOpt.get();
+						existingUpiPayment.setAmount(upiPayment.getAmount());
+						existingUpiPayment.setCarryForward(upiPayment.getCarryForward());
 
-				if (existingUpiPaymentOpt.isPresent()) {
-					SalesPayment existingUpiPayment = existingUpiPaymentOpt.get();
-					existingUpiPayment.setAmount(upiPayment.getAmount());
-					existingUpiPayment.setCarryForward(upiPayment.getCarryForward());
+						if (upiPayment.getPaymentImage() != null && !upiPayment.getPaymentImage().isEmpty()) {
+							try {
+								existingUpiPayment.setPaymentImage(uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage()));
+							} catch (Exception e) {
+								throw new RuntimeException(e);
+							}
+						}
 
-					if (upiPayment.getPaymentImage() != null && !upiPayment.getPaymentImage().isEmpty()) {
-                        try {
-                            existingUpiPayment.setPaymentImage(uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage()));
-                        } catch (Exception e) {
-                            throw new RuntimeException(e);
-                        }
-                    }
-
-					salesPaymentRepository.save(existingUpiPayment);
-				} else {
-					throw new RuntimeException(EfuelConstants.NO_UPI_PAYMENT_FOUND_FOR_ID + upiPayment.getPaymentType());
-				}
-			});
+						salesPaymentRepository.save(existingUpiPayment);
+					} else {
+						throw new RuntimeException(EfuelConstants.NO_UPI_PAYMENT_FOUND_FOR_ID + upiPayment.getPaymentType());
+					}
+				});
+			}
 
 			SaleCalculation saleCalculation = existingCalculationOpt.get();
 			saleCalculation.setStatus(EfuelConstants.APPROVED);
