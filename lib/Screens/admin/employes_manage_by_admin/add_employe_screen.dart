@@ -961,36 +961,21 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
       "bloodGroup": _selectedBloodGroup,
       "dateOfJoin": _dateController.text,
       "designation": _selectedDesignation,
-      "profileBase64": "$profileImage",
+      "profileBase64": null,
       "panCardInput": {
         "panNo": _panController.text,
-        "panBase64": "$panImage",
+        "panBase64": null,
       },
       "aadharInput": {
         "addharNo": _aadharController.text,
-        "addharBase64": "$aadharImage",
+        "addharBase64": null,
       },
       "bankPassbookInput": {
-        "bankPassbookBase64": "$bankPassbookImage",
+        "bankPassbookBase64": null,
       },
       "policeVerificationInput": {
-        "policeVerificationBase64": policeVerificationImage,
-        "profileBase64": null,
-        "panCardInput": {
-          "panNo": _panController.text,
-          "panBase64": null,
-        },
-        "aadharInput": {
-          "addharNo": _aadharController.text,
-          "addharBase64": null,
-        },
-        "bankPassbookInput": {
-          "bankPassbookBase64": null,
-        },
-        "policeVerificationInput": {
-          "policeVerificationBase64": null,
-        }
-      },
+        "policeVerificationBase64": null,
+      }
     };
   }
 }

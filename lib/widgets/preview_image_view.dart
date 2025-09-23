@@ -244,28 +244,87 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
 
       File? file;
 
-      // --- 1. Local File ---
-      if (source is File) {
-        Utils.printLog("📂 Source is a local File: ${source.path}");
-        file = source;
-      } else if (source is String) {
-        // Base64 encoded PDF
-        if (source.trim().startsWith('JVBER')) {
-          Utils.printLog("📄 Source is a Base64 encoded PDF");
-          final pdfBytes = base64Decode(source);
-          final tempDir = Directory.systemTemp;
-          file = File('${tempDir.path}/temp_invoice.pdf')
-            ..writeAsBytesSync(pdfBytes);
-          Utils.printLog("✅ Temp PDF file created at ${file.path}");
-        } else {
-          final f = File(source);
-          if (f.existsSync()) {
-            file = f;
-            Utils.printLog("📂 Source is a local file path: ${f.path}");
+      switch (source) {
+        // --- 1. Local File (or filename pretending to be File) ---
+        case File():
+          final f = source as File;
+
+          if (p.basename(f.path) == f.path) {
+            // only filename → treat as network URL
+            final url = BaseApiImage.baseImageUrl(f.path);
+            Utils.printLog(
+                "🌐 Rendering Image from network (from File filename): $url");
+            return PhotoView(
+              imageProvider: NetworkImage(url),
+              backgroundDecoration:
+                  const BoxDecoration(color: Constant.BLACK_PRIMARY),
+            );
           } else {
-            Utils.printLog("⚠️ File does not exist at path: $source");
+            Utils.printLog("📂 Source is a local File: ${f.path}");
+            file = f;
           }
-        }
+          break;
+
+        // --- 2. String Sources ---
+        case String():
+          final str = source.trim();
+
+          if (str.startsWith('JVBER')) {
+            // Base64 PDF
+            Utils.printLog("📄 Source is a Base64 encoded PDF");
+            final pdfBytes = base64Decode(str);
+            final tempDir = Directory.systemTemp;
+            file = File('${tempDir.path}/temp_invoice.pdf')
+              ..writeAsBytesSync(pdfBytes);
+            Utils.printLog("✅ Temp PDF file created at ${file.path}");
+          } else if (str.startsWith('data:image') ||
+              (str.length > 100 && !str.startsWith('http'))) {
+            // Base64 Image
+            Utils.printLog("🖼️ Rendering Base64 image");
+            final base64Str = str.contains(',') ? str.split(',').last : str;
+            return PhotoView(
+              imageProvider: MemoryImage(base64Decode(base64Str)),
+              backgroundDecoration:
+                  const BoxDecoration(color: Constant.BLACK_PRIMARY),
+            );
+          } else if (str.toLowerCase().endsWith('.pdf')) {
+            // Network PDF
+            final url = BaseApiImage.baseImageUrl(str);
+            Utils.printLog("🌐 Rendering PDF from network: $url");
+            return PDFUrlViewWidget(filePath: url);
+          } else if (str.startsWith('http')) {
+            // Network Image
+            final url = BaseApiImage.baseImageUrl(str);
+            Utils.printLog("🌐 Rendering Image from network: $url");
+            return PhotoView(
+              imageProvider: NetworkImage(url),
+              backgroundDecoration:
+                  const BoxDecoration(color: Constant.BLACK_PRIMARY),
+            );
+          } else {
+            // Could be just a filename or local path
+            final f = File(str);
+            if (f.existsSync()) {
+              file = f;
+              Utils.printLog("📂 Source is a local file path: ${f.path}");
+            } else {
+              final url = BaseApiImage.baseImageUrl(str);
+              Utils.printLog("⚠️ File does not exist locally: $str");
+              Utils.printLog(
+                  "🌐 Rendering Image from network (filename): $url");
+              return PhotoView(
+                imageProvider: NetworkImage(url),
+                backgroundDecoration:
+                    const BoxDecoration(color: Constant.BLACK_PRIMARY),
+              );
+            }
+          }
+          break;
+
+        // --- Default ---
+        default:
+          Utils.printLog("⚠️ Unknown source type → showing placeholder");
+          return _buildPlaceholderPhotoView(placeholder);
       }
 
       // --- 3. Local PDF ---

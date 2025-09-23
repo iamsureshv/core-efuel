@@ -4593,7 +4593,7 @@ final addEmployeeDetailsProvider =
     String verificationKey =
         params['policeVerificationImageKey'] as String? ?? "";
     File? verifiactionImage =
-        params['selectedVerifiactionImage'] as File? ?? File("");
+        params['selectedVerifiactionImage'] as File? ?? File(""); 
 
     String url = '${NetworkUrl.BASE_URL}$partUrl';
 
