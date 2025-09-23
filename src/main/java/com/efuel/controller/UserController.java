@@ -489,7 +489,7 @@ public class UserController {
        This api for add Employee  details of a petrol pump
    */
     @PostMapping("/addemployee")
-    public ResponseEntity<?> addEmployee(@RequestPart String employeedetails, @RequestPart MultipartFile profileImage, @RequestPart MultipartFile panImage, @RequestPart MultipartFile aadharImage, @RequestPart MultipartFile bankPassbookImage, @RequestPart MultipartFile policeVerificationImage){
+    public ResponseEntity<?> addEmployee(@RequestPart String employeedetails, @RequestPart(required = false) MultipartFile profileImage, @RequestPart(required = false) MultipartFile panImage, @RequestPart MultipartFile aadharImage, @RequestPart(required = false) MultipartFile bankPassbookImage, @RequestPart(required = false) MultipartFile policeVerificationImage){
         try {
             Map<String, Object> response = userService.addEmployee(employeedetails, profileImage, panImage, aadharImage, bankPassbookImage, policeVerificationImage);
             return ResponseEntity.ok(response);

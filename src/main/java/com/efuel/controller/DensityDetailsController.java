@@ -53,7 +53,7 @@ public class DensityDetailsController {
 
 	@PutMapping("/updateDensityDetails")
 	public ResponseEntity<Map<String, Object>> updateDensityDetails(@RequestPart("data") String data,
-																	@RequestPart("multipartFile")  List<MultipartFile> files) {
+																	@RequestPart(value = "multipartFile", required = false)  List<MultipartFile> files) {
 
 		try {
 			// Convert JSON string to Java object

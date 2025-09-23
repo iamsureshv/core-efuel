@@ -840,7 +840,7 @@ public class ShiftServiceImpl implements ShiftService {
                 result.put(dropdown.getKey(), cleanValue(dropdown.getValue()));
             }
         } else {
-            if ("paymentType".equalsIgnoreCase(key)) {
+            if ("payment_type".equalsIgnoreCase(key)) {
                 petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, petrolPumpId).ifPresentOrElse(pump -> {
                     result.put("key", key);
                     result.put("values", cleanValue(pump.getValue()));

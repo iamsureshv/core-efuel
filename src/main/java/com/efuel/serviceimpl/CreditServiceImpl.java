@@ -994,21 +994,21 @@ public class CreditServiceImpl implements CreditService {
                 throw new ResourceNotFoundException(EfuelConstants.CREDIT_REQUEST_NOT_FOUND + customerId);
             }
 
-            List<String> savedDriverPhotos = new ArrayList<>();
-            if (driverPhotos != null && !driverPhotos.isEmpty()) {
-                for (MultipartFile file : driverPhotos) {
-                    savedDriverPhotos.add(saveMultipartFile(file, EfuelConstants.DRIVER, customerId));
-                }
-                log.info("Stored {} driver photos: {}", savedDriverPhotos.size(), savedDriverPhotos);
-            }
-
-            List<String> savedReceiptPhotos = new ArrayList<>();
-            if (receiptPhotos != null && !receiptPhotos.isEmpty()) {
-                for (MultipartFile file : receiptPhotos) {
-                    savedReceiptPhotos.add(saveMultipartFile(file, EfuelConstants.RECEIPT, customerId));
-                }
-                log.info("Stored {} receipt photos: {}", savedReceiptPhotos.size(), savedReceiptPhotos);
-            }
+//            List<String> savedDriverPhotos = new ArrayList<>();
+//            if (driverPhotos != null && !driverPhotos.isEmpty()) {
+//                for (MultipartFile file : driverPhotos) {
+//                    savedDriverPhotos.add(saveMultipartFile(file, EfuelConstants.DRIVER, customerId));
+//                }
+//                log.info("Stored {} driver photos: {}", savedDriverPhotos.size(), savedDriverPhotos);
+//            }
+//
+//            List<String> savedReceiptPhotos = new ArrayList<>();
+//            if (receiptPhotos != null && !receiptPhotos.isEmpty()) {
+//                for (MultipartFile file : receiptPhotos) {
+//                    savedReceiptPhotos.add(saveMultipartFile(file, EfuelConstants.RECEIPT, customerId));
+//                }
+//                log.info("Stored {} receipt photos: {}", savedReceiptPhotos.size(), savedReceiptPhotos);
+//            }
 
             int driverIndex = 0;
             int receiptIndex = 0;
@@ -1038,20 +1038,57 @@ public class CreditServiceImpl implements CreditService {
                 boolean isEdited = false;
                 boolean isCompleted = false;
 
-                if (creditCompleteInput.getDriverPhoto() != null) {
-                    creditDetails.setDriverPhoto(uploadImageHelper.uploadImages(List.of(creditCompleteInput.getDriverPhoto())).getFileNames().get(0));
-                    isCompleted = true;
-                } else if (!savedDriverPhotos.isEmpty() && driverIndex < savedDriverPhotos.size()) {
-                    creditDetails.setDriverPhoto(savedDriverPhotos.get(driverIndex++));
-                    isCompleted = true;
+//                if (creditCompleteInput.getDriverPhoto() != null) {
+//                    // find driverPhotos MultipartFile from the list by matching original filename
+//
+//                    creditDetails.setDriverPhoto(uploadImageHelper.uploadImages(List.of(creditCompleteInput.getDriverPhoto())).getFileNames().get(0));
+//                    isCompleted = true;
+//                } else if (!savedDriverPhotos.isEmpty() && driverIndex < savedDriverPhotos.size()) {
+//                    creditDetails.setDriverPhoto(savedDriverPhotos.get(driverIndex++));
+//                    isCompleted = true;
+//                }
+//                if (creditCompleteInput.getReceiptPhoto() != null) {
+//                    creditDetails.setReceiptPhoto(uploadImageHelper.uploadImages(List.of(creditCompleteInput.getReceiptPhoto())).getFileNames().get(0));
+//                    isCompleted = true;
+//                } else if (!savedReceiptPhotos.isEmpty() && receiptIndex < savedReceiptPhotos.size()) {
+//                    creditDetails.setReceiptPhoto(savedReceiptPhotos.get(receiptIndex++));
+//                    isCompleted = true;
+//                }
+
+                if (creditCompleteInput.getDriverPhoto() != null && driverPhotos != null) {
+                    MultipartFile matchedDriverFile = driverPhotos.stream()
+                            .filter(file -> file.getOriginalFilename().equals(creditCompleteInput.getDriverPhoto()))
+                            .findFirst()
+                            .orElse(null);
+
+                    if (matchedDriverFile != null) {
+                        String storedPath = uploadImageHelper.uploadImages(List.of(matchedDriverFile)).getFileNames().get(0);
+                        creditDetails.setDriverPhoto(storedPath);
+                        isCompleted = true;
+                        log.info("Driver photo saved for creditId {} -> {}", creditCompleteInput.getCreditId(), storedPath);
+                    } else {
+                        log.warn("No driver photo matched for creditId {} -> {}", creditCompleteInput.getCreditId(), creditCompleteInput.getDriverPhoto());
+                    }
                 }
-                if (creditCompleteInput.getReceiptPhoto() != null) {
-                    creditDetails.setReceiptPhoto(uploadImageHelper.uploadImages(List.of(creditCompleteInput.getReceiptPhoto())).getFileNames().get(0));
-                    isCompleted = true;
-                } else if (!savedReceiptPhotos.isEmpty() && receiptIndex < savedReceiptPhotos.size()) {
-                    creditDetails.setReceiptPhoto(savedReceiptPhotos.get(receiptIndex++));
-                    isCompleted = true;
+
+
+                if (creditCompleteInput.getReceiptPhoto() != null && receiptPhotos != null) {
+                    MultipartFile matchedReceiptFile = receiptPhotos.stream()
+                            .filter(file -> file.getOriginalFilename().equals(creditCompleteInput.getReceiptPhoto()))
+                            .findFirst()
+                            .orElse(null);
+
+                    if (matchedReceiptFile != null) {
+                        String storedPath = uploadImageHelper.uploadImages(List.of(matchedReceiptFile)).getFileNames().get(0);
+                        creditDetails.setReceiptPhoto(storedPath);
+                        isCompleted = true;
+                        log.info("Receipt photo saved for creditId {} -> {}", creditCompleteInput.getCreditId(), storedPath);
+                    } else {
+                        log.warn("No receipt photo matched for creditId {} -> {}", creditCompleteInput.getCreditId(), creditCompleteInput.getReceiptPhoto());
+                    }
                 }
+
+
 
                 if (creditDetails.getCreditRequestType() == CreditRequestType.FUEL) {
                     if (creditCompleteInput.getRequestedLitres() != null) {
