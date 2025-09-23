@@ -520,8 +520,6 @@ public class CreditServiceImpl implements CreditService {
         if (approverRoleId == null) {
             throw new RuntimeException("Approver role not found.");
         }
-
-        // --- Process each credit ---
         for (CreditApproveInput approval : approvals) {
             if (approval == null || approval.getCreditId() == null) {
                 throw new RuntimeException("Each approval must include a valid creditId.");
