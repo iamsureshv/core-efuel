@@ -468,9 +468,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		if (salesCalculationInput.getFuelSaleRequests() == null || salesCalculationInput.getFuelSaleRequests().isEmpty()) {
 			throw new IllegalArgumentException("Fuel sale requests cannot be null or empty.");
 		}
-		if (salesCalculationInput.getTotalAmount() == null || salesCalculationInput.getTotalAmount() < 0) {
-			throw new IllegalArgumentException("Total amount must not be null or negative.");
-		}
 
 		FuelSaleRequest firstFuelSale = salesCalculationInput.getFuelSaleRequests().get(0);
 		if (firstFuelSale.getDate() == null || firstFuelSale.getDate().isBlank()) {
@@ -578,54 +575,51 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		List<SalesPayment> salesPayments = new ArrayList<>();
 
             // ✅ Process normal payments
-		salesCalculationInput.getSalePaymentInputs().forEach(payment -> {
-			String imageName = null;
-			if(payment.getPaymentImage()!=null && !payment.getPaymentImage().isEmpty())
-			{
-                try {
-                    imageName = uploadImageHelper.saveBase64Image(payment.getPaymentImage());
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-            }
-                salesPayments.add(SalesPayment.builder()
-                        .paymentImage(imageName)
-                        .paymentType(payment.getPaymentType())
-                        .amount(payment.getAmount())
-                        .date(storedDate)
-                        .carryForward(payment.getCarryForward())
-                        .utrNo(payment.getUtrNo())
-                        .salesCalculationId(saleCalculationId)
-                        .petrolPumpId(petrolPumpId)
-                        .build());
-        });
+		Optional.ofNullable(salesCalculationInput.getSalePaymentInputs())
+				.orElse(Collections.emptyList())
+				.forEach(payment -> {
+					String imageName = null;
+					if (payment.getPaymentImage() != null && !payment.getPaymentImage().isEmpty()) {
+						try {
+							imageName = uploadImageHelper.saveBase64Image(payment.getPaymentImage());
+						} catch (Exception e) {
+							throw new RuntimeException(e);
+						}
+					}
+					salesPayments.add(SalesPayment.builder()
+							.paymentImage(imageName)
+							.paymentType(payment.getPaymentType())
+							.amount(payment.getAmount())
+							.date(storedDate)
+							.carryForward(payment.getCarryForward())
+							.utrNo(payment.getUtrNo())
+							.salesCalculationId(saleCalculationId)
+							.petrolPumpId(petrolPumpId)
+							.build());
+				});
 
+		Optional.ofNullable(salesCalculationInput.getUpiPaymentInputs())
+				.orElse(Collections.emptyList())
+				.forEach(upiPayment -> {
+					String imageName = null;
+					if (upiPayment.getPaymentImage() != null && !upiPayment.getPaymentImage().isEmpty()) {
+						try {
+							imageName = uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage());
+						} catch (Exception e) {
+							throw new RuntimeException(e);
+						}
+					}
+					salesPayments.add(SalesPayment.builder()
+							.paymentImage(imageName)
+							.paymentType(upiPayment.getPaymentType())
+							.amount(upiPayment.getAmount())
+							.date(storedDate)
+							.carryForward(upiPayment.getCarryForward())
+							.salesCalculationId(saleCalculationId)
+							.petrolPumpId(petrolPumpId)
+							.build());
+				});
 
-		salesCalculationInput.getUpiPaymentInputs().forEach(upiPayment ->{
-			String imageName=null;
-			if(upiPayment.getPaymentImage()!=null && !upiPayment.getPaymentImage().isEmpty())
-			{
-				try {
-					imageName = uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage());
-				} catch (Exception e) {
-					throw new RuntimeException(e);
-				}
-			}
-			try {
-				salesPayments.add(SalesPayment.builder()
-						.paymentImage(imageName)
-						.paymentType(upiPayment.getPaymentType())
-						.amount(upiPayment.getAmount())
-						.date(storedDate)
-						.carryForward(upiPayment.getCarryForward())
-						.salesCalculationId(saleCalculationId)
-						.petrolPumpId(petrolPumpId)
-						.build());
-			}catch (Exception e)
-			{
-				throw new RuntimeException(e);
-			}
-		});
 
 		salesPaymentRepository.saveAll(salesPayments);
 
@@ -709,11 +703,9 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 		fuelSale.setReceiptCopy(
 				(fuelSaleRequest.getReceiptCopy() != null && !fuelSaleRequest.getReceiptCopy().isEmpty())
-						? uploadImageHelper.uploadImages(List.of(fuelSaleRequest.getReceiptCopy())).getFileNames().get(0)
+						? uploadImageHelper.saveBase64Image(fuelSaleRequest.getReceiptCopy())
 						: null
 		);
-
-
 		fuelSale.setDispensingUnit(fuelSaleRequest.getDispensingUnit());
 
 		fuelSaleRepository.save(fuelSale);
