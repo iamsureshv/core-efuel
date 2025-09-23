@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -63,4 +64,17 @@ public class SalesController {
         }
     }
 
+    @GetMapping("/getLastSixMonthsSaleDates")
+    public ResponseEntity<?> getLastSixMonthDsrList(@RequestParam Integer petrolPumpId) {
+        try {
+            Map<String, List<Map<String, Object>>> revenueStatus = saleService.getLastSixMonthsSaleDates(petrolPumpId);
+            return ResponseEntity.ok(revenueStatus);
+        } catch (RuntimeException e) {
+            if (e.getMessage().equalsIgnoreCase(EfuelConstants.NEED_ALL_DETAILS)){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
+            }
+        }
+    }
 }

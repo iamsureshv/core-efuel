@@ -537,7 +537,7 @@ public class UserController {
       This api for update Employee  details of a petrol pump
   */
     @PutMapping("/updateemployee")
-    public ResponseEntity<?> updateEmployee(@RequestPart String employeedetails, @RequestPart MultipartFile profileImage, @RequestPart MultipartFile panImage, @RequestPart MultipartFile aadharImage, @RequestPart MultipartFile bankPassbookImage, @RequestPart MultipartFile policeVerificationImage){
+    public ResponseEntity<?> updateEmployee(@RequestPart String employeedetails, @RequestPart(required = false) MultipartFile profileImage, @RequestPart(required = false) MultipartFile panImage, @RequestPart(required = false) MultipartFile aadharImage, @RequestPart(required = false) MultipartFile bankPassbookImage, @RequestPart(required = false) MultipartFile policeVerificationImage){
         try {
             Map<String, Object> response = userService.editEmployee(employeedetails, profileImage, panImage, aadharImage, bankPassbookImage, policeVerificationImage);
             return ResponseEntity.ok(response);

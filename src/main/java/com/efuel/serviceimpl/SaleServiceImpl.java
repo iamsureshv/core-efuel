@@ -19,6 +19,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -170,6 +171,141 @@ public class SaleServiceImpl implements SaleService {
         }
     }
 
+//    @Override
+//    public Map<String, Object> getLastSixMonthsSaleDates(Integer petrolPumpId) {
+//        try {
+//            if (petrolPumpId == null) {
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//
+//            // ✅ Today’s date
+//            LocalDate today = LocalDate.now();
+//
+//            // ✅ Start date (6 months back from today, inclusive)
+//            LocalDate startDate = today.minusMonths(6).withDayOfMonth(1);
+//
+//            // ✅ Fetch all sales for last 6 months
+//            List<Sale> sales = saleRepository.findByPetrolPumpIdAndSaleDateBetween(
+//                    petrolPumpId,
+//                    startDate.toString(),
+//                    today.toString()
+//            );
+//
+//            // 🔹 Map of saleDate -> Sale
+//            Map<LocalDate, Sale> saleMap = sales.stream()
+//                    .filter(s -> s.getSaleDate() != null)
+//                    .collect(Collectors.toMap(
+//                            s -> LocalDate.parse(s.getSaleDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd")),
+//                            s -> s,
+//                            (s1, s2) -> s1
+//                    ));
+//
+//            DateTimeFormatter displayFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+//            DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH);
+//
+//            // ✅ Final Response
+//            Map<String, List<Map<String, Object>>> result = new LinkedHashMap<>();
+//
+//            LocalDate iterDate = today;
+//            while (!iterDate.isBefore(startDate)) {
+//                String monthKey = iterDate.format(monthFormatter).toUpperCase();
+//
+//                result.putIfAbsent(monthKey, new ArrayList<>());
+//
+//                Map<String, Object> dayEntry = new LinkedHashMap<>();
+//                dayEntry.put("date", iterDate.format(displayFormatter));
+//
+//                if (saleMap.containsKey(iterDate)) {
+//                    Sale sale = saleMap.get(iterDate);
+//                    dayEntry.put("user", sale.getUserId() != null ? sale.getUserId().toString() : "N/A");
+//                    dayEntry.put("remark", sale.getDailySalesReport() != null ? sale.getDailySalesReport() : "");
+//                    dayEntry.put("status", "Submitted");
+//                } else {
+//                    dayEntry.put("user", "N/A");
+//                    dayEntry.put("status", "Not Submitted");
+//                }
+//
+//                result.get(monthKey).add(dayEntry);
+//
+//                iterDate = iterDate.minusDays(1);
+//            }
+//
+//            return result;
+//
+//        } catch (Exception e) {
+//            throw new RuntimeException(e);
+//        }
+//    }
+
+
+    @Override
+    public Map<String, List<Map<String, Object>>> getLastSixMonthsSaleDates(Integer petrolPumpId) {
+        try {
+            if (petrolPumpId == null) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            // ✅ Today’s date
+            LocalDate today = LocalDate.now();
+
+            // ✅ Start date (6 months back, beginning of that month)
+            LocalDate startDate = today.minusMonths(6).withDayOfMonth(1);
+
+            // ✅ Fetch all sales in the range (your repository should already filter by createdTime)
+            List<Sale> sales = saleRepository.findByPetrolPumpIdAndCreatedTimeBetween(
+                    petrolPumpId,
+                    startDate.atStartOfDay(),
+                    today.atTime(23, 59, 59)
+            );
+
+            // 🔹 Formatter for DB stored String saleDate
+            DateTimeFormatter dbFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+
+            // 🔹 Map<LocalDate, Sale>
+            Map<LocalDate, Sale> saleMap = new HashMap<>();
+            for (Sale s : sales) {
+                if (s.getSaleDate() != null) {
+                    LocalDate saleLocalDate = LocalDate.parse(s.getSaleDate(), dbFormatter);
+                    saleMap.put(saleLocalDate, s);
+                }
+            }
+
+            // 🔹 Formatters for output
+            DateTimeFormatter displayFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH);
+
+            // ✅ Final Response
+            Map<String, List<Map<String, Object>>> result = new LinkedHashMap<>();
+
+            LocalDate iterDate = today;
+            while (!iterDate.isBefore(startDate)) {
+                String monthKey = iterDate.format(monthFormatter).toUpperCase();
+                result.putIfAbsent(monthKey, new ArrayList<>());
+
+                Map<String, Object> dayEntry = new LinkedHashMap<>();
+                dayEntry.put("date", iterDate.format(displayFormatter));
+
+                if (saleMap.containsKey(iterDate)) {
+                    Sale sale = saleMap.get(iterDate);
+                    dayEntry.put("user", sale.getUser() != null ? sale.getUser().getFullName() : "N/A");
+                    dayEntry.put("remark", sale.getDailySalesReport() != null ? sale.getDailySalesReport() : "");
+                    dayEntry.put("status", "Submitted");
+                } else {
+                    dayEntry.put("user", "N/A");
+                    dayEntry.put("status", "Not Submitted");
+                }
+
+                result.get(monthKey).add(dayEntry);
+
+                iterDate = iterDate.minusDays(1);
+            }
+
+            return result;
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 
 
 
