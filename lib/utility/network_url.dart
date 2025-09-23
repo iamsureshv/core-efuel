@@ -86,7 +86,7 @@ class NetworkUrl {
   // -------------------Daily Sales Register -------------------
 
   static const String getAllDsrListUrl =
-      "efuel/densityDetails/last-six-months-density-data";
+      "efuel/sales/getLastSixMonthsSaleDates";
   static const String viewDsrUrl = "efuel/stock/getdsr";
   static const String getTankUrl = "efuel/stock/getalltankandfuelstock";
   static const String getMeterReadingUrl = "efuel/stock/getallmeterreading";

@@ -194,7 +194,7 @@ class _FuelSalescalculationDetailsState
 
     return ListView(
       children: [
-        if (base64Image != null && base64Image.isNotEmpty)
+        if (reciptFileName != null && reciptFileName.isNotEmpty)
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -218,11 +218,11 @@ class _FuelSalescalculationDetailsState
                     if (reciptFileName != null)
                       GestureDetector(
                         onTap: () async {
-                          if (base64Image.isNotEmpty) {
+                          if (reciptFileName.isNotEmpty) {
                             NavUtil.navigateToPushScreen(
                               context,
                               ImagePreviewPage(
-                                imageUrls: [base64Image],
+                                imageUrls: [reciptFileName],
                               ),
                             );
                           } else {

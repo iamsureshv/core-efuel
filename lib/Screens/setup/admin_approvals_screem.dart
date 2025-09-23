@@ -46,6 +46,7 @@ class AdminApprovalsScreenState extends ConsumerState<AdminApprovalsScreen> {
             Constant.FONT_WEIGHT_500,
             Constant.CONTAINER_SIZE_16,
           ),
+          softWrap: true,
         ),
         const SizedBox(height: 12),
         ...selectedItems.entries.map((entry) {

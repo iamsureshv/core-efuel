@@ -343,6 +343,7 @@ class _SalesCalculationPageState
 
   Future<bool> _validateDispensingUnitData(BuildContext context) async {
     final provider = ref.read(salesCalculationProvider);
+    final iseditfuelsaleCal = ref.read(editfuelsaleCal);
     final fuelSaleRequests = provider.fuelSaleRequests ?? [];
 
     final expectedNozzleIds = ref.watch(nozzleIdsProvider);
@@ -388,7 +389,7 @@ class _SalesCalculationPageState
       Utils.printLog("   - Readings: ${readings?.length ?? 0}");
 
       // ✅ Validate dispensing unit fields
-      if (!hasImage) {
+      if (!hasImage &&  !iseditfuelsaleCal ) {
         Utils.printLog("❌ Missing receipt image for unit $unit");
         Utils.showToasts("Please upload receipt image for unit $unit", context,
             ToastGravity.CENTER);

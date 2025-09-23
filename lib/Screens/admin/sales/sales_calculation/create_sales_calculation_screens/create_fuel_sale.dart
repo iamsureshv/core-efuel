@@ -57,6 +57,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
         if (widget.isEdit) {
           final cachedData = ref.read(salesCalculationCacheProvider);
+          ref.read(editfuelsaleCal.notifier).state = true;
           subTabs.addAll(cachedData.unitTabs);
 
           if (subTabs.isNotEmpty) {
@@ -424,12 +425,12 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
         _timeControllers[selectedDU]?.text = matchedRequest.time ?? '';
 
         // Receipt Image
-        if (matchedRequest.receiptCopy != null &&
-            matchedRequest.receiptCopy!.isNotEmpty) {
-          final bytes = base64Decode(matchedRequest.receiptCopy!);
-          final tempFile = File('${Directory.systemTemp.path}/$selectedDU.jpg');
-          tempFile.writeAsBytesSync(bytes);
-          _receiptImages[selectedDU] = [tempFile];
+        if (matchedRequest.receiptCopyFilePath != null &&
+            matchedRequest.receiptCopyFilePath!.isNotEmpty) {
+          // final bytes = base64Decode(matchedRequest.receiptCopy!);
+          // final tempFile = File('${Directory.systemTemp.path}/$selectedDU.jpg');
+          // tempFile.writeAsBytesSync(bytes);
+          _receiptImages[selectedDU] = [File(matchedRequest.receiptCopyFilePath ??"")];
         }
 
         // Nozzle Readings
@@ -793,12 +794,12 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           print(
               "✅ Step 2: Updated readingsByUnit for nozzleId=${reading.nozzleId}");
 
-          // String? base64String;
-          // if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
-          //   Uint8List imageBytes =
-          //       await _receiptImages[dispensingUnit]!.first.readAsBytes();
-          //   base64String = base64Encode(imageBytes);
-          // }
+          String? base64String;
+          if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
+            Uint8List imageBytes =
+                await _receiptImages[dispensingUnit]!.first.readAsBytes();
+            base64String = base64Encode(imageBytes);
+          }
 
           final String? date = _dateControllers[dispensingUnit]?.text;
           final String? time = _timeControllers[dispensingUnit]?.text;
@@ -810,7 +811,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
             dispensingUnit: dispensingUnit,
             date: widget.saleDate,
             time: time,
-            receiptCopy: _receiptImages[dispensingUnit]!.first,
+            receiptCopy: base64String,
             nozzleReadings: readingsByUnit[dispensingUnit] ?? [],
           );
 
@@ -1008,9 +1009,9 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   void _updateFuelRequestWithDateTime(String dispensingUnit) {
     final date = _dateControllers[dispensingUnit]?.text;
     final time = _timeControllers[dispensingUnit]?.text;
-    // final receiptCopy = _receiptImages[dispensingUnit]?.isNotEmpty == true
-    //     ? base64Encode(_receiptImages[dispensingUnit]!.first.readAsBytesSync())
-    //     : null;
+    final receiptCopy = _receiptImages[dispensingUnit]?.isNotEmpty == true
+        ? base64Encode(_receiptImages[dispensingUnit]!.first.readAsBytesSync())
+        : null;
 
     final readings = readingsByUnit[dispensingUnit] ?? [];
 
@@ -1018,7 +1019,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
       dispensingUnit: dispensingUnit,
       date: date,
       time: time,
-      receiptCopy: _receiptImages[dispensingUnit]!.first,
+      receiptCopy: receiptCopy,
       nozzleReadings: readings,
     );
 
@@ -1099,12 +1100,12 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
     final nozzleReadings = readingsByUnit[dispensingUnit] ?? [];
 
-    // String? base64String;
-    // if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
-    //   Uint8List imageBytes =
-    //       await _receiptImages[dispensingUnit]!.first.readAsBytes();
-    //   base64String = base64Encode(imageBytes);
-    // }
+    String? base64String;
+    if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
+      Uint8List imageBytes =
+          await _receiptImages[dispensingUnit]!.first.readAsBytes();
+      base64String = base64Encode(imageBytes);
+    }
 
     final String? date = _dateControllers[dispensingUnit]?.text;
     final String? time = _timeControllers[dispensingUnit]?.text;
@@ -1114,7 +1115,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
       dispensingUnit: dispensingUnit,
       date: date,
       time: time,
-      receiptCopy: _receiptImages[dispensingUnit]!.first,
+      receiptCopy: base64String,
       nozzleReadings: nozzleReadings,
     );
 

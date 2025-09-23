@@ -95,7 +95,7 @@ class CreateSalesCalculationModel {
 class FuelSaleRequests {
   int? id;
   String? dispensingUnit;
-  File? receiptCopy;
+  String? receiptCopy;
   String? date;
   String? time;
   List<NozzleReadings>? nozzleReadings;
@@ -111,7 +111,7 @@ class FuelSaleRequests {
   FuelSaleRequests.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     dispensingUnit = json['dispensingUnit'];
-    receiptCopy = json['receiptCopy'] ?? File("");
+    receiptCopy = json['receiptCopy'] ?? "";
     date = json['date'];
     time = json['time'];
     if (json['nozzleReadings'] != null) {

@@ -165,7 +165,7 @@ class _FuelStorageCapacitySectionState
           Align(
             alignment: Alignment.centerRight,
             child: IconButton(
-              icon: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG),
+              icon: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG   , color: Constant.RED_PRIMARY,),
               onPressed: () => notifier.removeTank(index),
               tooltip: 'Remove this tank',
             ),

@@ -407,7 +407,7 @@ class InitialSetupPreviewState
         ],
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6),
         child: SizedBox(
           width: double.infinity,
           height: 50,

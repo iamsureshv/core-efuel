@@ -34,9 +34,9 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
         _dateControllers[du] = TextEditingController(text: req.date ?? "");
         _timeControllers[du] = TextEditingController(text: req.time ?? "");
 
-        if (req.receiptCopy != null && req.receiptCopy!.path.isNotEmpty) {
+        if (req.receiptCopy != null && req.receiptCopy!.isNotEmpty) {
           try {
-            final bytes = base64Decode(req.receiptCopy!.path);
+            final bytes = base64Decode(req.receiptCopy!);
             final tempDir = Directory.systemTemp;
             final file = File('${tempDir.path}/$du-receipt.png');
             file.writeAsBytesSync(bytes);

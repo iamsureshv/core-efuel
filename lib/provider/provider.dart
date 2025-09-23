@@ -4844,6 +4844,7 @@ final profileImageProvider = FutureProvider<MemoryImage>((ref) async {
 
 final authProvider = StateProvider<bool>((ref) => false);
 final editnonfuelsaleCal = StateProvider<bool>((ref) => false);
+final editfuelsaleCal = StateProvider<bool>((ref) => false);
 
 final bottomNavigationProvider = StateProvider<int>((ref) => 0);
 final intialsetupindex = StateProvider<int>((ref) => 0);
