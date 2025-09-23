@@ -20,7 +20,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.util.*;
 
 @Slf4j
@@ -490,7 +489,7 @@ public class UserController {
        This api for add Employee  details of a petrol pump
    */
     @PostMapping("/addemployee")
-    public ResponseEntity<?> addEmployee(@RequestPart String employeedetails, @RequestPart MultipartFile profileImage, @RequestPart MultipartFile panImage, @RequestPart MultipartFile aadharImage, @RequestPart MultipartFile bankPassbookImage, @RequestPart MultipartFile policeVerificationImage){
+    public ResponseEntity<?> addEmployee(@RequestPart String employeedetails, @RequestPart(required = false) MultipartFile profileImage, @RequestPart(required = false) MultipartFile panImage, @RequestPart MultipartFile aadharImage, @RequestPart(required = false) MultipartFile bankPassbookImage, @RequestPart(required = false) MultipartFile policeVerificationImage){
         try {
             Map<String, Object> response = userService.addEmployee(employeedetails, profileImage, panImage, aadharImage, bankPassbookImage, policeVerificationImage);
             return ResponseEntity.ok(response);
@@ -538,7 +537,7 @@ public class UserController {
       This api for update Employee  details of a petrol pump
   */
     @PutMapping("/updateemployee")
-    public ResponseEntity<?> updateEmployee(@RequestPart String employeedetails, @RequestPart MultipartFile profileImage, @RequestPart MultipartFile panImage, @RequestPart MultipartFile aadharImage, @RequestPart MultipartFile bankPassbookImage, @RequestPart MultipartFile policeVerificationImage){
+    public ResponseEntity<?> updateEmployee(@RequestPart String employeedetails, @RequestPart(required = false) MultipartFile profileImage, @RequestPart(required = false) MultipartFile panImage, @RequestPart(required = false) MultipartFile aadharImage, @RequestPart(required = false) MultipartFile bankPassbookImage, @RequestPart(required = false) MultipartFile policeVerificationImage){
         try {
             Map<String, Object> response = userService.editEmployee(employeedetails, profileImage, panImage, aadharImage, bankPassbookImage, policeVerificationImage);
             return ResponseEntity.ok(response);
@@ -947,41 +946,6 @@ public class UserController {
                     .body(Collections.singletonMap("error", e.getMessage()));
         }
     }
-
-//    @PostMapping("/logout")
-//    public ResponseEntity<Map<String, Object>> logout(Authentication authentication) {
-//        try {
-//            if (authentication != null && authentication.isAuthenticated()) {
-//                String username = authentication.getName();
-//                log.info("Attempting logout for user: {}", username);
-//
-//                Optional<User> optionalUser = userRepository.findByEmailIdIgnoreCaseOrMobile(username, username);
-//
-//                if (optionalUser.isPresent()) {
-//                    User user = optionalUser.get();
-//                    userRepository.save(user);
-//                    log.info("Device ID cleared for user: {}", user.getId());
-//                } else {
-//                    log.warn("User not found during logout: {}", username);
-//                }
-//            } else {
-//                log.warn("Authentication is null or not authenticated");
-//            }
-//
-//            SecurityContextHolder.clearContext();
-//
-//            return ResponseEntity.ok(Map.of(
-//                    EfuelConstants.MESSAGE, "User logged out successfully",
-//                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
-//            ));
-//        } catch (Exception e) {
-//            log.error("Error occurred during logout: {}", e.getMessage(), e);
-//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
-//                    EfuelConstants.MESSAGE, "Logout failed",
-//                    EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
-//            ));
-//        }
-//    }
 
     @PostMapping("/logout")
     public ResponseEntity<Map<String, Object>> logout(Authentication authentication) {

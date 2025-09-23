@@ -51,7 +51,7 @@ public interface DispensingUnitRepository extends JpaRepository<DispensingUnit, 
 
 
 
-    @Query("SELECT d.unitSerialNo FROM DispensingUnit d WHERE d.petrolPumpId = :petrolPumpId")
+    @Query("SELECT d.unitSerialNo FROM DispensingUnit d WHERE d.petrolPumpId = :petrolPumpId AND d.status = 'ACTIVE'")
 	List<String> findUnitSerialNosByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 
 	@Query("SELECT new com.efuel.response.SalesCalculationNozzleResponse("

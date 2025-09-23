@@ -39,7 +39,7 @@ List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPum
     @Query("""
     SELECT new com.efuel.response.TankAndStockResponse(
         fs.tankNumber,
-        fsl.closingStock,
+        fsl.currentStock,
         fs.id
     )
     FROM FuelStockLog fsl

@@ -14,16 +14,11 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.poi.ss.usermodel.*;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -55,11 +50,11 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	private final FuelApprovalRepository fuelApprovalRepository;
 	private final FuelStockLogRepository fuelStockLogRepository;
 	private final TankRepository tankRepository;
-	private final DropDownRepository dropDownRepository;
 	private final  NonFuelStockRepository nonFuelStockRepository;
 	private final NotificationDetailsRepository notificationDetailsRepository;
 	private final UserNoticeMappingRepository userNoticeMappingRepository;
 	private final PetrolPumpDropDownRepository petrolPumpDropDownRepository;
+    private final DropDownRepository dropDownRepository;
 
 	@Transactional(rollbackOn = Exception.class)
 	@Override
@@ -180,9 +175,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	@Transactional(rollbackOn = Exception.class)
 	@Override
 	public String performInitialSetup(InitialSetUpInput req) {
-try {
-
-
+    try {
     if (req.getRequest() == null) {
         throw new IllegalArgumentException("Pump details are missing in request.");
     }
@@ -387,11 +380,8 @@ try {
     }).collect(Collectors.toList());
     sellerMarginRepository.saveAll(sellerMargins);
 
-    List<NonFuelStockInput> nonFuelInputs = Optional.ofNullable(req.getNonFuelStock()).orElse(Collections.emptyList());
-//		List<String> inputCategories = nonFuelInputs.stream().map(NonFuelStockInput::getCategory).filter(Objects::nonNull).map(String::trim).distinct().toList();
-//		List<String> inputTypes = nonFuelInputs.stream().map(NonFuelStockInput::getProductType).filter(Objects::nonNull).map(String::trim).distinct().toList();
-//		List<String> inputNames = nonFuelInputs.stream().map(NonFuelStockInput::getProductName).filter(Objects::nonNull).map(String::trim).distinct().toList();
-
+  List<NonFuelStockInput> nonFuelInputs = Optional.ofNullable(req.getNonFuelStock()).orElse(Collections.emptyList());
+      
 	updatePetrolPumpDropdownIfMissing("productCategory", nonFuelInputs, savedPump.getId());
 	updatePetrolPumpDropdownIfMissing("productType", nonFuelInputs, savedPump.getId());
 	updatePetrolPumpDropdownIfMissing("productName", nonFuelInputs, savedPump.getId());
@@ -841,76 +831,6 @@ catch (IllegalArgumentException | EntityNotFoundException ex) {
 			);
 		}
 	}
-
-//	private void sendNotificationOfFuelPrice(Integer userId, Integer petrolPumpId, String fuelType, Double price) {
-//		try {
-//			User senderUser = userRepository.findById(userId)
-//					.orElseThrow(() -> new RuntimeException("Sender user not found for ID: " + userId));
-//
-//			// ✅ Fetch only ACTIVE Admin(s) for this petrol pump
-//			List<User> recipients = userRepository.findAllAdminByPetrolPumpIds(Set.of(petrolPumpId));
-////			List<User> recipients = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
-//			if (recipients == null || recipients.isEmpty()) {
-//				log.warn("No active Admins found for petrol pump ID: {}", petrolPumpId);
-//				return;
-//			}
-//
-//			String roleName = String.valueOf(senderUser.getRole().getRoleName());
-//
-//			String title = "Fuel Price Update - " + fuelType;
-//			String body = String.format(
-//					"A %s has updated the price of %s to ₹%.2f at petrol pump %d.",
-//					roleName, fuelType, price, petrolPumpId
-//			);
-//			// ✅ Save notification details
-//			NotificationDetails notificationDetails = new NotificationDetails();
-//			notificationDetails.setTitle(title);
-//			notificationDetails.setSubject(body);
-//			notificationDetails.setNotificationType("Fuel Price Update");
-//			notificationDetails.setStatus("Info");
-//			notificationDetails.setPetrolPumpId(petrolPumpId);
-//			notificationDetails = notificationDetailsRepository.save(notificationDetails);
-//
-//			log.info("Sending fuel price notification to Admins of petrol pump {}", petrolPumpId);
-//
-//			// ✅ Map notification to Admin(s)
-//			List<UserNoticeMapping> mappings = new ArrayList<>();
-//			for (User recipient : recipients) {
-//				UserNoticeMapping mapping = new UserNoticeMapping();
-//				mapping.setSenderId(userId);
-//				mapping.setReceiverId(recipient.getId());
-//				mapping.setNotificationId(notificationDetails.getId());
-//				mapping.setIsRead(false);
-//				mappings.add(mapping);
-//			}
-//			userNoticeMappingRepository.saveAll(mappings);
-//
-//			// ✅ Collect device tokens for push notification
-//			List<String> deviceTokens = recipients.stream()
-//					.map(User::getDeviceId)
-//					.filter(Objects::nonNull)
-//					.filter(token -> !token.isEmpty())
-//					.toList();
-//
-//			if (deviceTokens.isEmpty()) {
-//				log.warn("No device tokens found for Admins at petrol pump ID: {}", petrolPumpId);
-//				return;
-//			}
-//
-//			NotificationRequestNew request = new NotificationRequestNew();
-//			request.setTitle(title);
-//			request.setBody(body);
-//			request.setDeviceTokens(deviceTokens);
-//			request.setData(Map.of("action", "Fuel Price Updated"));
-//
-//			log.info("Sending push notification to Admin devices: {}", deviceTokens);
-//			String result = PushNotificationService.sendNotificationToMultipleDevices(request);
-//			log.info("Push notification result: {}", result);
-//
-//		} catch (Exception e) {
-//			log.error("Error sending fuel price notification: {}", e.getMessage(), e);
-//		}
-//	}
 
 private void sendNotificationOfFuelPrice(Integer userId, Integer petrolPumpId, String fuelType, Double price) {
     try {

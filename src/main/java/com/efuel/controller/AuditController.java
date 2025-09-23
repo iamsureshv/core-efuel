@@ -2,14 +2,12 @@ package com.efuel.controller;
 
 import com.efuel.constants.EfuelConstants;
 import com.efuel.input.AuditInput;
-import com.efuel.model.AuditReportsTypes;
 import com.efuel.service.AuditService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.util.Collections;
 import java.util.Map;
 

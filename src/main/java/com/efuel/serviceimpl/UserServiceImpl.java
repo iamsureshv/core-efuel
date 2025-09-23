@@ -134,7 +134,6 @@ public class UserServiceImpl implements UserService {
 
             // Convert input JSON to DispensingUnitInput object
             DispensingUnitInput input = EfuelUtil.convertToJson(dispensingUnitData, DispensingUnitInput.class);
-            System.err.println(input);
             if (input == null) {
                 throw new RuntimeException("Parsing error");
             }
@@ -730,7 +729,7 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
             if (file != null && !file.isEmpty()) {
                 user.setProfilePicture(uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0));
             }
-            userRepository.save(user);
+            User saveUser = userRepository.save(user);
 
             if (input.getCompanyEmail() != null) {
                 PetrolPump petrolPump = petrolPumpRepository.findById(input.getPetrolPumpId()).orElseThrow(() -> new RuntimeException("PetrolPump not found"));
@@ -739,7 +738,7 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                 petrolPumpRepository.save(petrolPump);
             }
 
-            return Map.of(EfuelConstants.MESSAGE, "Profile has been updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            return Map.of(EfuelConstants.MESSAGE, "Profile has been updated successfully", "updatedImageName", saveUser.getProfilePicture(),  EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
             log.error("Error on editing admin profile: {}", e.getMessage());
             throw e;

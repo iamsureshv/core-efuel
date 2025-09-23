@@ -4,14 +4,12 @@ import com.efuel.exceptions.DashboardException;
 import com.efuel.model.*;
 import com.efuel.repository.NonFuelSaleRepository;
 import com.efuel.repository.ProductRepository;
-import com.efuel.repository.ProductsDetailsRepository;
 import com.efuel.repository.PurchaseRepository;
 import com.efuel.response.DayWiseNonFuleSalesAndPurchaseResponse;
 import com.efuel.response.MonthWiseNonFuleSalesAndPurchaseResponse;
 import com.efuel.response.NonFuelSalesAndPurchaseResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDate;
 import java.time.Month;
 import java.time.format.DateTimeFormatter;
