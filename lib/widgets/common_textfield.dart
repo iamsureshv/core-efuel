@@ -118,7 +118,6 @@ class CommonTextFieldWidget extends ConsumerWidget {
                     color: Constant.RED_PRIMARY,
                   )
                 : TextStyle(
-                    height: Constant.SIZE_00,
                     fontSize: Constant.SIZE_00,
                     color: Constant.transparent,
                   ),
@@ -164,7 +163,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
                 : null,
           ),
           onChanged: onChanged,
-          onEditingComplete: onEditingComplete, // <-- ADD THIS
+          onEditingComplete: onEditingComplete,  
         ),
       ],
     );

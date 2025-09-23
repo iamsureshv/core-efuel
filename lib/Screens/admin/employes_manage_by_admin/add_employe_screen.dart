@@ -2,6 +2,7 @@ import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employees_list.
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_notifier.dart';
 import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';
+import 'package:efuelsoft/utility/base_image_api.dart';
 import 'package:efuelsoft/widgets/dropdown_widget_container.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
@@ -42,6 +43,11 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
   File? bankPassbookImage;
   File? editbankPassbookImage;
   File? policeVerificationImage;
+  String? baseprofileImage;
+  String? baseaadharImage;
+  String? basepanImage;
+  String? basebankPassbookImage;
+  String? basepoliceVerificationImage;
 
 
   @override
@@ -59,11 +65,9 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
         _phoneController.text = employee.primaryContact ?? "";
         _secondaryContactController.text = employee.secondaryContact ?? "";
 
-        // _emailIdController.text =
         _selectedBloodGroup = employee.bloodGroup ?? "";
         _selectedDesignation = employee.designation ?? "";
 
-        // Convert base64 to File asynchronously
         _initFiles(employee, empDoc);
 
         _aadharController.text = empDoc.aadharResponse?.aadharNo ?? "";
@@ -96,39 +100,35 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
   }
 
   void _initFiles(EmployeeList employee, EmployeeDocList empDoc) async {
-    // File imageFile = await Utils.urlToFile(
-    //     "http://34.205.228.234:9091/efuel/auth/pictures/12a2a0f0-efa2-4560-be31-edf91ca7fc49.png");
+    if (employee.profilePicture?.isNotEmpty == true) {
+      baseprofileImage =
+          BaseApiImage.baseImageUrl(employee.profilePicture ?? "");
+      profileImage = File(employee.profilePicture ?? "");
+    }
+    if (empDoc.aadharResponse?.docName?.isNotEmpty == true) {
+      baseaadharImage =
+          BaseApiImage.baseImageUrl(empDoc.aadharResponse!.docName ?? "");
+      aadharImage = File(empDoc.aadharResponse!.docName ?? "");
+    }
+    if (empDoc.panResponse?.docName?.isNotEmpty == true) {
+      basepanImage =
+          BaseApiImage.baseImageUrl(empDoc.panResponse!.docName ?? "");
 
-    // Utils.printLog("the image file : ${imageFile.path}");
-    // // if (employee.base64Image?.isNotEmpty == true) {
-    // profileImage = imageFile;
-    // }
-    // if (empDoc.aadharResponse?.aadharBase64?.isNotEmpty == true) {
-    //   aadharImage = await _base64ToFile(
-    //       empDoc.aadharResponse!.aadharBase64!, "aadhar.png");
-    // }
-    // if (empDoc.panResponse?.panBase64?.isNotEmpty == true) {
-    //   panImage = await _base64ToFile(empDoc.panResponse!.panBase64!, "pan.png");
-    // }
-    // if (empDoc.bankPassbookResponse?.bankBase64?.isNotEmpty == true) {
-    //   bankPassbookImage = await _base64ToFile(
-    //       empDoc.bankPassbookResponse!.bankBase64!, "passbook.png");
-    // }
-    // if (empDoc.policeVerificationResponse?.policeVerificationDoc?.isNotEmpty ==
-    //     true) {
-    //   policeVerificationImage = await _base64ToFile(
-    //       empDoc.policeVerificationResponse!.policeVerificationDoc!,
-    //       "police.png");
-    // }
+      panImage = File(empDoc.panResponse!.docName ?? "");
+    }
+    if (empDoc.bankPassbookResponse?.docName?.isNotEmpty == true) {
+      basebankPassbookImage =
+          BaseApiImage.baseImageUrl(empDoc.bankPassbookResponse!.docName ?? "");
+      bankPassbookImage = File(empDoc.bankPassbookResponse!.docName ?? "");
+    }
+    if (empDoc.policeVerificationResponse?.docName?.isNotEmpty == true) {
+      basepoliceVerificationImage = BaseApiImage.baseImageUrl(
+          empDoc.policeVerificationResponse!.docName ?? "");
+      policeVerificationImage =
+          File(empDoc.policeVerificationResponse!.docName ?? "");
+    }
 
     setState(() {});
-  }
-
-  Future<File> _base64ToFile(String base64Str, String fileName) async {
-    final bytes = base64Decode(base64Str);
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/$fileName');
-    return await file.writeAsBytes(bytes);
   }
 
   @override
@@ -243,29 +243,27 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                         ClipRRect(
                           borderRadius:
                               BorderRadius.circular(Constant.CONTAINER_SIZE_50),
-                          child: (profileImage != null)
+                          child: (profileImage != null &&
+                                  profileImage!.existsSync())
                               ? Image.file(
                                   profileImage!,
                                   fit: BoxFit.cover,
                                   height: Constant.CONTAINER_SIZE_75,
                                   width: Constant.CONTAINER_SIZE_75,
-                                  errorBuilder: (context, error, stackTrace) {
-                                    return Container(
+                                )
+                              : (baseprofileImage != null &&
+                                      baseprofileImage!.isNotEmpty)
+                                  ? Image.network(
+                                      baseprofileImage!,
+                                      fit: BoxFit.cover,
                                       height: Constant.CONTAINER_SIZE_75,
                                       width: Constant.CONTAINER_SIZE_75,
-                                      decoration: AppStyles
-                                          .listCardHeaderContainerDecoration(
-                                              context),
-                                    );
-                                  },
-                                )
-                              : Container(
-                                  height: Constant.CONTAINER_SIZE_75,
-                                  width: Constant.CONTAINER_SIZE_75,
-                                  decoration: AppStyles
-                                      .listCardHeaderContainerDecoration(
-                                          context),
-                                ),
+                                      errorBuilder:
+                                          (context, error, stackTrace) {
+                                        return _fallbackContainer();
+                                      },
+                                    )
+                                  : _fallbackContainer(),
                         ),
                         SizedBox(height: Constant.SIZE_08),
                         ElevatedButton(
@@ -461,23 +459,24 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                 _sectionCard(
                                   title: 'Bank Pass Book*',
                                   child: _uploadCard(
-                                    title: 'Bank Pass Book*',
-                                    icon: ImageAndSvgUtils.PASS_BOOK_SVG,
-                                    text:
-                                        'Upload the bank passbook to verify the account details.',
-                                    file: bankPassbookImage,
-                                  ),
+                                      title: 'Bank Pass Book*',
+                                      icon: ImageAndSvgUtils.PASS_BOOK_SVG,
+                                      text:
+                                          'Upload the bank passbook to verify the account details.',
+                                      file: bankPassbookImage,
+                                      selectedImage: basebankPassbookImage),
                                 ),
                                 _sectionCard(
                                   title: 'Police Verification',
                                   child: _uploadCard(
-                                    title: 'Police Verification',
-                                    icon: ImageAndSvgUtils
-                                        .POLICE_VERIFICATION_SVG,
-                                    text:
-                                        'Upload the police verification certificate',
-                                    file: policeVerificationImage,
-                                  ),
+                                      title: 'Police Verification',
+                                      icon: ImageAndSvgUtils
+                                          .POLICE_VERIFICATION_SVG,
+                                      text:
+                                          'Upload the police verification certificate',
+                                      file: policeVerificationImage,
+                                      selectedImage:
+                                          basepoliceVerificationImage),
                                 ),
                               ],
                             ),
@@ -535,6 +534,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                   return;
                 }
                 Utils.showCustomDialogueBox(
+<<<<<<< Updated upstream
                     context: context,
                     title: widget.isEdit
                         ? "Confirm Update?"
@@ -594,8 +594,79 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                           });
                         }
                       }
+=======
+                  context: context,
+                  title: widget.isEdit
+                      ? "Confirm Update?"
+                      : StringsUtil.CONFIRM_SUBMISSION,
+                  message: widget.isEdit
+                      ? "Changes have been made to the input fields. Would you like to update the information?"
+                      : "Do you want to add this employee? Make sure all fields are filled accurately before proceeding",
+                  onConfirm: () async {
+                    setState(() {
+                      _isLoading = true;
+>>>>>>> Stashed changes
                     });
-                Utils.printLog("Success");
+
+                    try {
+                      final params = {
+                        'employeeKey': "employeedetails",
+                        'jsonEmployeeData': addEmployeeJsonData(),
+                        'profileImageKey': 'profileImage',
+                        'selectedProfileImage': widget.isEdit
+                            ? Utils.getValidFile(profileImage)
+                            : profileImage,
+                        'panImageKey': 'panImage',
+                        'selectedPanImage': widget.isEdit
+                            ? Utils.getValidFile(panImage)
+                            : panImage,
+                        'aadharImageKey': 'aadharImage',
+                        'selectedAadharImage': widget.isEdit
+                            ? Utils.getValidFile(aadharImage)
+                            : aadharImage,
+                        'bankPassbookImageKey': 'bankPassbookImage',
+                        'selectedPassBookImage': widget.isEdit
+                            ? Utils.getValidFile(bankPassbookImage)
+                            : bankPassbookImage,
+                        'policeVerificationImageKey': 'policeVerificationImage',
+                        'selectedVerifiactionImage': widget.isEdit
+                            ? Utils.getValidFile(policeVerificationImage)
+                            : policeVerificationImage,
+                        'url': widget.isEdit
+                            ? NetworkUrl.updateEmployeeUrl
+                            : NetworkUrl.addEmployeeUrl,
+                      };
+
+                      final SuccessErrorMessageModel responseData = widget
+                              .isEdit
+                          ? await ref.read(
+                              updateEmployeeDetailsProvider(params).future)
+                          : await ref
+                              .read(addEmployeeDetailsProvider(params).future);
+
+                      final message =
+                          responseData.message ?? 'Something went wrong';
+                      final statusCode = responseData.statusCode ?? 500;
+
+                      Utils.showToasts(message, context, ToastGravity.CENTER);
+
+                      setState(() => _isLoading = false);
+
+                      if (statusCode == 200) {
+                        ref.invalidate(getEmployeeListProvider);
+                        NavUtil.navigateToPushScreen(
+                            context, const EmployeesScreen());
+                      }
+                    } catch (e, st) {
+                      Utils.printLog("onConfirm failed: $e\n$st");
+                      if (mounted) {
+                        setState(() {
+                          _isLoading = false;
+                        });
+                      }
+                    }
+                  },
+                );
               } else {
                 Utils.showToasts("Please fill all mandatory fields", context,
                     ToastGravity.CENTER);
@@ -622,6 +693,14 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
     );
   }
 
+  Widget _fallbackContainer() {
+    return Container(
+      height: Constant.CONTAINER_SIZE_75,
+      width: Constant.CONTAINER_SIZE_75,
+      decoration: AppStyles.listCardHeaderContainerDecoration(context),
+    );
+  }
+
   Widget _buildUploadSection({
     required String title,
     required String hint,
@@ -629,7 +708,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
     required AddEmployeeState formState,
     required String type,
     required VoidCallback onUploadTap,
-    File? file, // <-- Accepts any file (image or PDF)
+    File? file,
   }) {
     final isPan = type == 'pan';
     final isPdf = file != null && file.path.toLowerCase().endsWith('.pdf');
@@ -666,16 +745,42 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                     child: SizedBox(
                       height: Constant.CONTAINER_SIZE_50,
                       width: Constant.CONTAINER_SIZE_50,
-                      child: file == null
-                          ? SvgPicture.asset(
-                              ImageAndSvgUtils.IDENTITY_PROOF_SVG,
-                              height: Constant.CONTAINER_SIZE_100,
-                              width: Constant.CONTAINER_SIZE_100,
-                            )
-                          : isPdf
+                      child: (file != null && file.existsSync())
+                          ? isPdf
                               ? const Icon(Icons.picture_as_pdf,
                                   size: 36, color: Colors.red)
-                              : Image.file(file, fit: BoxFit.cover),
+                              : Image.file(
+                                  file,
+                                  fit: BoxFit.cover,
+                                  height: Constant.CONTAINER_SIZE_75,
+                                  width: Constant.CONTAINER_SIZE_75,
+                                )
+                          : (type == "aadhar" &&
+                                  baseaadharImage != null &&
+                                  baseaadharImage!.isNotEmpty)
+                              ? Image.network(
+                                  baseaadharImage!,
+                                  fit: BoxFit.cover,
+                                  height: Constant.CONTAINER_SIZE_75,
+                                  width: Constant.CONTAINER_SIZE_75,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return _fallbackContainer();
+                                  },
+                                )
+                              : (type == "pan" &&
+                                      basepanImage != null &&
+                                      basepanImage!.isNotEmpty)
+                                  ? Image.network(
+                                      basepanImage!,
+                                      fit: BoxFit.cover,
+                                      height: Constant.CONTAINER_SIZE_75,
+                                      width: Constant.CONTAINER_SIZE_75,
+                                      errorBuilder:
+                                          (context, error, stackTrace) {
+                                        return _fallbackContainer();
+                                      },
+                                    )
+                                  : _fallbackContainer(),
                     ),
                   ),
                 ),
@@ -780,12 +885,12 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
     );
   }
 
-  Widget _uploadCard({
-    required String title,
-    required String icon,
-    required String text,
-    File? file,
-  }) {
+  Widget _uploadCard(
+      {required String title,
+      required String icon,
+      required String text,
+      File? file,
+      String? selectedImage}) {
     final isPdf = file != null && file.path.toLowerCase().endsWith('.pdf');
 
     return Column(
@@ -806,16 +911,27 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                 child: SizedBox(
                   height: Constant.CONTAINER_SIZE_50,
                   width: Constant.CONTAINER_SIZE_50,
-                  child: file == null
-                      ? SvgPicture.asset(
-                          ImageAndSvgUtils.IDENTITY_PROOF_SVG,
-                          height: Constant.CONTAINER_SIZE_100,
-                          width: Constant.CONTAINER_SIZE_100,
-                        )
-                      : isPdf
+                  child: (file != null && file.existsSync())
+                      ? isPdf
                           ? const Icon(Icons.picture_as_pdf,
                               size: 36, color: Colors.red)
-                          : Image.file(file, fit: BoxFit.cover),
+                          : Image.file(
+                              file,
+                              fit: BoxFit.cover,
+                              height: Constant.CONTAINER_SIZE_75,
+                              width: Constant.CONTAINER_SIZE_75,
+                            )
+                      : (selectedImage != null && selectedImage.isNotEmpty)
+                          ? Image.network(
+                              selectedImage,
+                              fit: BoxFit.cover,
+                              height: Constant.CONTAINER_SIZE_75,
+                              width: Constant.CONTAINER_SIZE_75,
+                              errorBuilder: (context, error, stackTrace) {
+                                return _fallbackContainer();
+                              },
+                            )
+                          : _fallbackContainer(),
                 ),
               ),
             ),
@@ -868,17 +984,19 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
 
   Future<void> _selectDate(String label) async {
     DateTime now = DateTime.now();
+    DateTime minDate = now.subtract(const Duration(days: 365));
+    DateTime maxDate = now.add(const Duration(days: 365));
 
     picker.DatePicker.showDatePicker(
       context,
       theme: const picker.DatePickerTheme(
         containerHeight: 210.0,
       ),
-      minTime: DateTime(1900, 1, 1),
-      maxTime: now,
+      minTime: minDate,
+      maxTime: maxDate,
       showTitleActions: true,
       onConfirm: (date) {
-        print('Selected Date: $date');
+        Utils.printLog('Selected Date: $date');
 
         String formattedDate = DateFormat('dd/MM/yyyy').format(date);
         setState(() {
@@ -903,6 +1021,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
       "bloodGroup": _selectedBloodGroup,
       "dateOfJoin": _dateController.text,
       "designation": _selectedDesignation,
+<<<<<<< Updated upstream
       "profileBase64": "$profileImage",
       "panCardInput": {
         "panNo": _panController.text,
@@ -917,15 +1036,23 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
       },
       "policeVerificationInput": {
         "policeVerificationBase64": policeVerificationImage,
+=======
+      "profileBase64": null,
+      "panCardInput": {
+        "panNo": _panController.text,
+        "panBase64": null,
+      },
+      "aadharInput": {
+        "addharNo": _aadharController.text,
+        "addharBase64": null,
+      },
+      "bankPassbookInput": {
+        "bankPassbookBase64": null,
+      },
+      "policeVerificationInput": {
+        "policeVerificationBase64": null,
+>>>>>>> Stashed changes
       }
     };
   }
-
-  String? convertToBase64(File? file) {
-    if (file == null) return null;
-    final bytes = file.readAsBytesSync();
-    final base64Str = base64Encode(bytes);
-    return base64Str;
-  }
 }
-//944
