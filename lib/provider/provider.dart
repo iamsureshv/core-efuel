@@ -3191,7 +3191,6 @@ final updatePendingCreditProvider =
 //   }
 // });
 
-
 // final updatePendingFuelCreditProvider =
 //     FutureProvider.family<SuccessErrorMessageModel, Map<dynamic, dynamic>>(
 //   (ref, params) async {
@@ -3218,7 +3217,6 @@ final updatePendingCreditProvider =
 //       List<File> receiptImages = (params['receiptImages'] as List<dynamic>)
 //           .map((e) => e as File)
 //           .toList();
-
 
 //           Utils.printLog("driverImages :::: $driverImages    receiptImages ::::$receiptImages  ");
 
@@ -3256,24 +3254,24 @@ final updatePendingFuelCreditProvider =
       final String jsonKeyName = params['jsonKeyName'] as String? ?? "";
       final String remarks = params['remarks'] as String? ?? "";
 
-      final List<Map<String, dynamic>> body = (params['jsonData'] as List<dynamic>)
-          .map((e) => e as Map<String, dynamic>)
-          .toList();
+      final List<Map<String, dynamic>> body =
+          (params['jsonData'] as List<dynamic>)
+              .map((e) => e as Map<String, dynamic>)
+              .toList();
 
-      final List<File> driverImages = (params['driverImages'] as List<dynamic>)
-          .whereType<File>()
-          .toList();
+      final List<File> driverImages =
+          (params['driverImages'] as List<dynamic>).whereType<File>().toList();
 
-      final List<File> receiptImages = (params['receiptImages'] as List<dynamic>)
-          .whereType<File>()
-          .toList();
+      final List<File> receiptImages =
+          (params['receiptImages'] as List<dynamic>).whereType<File>().toList();
 
       Utils.printLog("driverImages: $driverImages");
       Utils.printLog("receiptImages: $receiptImages");
 
       final String url = '${NetworkUrl.BASE_URL}$partUrl';
 
-      final responseData = await loginService.postMultipleBaselistFormDataServices(
+      final responseData =
+          await loginService.postMultipleBaselistFormDataServices(
         url,
         jsonKeyName,
         json.encode(body),
@@ -3291,8 +3289,6 @@ final updatePendingFuelCreditProvider =
     }
   },
 );
-
-
 
 final addDsrProvider =
     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
@@ -4568,10 +4564,10 @@ final getEmployeeDetailsProvider =
 final addEmployeeDetailsProvider =
     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
-          Utils.printLog("entered provider ");
+  Utils.printLog("entered provider ");
   final networkConnected = ref.watch(networkProvider);
   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
-Utils.printLog("networkConnected  :: $networkConnected");
+  Utils.printLog("networkConnected  :: $networkConnected");
   try {
     var loginService = ref.read(loginApiProvider);
 
@@ -4580,7 +4576,7 @@ Utils.printLog("networkConnected  :: $networkConnected");
 
     Map<String, dynamic> employeeData =
         params['jsonEmployeeData'] as Map<String, dynamic>;
-        Utils.printLog("json employee data in provider ::: $employeeData");
+    Utils.printLog("json employee data in provider ::: $employeeData");
 
     String profileKey = params['profileImageKey'] as String? ?? "";
     File? profileImage = params['selectedProfileImage'] as File? ?? File("");
@@ -4601,23 +4597,6 @@ Utils.printLog("networkConnected  :: $networkConnected");
 
     String url = '${NetworkUrl.BASE_URL}$partUrl';
 
-<<<<<<< Updated upstream
-    var responseData = await loginService.postMultiplePurchaseFormDataServices(
-      url,
-      employeeKey,
-      json.encode(employeeData),
-      0,
-      "",
-      File(""),
-      "",
-      "",
-      "",
-      File(""),
-      "",
-      [],
-    );
-    Utils.printLog(" responseData in provider ::: $responseData");
-=======
     var responseData = await loginService.postMultipleEmployeeFormDataServices(
         url,
         employeeKey,
@@ -4633,7 +4612,6 @@ Utils.printLog("networkConnected  :: $networkConnected");
         verificationKey,
         verifiactionImage);
 
->>>>>>> Stashed changes
     return responseData;
   } catch (e) {
     throw ('Failed to update credit');

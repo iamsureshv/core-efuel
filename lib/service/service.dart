@@ -2416,51 +2416,46 @@ class LoginService {
     }
   }
 
-<<<<<<< Updated upstream
+  Future<SuccessErrorMessageModel> postMultipleBaselistFormDataServices(
+    String partUrl,
+    String keyName,
+    String requestData,
+    dynamic customerId,
+    List<File> driverImages,
+    List<File> receiptImages,
+    String remarks,
+  ) async {
+    Utils.printLog("📤 Sending Request Data: $requestData");
 
-Future<SuccessErrorMessageModel> postMultipleBaselistFormDataServices(
-  String partUrl,
-  String keyName,
-  String requestData,
-  dynamic customerId,
-  List<File> driverImages,
-  List<File> receiptImages,
-  String remarks,
-) async {
-  Utils.printLog("📤 Sending Request Data: $requestData");
+    ApiCallPresentor presenter = ApiCallPresentor();
 
-  ApiCallPresentor presenter = ApiCallPresentor();
+    try {
+      final response = await presenter.asyncPostMultipleListBaseUploadPresenter(
+        partUrl,
+        keyName,
+        requestData,
+        customerId,
+        driverImages,
+        receiptImages,
+        remarks,
+      );
 
-  try {
-    final response = await presenter.asyncPostMultipleListBaseUploadPresenter(
-      partUrl,
-      keyName,
-      requestData,
-      customerId,
-      driverImages,
-      receiptImages,
-      remarks,
-    );
+      if (response != null) {
+        final jsonResponse = json.decode(response);
+        final responseData = SuccessErrorMessageModel.fromJson(jsonResponse);
 
-    if (response != null) {
-      final jsonResponse = json.decode(response);
-      final responseData = SuccessErrorMessageModel.fromJson(jsonResponse);
-
-      Utils.printLog("✅ Parsed Response Data: $responseData");
-      return responseData;
-    } else {
-      Utils.printLog("❌ Response was null");
-      throw Exception('Failed to load data');
+        Utils.printLog("✅ Parsed Response Data: $responseData");
+        return responseData;
+      } else {
+        Utils.printLog("❌ Response was null");
+        throw Exception('Failed to load data');
+      }
+    } catch (e) {
+      Utils.printLog("❌ Exception in service method: $e");
+      throw Exception('Service Error: $e');
     }
-  } catch (e) {
-    Utils.printLog("❌ Exception in service method: $e");
-    throw Exception('Service Error: $e');
   }
-}
 
-
-  
-=======
   Future<SuccessErrorMessageModel> putMultipleEmployeeFormDataServices(
       String url,
       String fuelDataKey,
@@ -2544,7 +2539,6 @@ Future<SuccessErrorMessageModel> postMultipleBaselistFormDataServices(
       throw Exception('Failed to load data');
     }
   }
->>>>>>> Stashed changes
 
   Future<SuccessErrorMessageModel> postMultiplePurchaseFormDataServices(
       String url,
@@ -2577,7 +2571,7 @@ Future<SuccessErrorMessageModel> postMultipleBaselistFormDataServices(
 
     if (response != null) {
       // var jsonResponse. = json.decode(response);
-           Utils.printLog("Entered in serive class");
+      Utils.printLog("Entered in serive class");
       SuccessErrorMessageModel responseData =
           SuccessErrorMessageModel.fromJson(response);
       Utils.printLog("responseData in Service: $responseData");

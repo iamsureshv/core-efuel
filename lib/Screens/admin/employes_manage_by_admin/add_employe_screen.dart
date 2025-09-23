@@ -49,7 +49,6 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
   String? basebankPassbookImage;
   String? basepoliceVerificationImage;
 
-
   @override
   void initState() {
     super.initState();
@@ -73,9 +72,12 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
         _aadharController.text = empDoc.aadharResponse?.aadharNo ?? "";
         _panController.text = empDoc.panResponse?.panNo ?? "";
 
-        Utils.printLog(" empDoc.panResponse   ::${empDoc.panResponse?.docName }");
-        Utils.printLog(" empDoc.aadharResponse   ::${empDoc.aadharResponse?.docName }");
-        Utils.printLog(" empDoc.aadharResponse   ::${empDoc.bankPassbookResponse?.docName }");
+        Utils.printLog(
+            " empDoc.panResponse   ::${empDoc.panResponse?.docName}");
+        Utils.printLog(
+            " empDoc.aadharResponse   ::${empDoc.aadharResponse?.docName}");
+        Utils.printLog(
+            " empDoc.aadharResponse   ::${empDoc.bankPassbookResponse?.docName}");
       }
     }
   }
@@ -534,67 +536,6 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                   return;
                 }
                 Utils.showCustomDialogueBox(
-<<<<<<< Updated upstream
-                    context: context,
-                    title: widget.isEdit
-                        ? "Confirm Update?"
-                        : StringsUtil.CONFIRM_SUBMISSION,
-                    message: widget.isEdit
-                        ? "Changes have been made to the input fields. Would you like to update the information?"
-                        : "Do you want to add this employee? Make sure all fields are filled accurately before proceeding",
-                    onConfirm: () async {
-                      setState(() {
-                        _isLoading = true;
-                      });
-                      try {
-                        final params = {
-                          'employeeKey': "employeedetails",
-                          'jsonEmployeeData': addEmployeeJsonData(),
-                          'url': widget.isEdit
-                              ? NetworkUrl.updateEmployeeUrl
-                              : NetworkUrl.addEmployeeUrl,
-                        };
-
-                        Utils.printLog("Json Params $params");
-                        final SuccessErrorMessageModel responseData;
-                        if (widget.isEdit) {
-                          responseData = await ref.read(
-                              updateEmployeeDetailsProvider(params).future);
-                        } else {
-                          Utils.printLog("api call add employee in screen");
-                          responseData = await ref
-                              .read(addEmployeeDetailsProvider(params).future);
-                        }
-
-                        final message =
-                            responseData.message ?? 'Something went wrong';
-                        final statusCode = responseData.statusCode ?? 500;
-
-                        Utils.showToasts(
-                          message,
-                          // ignore: use_build_context_synchronously
-                          context,
-                          ToastGravity.CENTER,
-                        );
-
-                        setState(() => _isLoading = false);
-
-                        if (statusCode == 200) {
-                          ref.invalidate(getEmployeeListProvider);
-                          NavUtil.navigateToPushScreen(
-                            // ignore: use_build_context_synchronously
-                            context,
-                            const EmployeesScreen(),
-                          );
-                        }
-                      } catch (e) {
-                        if (mounted) {
-                          setState(() {
-                            _isLoading = false;
-                          });
-                        }
-                      }
-=======
                   context: context,
                   title: widget.isEdit
                       ? "Confirm Update?"
@@ -605,7 +546,6 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                   onConfirm: () async {
                     setState(() {
                       _isLoading = true;
->>>>>>> Stashed changes
                     });
 
                     try {
@@ -1021,7 +961,6 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
       "bloodGroup": _selectedBloodGroup,
       "dateOfJoin": _dateController.text,
       "designation": _selectedDesignation,
-<<<<<<< Updated upstream
       "profileBase64": "$profileImage",
       "panCardInput": {
         "panNo": _panController.text,
@@ -1036,23 +975,22 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
       },
       "policeVerificationInput": {
         "policeVerificationBase64": policeVerificationImage,
-=======
-      "profileBase64": null,
-      "panCardInput": {
-        "panNo": _panController.text,
-        "panBase64": null,
+        "profileBase64": null,
+        "panCardInput": {
+          "panNo": _panController.text,
+          "panBase64": null,
+        },
+        "aadharInput": {
+          "addharNo": _aadharController.text,
+          "addharBase64": null,
+        },
+        "bankPassbookInput": {
+          "bankPassbookBase64": null,
+        },
+        "policeVerificationInput": {
+          "policeVerificationBase64": null,
+        }
       },
-      "aadharInput": {
-        "addharNo": _aadharController.text,
-        "addharBase64": null,
-      },
-      "bankPassbookInput": {
-        "bankPassbookBase64": null,
-      },
-      "policeVerificationInput": {
-        "policeVerificationBase64": null,
->>>>>>> Stashed changes
-      }
     };
   }
 }
