@@ -9,8 +9,6 @@ class NetworkUrl {
 
   static const String BASE_URL = 'http://34.205.228.234:9091/'; // AWS
 
- 
-
   // -------------------Auth -------------------
   static const String loginUrl = "efuel/auth/login";
   static const String emailOTPUrl = "efuel/auth/sendOtp";

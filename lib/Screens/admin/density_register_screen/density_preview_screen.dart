@@ -52,10 +52,6 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
 
   @override
   Widget build(BuildContext context) {
-    // final filteredFiles =
-    //     widget.fuelTypeImages.values.expand((list) => list).toList();
-
-    // Utils.printLog("Density Register List Images $filteredFiles");
     final filteredEntries = widget.apiJson
         .where((entry) =>
             entry.model.densityDetailsRequest?.fuelType == selectedTab)
@@ -94,7 +90,7 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
                         ),
                       )
                     : Container(
-                        margin: EdgeInsets.only(top: 8),
+                        margin:const EdgeInsets.only(top: 8),
                         child: ListView.builder(
                           padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
                           itemCount: filteredEntries.length,
