@@ -1570,8 +1570,46 @@ class Utils {
     }
   }
 
+  // ✅ Utility to check if a single file is valid
+  static bool isValidFile(File? file) {
+    if (file == null) return false;
+
+    final path = file.path.trim();
+    if (path.isEmpty) {
+      Utils.printLog("⚠️ Path is empty → invalid file");
+      return false;
+    }
+
+    // Check if path contains a directory separator
+    if (!(path.contains("/") || path.contains("\\"))) {
+      Utils.printLog(
+          "⚠️ Path has no directory → just a filename [$path] → invalid file");
+      return false;
+    }
+
+    // Check if file actually exists
+    if (!File(path).existsSync()) {
+      Utils.printLog("⚠️ File does not exist at path [$path] → invalid file");
+      return false;
+    }
+
+    return true;
+  }
+
+// ✅ Utility to remove invalid files from a list
+  static List<File> removeInvalidFiles(List<File> files) {
+    return files.where((file) => isValidFile(file)).toList();
+  }
+
+  // static List<File> getValidFiles(List<File> files) {
+  //   return files
+  //       .map((file) => getValidFile(file))
+  //       .where((f) => f.path.isNotEmpty)
+  //       .toList();
+  // }
+
   // Utility method for safe file handling
-  static  File getValidFile(File? selectedImage) {
+  static File getValidFile(File? selectedImage) {
     if (selectedImage == null) {
       Utils.printLog("⚠️ selectedImage is null → returning empty File");
       return File("");

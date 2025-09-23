@@ -2022,8 +2022,7 @@ class LoginService {
     }
   }
 
-
- Future<GetDailySalesRegisterModel> getAllSalesCalculationService(
+  Future<GetDailySalesRegisterModel> getAllSalesCalculationService(
       String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
 
@@ -2050,7 +2049,7 @@ class LoginService {
     } else {
       throw 'Failed to load data';
     }
-  } 
+  }
 
   Future<MeeterReadingModel> getMeeterReadingService(String partUrl) async {
     ApiCallPresentor presenter = ApiCallPresentor();
@@ -2417,49 +2416,129 @@ class LoginService {
     }
   }
 
+  Future<SuccessErrorMessageModel> postMultipleBaselistFormDataServices(
+    String partUrl,
+    String keyName,
+    String requestData,
+    dynamic customerId,
+    List<File> driverImages,
+    List<File> receiptImages,
+    String remarks,
+  ) async {
+    Utils.printLog("📤 Sending Request Data: $requestData");
 
-Future<SuccessErrorMessageModel> postMultipleBaselistFormDataServices(
-  String partUrl,
-  String keyName,
-  String requestData,
-  dynamic customerId,
-  List<File> driverImages,
-  List<File> receiptImages,
-  String remarks,
-) async {
-  Utils.printLog("📤 Sending Request Data: $requestData");
+    ApiCallPresentor presenter = ApiCallPresentor();
 
-  ApiCallPresentor presenter = ApiCallPresentor();
+    try {
+      final response = await presenter.asyncPostMultipleListBaseUploadPresenter(
+        partUrl,
+        keyName,
+        requestData,
+        customerId,
+        driverImages,
+        receiptImages,
+        remarks,
+      );
 
-  try {
-    final response = await presenter.asyncPostMultipleListBaseUploadPresenter(
-      partUrl,
-      keyName,
-      requestData,
-      customerId,
-      driverImages,
-      receiptImages,
-      remarks,
-    );
+      if (response != null) {
+        final jsonResponse = json.decode(response);
+        final responseData = SuccessErrorMessageModel.fromJson(jsonResponse);
+
+        Utils.printLog("✅ Parsed Response Data: $responseData");
+        return responseData;
+      } else {
+        Utils.printLog("❌ Response was null");
+        throw Exception('Failed to load data');
+      }
+    } catch (e) {
+      Utils.printLog("❌ Exception in service method: $e");
+      throw Exception('Service Error: $e');
+    }
+  }
+
+  Future<SuccessErrorMessageModel> putMultipleEmployeeFormDataServices(
+      String url,
+      String fuelDataKey,
+      String fuelDate,
+      String profileKey,
+      File? profileImage,
+      String panKey,
+      File? panImage,
+      String aadharKey,
+      File? aadharImage,
+      String passBookKey,
+      File? passBookImage,
+      String verificationKey,
+      File? verifiactionImage) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
+
+    var response = await presenter.asyncPutMultipleEmploayeeUploadPresenter(
+        url,
+        fuelDataKey,
+        fuelDate,
+        profileKey,
+        profileImage,
+        panKey,
+        panImage,
+        aadharKey,
+        aadharImage,
+        passBookKey,
+        passBookImage,
+        verificationKey,
+        verifiactionImage);
 
     if (response != null) {
-      final jsonResponse = json.decode(response);
-      final responseData = SuccessErrorMessageModel.fromJson(jsonResponse);
-
-      Utils.printLog("✅ Parsed Response Data: $responseData");
+      // var jsonResponse. = json.decode(response);
+      SuccessErrorMessageModel responseData =
+          SuccessErrorMessageModel.fromJson(response);
+      Utils.printLog("responseData in Service: $responseData");
       return responseData;
     } else {
-      Utils.printLog("❌ Response was null");
       throw Exception('Failed to load data');
     }
-  } catch (e) {
-    Utils.printLog("❌ Exception in service method: $e");
-    throw Exception('Service Error: $e');
   }
-}
 
+  Future<SuccessErrorMessageModel> postMultipleEmployeeFormDataServices(
+      String url,
+      String fuelDataKey,
+      String fuelDate,
+      String profileKey,
+      File? profileImage,
+      String panKey,
+      File? panImage,
+      String aadharKey,
+      File? aadharImage,
+      String passBookKey,
+      File? passBookImage,
+      String verificationKey,
+      File? verifiactionImage) async {
+    ApiCallPresentor presenter = ApiCallPresentor();
 
-  
+    var response = await presenter.asyncPostMultipleEmploayeeUploadPresenter(
+        url,
+        fuelDataKey,
+        fuelDate,
+        profileKey,
+        profileImage,
+        panKey,
+        panImage,
+        aadharKey,
+        aadharImage,
+        passBookKey,
+        passBookImage,
+        verificationKey,
+        verifiactionImage);
+
+    if (response != null) {
+      // var jsonResponse. = json.decode(response);
+      SuccessErrorMessageModel responseData =
+          SuccessErrorMessageModel.fromJson(response);
+      Utils.printLog("responseData in Service: $responseData");
+      return responseData;
+    } else {
+      throw Exception('Failed to load data');
+    }
+  }
 
   Future<SuccessErrorMessageModel> postMultiplePurchaseFormDataServices(
       String url,
@@ -2492,7 +2571,7 @@ Future<SuccessErrorMessageModel> postMultipleBaselistFormDataServices(
 
     if (response != null) {
       // var jsonResponse. = json.decode(response);
-           Utils.printLog("Entered in serive class");
+      Utils.printLog("Entered in serive class");
       SuccessErrorMessageModel responseData =
           SuccessErrorMessageModel.fromJson(response);
       Utils.printLog("responseData in Service: $responseData");

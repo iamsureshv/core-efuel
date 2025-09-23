@@ -1,6 +1,7 @@
 import 'package:efuelsoft/Screens/admin/profile/login_user_profile.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/Screens/admin/expense/expense_tabs_list.dart';
+import 'package:efuelsoft/utility/base_image_api.dart';
 
 class DrawerScreen extends ConsumerStatefulWidget {
   const DrawerScreen({
@@ -17,8 +18,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
   String userEmail = "";
   String userProfile = "";
   List<DrawerOption> options = [];
-  late ImageProvider profileImage =
-      const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
+  late String profileImage = "";
 
   @override
   void initState() {
@@ -35,11 +35,11 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
   Future<void> _loadProfileImage() async {
     final profile =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
+    final baseImageIssueApi = BaseApiImage.baseImageUrl(profile);
+
     setState(() {
       if (profile != null && profile.isNotEmpty) {
-        profileImage = MemoryImage(base64Decode(profile));
-      } else {
-        profileImage = const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
+        profileImage = baseImageIssueApi;
       }
     });
   }
@@ -54,24 +54,14 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
     final profile =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
 
-    ImageProvider resolvedImage =
-        const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
-
-    if (profile != null && profile.isNotEmpty) {
-      try {
-        final decodedBytes = base64Decode(profile);
-        resolvedImage = MemoryImage(decodedBytes);
-      } catch (e) {
-        debugPrint("Invalid profile image, using placeholder: $e");
-      }
-    }
+    final baseImageIssueApi = BaseApiImage.baseImageUrl(profile);
 
     if (mounted) {
       setState(() {
         userType = roles ?? '';
         userName = name ?? "";
         userEmail = email ?? "";
-        profileImage = resolvedImage;
+        profileImage = baseImageIssueApi;
 
         options = _buildDrawerOptions();
       });
@@ -79,10 +69,8 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
   }
 
   List<DrawerOption> _buildDrawerOptions() {
-    
     return [
       if (userType != "ADMIN")
-
         DrawerOption(
           label: "Shift",
           svgPath: "assets/svgs/On shift.svg",
@@ -155,6 +143,13 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
 
   String? selectedCreditRequest;
 
+  Widget _placeholderImage() {
+    return Padding(
+      padding: EdgeInsets.all(Constant.SIZE_08),
+      child: SvgPicture.asset(ImageAndSvgUtils.PROFILE_PLACEHOLDER_SVG),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
@@ -195,8 +190,27 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                           children: [
                             SizedBox(width: Constant.SIZE_10),
                             CircleAvatar(
-                                radius: Constant.CONTAINER_SIZE_16,
-                                backgroundImage: profileImage),
+                              radius: Constant.CONTAINER_SIZE_20,
+                              backgroundColor: Constant.WHITE_PRIMARY,
+                              child: ClipOval(
+                                child: Image.network(
+                                  profileImage,
+                                  fit: BoxFit.cover,
+                                  width: Constant.CONTAINER_SIZE_40,
+                                  height: Constant.CONTAINER_SIZE_40,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      _placeholderImage(),
+                                  loadingBuilder:
+                                      (context, child, loadingProgress) {
+                                    if (loadingProgress == null) return child;
+                                    return _placeholderImage();
+                                  },
+                                ),
+                              ),
+                            ),
+                            // CircleAvatar(
+                            //     radius: Constant.CONTAINER_SIZE_16,
+                            //     backgroundImage: profileImage),
                             SizedBox(width: Constant.CONTAINER_SIZE_16),
                             Expanded(
                               child: Column(
@@ -291,13 +305,13 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                               ],
                             ),
                             onTap: () {
-                              if(options[index].label=='Shift'){
+                              if (options[index].label == 'Shift') {
                                 ref.invalidate(getShiftLitProvider);
                               }
-                              if(options[index].label=='Advance Salary'){
-                                     ref.invalidate(getAdvanceSalaryListProvider);
+                              if (options[index].label == 'Advance Salary') {
+                                ref.invalidate(getAdvanceSalaryListProvider);
                               }
-                        
+
                               if (options[index].label == "Announcement") {
                                 Utils.showAnimatedBottomDialog(
                                   context: context,
@@ -422,7 +436,6 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
   }
 }
 
-// Model class for Drawer Option
 class DrawerOption {
   final String label;
   final String svgPath;

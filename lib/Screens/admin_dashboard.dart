@@ -61,6 +61,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _loadProfileImage();
+  }
+
+  Future<void> _loadProfileImage() async {
+    Utils.printLog("Loading");
+    final profile =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
+    final baseImageIssueApi = BaseApiImage.baseImageUrl(profile);
+
+    Utils.printLog("Profile Image $baseImageIssueApi");
+
+    setState(() {
+      if (profile != null && profile.isNotEmpty) {
+        profileImage = baseImageIssueApi;
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
       return Center(child: ColorLoader3());
@@ -88,18 +109,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   Container(
-                    // color: Colors.blue,
-                    height: constraints.maxHeight * 0.25, // 30% of screen
+                    height: constraints.maxHeight * 0.25,
                     width: double.infinity,
                     child: Column(
                       children: [
-                        _buildTopSection(constraints, ref), // pass constraints
+                        _buildTopSection(constraints, ref),
                         SizedBox(height: smallSpacing),
                       ],
                     ),
                   ),
                   Container(
-                    // color: Colors.red,
                     height: constraints.maxHeight * 0.46,
                     width: double.infinity,
                     child: Column(
@@ -119,7 +138,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ),
                   ),
                   Container(
-                    // color: Colors.green,
                     height: constraints.maxHeight * 0.29,
                     width: double.infinity,
                     child: Column(
@@ -137,6 +155,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           },
         ),
       ),
+    );
+  }
+
+  Widget _placeholderImage() {
+    return Padding(
+      padding: EdgeInsets.all(Constant.SIZE_08),
+      child: SvgPicture.asset(ImageAndSvgUtils.PROFILE_PLACEHOLDER_SVG),
     );
   }
 
@@ -164,17 +189,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 context, const LoginUserProfileScreen());
           },
           child: CircleAvatar(
-            radius: 16,
-            backgroundImage:
-                profileImage.isNotEmpty ? NetworkImage(profileImage) : null,
-            child: profileImage.isEmpty
-                ? Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: SvgPicture.asset(
-                      ImageAndSvgUtils.PROFILE_PLACEHOLDER_SVG,
-                    ),
-                )
-                : null,
+            radius: Constant.CONTAINER_SIZE_20,
+            backgroundColor: Constant.WHITE_PRIMARY,
+            child: ClipOval(
+              child: Image.network(
+                profileImage,
+                fit: BoxFit.cover,
+                width: Constant.CONTAINER_SIZE_40,
+                height: Constant.CONTAINER_SIZE_40,
+                errorBuilder: (context, error, stackTrace) =>
+                    _placeholderImage(),
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return _placeholderImage();
+                },
+              ),
+            ),
           ),
         ),
         const SizedBox(width: 16),
@@ -193,11 +223,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   Widget _buildTopSection(BoxConstraints constraints, WidgetRef ref) {
     return SizedBox(
-      height: constraints.maxHeight * 0.22, 
+      height: constraints.maxHeight * 0.22,
       child: Stack(
         children: [
           Container(
-            height: constraints.maxHeight * 0.13, 
+            height: constraints.maxHeight * 0.13,
             color: Constant.GREEN_PRIMARY,
           ),
           Positioned(
@@ -263,7 +293,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         {
           ref.invalidate(getFuelStockLevelsProvider);
           ref.invalidate(getNonFuelStockLevelsProvider);
-
           NavUtil.navigateToPushScreen(context, const StockLevelsScreen());
         }
         break;
@@ -322,7 +351,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 bottom: BorderSide(
                   color:
                       isSelected ? Constant.GREEN_PRIMARY : Colors.transparent,
-                  width: 1.0,
+                  width: Constant.SIZE_01,
                 ),
               ),
             ),

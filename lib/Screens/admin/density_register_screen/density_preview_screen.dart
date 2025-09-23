@@ -5,7 +5,9 @@ import 'package:efuelsoft/common/app_imports.dart';
 class DensityPreviewPage extends ConsumerStatefulWidget {
   final List<TankerData> apiJson;
   final List<String> fuelTabs;
-  final Map<String, File?> fuelTypeImages;
+
+  final Map<String, List<File>> fuelTypeImages;
+
   final bool isEdit;
 
   const DensityPreviewPage({
@@ -50,6 +52,10 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
 
   @override
   Widget build(BuildContext context) {
+    // final filteredFiles =
+    //     widget.fuelTypeImages.values.expand((list) => list).toList();
+
+    // Utils.printLog("Density Register List Images $filteredFiles");
     final filteredEntries = widget.apiJson
         .where((entry) =>
             entry.model.densityDetailsRequest?.fuelType == selectedTab)
@@ -88,8 +94,8 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
                         ),
                       )
                     : Container(
-                      margin: EdgeInsets.only(top: 8),
-                      child: ListView.builder(
+                        margin: EdgeInsets.only(top: 8),
+                        child: ListView.builder(
                           padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
                           itemCount: filteredEntries.length,
                           itemBuilder: (context, index) {
@@ -99,7 +105,7 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
                             final pre = model.predecantationdensityReq;
                             final post = model.postDecantationDensityReq;
                             final remark = model.densityDetailsRequest?.remark;
-                      
+
                             return Column(
                               children: [
                                 for (int i = 0; i < tanks.length; i++)
@@ -112,8 +118,10 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          _buildRow("Observed Density",
-                                              tanks[i].observedDensity ?? "0.0"),
+                                          _buildRow(
+                                              "Observed Density",
+                                              tanks[i].observedDensity ??
+                                                  "0.0"),
                                           const DividerWidget(),
                                           _buildRow("Observed Temp",
                                               tanks[i].observedTemp ?? "0.0"),
@@ -208,79 +216,106 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
                                       child: _buildRow("Remark", remark),
                                     ),
                                   ),
-                                if (widget.fuelTypeImages[selectedTab] != null)
-                                  GestureDetector(
-                                    onTap: () {
-                                      NavUtil.navigateToPushScreen(
-                                        context,
-                                        ImagePreviewPage(
-                                          imageUrls: [
-                                            widget.fuelTypeImages[selectedTab]!
-                                          ],
-                                        ),
-                                      );
-                                    },
-                                    child: Container(
-                                      decoration:
-                                          AppStyles.cardContainerDecoration(
-                                              context),
-                                      padding: const EdgeInsets.all(16),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            "Image",
-                                            style: AppStyles.customTextStyle(
-                                              context,
-                                              Constant.BLACK_PRIMARY,
-                                              FontWeight.w600,
-                                              Constant.CONTAINER_SIZE_20,
-                                            ),
+                                if ((widget.fuelTypeImages[selectedTab] ?? [])
+                                    .isNotEmpty)
+                                  Container(
+                                    decoration:
+                                        AppStyles.cardContainerDecoration(
+                                            context),
+                                    padding: const EdgeInsets.all(16),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          "Images",
+                                          style: AppStyles.customTextStyle(
+                                            context,
+                                            Constant.BLACK_PRIMARY,
+                                            FontWeight.w600,
+                                            Constant.CONTAINER_SIZE_20,
                                           ),
-                                          const SizedBox(height: 10),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 12, vertical: 10),
-                                            decoration: BoxDecoration(
-                                              color: Constant.WHITE_SECONDARY,
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                            ),
-                                            child: Row(
-                                              children: [
-                                                const Icon(Icons.image,
-                                                    color: Colors.black54),
-                                                const SizedBox(width: 10),
-                                                Expanded(
-                                                  child: Text(
-                                                    widget
-                                                        .fuelTypeImages[
-                                                            selectedTab]!
-                                                        .path
-                                                        .split('/')
-                                                        .last,
-                                                    style:
-                                                        AppStyles.customTextStyle(
-                                                      context,
-                                                      Constant.BLACK_PRIMARY,
-                                                      Constant.FONT_WEIGHT_400,
-                                                      Constant.CONTAINER_SIZE_14,
+                                        ),
+                                        const SizedBox(height: 10),
+
+                                        // List of images for this tab
+                                        Column(
+                                          children: List.generate(
+                                            widget.fuelTypeImages[selectedTab]!
+                                                .length,
+                                            (index) {
+                                              final file =
+                                                  widget.fuelTypeImages[
+                                                      selectedTab]![index];
+                                              return GestureDetector(
+                                                onTap: () {
+                                                  NavUtil.navigateToPushScreen(
+                                                    context,
+                                                    ImagePreviewPage(
+                                                      imageUrls:
+                                                          widget.fuelTypeImages[
+                                                              selectedTab]!,
+                                                      initialIndex: index,
                                                     ),
+                                                  );
+                                                },
+                                                child: Container(
+                                                  margin: const EdgeInsets.only(
+                                                      bottom: 10),
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 12,
+                                                      vertical: 10),
+                                                  decoration: BoxDecoration(
+                                                    color: Constant
+                                                        .WHITE_SECONDARY,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            12),
+                                                  ),
+                                                  child: Row(
+                                                    children: [
+                                                      ClipRRect(
+                                                        child: SvgPicture.asset(
+                                                          ImageAndSvgUtils
+                                                              .IMAGE_PLACEHOLDER_SVG,
+                                                        ),
+                                                      ),
+                                                      SizedBox(
+                                                          width: Constant
+                                                              .CONTAINER_SIZE_10),
+                                                      Expanded(
+                                                        child: Text(
+                                                          file.path
+                                                              .split('/')
+                                                              .last,
+                                                          style: AppStyles
+                                                              .customTextStyle(
+                                                            context,
+                                                            Constant
+                                                                .BLACK_PRIMARY,
+                                                            Constant
+                                                                .FONT_WEIGHT_400,
+                                                            Constant
+                                                                .CONTAINER_SIZE_14,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
                                                   ),
                                                 ),
-                                              ],
-                                            ),
+                                              );
+                                            },
                                           ),
-                                        ],
-                                      ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                               ],
                             );
                           },
                         ),
-                    ),
+                      ),
               ),
             ],
           ),
@@ -297,6 +332,11 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
             ),
           ),
           onPressed: () async {
+            final filteredFiles =
+                widget.fuelTypeImages.values.expand((list) => list).toList();
+
+            // Utils.printLog("Filtered Images $filteredFiles");
+
             Utils.showCustomDialogueBox(
               context: context,
               title: widget.isEdit ? "Save Changes?" : "Confirm Submission",
@@ -308,30 +348,46 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
                   _isLoading = true;
                 });
 
-                final filteredFiles =
-                    widget.fuelTypeImages.values.whereType<File>().toList();
                 final params = {
                   'jsonKeyName': "data",
                   'jsonData':
                       widget.apiJson.map((e) => e.model.toJson()).toList(),
                   'filekeyname3': "multipartFile",
-                  "image3": filteredFiles,
+                  "image3": widget.isEdit
+                      ? Utils.removeInvalidFiles(filteredFiles)
+                      : filteredFiles,
                   'url': widget.isEdit
                       ? NetworkUrl.updateDensityRegister
                       : NetworkUrl.createdensityRegister,
                 };
 
+                Utils.printLog("Params to apis JSon ${params['image3']}");
+
                 try {
-                  final responseData = widget.isEdit
+                  final response = widget.isEdit
                       ? await ref.read(updateDensityRegister(params).future)
                       : await ref.read(createDensityRegister(params).future);
 
-                  if (responseData.message?.isNotEmpty == true) {
-                    Utils.showToasts(
-                        responseData.message!, context, ToastGravity.CENTER);
+                  final message = response.message ?? 'Something went wrong';
+                  final statusCode = response.statusCode ?? 500;
+
+                  if (!mounted) return;
+                  setState(() => _isLoading = false);
+                  Utils.showToasts(
+                    message.isNotEmpty ? message : "Something went wrong",
+                    // ignore: use_build_context_synchronously
+                    context,
+                    ToastGravity.CENTER,
+                  );
+
+                  if (statusCode == 200) {
+                    ref.invalidate(getCreditCustomerListProvider);
+
                     ref.invalidate(getDensityListProvider);
                     NavUtil.navigateToPushScreen(
-                        context, const RegisteredDensityList());
+                        // ignore: use_build_context_synchronously
+                        context,
+                        const RegisteredDensityList());
                   }
                 } catch (_) {
                   setState(() => _isLoading = false);

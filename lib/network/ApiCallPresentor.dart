@@ -20,7 +20,7 @@ class ApiCallPresentor {
 
     if (response.statusCode == 401) {
       await Utils.sessionExpired();
-     } else {
+    } else {
       try {
         final jsonBody = responseBody;
         Utils.printLog("Response Body $jsonBody");
@@ -252,46 +252,140 @@ class ApiCallPresentor {
     } else {}
   }
 
-
-
   Future<String?> asyncPostMultipleListBaseUploadPresenter(
-  String url,
-  String keyName,
-  String requestData,
-  dynamic customerId,
-  List<File> driverImages,
-  List<File> receiptImages,
-  String remarks,
-) async {
-  try {
-    final response = await appDataManager.apiHelper.asyncPostListMultipleUploadHelper(
-      url,
-      keyName,
-      requestData,
-      customerId,
-      driverImages,
-      receiptImages,
-      remarks,
-    );
+    String url,
+    String keyName,
+    String requestData,
+    dynamic customerId,
+    List<File> driverImages,
+    List<File> receiptImages,
+    String remarks,
+  ) async {
+    try {
+      final response =
+          await appDataManager.apiHelper.asyncPostListMultipleUploadHelper(
+        url,
+        keyName,
+        requestData,
+        customerId,
+        driverImages,
+        receiptImages,
+        remarks,
+      );
 
-    if (response != null) {
-      Utils.printLog("📦 Response status code: ${response.statusCode}");
+      if (response != null) {
+        Utils.printLog("📦 Response status code: ${response.statusCode}");
 
-      final responseData = await response.stream.toBytes();
-      final responseString = String.fromCharCodes(responseData);
+        final responseData = await response.stream.toBytes();
+        final responseString = String.fromCharCodes(responseData);
 
-      Utils.printLog("✅ Response body: $responseString");
-      return responseString;
-    } else {
-      Utils.printLog("❌ Null response received");
+        Utils.printLog("✅ Response body: $responseString");
+        return responseString;
+      } else {
+        Utils.printLog("❌ Null response received");
+        return null;
+      }
+    } catch (e) {
+      Utils.printLog("❌ Exception in presenter: $e");
       return null;
     }
-  } catch (e) {
-    Utils.printLog("❌ Exception in presenter: $e");
-    return null;
   }
-}
 
+  Future asyncPutMultipleEmploayeeUploadPresenter(
+      String url,
+      String fuelDataKey,
+      String fuelDate,
+      String profileKey,
+      File? profileImage,
+      String panKey,
+      File? panImage,
+      String aadharKey,
+      File? aadharImage,
+      String passBookKey,
+      File? passBookImage,
+      String verificationKey,
+      File? verifiactionImage) async {
+    var response = await appDataManager.apiHelper
+        .asyncPutEmployeeMultipleUploadHelper(
+            url,
+            fuelDataKey,
+            fuelDate,
+            profileKey,
+            profileImage,
+            panKey,
+            panImage,
+            aadharKey,
+            aadharImage,
+            passBookKey,
+            passBookImage,
+            verificationKey,
+            verifiactionImage);
+    final statusCode = response.statusCode;
+    var responseData = await response.stream.toBytes();
+    var responseBody = String.fromCharCodes(responseData);
+    Utils.printLog('Presentor Response body: $responseBody :::: $statusCode');
+
+    if (responseBody.isNotEmpty) {
+      final parsedBody = jsonDecode(responseBody);
+      if (parsedBody is Map) {
+        final castedMap = Map<String, dynamic>.from(parsedBody);
+        return {
+          ...castedMap,
+          'statusCode': statusCode,
+        };
+      } else {
+        throw Exception("Received null or empty response body");
+      }
+    }
+  }
+
+  Future asyncPostMultipleEmploayeeUploadPresenter(
+      String url,
+      String fuelDataKey,
+      String fuelDate,
+      String profileKey,
+      File? profileImage,
+      String panKey,
+      File? panImage,
+      String aadharKey,
+      File? aadharImage,
+      String passBookKey,
+      File? passBookImage,
+      String verificationKey,
+      File? verifiactionImage) async {
+    var response = await appDataManager.apiHelper
+        .asyncPostEmployeeMultipleUploadHelper(
+            url,
+            fuelDataKey,
+            fuelDate,
+            profileKey,
+            profileImage,
+            panKey,
+            panImage,
+            aadharKey,
+            aadharImage,
+            passBookKey,
+            passBookImage,
+            verificationKey,
+            verifiactionImage);
+    final statusCode = response.statusCode;
+    var responseData = await response.stream.toBytes();
+    var responseBody = String.fromCharCodes(responseData);
+    Utils.printLog('Presentor Response body: $responseBody :::: $statusCode');
+
+    if (responseBody.isNotEmpty) {
+      final parsedBody = jsonDecode(responseBody);
+      if (parsedBody is Map) {
+        final castedMap = Map<String, dynamic>.from(parsedBody);
+        return {
+          ...castedMap,
+          'statusCode': statusCode,
+        };
+      } else {
+        throw Exception("Received null or empty response body");
+      }
+    }
+  }
 
   Future asyncPostMultiplePurchaseUploadPresenter(
       String url,

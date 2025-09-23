@@ -63,7 +63,8 @@ class _UpdateProfileBottomSheetState
   }
 
   Future<void> captureReceipt() async {
-    Utils.takePicture(context, picker, (croppedImage) {
+    Utils.takePicture(context, picker, customFileName: "profileImage.png",
+        (croppedImage) {
       setState(() {
         imageFile = File(croppedImage.path);
         oldFileImage = null;
@@ -165,7 +166,38 @@ class _UpdateProfileBottomSheetState
 
     final hasValidImage =
         image.isNotEmpty && image != '-' && image.toLowerCase() != 'null';
+
     final profileImage = hasValidImage ? BaseApiImage.baseImageUrl(image) : '';
+
+    Widget buildNetworkImage(String url) {
+      return Image.network(
+        url,
+        height: Constant.CONTAINER_SIZE_350,
+        width: double.infinity,
+        fit: BoxFit.cover,
+        // Show loader while downloading
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return Center(
+            child: CircularProgressIndicator(
+              value: loadingProgress.expectedTotalBytes != null
+                  ? loadingProgress.cumulativeBytesLoaded /
+                      (loadingProgress.expectedTotalBytes ?? 1)
+                  : null,
+            ),
+          );
+        },
+        // Show placeholder if server fails (500, 404, etc.)
+        errorBuilder: (context, error, stackTrace) {
+          return Image.asset(
+            ImageAndSvgUtils.PLASEHOLDER_JPG,
+            height: Constant.CONTAINER_SIZE_350,
+            width: double.infinity,
+            fit: BoxFit.cover,
+          );
+        },
+      );
+    }
 
     return SingleChildScrollView(
       child: Column(
@@ -175,13 +207,8 @@ class _UpdateProfileBottomSheetState
             borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_16),
             child: Stack(
               children: [
-                if (oldFileImage?.path != null)
-                  Image.network(
-                    profileImage ?? "",
-                    height: Constant.CONTAINER_SIZE_350,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  )
+                if (oldFileImage?.path != null && hasValidImage)
+                  buildNetworkImage(profileImage)
                 else if (imageFile != null)
                   Image.file(
                     imageFile!,
@@ -268,6 +295,118 @@ class _UpdateProfileBottomSheetState
       ),
     );
   }
+
+  // Widget _buildProfileImageTab() {
+  //   final bool isUsingOldImage = imageFile?.path == oldFileImage?.path;
+  //   final bool hasNewImage = imageFile != null && !isUsingOldImage;
+
+  //   final image = oldFileImage?.path ?? '';
+
+  //   final hasValidImage =
+  //       image.isNotEmpty && image != '-' && image.toLowerCase() != 'null';
+  //   final profileImage = hasValidImage ? BaseApiImage.baseImageUrl(image) : '';
+
+  //   return SingleChildScrollView(
+  //     child: Column(
+  //       children: [
+  //         SizedBox(height: Constant.CONTAINER_SIZE_16),
+  //         ClipRRect(
+  //           borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_16),
+  //           child: Stack(
+  //             children: [
+  //               if (oldFileImage?.path != null)
+  //                 Image.network(
+  //                   profileImage ?? "",
+  //                   height: Constant.CONTAINER_SIZE_350,
+  //                   width: double.infinity,
+  //                   fit: BoxFit.cover,
+  //                 )
+  //               else if (imageFile != null)
+  //                 Image.file(
+  //                   imageFile!,
+  //                   height: Constant.CONTAINER_SIZE_350,
+  //                   width: double.infinity,
+  //                   fit: BoxFit.cover,
+  //                 )
+  //               else
+  //                 Image.asset(
+  //                   ImageAndSvgUtils.PLASEHOLDER_JPG,
+  //                   height: Constant.CONTAINER_SIZE_350,
+  //                   width: double.infinity,
+  //                   fit: BoxFit.cover,
+  //                 ),
+  //               if (hasNewImage)
+  //                 Positioned(
+  //                   bottom: 10,
+  //                   left: 0,
+  //                   right: 0,
+  //                   child: Padding(
+  //                     padding: const EdgeInsets.symmetric(horizontal: 18.0),
+  //                     child: GestureDetector(
+  //                       onTap: () {
+  //                         setState(() {
+  //                           imageFile = null;
+  //                         });
+  //                       },
+  //                       child: Container(
+  //                         height: 35,
+  //                         width: Constant.CONTAINER_SIZE_100,
+  //                         decoration: const BoxDecoration(
+  //                           color: Color(0xFFF3F3F3),
+  //                           borderRadius: BorderRadius.all(Radius.circular(10)),
+  //                         ),
+  //                         child: Row(
+  //                           mainAxisAlignment: MainAxisAlignment.center,
+  //                           children: [
+  //                             Text(
+  //                               "Remove",
+  //                               textAlign: TextAlign.center,
+  //                               style: AppStyles.customTextStyle(
+  //                                 context,
+  //                                 Constant.BLACK_PRIMARY,
+  //                                 FontWeight.w500,
+  //                                 Constant.CONTAINER_SIZE_16,
+  //                               ),
+  //                             ),
+  //                           ],
+  //                         ),
+  //                       ),
+  //                     ),
+  //                   ),
+  //                 ),
+  //             ],
+  //           ),
+  //         ),
+  //         SizedBox(height: Constant.CONTAINER_SIZE_24),
+  //         SizedBox(
+  //           width: double.infinity,
+  //           height: Constant.CONTAINER_SIZE_50,
+  //           child: ElevatedButton(
+  //             style: ElevatedButton.styleFrom(
+  //               backgroundColor: Constant.GREEN_PRIMARY,
+  //               padding: EdgeInsets.symmetric(vertical: Constant.SIZE_10),
+  //               shape: RoundedRectangleBorder(
+  //                 borderRadius:
+  //                     BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+  //               ),
+  //             ),
+  //             onPressed: hasNewImage ? _submitUpdate : captureReceipt,
+  //             child: Text(
+  //               hasNewImage ? "Save" : "Upload",
+  //               style: AppStyles.customTextStyle(
+  //                 context,
+  //                 Constant.WHITE_PRIMARY,
+  //                 Constant.FONT_WEIGHT_500,
+  //                 Constant.CONTAINER_SIZE_16,
+  //               ),
+  //             ),
+  //           ),
+  //         ),
+  //         SizedBox(height: Constant.SIZE_10),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   Widget _buildOtherInformationTab() {
     final formState = ref.watch(addEmployeeProvider);
@@ -393,14 +532,14 @@ class _UpdateProfileBottomSheetState
           if (imageFile != null && await imageFile!.exists()) {
             await SharedPreferenceUtils.saveDataInSF(
               StringsUtil.USERPROFILE,
-              imageFile,
+              response.updatedImageName ?? "",
             );
 
             final storedImage = await SharedPreferenceUtils.getStringValuesSF(
                 StringsUtil.USERPROFILE);
-            Utils.printLog("📦 Stored: ${storedImage?.substring(0, 50)}...");
+            Utils.printLog("📦 Stored: ${storedImage}...");
           } else {
-            // print("⚠️ imageFile is null or does not exist.");
+            print("⚠️ imageFile is null or does not exist.");
           }
 
           if (mounted) {

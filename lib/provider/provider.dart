@@ -3191,7 +3191,6 @@ final updatePendingCreditProvider =
 //   }
 // });
 
-
 // final updatePendingFuelCreditProvider =
 //     FutureProvider.family<SuccessErrorMessageModel, Map<dynamic, dynamic>>(
 //   (ref, params) async {
@@ -3218,7 +3217,6 @@ final updatePendingCreditProvider =
 //       List<File> receiptImages = (params['receiptImages'] as List<dynamic>)
 //           .map((e) => e as File)
 //           .toList();
-
 
 //           Utils.printLog("driverImages :::: $driverImages    receiptImages ::::$receiptImages  ");
 
@@ -3256,24 +3254,24 @@ final updatePendingFuelCreditProvider =
       final String jsonKeyName = params['jsonKeyName'] as String? ?? "";
       final String remarks = params['remarks'] as String? ?? "";
 
-      final List<Map<String, dynamic>> body = (params['jsonData'] as List<dynamic>)
-          .map((e) => e as Map<String, dynamic>)
-          .toList();
+      final List<Map<String, dynamic>> body =
+          (params['jsonData'] as List<dynamic>)
+              .map((e) => e as Map<String, dynamic>)
+              .toList();
 
-      final List<File> driverImages = (params['driverImages'] as List<dynamic>)
-          .whereType<File>()
-          .toList();
+      final List<File> driverImages =
+          (params['driverImages'] as List<dynamic>).whereType<File>().toList();
 
-      final List<File> receiptImages = (params['receiptImages'] as List<dynamic>)
-          .whereType<File>()
-          .toList();
+      final List<File> receiptImages =
+          (params['receiptImages'] as List<dynamic>).whereType<File>().toList();
 
       Utils.printLog("driverImages: $driverImages");
       Utils.printLog("receiptImages: $receiptImages");
 
       final String url = '${NetworkUrl.BASE_URL}$partUrl';
 
-      final responseData = await loginService.postMultipleBaselistFormDataServices(
+      final responseData =
+          await loginService.postMultipleBaselistFormDataServices(
         url,
         jsonKeyName,
         json.encode(body),
@@ -3291,8 +3289,6 @@ final updatePendingFuelCreditProvider =
     }
   },
 );
-
-
 
 final addDsrProvider =
     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
@@ -3857,7 +3853,7 @@ final updateDespensingUnitProvider =
       String jsonKeyName = params['jsonKeyName'];
       String fileKeyName = params['filekeyname'];
       var body = params['jsonData'] as Map<String, dynamic>;
-      File capturedImage = params['selectedImage']??File("");
+      File capturedImage = params['selectedImage'] ?? File("");
       Utils.printLog(" capturedImage  :::: $capturedImage");
       String url = '${NetworkUrl.BASE_URL}$partUrl';
 
@@ -3873,7 +3869,6 @@ final updateDespensingUnitProvider =
     throw (StringsUtil.NO_CONNECTION_TEXT);
   }
 });
-
 
 // final updateDespensingUnitProvider =
 //     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
@@ -3931,7 +3926,6 @@ final updateDespensingUnitProvider =
 //     }
 //   },
 // );
-
 
 final getDensityDetails =
     FutureProvider.family<DensityRegisterDetail, String>((ref, params) async {
@@ -4039,6 +4033,8 @@ final updateDensityRegister =
 
       List<File> image3 = params['image3'] as List<File>? ?? [];
       String imageKey3 = params['filekeyname3'] as String? ?? "";
+
+      Utils.printLog("Multiple images $image3");
 
       String url = '${NetworkUrl.BASE_URL}$partUrl';
 
@@ -4568,10 +4564,10 @@ final getEmployeeDetailsProvider =
 final addEmployeeDetailsProvider =
     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
-          Utils.printLog("entered provider ");
+  Utils.printLog("entered provider ");
   final networkConnected = ref.watch(networkProvider);
   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
-Utils.printLog("networkConnected  :: $networkConnected");
+  Utils.printLog("networkConnected  :: $networkConnected");
   try {
     var loginService = ref.read(loginApiProvider);
 
@@ -4580,25 +4576,42 @@ Utils.printLog("networkConnected  :: $networkConnected");
 
     Map<String, dynamic> employeeData =
         params['jsonEmployeeData'] as Map<String, dynamic>;
-        Utils.printLog("json employee data in provider ::: $employeeData");
+    Utils.printLog("json employee data in provider ::: $employeeData");
+
+    String profileKey = params['profileImageKey'] as String? ?? "";
+    File? profileImage = params['selectedProfileImage'] as File? ?? File("");
+
+    String panKey = params['panImageKey'] as String? ?? "";
+    File? panImage = params['selectedPanImage'] as File? ?? File("");
+
+    String aadharKey = params['aadharImageKey'] as String? ?? "";
+    File? aadharImage = params['selectedAadharImage'] as File? ?? File("");
+
+    String passBookKey = params['bankPassbookImageKey'] as String? ?? "";
+    File? passBookImage = params['selectedPassBookImage'] as File? ?? File("");
+
+    String verificationKey =
+        params['policeVerificationImageKey'] as String? ?? "";
+    File? verifiactionImage =
+        params['selectedVerifiactionImage'] as File? ?? File("");
 
     String url = '${NetworkUrl.BASE_URL}$partUrl';
 
-    var responseData = await loginService.postMultiplePurchaseFormDataServices(
-      url,
-      employeeKey,
-      json.encode(employeeData),
-      0,
-      "",
-      File(""),
-      "",
-      "",
-      "",
-      File(""),
-      "",
-      [],
-    );
-    Utils.printLog(" responseData in provider ::: $responseData");
+    var responseData = await loginService.postMultipleEmployeeFormDataServices(
+        url,
+        employeeKey,
+        json.encode(employeeData),
+        profileKey,
+        profileImage,
+        panKey,
+        panImage,
+        aadharKey,
+        aadharImage,
+        passBookKey,
+        passBookImage,
+        verificationKey,
+        verifiactionImage);
+
     return responseData;
   } catch (e) {
     throw ('Failed to update credit');
@@ -4620,22 +4633,39 @@ final updateEmployeeDetailsProvider =
     Map<String, dynamic> employeeData =
         params['jsonEmployeeData'] as Map<String, dynamic>;
 
+    String profileKey = params['profileImageKey'] as String? ?? "";
+    File? profileImage = params['selectedProfileImage'] as File? ?? File("");
+
+    String panKey = params['panImageKey'] as String? ?? "";
+    File? panImage = params['selectedPanImage'] as File? ?? File("");
+
+    String aadharKey = params['aadharImageKey'] as String? ?? "";
+    File? aadharImage = params['selectedAadharImage'] as File? ?? File("");
+
+    String passBookKey = params['bankPassbookImageKey'] as String? ?? "";
+    File? passBookImage = params['selectedPassBookImage'] as File? ?? File("");
+
+    String verificationKey =
+        params['policeVerificationImageKey'] as String? ?? "";
+    File? verifiactionImage =
+        params['selectedVerifiactionImage'] as File? ?? File("");
+
     String url = '${NetworkUrl.BASE_URL}$partUrl';
 
-    var responseData = await loginService.putMultiplePurchaseFormDataServices(
-      url,
-      employeeKey,
-      json.encode(employeeData),
-      0,
-      "",
-      File(""),
-      "",
-      "",
-      "",
-      File(""),
-      "",
-      [],
-    );
+    var responseData = await loginService.putMultipleEmployeeFormDataServices(
+        url,
+        employeeKey,
+        json.encode(employeeData),
+        profileKey,
+        profileImage,
+        panKey,
+        panImage,
+        aadharKey,
+        aadharImage,
+        passBookKey,
+        passBookImage,
+        verificationKey,
+        verifiactionImage);
 
     return responseData;
   } catch (e) {

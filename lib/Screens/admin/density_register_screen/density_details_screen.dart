@@ -195,10 +195,18 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                     ),
                     GestureDetector(
                       onTap: () {
-                        NavUtil.navigateToPushScreen(
-                          context,
-                          ImagePreviewPage(imageUrls: [fuelData.base64Image]),
-                        );
+                        final imageList = (fuelData.image ?? "")
+                            .split(",")
+                            .map((s) => s.trim())
+                            .where((s) => s.isNotEmpty)
+                            .toList();
+
+                        if (imageList.isNotEmpty) {
+                          NavUtil.navigateToPushScreen(
+                            context,
+                            ImagePreviewPage(imageUrls: imageList),
+                          );
+                        }
                       },
                       child: Text(
                         StringsUtil.VIEW_IMAGES,

@@ -82,11 +82,11 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
       }
 
       // Handle image decoding
-      if (payment.paymentImage != null && payment.paymentImage!.isNotEmpty) {
-        final bytes = base64Decode(payment.paymentImage!);
-        final file = File('${Directory.systemTemp.path}/$type.jpg');
-        await file.writeAsBytes(bytes);
-        _images[type] = file;
+      if (payment.paymentImageFile != null && payment.paymentImageFile!.isNotEmpty) {
+        // final bytes = base64Decode(payment.paymentImage!);
+        // final file = File('${Directory.systemTemp.path}/$type.jpg');
+        // await file.writeAsBytes(bytes);
+        _images[type] = File(payment.paymentImageFile??"");
       }
     }
 

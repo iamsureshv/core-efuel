@@ -29,6 +29,9 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
   String? invoiceDate;
   String? deliveryDate;
 
+  DateTime? invoiceDateTime;
+  DateTime? deliveryDateTime;
+
   List<Map<String, dynamic>> selectedFuelTypes = [];
 
   Map<String, String> _initialValues = {};
@@ -71,8 +74,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
         delivaryDateController.text = data.deliveryDate ?? '';
         roundOffController.text = data.roundOff?.toString() ?? '';
         inVoiceAmountController.text = data.invoiceAmount?.toString() ?? '';
-        //
-        // Provider values
+
         invoiceNotifier.setId(data.purchaseId!);
         invoiceNotifier.setVendorName(data.vendorName ?? '');
         invoiceNotifier.setInvoiceNo(data.invoiceNo ?? '');
@@ -198,8 +200,6 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
 
                             receiptImageFile = null;
                           });
-                          // Utils.printLog("Delete Clicked");
-                          // setState(() => receiptImageFile = null);
                         },
                       ),
                     ],
@@ -275,7 +275,6 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
               final isValidate = ref.read(invoiceProvider.notifier).validateAll(
                     vendorName: vendorNameController.text,
                     invoiceDate: invoiceDateController.text,
-                    // deliveryDate: deliveryDate,
                     invoiceNo: invoiceNoController.text,
                     roundOff: roundOffController.text,
                   );
@@ -368,13 +367,11 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: buildTextField(
-                          context,
-                          "Vendor Name*",
-                          "Enter Name",
-                          vendorNameController,
-                          invoice.vendorNameError,
-                          isNumKeyboard: false,
+                        child: CommonTextFieldWidget(
+                          header: "Vendor Name*",
+                          placeholder: "Enter Name",
+                          errorText: invoice.vendorNameError,
+                          controller: vendorNameController,
                           onChanged: (value) => ref
                               .watch(invoiceProvider.notifier)
                               .setVendorName(value),
@@ -382,8 +379,14 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: _buildDateField(
-                            "Invoice Date*", invoiceDateController),
+                        child: CommonDateFieldWidget(
+                          header: "Invoice Date*",
+                          controller: invoiceDateController,
+                          errorText: invoice.invoiceDate,
+                          onTaped: (label) {
+                            _selectDate(label);
+                          },
+                        ),
                       ),
                     ],
                   ),
@@ -391,13 +394,11 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: buildTextField(
-                          context,
-                          "Invoice No.*",
-                          "Enter Number",
-                          invoiceNoController,
-                          invoice.invoiceNumberError,
-                          isNumKeyboard: true,
+                        child: CommonTextFieldWidget(
+                          header: "Invoice No*",
+                          placeholder: "Enter Number",
+                          errorText: invoice.invoiceNumberError,
+                          controller: invoiceNoController,
                           onChanged: (value) => ref
                               .watch(invoiceProvider.notifier)
                               .setInvoiceNo(value),
@@ -405,8 +406,14 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: _buildDateField(
-                            "Delivery Date", delivaryDateController),
+                        child: CommonDateFieldWidget(
+                          header: "Delivery Date",
+                          controller: delivaryDateController,
+                          errorText: null,
+                          onTaped: (label) {
+                            _selectDate(label);
+                          },
+                        ),
                       ),
                     ],
                   ),
@@ -494,104 +501,14 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
     return list;
   }
 
-  Widget _buildDateField(
-      String label, TextEditingController selectedController) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        const SizedBox(height: 5),
-        TextFormField(
-          readOnly: true,
-          controller: selectedController,
-          onTap: () => _selectDate(label),
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-          decoration: InputDecoration(
-            suffixIcon: IconButton(
-              icon: SvgPicture.asset(
-                ImageAndSvgUtils.CALENDAR_SVG,
-                color: Constant.BLACK_SECONDARY,
-                height: 18.8,
-                width: 15,
-              ),
-              onPressed: () => _selectDate(label),
-            ),
-            contentPadding:
-                const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-            hintText: "DD/MM/YYYY",
-            hintStyle: AppStyles.customTextStyle(
-              context,
-              Constant.GREYISH_BLUE,
-              Constant.FONT_WEIGHT_400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            filled: true,
-            fillColor: Colors.white,
-            // Default Border
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.3, // Reduce border width here
-              ),
-            ),
-
-            // Focused Border (When clicked)
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Constant.GREEN_PRIMARY,
-                width: 1.5,
-              ),
-            ),
-
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFF666666),
-                width: 0.2, // Reduced width
-              ),
-            ),
-
-            // Error Border
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Colors.red,
-                width: 1.5,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  DateTime? invoiceDateTime;
-
-  DateTime? deliveryDateTime;
-
   Future<void> _selectDate(String label) async {
     DateTime now = DateTime.now();
 
     picker.DatePicker.showDatePicker(
       context,
       theme: const picker.DatePickerTheme(containerHeight: 210.0),
-      minTime: DateTime(2000, 1, 1), // ✅ allow past dates
-      maxTime: DateTime(2100, 12, 31), // ✅ allow far future dates
+      minTime: DateTime(2000, 1, 1),
+      maxTime: DateTime(2100, 12, 31),
       showTitleActions: true,
       onConfirm: (date) {
         String formattedDate = DateFormat('dd-MM-yyyy').format(date);
@@ -611,6 +528,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
               invoiceDateTime = date;
               invoiceDate = formattedDate;
               ref.read(invoiceProvider.notifier).setInvoiceDate(formattedDate);
+              
             }
           } else {
             if (invoiceDateTime != null && date.isBefore(invoiceDateTime!)) {
@@ -635,133 +553,30 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
     );
   }
 
-  Widget buildTextField(
-    BuildContext context,
-    String label,
-    String hintText,
-    TextEditingController controller,
-    String? errorText, {
-    required Function(String) onChanged,
-    bool enabled = true,
-    bool isNumKeyboard = true,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w400,
-            Constant.CONTAINER_SIZE_14,
-          ),
-        ),
-        const SizedBox(height: 5),
-        SizedBox(
-          height: 48,
-          child: TextField(
-            controller: controller,
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w400,
-              Constant.CONTAINER_SIZE_14,
-            ),
-            // textCapitalization: TextCapitalization.sentences,
-            enabled: enabled,
-
-            inputFormatters: isNumKeyboard
-                ? [FilteringTextInputFormatter.digitsOnly]
-                : [
-                    FilteringTextInputFormatter.deny(
-                        StringsUtil.EMOJI_DENY_REGEX)
-                  ],
-            keyboardType: isNumKeyboard
-                ? TextInputType.number // Number keyboard for numeric input
-                : TextInputType.text, // Default keyboard for other inputs
-            decoration: InputDecoration(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-              hintText: hintText,
-              hintStyle: AppStyles.customTextStyle(
-                context,
-                Constant.GREYISH_BLUE,
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-
-              filled: true,
-              fillColor: Colors.white,
-              // Default Border
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.3, // Reduce border width here
-                ),
-              ),
-              errorText: errorText,
-              errorStyle: const TextStyle(
-                color: Colors.transparent,
-                fontSize: 0,
-              ),
-              // Focused Border (When clicked)
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Constant.GREEN_PRIMARY, // Green Border when focused
-                  width: 1.5,
-                ),
-              ),
-
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF666666),
-                  width: 0.2, // Reduced width
-                ),
-              ),
-
-              // Error Border
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Colors.red, // Error color
-                  width: 1.5,
-                ),
-              ),
-            ),
-            onChanged: onChanged,
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _fuelTile(String name) {
     final fuelList = ref.watch(fuelListProvider);
     final isSubmitted = fuelList.any((entry) => entry.fuelType == name);
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 5),
-      decoration: AppStyles.cardContainerDecoration(context),
+      margin: EdgeInsets.symmetric(vertical: Constant.SIZE_05),
+      decoration: AppStyles.listCardContainerDecoration(context),
       child: ListTile(
         title: Text(
           name,
           style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-              FontWeight.w500, Constant.CONTAINER_SIZE_18),
+              Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_18),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (isSubmitted)
-              const Icon(
+              Icon(
                 Icons.check_circle,
                 color: Constant.GREEN_PRIMARY,
-                size: 30,
+                size: Constant.CONTAINER_SIZE_30,
               ),
-            const SizedBox(width: 5),
-            const Icon(Icons.arrow_forward_ios, size: 16),
+            SizedBox(width: Constant.SIZE_05),
+            Icon(Icons.arrow_forward_ios, size: Constant.CONTAINER_SIZE_16),
           ],
         ),
         onTap: () => _showFuelInputBottomSheet(context, name),

@@ -292,7 +292,7 @@ class ApiHelper {
       request.headers['Content-Type'] = 'application/form-data';
       request.headers['Accept'] = 'application/json';
       // if (file != null) {
-      if (file != null && file.path.isNotEmpty &&fileKeyName.isNotEmpty) {
+      if (file != null && file.path.isNotEmpty && fileKeyName.isNotEmpty) {
         // Create multipart using filepath, string or bytes
         var pic = await http.MultipartFile.fromPath(fileKeyName, file.path);
         // Add multipart to request
@@ -513,18 +513,18 @@ Utils.printLog("📁 Files attached: ${request.files.map((f) => f.filename).toLi
       // Add text fields
 
       if (fuelDate.isNotEmpty && fuelDataKey.isNotEmpty) {
-        Utils.printLog("Json 1 : ${fuelDate}");
-        Utils.printLog("Json 1 Key : ${fuelDataKey}");
+        Utils.printLog("Json 1 : $fuelDate");
+        Utils.printLog("Json 1 Key : $fuelDataKey");
         request.fields[fuelDataKey] = fuelDate;
       }
 
       if (petrolPumpID != 0) {
-        Utils.printLog("Petrol Pump ID : ${petrolPumpID}");
+        Utils.printLog("Petrol Pump ID : $petrolPumpID");
         request.fields["petrolPumpId"] = petrolPumpID.toString();
       }
       if (fuelTypeData.isNotEmpty) {
-        Utils.printLog("Json 2 Key : ${fuelTypeKey}");
-        Utils.printLog("Json 2 : ${fuelTypeData}");
+        Utils.printLog("Json 2 Key : $fuelTypeKey");
+        Utils.printLog("Json 2 : $fuelTypeData");
         request.fields[fuelTypeKey] = fuelTypeData;
       }
       request.headers['Content-Type'] = 'application/form-data';
@@ -535,8 +535,8 @@ Utils.printLog("📁 Files attached: ${request.files.map((f) => f.filename).toLi
       request.headers['Accept'] = '*/*';
 
       if (invoicePdf != null && invoicePdf.path.isNotEmpty) {
-        Utils.printLog("Image 1  : ${invoicePdf}");
-        Utils.printLog("Image 1 Key  : ${imageKey1}");
+        Utils.printLog("Image 1  : $invoicePdf");
+        Utils.printLog("Image 1 Key  : $imageKey1");
 
         var pic = await http.MultipartFile.fromPath(imageKey1, invoicePdf.path);
         request.files.add(pic);
@@ -568,7 +568,7 @@ Utils.printLog("📁 Files attached: ${request.files.map((f) => f.filename).toLi
       Utils.printLog('Timed out');
       return http.Response('Error', 408);
     } catch (excetion) {
-      Utils.printLog("Network call failed, excetion==${excetion}");
+      Utils.printLog("Network call failed, excetion==$excetion");
       return http.Response('Error', 409);
     }
     return response;
@@ -633,7 +633,8 @@ Utils.printLog("📁 Files attached: ${request.files.map((f) => f.filename).toLi
         request.files.add(pic);
       }
 
-      if (image3.isNotEmpty) {
+      if (image3 != null && image3.isNotEmpty) {
+        Utils.printLog("Im Here in multiple Image Upload");
         for (int i = 0; i < image3.length; i++) {
           File file = image3[i];
           if (file.path.isNotEmpty) {
@@ -653,6 +654,187 @@ Utils.printLog("📁 Files attached: ${request.files.map((f) => f.filename).toLi
       return http.Response('Error', 408);
     } catch (excetion) {
       Utils.printLog("Network call failed, excetion==${excetion}");
+      return http.Response('Error', 409);
+    }
+    return response;
+  }
+
+  //Add Employee
+
+  Future asyncPostEmployeeMultipleUploadHelper(
+      String url,
+      String fuelDataKey,
+      String fuelDate,
+      String profileKey,
+      File? profileImage,
+      String panKey,
+      File? panImage,
+      String aadharKey,
+      File? aadharImage,
+      String passBookKey,
+      File? passBookImage,
+      String verificationKey,
+      File? verifiactionImage) async {
+    var response;
+    String? token = await Utils.getBearerToken();
+
+    try {
+      Utils.printLog('URL : $url ');
+      var request = http.MultipartRequest("POST", Uri.parse(url));
+      // Add text fields
+
+      if (fuelDate.isNotEmpty && fuelDataKey.isNotEmpty) {
+        Utils.printLog("Json 1 : $fuelDate");
+        Utils.printLog("Json 1 Key : $fuelDataKey");
+        request.fields[fuelDataKey] = fuelDate;
+      }
+
+      request.headers['Content-Type'] = 'application/form-data';
+      if (token != null) {
+        request.headers['Authorization'] = 'Bearer $token';
+        Utils.printLog("Authorization Header: Bearer $token");
+      }
+      request.headers['Accept'] = '*/*';
+
+      if (profileImage != null && profileImage.path.isNotEmpty) {
+        Utils.printLog("Profile Image  : $profileImage");
+        Utils.printLog("Profile Image Key  : $profileKey");
+        var pic =
+            await http.MultipartFile.fromPath(profileKey, profileImage.path);
+        request.files.add(pic);
+      }
+
+      if (panImage != null && panImage.path.isNotEmpty) {
+        Utils.printLog("Pan Image  : $panImage");
+        Utils.printLog("Pan Image Key  : $panKey");
+
+        var pic = await http.MultipartFile.fromPath(panKey, panImage.path);
+        request.files.add(pic);
+      }
+
+      if (aadharImage != null && aadharImage.path.isNotEmpty) {
+        Utils.printLog("AAdhar Image  : $aadharImage");
+        Utils.printLog("AAdhar Image Key  : $aadharKey");
+
+        var pic =
+            await http.MultipartFile.fromPath(aadharKey, aadharImage.path);
+        request.files.add(pic);
+      }
+
+      if (passBookImage != null && passBookImage.path.isNotEmpty) {
+        Utils.printLog("Bank Pass Book   : $passBookImage");
+        Utils.printLog("Bank PassBook Key  : $passBookKey");
+
+        var pic =
+            await http.MultipartFile.fromPath(passBookKey, passBookImage.path);
+        request.files.add(pic);
+      }
+
+      if (verifiactionImage != null && verifiactionImage.path.isNotEmpty) {
+        Utils.printLog("Verification   : $verifiactionImage");
+        Utils.printLog("Police Verification Key  : $verificationKey");
+
+        var pic = await http.MultipartFile.fromPath(
+            verificationKey, verifiactionImage.path);
+        request.files.add(pic);
+      }
+
+      response = await request.send();
+      print(response);
+    } on TimeoutException catch (_) {
+      Utils.printLog('Timed out');
+      return http.Response('Error', 408);
+    } catch (excetion) {
+      Utils.printLog("Network call failed, excetion==$excetion");
+      return http.Response('Error', 409);
+    }
+    return response;
+  }
+
+  Future asyncPutEmployeeMultipleUploadHelper(
+      String url,
+      String fuelDataKey,
+      String fuelDate,
+      String profileKey,
+      File? profileImage,
+      String panKey,
+      File? panImage,
+      String aadharKey,
+      File? aadharImage,
+      String passBookKey,
+      File? passBookImage,
+      String verificationKey,
+      File? verifiactionImage) async {
+    var response;
+    String? token = await Utils.getBearerToken();
+
+    try {
+      Utils.printLog('URL : $url ');
+      var request = http.MultipartRequest("PUT", Uri.parse(url));
+
+      if (fuelDate.isNotEmpty && fuelDataKey.isNotEmpty) {
+        Utils.printLog("Json 1 : $fuelDate");
+        Utils.printLog("Json 1 Key : $fuelDataKey");
+        request.fields[fuelDataKey] = fuelDate;
+      }
+
+      request.headers['Content-Type'] = 'application/form-data';
+      if (token != null) {
+        request.headers['Authorization'] = 'Bearer $token';
+        Utils.printLog("Authorization Header: Bearer $token");
+      }
+      request.headers['Accept'] = '*/*';
+
+      if (profileImage != null && profileImage.path.isNotEmpty) {
+        Utils.printLog("Profile Image  : $profileImage");
+        Utils.printLog("Profile Image Key  : $profileKey");
+        var pic =
+            await http.MultipartFile.fromPath(profileKey, profileImage.path);
+        request.files.add(pic);
+      }
+
+      if (panImage != null && panImage.path.isNotEmpty) {
+        Utils.printLog("Pan Image  : $panImage");
+        Utils.printLog("Pan Image Key  : $panKey");
+
+        var pic = await http.MultipartFile.fromPath(panKey, panImage.path);
+        request.files.add(pic);
+      }
+
+      if (aadharImage != null && aadharImage.path.isNotEmpty) {
+        Utils.printLog("AAdhar Image  : $aadharImage");
+        Utils.printLog("AAdhar Image Key  : $aadharKey");
+
+        var pic =
+            await http.MultipartFile.fromPath(aadharKey, aadharImage.path);
+        request.files.add(pic);
+      }
+
+      if (passBookImage != null && passBookImage.path.isNotEmpty) {
+        Utils.printLog("Bank Pass Book   : $passBookImage");
+        Utils.printLog("Bank PassBook Key  : $passBookKey");
+
+        var pic =
+            await http.MultipartFile.fromPath(passBookKey, passBookImage.path);
+        request.files.add(pic);
+      }
+
+      if (verifiactionImage != null && verifiactionImage.path.isNotEmpty) {
+        Utils.printLog("Verification   : $verifiactionImage");
+        Utils.printLog("Police Verification Key  : $verificationKey");
+
+        var pic = await http.MultipartFile.fromPath(
+            verificationKey, verifiactionImage.path);
+        request.files.add(pic);
+      }
+
+      response = await request.send();
+      print(response);
+    } on TimeoutException catch (_) {
+      Utils.printLog('Timed out');
+      return http.Response('Error', 408);
+    } catch (excetion) {
+      Utils.printLog("Network call failed, excetion==$excetion");
       return http.Response('Error', 409);
     }
     return response;
