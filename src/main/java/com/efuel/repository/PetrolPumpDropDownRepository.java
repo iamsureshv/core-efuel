@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface PetrolPumpDropDownRepository extends JpaRepository<PetrolPumpDropDown,Integer> {
@@ -33,4 +34,6 @@ public interface PetrolPumpDropDownRepository extends JpaRepository<PetrolPumpDr
 
     @Query("SELECT p FROM PetrolPumpDropDown p WHERE p.key = :key AND p.petrolPumpId = :pumpId")
     Optional<PetrolPumpDropDown> findByKeyAndPumpId(@Param("key") String key, @Param("pumpId") Integer pumpId);
+
+    List<PetrolPumpDropDown> findByPetrolPumpId(Integer petrolPumpId);
 }

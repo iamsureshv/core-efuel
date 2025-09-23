@@ -583,7 +583,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			if(payment.getPaymentImage()!=null && !payment.getPaymentImage().isEmpty())
 			{
                 try {
-                    imageName = uploadImageHelper.uploadImages(List.of(payment.getPaymentImage())).getFileNames().get(0);
+                    imageName = uploadImageHelper.saveBase64Image(payment.getPaymentImage());
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
@@ -606,7 +606,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			if(upiPayment.getPaymentImage()!=null && !upiPayment.getPaymentImage().isEmpty())
 			{
 				try {
-					imageName = uploadImageHelper.uploadImages(List.of(upiPayment.getPaymentImage())).getFileNames().get(0);
+					imageName = uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage());
 				} catch (Exception e) {
 					throw new RuntimeException(e);
 				}
@@ -1463,7 +1463,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 					if (payment.getPaymentImage() != null && payment.getPaymentImage().isEmpty()) {
                         try {
-                            existingPayment.setPaymentImage(uploadImageHelper.uploadImages(List.of(payment.getPaymentImage())).getFileNames().get(0));
+                            existingPayment.setPaymentImage(uploadImageHelper.saveBase64Image(payment.getPaymentImage()));
                         } catch (Exception e) {
                             throw new RuntimeException(e);
                         }
@@ -1485,7 +1485,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 					if (upiPayment.getPaymentImage() != null && !upiPayment.getPaymentImage().isEmpty()) {
                         try {
-                            existingUpiPayment.setPaymentImage(uploadImageHelper.uploadImages(List.of(upiPayment.getPaymentImage())).getFileNames().get(0));
+                            existingUpiPayment.setPaymentImage(uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage()));
                         } catch (Exception e) {
                             throw new RuntimeException(e);
                         }
@@ -1547,7 +1547,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 					if (payment.getPaymentImage() != null && !payment.getPaymentImage().isEmpty()) {
                         try {
-                            existingPayment.setPaymentImage(uploadImageHelper.uploadImages(List.of(payment.getPaymentImage())).getFileNames().get(0));
+                            existingPayment.setPaymentImage(uploadImageHelper.saveBase64Image(payment.getPaymentImage()));
                         } catch (Exception e) {
                             throw new RuntimeException(e);
                         }
@@ -1572,7 +1572,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 							if (upiPayment.getPaymentImage() != null && !upiPayment.getPaymentImage().isEmpty()) {
                                 try {
-                                    existingUpiPayment.setPaymentImage(uploadImageHelper.uploadImages(List.of(upiPayment.getPaymentImage())).getFileNames().get(0));
+                                    existingUpiPayment.setPaymentImage(uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage()));
                                 } catch (Exception e) {
                                     throw new RuntimeException(e);
                                 }
