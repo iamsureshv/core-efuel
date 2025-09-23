@@ -43,7 +43,7 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
 //            "AND f.createdTime LIKE CONCAT(:date, '%')")
 //    List<Object[]> getClosingVolumeByFuelTypeAndDate(@Param("petrolPumpId") Integer petrolPumpId, @Param("date") String date);
 
-    @Query("SELECT fs.fuelType, f.closingStock, f.fuelStockId, f.tankNumber " +
+    @Query("SELECT fs.fuelType, f.currentStock, f.fuelStockId, f.tankNumber " +
             "FROM FuelStockLog f " +
             "JOIN FuelStock fs ON fs.id = f.fuelStockId " +
             "WHERE fs.petrolPumpId = :petrolPumpId " +
