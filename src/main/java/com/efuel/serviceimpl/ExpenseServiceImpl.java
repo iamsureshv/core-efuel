@@ -83,11 +83,8 @@ public class ExpenseServiceImpl implements ExpenseService {
                 expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10));
 
                 if (receiptImage != null && !receiptImage.isEmpty()) {
-                    MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(receiptImage));
-                    if (EfuelConstants.SUCCESS.equals(response.getStatus()) && !response.getFileNames().isEmpty()) {
-                        String filePath = response.getFileNames().get(0);
-                        expenseDetails.setDgFuelReceipt(filePath);
-                    }
+                    String imageName = uploadImageHelper.uploadImages(List.of(receiptImage)).getFileNames().get(0);
+                        expenseDetails.setDgFuelReceipt(imageName);
                 }
 
                 expenseRepository.save(expenseDetails);
@@ -102,11 +99,8 @@ public class ExpenseServiceImpl implements ExpenseService {
                 expenseDetails.setStatus(EfuelConstants.PENDING);
                 expenseDetails.setExpenseDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10));
                 if (receiptImage != null && !receiptImage.isEmpty()) {
-                    MultipleImageResponse response = uploadImageHelper.uploadImages(List.of(receiptImage));
-                    if (EfuelConstants.SUCCESS.equals(response.getStatus()) && !response.getFileNames().isEmpty()) {
-                        String filePath = response.getFileNames().get(0);
-                        expenseDetails.setDgFuelReceipt(filePath);
-                    }
+                    String imageName = uploadImageHelper.uploadImages(List.of(receiptImage)).getFileNames().get(0);
+                    expenseDetails.setDgFuelReceipt(imageName);
                 }
                 expenseRepository.save(expenseDetails);
                 //  Check approval setting before notifying
