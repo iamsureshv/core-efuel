@@ -636,34 +636,27 @@ catch (IllegalArgumentException | EntityNotFoundException ex) {
 					PetrolPumpDropDown d = new PetrolPumpDropDown();
 					d.setKey(snakeKey);
 					d.setPetrolPumpId(petrolPumpId);
-					d.setValue(""); // start empty
+					d.setValue("");
 					return d;
 				});
 
-		// Fetch all existing values in the master dropdown for this key
-		PetrolPumpDropDown masterDropdown = petrolPumpDropDownRepository
-				.findByKeyAndPetrolPumpId(snakeKey, null) // assuming master entries have petrolPumpId=null
-				.orElse(null);
-
+		// ✅ Fetch master values only for product_category
 		Set<String> masterValues = new HashSet<>();
-		if (masterDropdown != null && masterDropdown.getValue() != null && !masterDropdown.getValue().isBlank()) {
-			masterValues.addAll(Arrays.stream(masterDropdown.getValue().split(","))
-					.map(v -> v.split("#")[0].trim().toLowerCase())
-					.filter(s -> !s.isEmpty())
-					.toList());
+		if ("product_category".equals(snakeKey)) {
+			Dropdown masterDropdown = dropDownRepository
+					.findByKey(snakeKey)  // just fetch by key
+					.orElse(null);
+			if (masterDropdown != null && masterDropdown.getValue() != null && !masterDropdown.getValue().isBlank()) {
+				masterValues.addAll(Arrays.stream(masterDropdown.getValue().split(","))
+						.map(v -> v.trim().toLowerCase())
+						.filter(s -> !s.isEmpty())
+						.toList());
+			}
 		}
 
-		// Existing petrol pump values
-		Set<String> existingValues = new HashSet<>();
-		if (dropdown.getValue() != null && !dropdown.getValue().isBlank()) {
-			existingValues.addAll(Arrays.stream(dropdown.getValue().split(","))
-					.map(v -> v.split("#")[0].trim().toLowerCase())
-					.filter(s -> !s.isEmpty())
-					.toList());
-		}
+		// ✅ Collect fresh values (ignore old DB values completely)
+		Set<String> finalValues = new HashSet<>();
 
-		// Collect new values: only add if NOT in master AND not already in petrol pump
-		List<String> newDropdownValues = new ArrayList<>();
 		for (NonFuelStockInput input : nonFuelInputs) {
 			String value = switch (snakeKey) {
 				case "product_category" -> input.getCategory();
@@ -675,29 +668,29 @@ catch (IllegalArgumentException | EntityNotFoundException ex) {
 			if (value != null && !value.isBlank()) {
 				String cleanValue = value.trim();
 				String lowerValue = cleanValue.toLowerCase();
-				if (!masterValues.contains(lowerValue) && !existingValues.contains(lowerValue)) {
-					newDropdownValues.add(cleanValue + "#true");
-					existingValues.add(lowerValue); // avoid duplicates in same run
+
+				boolean shouldAdd;
+				if ("product_category".equals(snakeKey)) {
+					// Only if NOT in master
+					shouldAdd = !masterValues.contains(lowerValue);
+				} else {
+					shouldAdd = true; // always allow for other keys
+				}
+
+				if (shouldAdd) {
+					finalValues.add(cleanValue + "#true");
 				}
 			}
 		}
 
-		// Merge: existing + new
-		List<String> allValues = new ArrayList<>();
-		if (dropdown.getValue() != null && !dropdown.getValue().isBlank()) {
-			allValues.addAll(Arrays.asList(dropdown.getValue().split(",")));
-		}
-		allValues.addAll(newDropdownValues);
-		dropdown.setValue(String.join(",", allValues));
-
-		// Save updated dropdown
+		// ✅ Save only fresh values
+		dropdown.setValue(String.join(",", finalValues));
 		petrolPumpDropDownRepository.save(dropdown);
 	}
 
 	private String toSnakeCase(String key) {
 		return key.replaceAll("([a-z])([A-Z]+)", "$1_$2").toLowerCase();
 	}
-
 
 
 
