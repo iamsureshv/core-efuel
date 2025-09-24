@@ -181,17 +181,20 @@ public class DensityServiceImpl implements DensityService {
         if (requests == null) {
             throw new IllegalArgumentException("Requests must not be null.");
         }
+        Map<String, List<MultipartFile>> filesGroupedByFuelType = new HashMap<>();
+        if (files != null && !files.isEmpty()){
+            // 🔹 Group files by fuelType (based on filename prefix before "_")
+             filesGroupedByFuelType = files.stream()
+                    .filter(f -> f != null && !f.isEmpty())
+                    .collect(Collectors.groupingBy(file -> {
+                        String original = file.getOriginalFilename();
+                        if (original == null || !original.contains("_")) {
+                            throw new IllegalArgumentException("File name must contain fuelType as prefix, e.g., HSD_1.jpg");
+                        }
+                        return original.split("_")[0]; // fuelType before "_"
+                    }));
+        }
 
-        // 🔹 Group files by fuelType (based on filename prefix before "_")
-        Map<String, List<MultipartFile>> filesGroupedByFuelType = files.stream()
-                .filter(f -> f != null && !f.isEmpty())
-                .collect(Collectors.groupingBy(file -> {
-                    String original = file.getOriginalFilename();
-                    if (original == null || !original.contains("_")) {
-                        throw new IllegalArgumentException("File name must contain fuelType as prefix, e.g., HSD_1.jpg");
-                    }
-                    return original.split("_")[0]; // fuelType before "_"
-                }));
 
         for (DensityDetailsFullRequest request : requests) {
             Integer densityId = request.getDensityDetailsRequest().getId();
