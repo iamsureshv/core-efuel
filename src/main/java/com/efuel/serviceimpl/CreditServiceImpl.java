@@ -2798,6 +2798,7 @@ public class CreditServiceImpl implements CreditService {
     }
 
 
+    @Override
     public byte[] generateFuelAndNonFuelCreditExcel(Integer petrolPumpId, String startDate, String endDate) {
         if (petrolPumpId == null || petrolPumpId <= 0) {
             throw new IllegalArgumentException("Invalid petrol pump ID");
@@ -2810,12 +2811,14 @@ public class CreditServiceImpl implements CreditService {
         try {
             start = LocalDate.parse(startDate, formatter).atStartOfDay();
             end = LocalDate.parse(endDate, formatter).atTime(23, 59, 59);
+
+            System.err.println(start+" "+end);
         } catch (DateTimeParseException e) {
             throw new IllegalArgumentException("Dates must be in dd-MM-yyyy format");
         }
 
         List<CreditDetails> allCredits = creditRepository.findByPetrolPumpIdAndStatusAndCreatedDateBetween(
-                petrolPumpId, EfuelConstants.APPROVED, Timestamp.valueOf(start), Timestamp.valueOf(end));
+                petrolPumpId, EfuelConstants.COMPLETED,start, end);
 
 
 
