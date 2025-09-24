@@ -227,11 +227,32 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 			"AND (u.role_id = 3 OR (pe.petrol_pump_id = :petrolPumpId AND s.petrol_pump_id = :petrolPumpId)) " +
 			"AND TRIM(UPPER(u.status)) = 'ACTIVE'",
 			nativeQuery = true)
-	List<User> findUsersForLeaveNotification(@Param("targetRoleId") Integer targetRoleId,
+	List<User> findUsersForLeaveNotification(@Param("targetRoleId") List<Integer> targetRoleId,
 											 @Param("petrolPumpId") Integer petrolPumpId,
 											 @Param("today") LocalDateTime today);
 
-	@Query(value = """
+
+    @Query(value = "SELECT u.* FROM users_detail u " +
+            "WHERE u.role_id = 3 " +
+            "AND TRIM(UPPER(u.status)) = 'ACTIVE' " +
+            "AND EXISTS (SELECT 1 FROM petrol_pump_employee pe " +
+            "             WHERE pe.employee_id = u.id " +
+            "             AND pe.petrol_pump_id = :petrolPumpId)",
+            nativeQuery = true)
+    List<User> findAdminsForNotification(@Param("petrolPumpId") Integer petrolPumpId);
+
+
+    @Query(value = "SELECT u.* FROM users_detail u " +
+            "JOIN shift_details s ON s.user_id = u.id " +
+            "WHERE u.role_id = 1 " +
+            "AND TRIM(UPPER(u.status)) = 'ACTIVE' " +
+            "AND s.status = 'Ongoing' " +
+            "AND s.petrol_pump_id = :petrolPumpId",
+            nativeQuery = true)
+    List<User> findManagersOnOngoingShift(@Param("petrolPumpId") Integer petrolPumpId);
+
+
+    @Query(value = """
     SELECT u.* 
     FROM users_detail u
     LEFT JOIN petrol_pump_employee pe ON pe.employee_id = u.id

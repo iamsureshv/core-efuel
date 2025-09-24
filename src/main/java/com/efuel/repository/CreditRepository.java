@@ -218,8 +218,7 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
 
 
     List<CreditDetails> findByPetrolPumpIdAndStatusAndCreatedDateBetween(
-            Integer petrolPumpId, String status, Timestamp startDate, Timestamp endDate);
-
+            Integer petrolPumpId, String status, LocalDateTime startDate, LocalDateTime endDate);
 
     @Query("SELECT CASE WHEN EXISTS (SELECT 1 FROM CreditDetails c JOIN c.user u " +
             "WHERE c.petrolPumpId = :pumpId AND c.assignedToUserId = :userId " +

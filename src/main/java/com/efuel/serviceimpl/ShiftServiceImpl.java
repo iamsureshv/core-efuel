@@ -461,10 +461,13 @@ public class ShiftServiceImpl implements ShiftService {
         notificationDetailsRepository.save(notificationDetails);
 
         Integer roleId = user.getRole().getId();
-        Integer targetRoleId = null;
+        List<Integer> targetRoleId = null;
 
-        if (roleId == 1 || roleId == 2) {
-            targetRoleId = 3;
+        if (roleId == 1) {
+            targetRoleId.add(3); // Notify Admin
+        }
+        if (roleId == 2) {
+            targetRoleId = List.of(2,3); // Notify Admin
         }
 
         if (targetRoleId == null) {
@@ -474,8 +477,16 @@ public class ShiftServiceImpl implements ShiftService {
 
         LocalDateTime today = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
 
-        List<User> recipients = userRepository.findUsersForLeaveNotification(
-                targetRoleId, leaveInput.getPetrolPumpId(), today);
+        List<User> recipients = new ArrayList<>();
+
+        if (user.getRole().getId() == 2) {
+            // ✅ Customer Attendant raised leave
+            recipients.addAll(userRepository.findAdminsForNotification(leaveInput.getPetrolPumpId()));
+            recipients.addAll(userRepository.findManagersOnOngoingShift(leaveInput.getPetrolPumpId()));
+        } else if (user.getRole().getId() == 1) {
+            // ✅ Manager raised leave
+            recipients.addAll(userRepository.findAdminsForNotification(leaveInput.getPetrolPumpId()));
+        }
 
         if (recipients == null || recipients.isEmpty()) {
             log.warn("No recipients found with role {} at petrolPumpId {}", targetRoleId, leaveInput.getPetrolPumpId());
