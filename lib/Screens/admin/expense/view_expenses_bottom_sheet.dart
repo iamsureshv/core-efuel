@@ -235,7 +235,7 @@ class _ViewDGFuellingBottomSheetState
     return GestureDetector(
       onTap: () => NavUtil.navigateToPushScreen(
         context,
-        ImagePreviewPage(imageUrls: [data.dgFuelReceipt]),
+        ImagePreviewPage(imageUrls: [data.dgFuelReceiptFile]),
       ),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

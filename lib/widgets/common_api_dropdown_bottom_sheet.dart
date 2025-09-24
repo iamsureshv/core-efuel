@@ -91,9 +91,9 @@ class _CommonDropdownBottomSheetState
       calculatedHeight = widget.selectedType == "product_name" ? 300.0 : 200.0;
     } else {
       calculatedHeight = (filteredData.length == 1)
-          ? (searchQuery.isEmpty
-              ? (filteredData.length * 45).toDouble() + 150.0
-              : (filteredData.length * 100).toDouble() + 150.0)
+          ? (widget.selectedType == "product_name"
+              ? (filteredData.length * 100).toDouble() + 150.0
+              : (filteredData.length * 45).toDouble() + 150.0)
           : (filteredData.length * 45).toDouble() + 150.0;
     }
 
@@ -290,6 +290,7 @@ class _CommonDropdownBottomSheetState
       children: [
         InkWell(
           onTap: () async {
+            FocusScope.of(context).requestFocus(FocusNode());
             ref.invalidate(commonFormFieldsValidationProvider);
             Utils.showAnimatedBottomDialog(
               context: context,
@@ -303,7 +304,7 @@ class _CommonDropdownBottomSheetState
             );
           },
           child: Padding(
-            padding: const EdgeInsets.all(6.0), // small tappable area
+            padding: const EdgeInsets.all(6.0),
             child: SvgPicture.asset(
               ImageAndSvgUtils.EDIT_SVG,
               height: 16,
@@ -368,6 +369,7 @@ class _CommonDropdownBottomSheetState
       child: ElevatedButton(
         onPressed: (selectedIndex != null)
             ? () {
+                FocusScope.of(context).requestFocus(FocusNode());
                 widget.onSelected(tempSelectedValue ?? '');
                 NavUtil.onBackPressed(context);
               }
@@ -387,6 +389,7 @@ class _CommonDropdownBottomSheetState
   }
 
   Future<void> _handleAddNewItem() async {
+    FocusScope.of(context).requestFocus(FocusNode());
     ref.invalidate(commonFormFieldsValidationProvider);
 
     Utils.showAnimatedBottomDialog(

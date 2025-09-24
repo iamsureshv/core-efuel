@@ -1,6 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-// import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_notifier.dart';
-// import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provider.dart';
 import 'package:efuelsoft/provider/compitator_analysis_notifier.dart';
 
 class AddCompitatorAnalysisBottomSheet extends ConsumerStatefulWidget {
@@ -114,7 +112,6 @@ class _AddCompitatorAnalysisBottomSheetState
       nozzleControllers:
           nozzleInputs.map((e) => e.nozzleNumberController).toList(),
       fuelTypes: nozzleInputs.map((e) => e.fuelType).toList(),
-     
     );
 
     if (!isValid) {
@@ -145,6 +142,7 @@ class _AddCompitatorAnalysisBottomSheetState
           if (message != null && message.isNotEmpty) {
             Utils.showToasts(message, context, ToastGravity.CENTER);
             ref.invalidate(getprimaryCompitatorProvider);
+            ref.invalidate(getCompitatorPerformaceProvider);
             NavUtil.onBackPressed(context);
           }
         } catch (_) {

@@ -73,7 +73,8 @@ class ListUtil {
   static final List<String> repaymentTermsList = [
     "Weekly",
     // "30 Days",
-    "Forthnight",
+    "Fortnight",
+    // "Forthnight",
     "Monthly",
   ];
 

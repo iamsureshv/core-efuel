@@ -82,7 +82,6 @@ class CommonDateFieldWidget extends ConsumerWidget {
             errorText:
                 (errorText?.trim().isNotEmpty ?? false) ? errorText : null,
             errorStyle: TextStyle(
-              height: Constant.SIZE_00,
               fontSize: Constant.SIZE_00,
               color: Constant.transparent,
             ),

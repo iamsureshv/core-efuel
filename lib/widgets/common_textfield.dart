@@ -65,8 +65,11 @@ class CommonTextFieldWidget extends ConsumerWidget {
           readOnly: isReadOnly,
           enabled: true,
           maxLines: maxLines,
-          textInputAction:
-              isLastField ? TextInputAction.done : TextInputAction.next,
+          textInputAction: Utils.isiOSDevice
+              ? TextInputAction.done
+              : isLastField
+                  ? TextInputAction.done
+                  : TextInputAction.next,
           keyboardType: isDecimalEnable
               ? TextInputType.numberWithOptions(decimal: isDecimalEnable)
               : isNumberEnable
@@ -163,7 +166,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
                 : null,
           ),
           onChanged: onChanged,
-          onEditingComplete: onEditingComplete,  
+          onEditingComplete: onEditingComplete,
         ),
       ],
     );

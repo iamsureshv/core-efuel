@@ -500,9 +500,9 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
         ),
       ),
       bottomNavigationBar: Container(
-        margin: const EdgeInsets.all(0),
         color: Constant.WHITE_PRIMARY,
         height: Constant.CONTAINER_SIZE_50,
+        margin: EdgeInsets.only(bottom: Utils.isiOSDevice ? 20 : 10),
         child: Padding(
           padding: EdgeInsets.symmetric(
               horizontal: Constant.CONTAINER_SIZE_15,
@@ -612,16 +612,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                     ToastGravity.CENTER);
               }
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Constant.GREEN_PRIMARY,
-              foregroundColor: Constant.WHITE_PRIMARY,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
-              ),
-              padding: EdgeInsets.symmetric(
-                vertical: Constant.CONTAINER_SIZE_12,
-              ),
-            ),
+            style: AppStyles.alertBoxButtonStyle(),
             child: Text(
               widget.isEdit ? "Update" : "Submit",
               style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
@@ -924,7 +915,8 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
 
   Future<void> _selectDate(String label) async {
     DateTime now = DateTime.now();
-    DateTime minDate = now.subtract(const Duration(days: 365));
+    // TODO Allow Past Dates
+    // DateTime minDate = now.subtract(const Duration(days: 365));
     DateTime maxDate = now.add(const Duration(days: 365));
 
     picker.DatePicker.showDatePicker(
@@ -932,7 +924,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
       theme: const picker.DatePickerTheme(
         containerHeight: 210.0,
       ),
-      minTime: minDate,
+      minTime: now,
       maxTime: maxDate,
       showTitleActions: true,
       onConfirm: (date) {

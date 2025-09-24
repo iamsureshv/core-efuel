@@ -287,7 +287,7 @@ class _AddAuditReportBottomSheetState
               Utils.buildPopupMenu(
                 context: context,
                 onRemove: () {
-                  setState(() => receiptImage = null);
+                  setState(() => receiptImageFile = null);
                 },
               ),
             ],

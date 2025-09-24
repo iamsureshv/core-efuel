@@ -1,4 +1,4 @@
-import 'package:efuelsoft/Screens/admin/density_register_screen/create_density_register.dart';
+import 'package:efuelsoft/Screens/admin/density_register_screen/create_density_register/create_density_register.dart';
 import 'package:efuelsoft/Screens/admin/density_register_screen/create_density_register_provider.dart';
 import 'package:efuelsoft/Screens/admin/density_register_screen/density_details_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';

@@ -382,7 +382,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                         child: CommonDateFieldWidget(
                           header: "Invoice Date*",
                           controller: invoiceDateController,
-                          errorText: invoice.invoiceDate,
+                          errorText: invoice.invoiceDateError,
                           onTaped: (label) {
                             _selectDate(label);
                           },
@@ -519,16 +519,17 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
               Fluttertoast.showToast(
                 msg: "Invoice Date cannot be after Delivery Date",
               );
-              invoiceDateController.clear();
-              invoiceDateTime = null;
-              invoiceDate = '';
+              setState(() {
+                invoiceDateController.text = '';
+                invoiceDateTime = null;
+                invoiceDate = '';
+              });
               ref.read(invoiceProvider.notifier).setInvoiceDate('');
             } else {
               invoiceDateController.text = formattedDate;
               invoiceDateTime = date;
               invoiceDate = formattedDate;
               ref.read(invoiceProvider.notifier).setInvoiceDate(formattedDate);
-              
             }
           } else {
             if (invoiceDateTime != null && date.isBefore(invoiceDateTime!)) {

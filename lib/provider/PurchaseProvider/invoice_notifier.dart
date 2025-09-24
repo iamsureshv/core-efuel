@@ -4,7 +4,7 @@ import 'package:efuelsoft/Screens/admin/purchase/purchase_invoice_model.dart';
 
 class InvoiceNotifier extends StateNotifier<InvoiceModel> {
   InvoiceNotifier()
-      : super(InvoiceModel(
+      : super(const InvoiceModel(
           id: 0,
           vendorName: '',
           invoiceDate: '',
@@ -62,14 +62,12 @@ class InvoiceNotifier extends StateNotifier<InvoiceModel> {
   bool validateAll({
     required String vendorName,
     required String invoiceDate,
-    // required String deliveryDate,
     required String invoiceNo,
     required String roundOff,
     // required String invoiceAmount,
   }) {
     setVendorName(vendorName);
     setInvoiceDate(invoiceDate);
-    // setDeliveryDate(deliveryDate);
     setInvoiceNo(invoiceNo);
     setRoundOff(roundOff);
     // setAmount(invoiceAmount);
@@ -77,7 +75,6 @@ class InvoiceNotifier extends StateNotifier<InvoiceModel> {
     return state.vendorNameError == null &&
         state.invoiceNumberError == null &&
         state.invoiceDateError == null &&
-        // state.deliveryDateError == null &&
         state.roundOffError == null;
     // state.invoiceAmountError == null;
   }

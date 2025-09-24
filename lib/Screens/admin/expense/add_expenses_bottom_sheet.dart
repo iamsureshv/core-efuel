@@ -47,7 +47,7 @@ class _AddDGFuellingBottomSheetState
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-   
+
     setState(() {});
   }
 
@@ -55,30 +55,30 @@ class _AddDGFuellingBottomSheetState
     volumeController.text = data.volume?.toString() ?? '';
     amountController.text = data.totalAmount?.toString() ?? '';
     expanceId = data.expenseId ?? 0;
-    receiptImageFile = data.dgFuelReceipt ?? "";
+    receiptImageFile = data.dgFuelReceiptFile ?? "";
 
     _initialValues = {
       "volume": volumeController.text,
       "receiptImage": receiptImageFile ?? "",
     };
 
-    if (receiptImageFile?.isNotEmpty ?? false) {
-      _base64ToFile(receiptImageFile!, data.dgFuelReceiptFile ?? "Receipt.png")
-          .then((file) {
-        setState(() {
-          receiptImage = file;
-        });
-        ref.read(selectedImageProvider.notifier).setImage(file);
-      });
-    }
+    // if (receiptImageFile?.isNotEmpty ?? false) {
+    //   _base64ToFile(receiptImageFile!, data.dgFuelReceiptFile ?? "Receipt.png")
+    //       .then((file) {
+    //     setState(() {
+    //       receiptImage = file;
+    //     });
+    //     ref.read(selectedImageProvider.notifier).setImage(file);
+    //   });
+    // }
   }
 
-  Future<File> _base64ToFile(String base64Str, String fileName) async {
-    final bytes = base64Decode(base64Str);
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/$fileName');
-    return await file.writeAsBytes(bytes);
-  }
+  // Future<File> _base64ToFile(String base64Str, String fileName) async {
+  //   final bytes = base64Decode(base64Str);
+  //   final dir = await getTemporaryDirectory();
+  //   final file = File('${dir.path}/$fileName');
+  //   return await file.writeAsBytes(bytes);
+  // }
 
   Future<void> _captureReceipt() async {
     final picker = ImagePicker();
@@ -136,11 +136,6 @@ class _AddDGFuellingBottomSheetState
       Utils.showToasts("No changes detected", context, ToastGravity.CENTER);
       return;
     }
-
-    // if (receiptImage == null) {
-    //   Utils.showToasts("Please upload documents", context, ToastGravity.CENTER);
-    //   return;
-    // }
 
     if (!isValid) {
       Utils.showToasts(
@@ -209,10 +204,10 @@ class _AddDGFuellingBottomSheetState
     return Padding(
       padding: EdgeInsets.symmetric(
           horizontal: Constant.CONTAINER_SIZE_16, vertical: Constant.SIZE_10),
-      child: SingleChildScrollView(
-        child: Stack(
-          children: [
-            Column(
+      child: Stack(
+        children: [
+          SingleChildScrollView(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const DragIndicatorWidget(),
@@ -227,12 +222,15 @@ class _AddDGFuellingBottomSheetState
                 SizedBox(height: Constant.CONTAINER_SIZE_20),
               ],
             ),
-            if (isLoading)
-              SizedBox(
-                  height: Constant.CONTAINER_SIZE_320,
-                  child: Center(child: ColorLoader3())),
-          ],
-        ),
+          ),
+          if (isLoading)
+            Positioned.fill(
+              child: Container(
+                color: Constant.transparent,
+                child: Center(child: ColorLoader3()),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -300,12 +298,10 @@ class _AddDGFuellingBottomSheetState
   Widget _buildReceiptField() {
     return receiptImage != null
         ? GestureDetector(
-            onTap: () {
-              NavUtil.navigateToPushScreen(
-                context,
-                ImagePreviewPage(imageUrls: [receiptImage]),
-              );
-            },
+            onTap: () => NavUtil.navigateToPushScreen(
+              context,
+              ImagePreviewPage(imageUrls: [receiptImage!.path]),
+            ),
             child: Container(
               padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
               decoration: BoxDecoration(
@@ -331,19 +327,102 @@ class _AddDGFuellingBottomSheetState
                     context: context,
                     onRemove: () {
                       setState(() => receiptImage = null);
-                      ref.invalidate(selectedImageProvider);
                     },
                   ),
                 ],
               ),
             ),
           )
-        : DottedBoxCaptureButton(
-            onPressed: _captureReceipt,
-            title: 'Please capture and upload the DG fuel receipt',
-            buttonText: 'Capture Receipt',
-          );
+        : receiptImageFile != null
+            ? GestureDetector(
+                onTap: () => NavUtil.navigateToPushScreen(
+                  context,
+                  ImagePreviewPage(imageUrls: [receiptImageFile]),
+                ),
+                child: Container(
+                  padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
+                  decoration: BoxDecoration(
+                    color: Constant.WHITE_SECONDARY,
+                    borderRadius:
+                        BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+                  ),
+                  child: Row(
+                    children: [
+                      SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+                      SizedBox(width: Constant.SIZE_10),
+                      Expanded(
+                        child: Text(
+                          receiptImageFile ?? "",
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_14,
+                          ),
+                        ),
+                      ),
+                      Utils.buildPopupMenu(
+                        context: context,
+                        onRemove: () {
+                          setState(() => receiptImageFile = null);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : DottedBoxCaptureButton(
+                onPressed: _captureReceipt,
+                title: 'Please capture and upload the DG fuel receipt',
+                buttonText: 'Capture Receipt',
+              );
   }
+
+  // Widget _buildReceiptField() {
+  //   return receiptImage != null
+  //       ? GestureDetector(
+  //           onTap: () {
+  //             NavUtil.navigateToPushScreen(
+  //               context,
+  //               ImagePreviewPage(imageUrls: [receiptImage]),
+  //             );
+  //           },
+  //           child: Container(
+  //             padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
+  //             decoration: BoxDecoration(
+  //               color: Constant.WHITE_SECONDARY,
+  //               borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+  //             ),
+  //             child: Row(
+  //               children: [
+  //                 SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
+  //                 SizedBox(width: Constant.SIZE_10),
+  //                 Expanded(
+  //                   child: Text(
+  //                     receiptImage!.path.split('/').last,
+  //                     style: AppStyles.customTextStyle(
+  //                       context,
+  //                       Constant.BLACK_PRIMARY,
+  //                       Constant.FONT_WEIGHT_400,
+  //                       Constant.CONTAINER_SIZE_14,
+  //                     ),
+  //                   ),
+  //                 ),
+  //                 Utils.buildPopupMenu(
+  //                   context: context,
+  //                   onRemove: () {
+  //                     setState(() => receiptImage = null);
+  //                     ref.invalidate(selectedImageProvider);
+  //                   },
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //         )
+  //       : DottedBoxCaptureButton(
+
+  //         );
+  // }
 
   Widget _buildActionButtons(BuildContext context) {
     return Row(

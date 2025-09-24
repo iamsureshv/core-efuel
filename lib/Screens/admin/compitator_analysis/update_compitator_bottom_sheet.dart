@@ -1,6 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-// import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_notifier.dart';
-// import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provider.dart';
 import 'package:efuelsoft/provider/compitator_analysis_notifier.dart';
 
 class UpdateCompetitorAnalysisBottomSheet extends ConsumerStatefulWidget {
@@ -79,7 +77,6 @@ class _UpdateCompetitorAnalysisBottomSheetState
       nozzleControllers:
           nozzleInputs.map((e) => e.nozzleNumberController).toList(),
       fuelTypes: nozzleInputs.map((e) => e.fuelType).toList(),
-   
     );
 
     if (!isFormValid) {
@@ -111,6 +108,7 @@ class _UpdateCompetitorAnalysisBottomSheetState
               Utils.showToasts(message!, context, ToastGravity.CENTER);
               if (mounted) setState(() => _isLoading = false);
               ref.invalidate(getprimaryCompitatorProvider);
+              ref.invalidate(getCompitatorPerformaceProvider);
               NavUtil.onBackPressed(context);
             });
           }
@@ -279,7 +277,7 @@ class _UpdateCompetitorAnalysisBottomSheetState
   }
 
   Widget _buildNozzleInputs(
-      BuildContext context,CompitatorAnalysisState formState) {
+      BuildContext context, CompitatorAnalysisState formState) {
     if (selectedPrimary == null || selectedMonth == null) {
       return _buildInfoText(context, "Please select a competitor and month");
     }
