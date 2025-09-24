@@ -482,7 +482,7 @@ public class ShiftServiceImpl implements ShiftService {
         if (user.getRole().getId() == 2) {
             // ✅ Customer Attendant raised leave
             recipients.addAll(userRepository.findAdminsForNotification(leaveInput.getPetrolPumpId()));
-            recipients.addAll(userRepository.findManagersOnOngoingShift(leaveInput.getPetrolPumpId()));
+            recipients.addAll(userRepository.findManagersForNotification(leaveInput.getPetrolPumpId()));
         } else if (user.getRole().getId() == 1) {
             // ✅ Manager raised leave
             recipients.addAll(userRepository.findAdminsForNotification(leaveInput.getPetrolPumpId()));

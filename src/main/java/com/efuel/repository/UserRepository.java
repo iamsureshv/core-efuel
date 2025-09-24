@@ -242,14 +242,22 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     List<User> findAdminsForNotification(@Param("petrolPumpId") Integer petrolPumpId);
 
 
+//    @Query(value = "SELECT u.* FROM users_detail u " +
+//            "LEFT JOIN petrol_pump_employee pe on pe.employee_id = u.id " +
+//            "WHERE u.role_id = 1 " +
+//            "AND TRIM(UPPER(u.status)) = 'ACTIVE' " +
+//            "AND u.petrol_pump_id = :petrolPumpId",
+//            nativeQuery = true)
+//    List<User> findManagersOnOngoingShift(@Param("petrolPumpId") Integer petrolPumpId);
+
     @Query(value = "SELECT u.* FROM users_detail u " +
-            "JOIN shift_details s ON s.user_id = u.id " +
+            "JOIN petrol_pump_employee pe ON pe.employee_id = u.id " +
             "WHERE u.role_id = 1 " +
             "AND TRIM(UPPER(u.status)) = 'ACTIVE' " +
-            "AND s.status = 'Ongoing' " +
-            "AND s.petrol_pump_id = :petrolPumpId",
+            "AND pe.petrol_pump_id = :petrolPumpId",
             nativeQuery = true)
-    List<User> findManagersOnOngoingShift(@Param("petrolPumpId") Integer petrolPumpId);
+    List<User> findManagersForNotification(@Param("petrolPumpId") Integer petrolPumpId);
+
 
 
     @Query(value = """
