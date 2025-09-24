@@ -12,6 +12,8 @@ class ViewComplianceScreen extends ConsumerStatefulWidget {
 
 class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
   int petrolPumpId = 0;
+  bool _isInitialized = false;
+
   @override
   void initState() {
     super.initState();
@@ -24,18 +26,20 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
 
     setState(() {
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final params = jsonEncode({
       'date': widget.date,
       'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.viewComplainesUrl,
     });
-
-    Utils.printLog("Params : $params");
 
     final complainesData = ref.watch(viewComplainesProvider(params));
 
@@ -55,13 +59,18 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios),
+          // icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
           onPressed: () {
             NavUtil.onBackPressed(context);
           },
         ),
         actions: [
           IconButton(
-            icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
+            icon: SvgPicture.asset(
+              ImageAndSvgUtils.EDIT_SVG,
+              height: Constant.CONTAINER_SIZE_20,
+              width: Constant.CONTAINER_SIZE_20,
+            ),
             onPressed: () {
               complainesData.whenOrNull(data: (data) {
                 if (data.complianceList != null) {
@@ -72,9 +81,10 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
                     builder: (context) => FuelInputDialog(
                       fuelType: '',
                       child: AddComplainsBottomSheet(
-                          header: "Edit Toilet Maintenance Record",
-                          data: data.complianceList,
-                          isEdit: true),
+                        header: "Edit Toilet Maintenance Record",
+                        data: data.complianceList,
+                        isEdit: true,
+                      ),
                     ),
                   );
                 }
@@ -94,33 +104,45 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
             }
 
             return Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
+              padding: EdgeInsets.symmetric(
+                  horizontal: Constant.CONTAINER_SIZE_16,
+                  vertical: Constant.SIZE_10),
               child: ListView(
                 children: [
                   Text(
-                    compliance.date ?? "No Date",
-                    style: const TextStyle(
-                        fontSize: 20, fontWeight: FontWeight.bold),
+                    compliance.date ?? "",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_600,
+                      Constant.CONTAINER_SIZE_24,
+                    ),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: Constant.SIZE_10),
+
+                  /// Daily Sales Report
                   if ((compliance.dailySalesReport?.isNotEmpty ?? false))
                     buildMultiSection(
                       'Daily Sales Report',
                       compliance.dailySalesReport!,
                     ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: Constant.CONTAINER_SIZE_16),
+
+                  /// Density Register (split files if needed)
                   if ((compliance.densityRegister?.isNotEmpty ?? false))
                     buildMultiSection(
                       'Density Register',
-                      compliance.densityRegister!,
+                      splitDensityFiles(compliance.densityRegister!),
                     ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: Constant.CONTAINER_SIZE_16),
+
+                  /// Toilet Maintenance
                   if (compliance.toiletMaintannce != null)
                     buildSection(
-                        'Toilet Maintenance Record',
-                        compliance.toiletMaintannce!.fileName ?? 'No file',
-                        compliance.toiletMaintannce!.image ?? ""),
+                      'Toilet Maintenance Record',
+                      compliance.toiletMaintannce!.fileName ?? 'No file',
+                      compliance.toiletMaintannce!.image ?? "",
+                    ),
                 ],
               ),
             );
@@ -142,9 +164,33 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
     );
   }
 
+  /// Reusable method to split fileName into multiple objects for densityRegister
+  List<dynamic> splitDensityFiles(List<dynamic> densityList) {
+    final List<dynamic> result = [];
+
+    for (var file in densityList) {
+      final fileName = file?.fileName;
+      if (fileName != null && fileName.contains(",")) {
+        // Split into multiple file objects
+        final parts = fileName.split(",").map((e) => e.trim()).toList();
+        for (var part in parts) {
+          result.add({
+            "fileName": part,
+            "image": file?.image,
+          });
+        }
+      } else {
+        // Keep as it is (no split needed)
+        result.add(file);
+      }
+    }
+
+    return result;
+  }
+
   Widget buildMultiSection(String title, List<dynamic> files) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
       decoration: AppStyles.cardContainerDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -158,32 +204,34 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
               Constant.CONTAINER_SIZE_20,
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: Constant.CONTAINER_SIZE_12),
           Column(
             children: files.map((file) {
+              final fileName = file?['fileName'] ?? "No file";
+
               return GestureDetector(
                 onTap: () {
                   NavUtil.navigateToPushScreen(
                     context,
                     ImagePreviewPage(
-                      imageUrls: [file.image ?? ""],
+                      imageUrls: [fileName],
                     ),
                   );
                 },
                 child: Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(12),
+                  margin: EdgeInsets.only(bottom: Constant.SIZE_08),
+                  padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF1F1F1),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(Constant.SIZE_10),
                   ),
                   child: Row(
                     children: [
                       SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
-                      const SizedBox(width: 8),
+                      SizedBox(width: Constant.SIZE_08),
                       Expanded(
                         child: Text(
-                          file.fileName ?? "No file",
+                          fileName,
                           style: AppStyles.customTextStyle(
                             context,
                             Constant.BLACK_PRIMARY,
@@ -206,7 +254,7 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
 
   Widget buildSection(String title, String imageName, String filePath) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
       decoration: AppStyles.cardContainerDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,7 +268,7 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
               Constant.CONTAINER_SIZE_20,
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: Constant.CONTAINER_SIZE_12),
           GestureDetector(
             onTap: () {
               NavUtil.navigateToPushScreen(
@@ -231,15 +279,15 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
               );
             },
             child: Container(
-              padding: const EdgeInsets.all(12),
+              padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
               decoration: BoxDecoration(
                 color: const Color(0xFFF1F1F1),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(Constant.SIZE_10),
               ),
               child: Row(
                 children: [
                   SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
-                  const SizedBox(width: 8),
+                  SizedBox(width: Constant.SIZE_08),
                   Expanded(
                     child: Text(
                       imageName,
