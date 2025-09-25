@@ -59,6 +59,41 @@ class CreateDensityRegisterState
     _initUserAndMaybeRestore();
   }
 
+  @override
+  void dispose() {
+    for (var map in [
+      tankNumberMap,
+      observedDensityMap,
+      observedTempMap,
+      correctedDensityMap,
+      chamberControllerMap,
+    ]) {
+      for (var controllers in map.values) {
+        for (var c in controllers) {
+          c.dispose();
+        }
+      }
+    }
+
+    for (var map in [
+      receiptQuantityControllerMap,
+      challanDensityControllerMap,
+      preObsDensityMap,
+      preObsTempMap,
+      preDensity15Map,
+      postObsDensityMap,
+      postObsTempMap,
+      postDensity15Map,
+      remark,
+    ]) {
+      for (var c in map.values) {
+        c.dispose();
+      }
+    }
+
+    super.dispose();
+  }
+
   Future<void> _initUserAndMaybeRestore() async {
     final userId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
@@ -73,25 +108,18 @@ class CreateDensityRegisterState
     });
 
     if (widget.isEdit) {
-      Utils.printLog("Im in Editable State");
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _restoreEditData();
-      });
+      WidgetsBinding.instance.addPostFrameCallback((_) => _restoreEditData());
     }
   }
 
   void _restoreEditData() {
     final densityList = widget.densityDetails?.data ?? [];
-
     if (densityList.isEmpty) return;
 
     for (final fuel in densityList) {
       final fuelType = fuel.fuelTypeTab;
       final fuelData = fuel.fuelData;
       if (fuelType == null || fuelData == null) continue;
-
-      Utils.printLog(
-          "Densty List Data ${fuelData.postDecantation?.densityAt15DegCel}");
 
       final model = CreateDensityRegisterModel(
         densityDetailsRequest: DensityDetailsRequest(
@@ -112,7 +140,7 @@ class CreateDensityRegisterState
             .toList(),
         reciptDetailsReq: fuelData.receiptDetails != null
             ? ReciptDetailsReq(
-                receiptQuantity: fuelData.receiptDetails?.receiptQuanitity,
+                receiptQuantity: fuelData.receiptDetails?.receiptQuantity,
                 chamber1: fuelData.receiptDetails?.chamber1,
                 chamber2: fuelData.receiptDetails?.chamber2,
                 chamber3: fuelData.receiptDetails?.chamber3,
@@ -138,23 +166,19 @@ class CreateDensityRegisterState
             : null,
       );
 
-      // Update provider first
       ref.read(densityRegisterProvider.notifier).addOrUpdateFullModel(
             fuelType,
             model,
           );
 
-      // Ensure controllers exist
       initializeTankControllers(
           fuelType, model.tankerDetailsRequests?.length ?? 0);
 
-      // Delay population of controllers to avoid focus traversal crash
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         populateControllersFromModel(fuelType);
       });
 
-      // Restore images
       if ((fuelData.image ?? "").isNotEmpty) {
         final files = Utils.parseImagesFromString(
           fuelData.image,
@@ -164,14 +188,12 @@ class CreateDensityRegisterState
       }
     }
 
-    // Also defer snapshot storage
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _storeOriginalDataSnapshot();
     });
   }
 
   void initializeTankControllers(String fuelType, int count) {
-    // Ensure each map has enough controllers, but don’t replace existing lists
     void ensureList(
       Map<String, List<TextEditingController>> map,
       int needed,
@@ -211,36 +233,10 @@ class CreateDensityRegisterState
         .read(densityRegisterProvider)
         .firstWhereOrNull((e) => e.fuelType == fuelType)
         ?.model;
-
     if (model == null) return;
 
     final entries = model.tankerDetailsRequests ?? [];
-
-    // Ensure the lists exist & are long enough before assigning
-    tankNumberMap.putIfAbsent(fuelType,
-        () => List.generate(entries.length, (_) => TextEditingController()));
-    observedDensityMap.putIfAbsent(fuelType,
-        () => List.generate(entries.length, (_) => TextEditingController()));
-    observedTempMap.putIfAbsent(fuelType,
-        () => List.generate(entries.length, (_) => TextEditingController()));
-    correctedDensityMap.putIfAbsent(fuelType,
-        () => List.generate(entries.length, (_) => TextEditingController()));
-
     for (int i = 0; i < entries.length; i++) {
-      // defensive: ensure index exists
-      if (tankNumberMap[fuelType]!.length <= i) {
-        tankNumberMap[fuelType]!.add(TextEditingController());
-      }
-      if (observedDensityMap[fuelType]!.length <= i) {
-        observedDensityMap[fuelType]!.add(TextEditingController());
-      }
-      if (observedTempMap[fuelType]!.length <= i) {
-        observedTempMap[fuelType]!.add(TextEditingController());
-      }
-      if (correctedDensityMap[fuelType]!.length <= i) {
-        correctedDensityMap[fuelType]!.add(TextEditingController());
-      }
-
       tankNumberMap[fuelType]?[i].text = entries[i].tankName ?? '';
       observedDensityMap[fuelType]?[i].text = entries[i].observedDensity ?? '';
       observedTempMap[fuelType]?[i].text = entries[i].observedTemp ?? '';
@@ -248,19 +244,10 @@ class CreateDensityRegisterState
           entries[i].densityAt15degCel ?? '';
     }
 
-    // Receipt
-    receiptQuantityControllerMap.putIfAbsent(
-        fuelType, () => TextEditingController());
-    challanDensityControllerMap.putIfAbsent(
-        fuelType, () => TextEditingController());
-    chamberControllerMap.putIfAbsent(
-        fuelType, () => List.generate(4, (_) => TextEditingController()));
-
     final receipt = model.reciptDetailsReq;
     if (receipt != null) {
       receiptQuantityControllerMap[fuelType]?.text =
           receipt.receiptQuantity?.toString() ?? '';
-
       final chambers = chamberControllerMap[fuelType];
       if (chambers != null && chambers.length >= 4) {
         chambers[0].text = receipt.chamber1 ?? '';
@@ -268,43 +255,24 @@ class CreateDensityRegisterState
         chambers[2].text = receipt.chamber3 ?? '';
         chambers[3].text = receipt.chamber4 ?? '';
       }
-
       challanDensityControllerMap[fuelType]?.text =
           receipt.density15DegCelPerChalan ?? '';
     }
-
-    // PRE decantation (this is the missing part you need)
-    preObsDensityMap.putIfAbsent(fuelType, () => TextEditingController());
-    preObsTempMap.putIfAbsent(fuelType, () => TextEditingController());
-    preDensity15Map.putIfAbsent(fuelType, () => TextEditingController());
 
     final pre = model.predecantationdensityReq;
     if (pre != null) {
       preObsDensityMap[fuelType]?.text = pre.observedDensity ?? '';
       preObsTempMap[fuelType]?.text = pre.observedTempreture ?? '';
       preDensity15Map[fuelType]?.text = pre.densityAt15DegCel ?? '';
-
-      Utils.printLog(
-          "populate pre for $fuelType: obsDensity=${pre.observedDensity}, obsTemp=${pre.observedTempreture}, d15=${pre.densityAt15DegCel}");
     }
-
-    // POST decantation (also missing — fill it)
-    postObsDensityMap.putIfAbsent(fuelType, () => TextEditingController());
-    postObsTempMap.putIfAbsent(fuelType, () => TextEditingController());
-    postDensity15Map.putIfAbsent(fuelType, () => TextEditingController());
 
     final post = model.postDecantationDensityReq;
     if (post != null) {
       postObsDensityMap[fuelType]?.text = post.observedDensity ?? '';
       postObsTempMap[fuelType]?.text = post.observedTempreture ?? '';
       postDensity15Map[fuelType]?.text = post.densityAt15DegCel ?? '';
-
-      Utils.printLog(
-          "populate post for $fuelType: obsDensity=${post.observedDensity}, obsTemp=${post.observedTempreture}, d15=${post.densityAt15DegCel}");
     }
 
-    // remark
-    remark.putIfAbsent(fuelType, () => TextEditingController());
     remark[fuelType]?.text = model.densityDetailsRequest?.remark ?? '';
   }
 
@@ -313,11 +281,7 @@ class CreateDensityRegisterState
         Map<String, List<TextEditingController>> map, String fieldName) {
       for (var entry in map.entries) {
         for (var controller in entry.value) {
-          if (controller.text.trim().isNotEmpty) {
-            Utils.printLog(
-                "Data entered in $fieldName[${entry.key}]: ${controller.text}");
-            return true;
-          }
+          if (controller.text.trim().isNotEmpty) return true;
         }
       }
       return false;
@@ -326,11 +290,7 @@ class CreateDensityRegisterState
     bool hasTextInMap(
         Map<String, TextEditingController> map, String fieldName) {
       for (var entry in map.entries) {
-        if (entry.value.text.trim().isNotEmpty) {
-          Utils.printLog(
-              "Data entered in $fieldName[${entry.key}]: ${entry.value.text}");
-          return true;
-        }
+        if (entry.value.text.trim().isNotEmpty) return true;
       }
       return false;
     }
@@ -350,20 +310,11 @@ class CreateDensityRegisterState
         hasTextInMap(postObsTempMap, "postObsTempMap") ||
         hasTextInMap(postDensity15Map, "postDensity15Map") ||
         hasTextInMap(remark, "remark") ||
-        fuelTypeImages.entries.any((entry) {
-          final images = entry.value;
-          if (images.any((img) => img != null)) {
-            Utils.printLog(
-                "Image(s) selected for fuelTypeImages[${entry.key}]");
-            return true;
-          }
-          return false;
-        });
+        fuelTypeImages.entries.any((entry) => entry.value.isNotEmpty);
   }
 
   void _storeOriginalDataSnapshot() {
     Map<String, dynamic> snapshot = {};
-
     void storeMapList(
         Map<String, List<TextEditingController>> map, String key) {
       snapshot[key] =
@@ -387,7 +338,6 @@ class CreateDensityRegisterState
     storeMap(postObsTempMap, "postObsTempMap");
     storeMap(postDensity15Map, "postDensity15Map");
     storeMap(remark, "remark");
-
     snapshot["fuelTypeImages"] = fuelTypeImages
         .map((k, v) => MapEntry(k, v.map((file) => file.path).toList()));
 
@@ -396,7 +346,6 @@ class CreateDensityRegisterState
 
   bool _hasUnsavedChanges() {
     Map<String, dynamic> currentSnapshot = {};
-
     void storeMapList(
         Map<String, List<TextEditingController>> map, String key) {
       currentSnapshot[key] =
@@ -424,23 +373,14 @@ class CreateDensityRegisterState
         .map((k, v) => MapEntry(k, v.map((img) => img.path).toList()));
 
     const equality = DeepCollectionEquality();
-    bool hasChanges = false;
+    if (_originalDataSnapshot.isEmpty) return _hasAnyDataEntered();
 
-    if (_originalDataSnapshot.isEmpty) {
-      return _hasAnyDataEntered();
-    }
-
-    _originalDataSnapshot.forEach((key, originalValue) {
-      final currentValue = currentSnapshot[key];
-      if (!equality.equals(originalValue, currentValue)) {
-        hasChanges = true;
-        Utils.printLog("CHANGE DETECTED in '$key':");
-        Utils.printLog("   Original: $originalValue");
-        Utils.printLog("   Current : $currentValue");
+    for (var key in _originalDataSnapshot.keys) {
+      if (!equality.equals(_originalDataSnapshot[key], currentSnapshot[key])) {
+        return true;
       }
-    });
-
-    return hasChanges;
+    }
+    return false;
   }
 
   Future<void> _onBackPressed(BuildContext context) async {
@@ -474,7 +414,6 @@ class CreateDensityRegisterState
     final existing = ref
         .read(densityRegisterProvider)
         .firstWhereOrNull((e) => e.fuelType == fuelType);
-
     final oldModel = existing?.model;
 
     final observedList = observedDensityMap[fuelType] ?? [];
@@ -566,75 +505,6 @@ class CreateDensityRegisterState
     notifier.addOrUpdateFullModel(fuelType, newModel);
   }
 
-  void navigateToNextScreen() {
-    FocusScope.of(context).unfocus();
-
-    updateNotifierData(selectedTabName);
-
-    final entries = ref.read(densityRegisterProvider);
-
-    if (fuelTypes.isEmpty) return;
-    if (selectedTabIndex < 0 || selectedTabIndex >= fuelTypes.length) return;
-
-    final currentFuelType = fuelTypes[selectedTabIndex];
-    final isLastTab = selectedTabIndex == fuelTypes.length - 1;
-
-    final currentEntry =
-        entries.firstWhereOrNull((e) => e.fuelType == currentFuelType);
-
-    final tanks = currentEntry?.model.tankerDetailsRequests;
-    final isTankDataEmpty = tanks == null || tanks.isEmpty;
-
-    if (!isTankDataEmpty) {
-      final isValid =
-          ref.read(densityRegisterProvider.notifier).validate(currentFuelType);
-      final currentImages = fuelTypeImages[currentFuelType] ?? [];
-      final isImageMissing = currentImages.isEmpty;
-
-      final hasMissingTankData = tanks.any((tank) {
-        final density = tank.observedDensity?.trim() ?? '';
-        final temp = tank.observedTemp?.trim() ?? '';
-        final density15 = tank.densityAt15degCel?.trim() ?? '';
-        return density.isEmpty || temp.isEmpty || density15.isEmpty;
-      });
-
-      if (!isValid || isImageMissing || hasMissingTankData) {
-        String message = '';
-        if (hasMissingTankData) {
-          message +=
-              '${StringsUtil.MANDATORY_FIELDS_TEXT} for: $currentFuelType.\n';
-        }
-        if (isImageMissing) {
-          message += 'Please upload image for: $currentFuelType.';
-        }
-        Utils.showToasts(message.trim(), context, ToastGravity.CENTER);
-        return;
-      }
-    }
-
-    if (!isLastTab) {
-      setState(() {
-        selectedTabIndex++;
-        selectedTabName = fuelTypes[selectedTabIndex];
-      });
-    } else {
-      final filteredEntries = entries
-          .where((entry) =>
-              (entry.model.tankerDetailsRequests?.isNotEmpty ?? false))
-          .toList();
-
-      NavUtil.navigateToPushScreen(
-        context,
-        DensityPreviewPage(
-          isEdit: widget.isEdit,
-          fuelTypeImages: fuelTypeImages,
-          apiJson: filteredEntries,
-          fuelTabs: fuelTypes,
-        ),
-      );
-    }
-  }
-
   Widget _buildCustomTextField(
     TextEditingController controller,
     String label,
@@ -688,19 +558,12 @@ class CreateDensityRegisterState
   }
 
   Widget _buildMorningDensitySection(String fuelType, List<TankFuel> tankList) {
-    if (!(tankNumberMap.containsKey(fuelType) &&
-        observedDensityMap.containsKey(fuelType) &&
-        observedTempMap.containsKey(fuelType) &&
-        correctedDensityMap.containsKey(fuelType))) {}
-
     final tankNameList = tankNumberMap[fuelType] ?? [];
     final observedList = observedDensityMap[fuelType] ?? [];
     final tempList = observedTempMap[fuelType] ?? [];
     final correctedList = correctedDensityMap[fuelType] ?? [];
 
-    if (tankNameList.isEmpty) {
-      return const SizedBox.shrink();
-    }
+    if (tankNameList.isEmpty) return const SizedBox.shrink();
 
     return buildCard(
       StringsUtil.MRNG_DENSITY_CHECK,
@@ -764,7 +627,7 @@ class CreateDensityRegisterState
                   Expanded(
                     child: _buildCustomTextField(
                       correctedList[index],
-                      " ${StringsUtil.DENSITY_15_DEG}*",
+                      "${StringsUtil.DENSITY_15_DEG}*",
                       fuelType,
                       index,
                     ),
@@ -834,7 +697,7 @@ class CreateDensityRegisterState
             SizedBox(width: Constant.CONTAINER_SIZE_10),
             Expanded(child: Container()),
           ],
-        )
+        ),
       ],
     );
   }
@@ -1048,12 +911,7 @@ class CreateDensityRegisterState
         bottomNavigationBar: Padding(
           padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
           child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Constant.GREEN_PRIMARY,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.SIZE_10),
-              ),
-            ),
+            style: AppStyles.alertBoxButtonStyle(),
             onPressed: navigateToNextScreen,
             child: Text(
               widget.isEdit
@@ -1072,38 +930,72 @@ class CreateDensityRegisterState
     );
   }
 
-  @override
-  void dispose() {
-    for (var map in [
-      tankNumberMap,
-      observedDensityMap,
-      observedTempMap,
-      correctedDensityMap,
-      chamberControllerMap,
-    ]) {
-      for (var controllers in map.values) {
-        for (var c in controllers) {
-          c.dispose();
+  void navigateToNextScreen() {
+    FocusScope.of(context).unfocus();
+
+    updateNotifierData(selectedTabName);
+
+    final entries = ref.read(densityRegisterProvider);
+
+    if (fuelTypes.isEmpty) return;
+    if (selectedTabIndex < 0 || selectedTabIndex >= fuelTypes.length) return;
+
+    final currentFuelType = fuelTypes[selectedTabIndex];
+    final isLastTab = selectedTabIndex == fuelTypes.length - 1;
+
+    final currentEntry =
+        entries.firstWhereOrNull((e) => e.fuelType == currentFuelType);
+
+    final tanks = currentEntry?.model.tankerDetailsRequests;
+    final isTankDataEmpty = tanks == null || tanks.isEmpty;
+
+    if (!isTankDataEmpty) {
+      final isValid =
+          ref.read(densityRegisterProvider.notifier).validate(currentFuelType);
+      final currentImages = fuelTypeImages[currentFuelType] ?? [];
+      final isImageMissing = currentImages.isEmpty;
+
+      final hasMissingTankData = tanks.any((tank) {
+        final density = tank.observedDensity?.trim() ?? '';
+        final temp = tank.observedTemp?.trim() ?? '';
+        final density15 = tank.densityAt15degCel?.trim() ?? '';
+        return density.isEmpty || temp.isEmpty || density15.isEmpty;
+      });
+
+      if (!isValid || isImageMissing || hasMissingTankData) {
+        String message = '';
+        if (hasMissingTankData) {
+          message +=
+              '${StringsUtil.MANDATORY_FIELDS_TEXT} for: $currentFuelType.\n';
         }
+        if (isImageMissing) {
+          message += 'Please upload image for: $currentFuelType.';
+        }
+        Utils.showToasts(message.trim(), context, ToastGravity.CENTER);
+        return;
       }
     }
 
-    for (var map in [
-      receiptQuantityControllerMap,
-      challanDensityControllerMap,
-      preObsDensityMap,
-      preObsTempMap,
-      preDensity15Map,
-      postObsDensityMap,
-      postObsTempMap,
-      postDensity15Map,
-      remark,
-    ]) {
-      for (var c in map.values) {
-        c.dispose();
-      }
-    }
+    if (!isLastTab) {
+      setState(() {
+        selectedTabIndex++;
+        selectedTabName = fuelTypes[selectedTabIndex];
+      });
+    } else {
+      final filteredEntries = entries
+          .where((entry) =>
+              (entry.model.tankerDetailsRequests?.isNotEmpty ?? false))
+          .toList();
 
-    super.dispose();
+      NavUtil.navigateToPushScreen(
+        context,
+        DensityPreviewPage(
+          isEdit: widget.isEdit,
+          fuelTypeImages: fuelTypeImages,
+          apiJson: filteredEntries,
+          fuelTabs: fuelTypes,
+        ),
+      );
+    }
   }
 }

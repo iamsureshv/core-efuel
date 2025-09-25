@@ -1052,33 +1052,53 @@ class _AddCreditCustomerScreenState
 
     return Column(
       children: [
-        (imageFile == null || imageFile!.path.isEmpty)
-            ? Container(
-                height: 36,
-                child: OutlinedButton.icon(
-                  onPressed: () => pickImage(title),
-                  icon: SvgPicture.asset(
-                    ImageAndSvgUtils.UPLOAD_SVG,
-                    color: Constant.GREEN_PRIMARY,
-                    height: 15,
-                    width: 15,
+        (imageFile == null || imageFile.path.isEmpty)
+            ? Column(
+                children: [
+                  Row(
+                    children: [
+                      SvgPicture.asset(icon, height: 60, width: 60),
+                      const SizedBox(width: 12),
+                      Expanded(
+                          child: Text(
+                        text,
+                        style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_14),
+                      )),
+                    ],
                   ),
-                  label: Text(
-                    'Upload',
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.GREEN_PRIMARY,
-                      Constant.FONT_WEIGHT_500,
-                      Constant.CONTAINER_SIZE_14,
+                  const SizedBox(height: 12),
+                  Container(
+                    height: 36,
+                    child: OutlinedButton.icon(
+                      onPressed: () => pickImage(title),
+                      icon: SvgPicture.asset(
+                        ImageAndSvgUtils.UPLOAD_SVG,
+                        color: Constant.GREEN_PRIMARY,
+                        height: 15,
+                        width: 15,
+                      ),
+                      label: Text(
+                        'Upload',
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.GREEN_PRIMARY,
+                          Constant.FONT_WEIGHT_500,
+                          Constant.CONTAINER_SIZE_14,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Colors.green),
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10)),
+                      ),
                     ),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.green),
-                    minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
-                  ),
-                ),
+                ],
               )
             : GestureDetector(
                 onTap: () {

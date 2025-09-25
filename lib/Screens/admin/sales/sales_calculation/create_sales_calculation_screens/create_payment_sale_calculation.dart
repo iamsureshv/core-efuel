@@ -32,22 +32,23 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
   @override
   void initState() {
     super.initState();
+    _initializeBaseControllers();
+
     if (widget.isEdit) {
       WidgetsBinding.instance
           .addPostFrameCallback((_) => _initializeControllersFromApi());
-    } else {
-      _initializeControllersFromDropdown();
     }
   }
 
-  void _initializeControllersFromDropdown() {
+  void _initializeBaseControllers() {
     final paymentTypes =
         Utils.getDropdownItems("paymentType", ref.read(dropdownProvider));
     for (final type in paymentTypes) {
       amountControllers.putIfAbsent(type, () => TextEditingController());
       if (type == "Online Payment") {
         utrControllers.putIfAbsent(type, () => TextEditingController());
-      } else if (type == "ITPS") {
+      }
+      if (type == "ITPS") {
         carryForwardControllers.putIfAbsent(
             type, () => TextEditingController());
       }
@@ -67,24 +68,19 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
 
     final paymentTypes =
         Utils.getDropdownItems("paymentType", ref.read(dropdownProvider));
+
     for (final type in paymentTypes) {
       final payment = apiData.firstWhereOrNull((p) => p.paymentType == type);
-
       if (payment == null) continue;
 
-      amountControllers.putIfAbsent(
-          type,
-          () => TextEditingController(
-              text: payment.amount?.toStringAsFixed(2) ?? ''));
+      amountControllers[type]?.text = payment.amount?.toStringAsFixed(2) ?? '';
+
       if (type == "Online Payment") {
-        utrControllers.putIfAbsent(
-            type, () => TextEditingController(text: payment.utrNo ?? ''));
+        utrControllers[type]?.text = payment.utrNo ?? '';
       }
       if (type == "ITPS") {
-        carryForwardControllers.putIfAbsent(
-            type,
-            () => TextEditingController(
-                text: payment.carryForward?.toStringAsFixed(2) ?? ''));
+        carryForwardControllers[type]?.text =
+            payment.carryForward?.toStringAsFixed(2) ?? '';
       }
 
       if (payment.paymentImage != null && payment.paymentImage!.isNotEmpty) {
@@ -144,7 +140,6 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
     double totalCarryForward = 0.0;
 
     for (final type in paymentTypes) {
-      Utils.printLog("Payment Types $type");
       final amount =
           double.tryParse(amountControllers[type]?.text ?? '') ?? 0.0;
       final carryForward =
@@ -153,24 +148,42 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
       final image = _images[type];
       final base64Image =
           image != null ? await Utils.encodeFileToBase64(image) : null;
-      Utils.printLog("Entered Amount $amount");
-      Utils.printLog("Entered Carry Forward $carryForward");
-      Utils.printLog("Entered UTR Number $utr");
 
-      if (base64Image != null) {
+      Utils.printLog("📌 Processing PaymentType: $type");
+      Utils.printLog("   ➡️ Amount: $amount");
+      Utils.printLog("   ➡️ CarryForward: $carryForward");
+      Utils.printLog("   ➡️ UTR: $utr");
+      Utils.printLog("   ➡️ Image present: ${image != null}");
+
+      // ✅ Always store CASH (image optional)
+      if (type == "Cash Hand Over to the Owner") {
         payments.add(SalePaymentInputs(
           paymentType: type,
           amount: amount,
-          utrNo: type == "Online Payment" ? utr : null,
           paymentImage: base64Image,
-          carryForward: type == "ITPS" ? carryForward : null,
+          carryForward: null,
         ));
+        debugPrint("✅ Saved CASH without mandatory image");
+      } else {
+        if (amount > 0 || carryForward > 0 || base64Image != null) {
+          payments.add(SalePaymentInputs(
+            paymentType: type,
+            amount: amount,
+            utrNo: type == "Online Payment" ? utr : null,
+            paymentImage: base64Image,
+            carryForward: type == "ITPS" ? carryForward : null,
+          ));
+          debugPrint("✅ Saved $type with image");
+        } else {
+          debugPrint("⚠️ Skipped $type (image required but missing)");
+        }
       }
 
       totalAmount += amount;
       totalCarryForward += carryForward;
     }
 
+    // Handle UPI separately
     final upiPayments =
         ref.read(salesCalculationProvider).upiPaymentInputs ?? [];
     for (final upi in upiPayments) {
@@ -178,6 +191,7 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
       totalCarryForward += upi.carryForward ?? 0;
     }
 
+    // Save to provider
     ref.read(salesCalculationProvider.notifier).setSalePayments(payments);
     ref.read(totalPaymentAmountProvider.notifier).state =
         double.parse(totalAmount.toStringAsFixed(2));
@@ -185,7 +199,9 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
         double.parse(totalCarryForward.toStringAsFixed(2));
 
     debugPrint(
-        "💾 Saved Payment Data: ${payments.map((e) => e.toJson()).toList()}");
+        "💾 Final Saved Payments: ${payments.map((e) => e.toJson()).toList()}");
+    debugPrint("💰 Total Payment Amount: $totalAmount");
+    debugPrint("📦 Total CarryForward Amount: $totalCarryForward");
   }
 
   @override
@@ -218,11 +234,9 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
                 title: title,
                 showTwoFields: title == "Online Payment",
                 imageFile: image,
-                amountController:
-                    amountControllers[title] ?? TextEditingController(),
-                utrController: utrControllers[title] ?? TextEditingController(),
-                carryForwardController:
-                    carryForwardControllers[title] ?? TextEditingController(),
+                amountController: amountControllers[title]!,
+                utrController: utrControllers[title],
+                carryForwardController: carryForwardControllers[title],
                 onImageSelected: (file) {
                   _images[title] = file;
                   _storeSalesPaymentData();
@@ -297,7 +311,7 @@ class PaymentCard extends ConsumerWidget {
                     header: "UTR No",
                     placeholder: "Enter Number",
                     errorText: utrError,
-                    controller: utrController ?? TextEditingController(),
+                    controller: utrController!,
                     onChanged: onChanged,
                     isNumberEnable: true,
                   ),
@@ -330,35 +344,13 @@ class PaymentCard extends ConsumerWidget {
                 ),
                 if (showCarryForward) ...[
                   const SizedBox(width: 10),
-                  // Expanded(
-                  //   child: CommonTextFieldWidget(
-                  //     header: "Carry Forward",
-                  //     placeholder: "Enter Number",
-                  //     errorText: null,
-                  //     controller:
-                  //         carryForwardController ?? TextEditingController(),
-                  //     onChanged: (val) {
-                  //       ref.read(itpscarryForward.notifier).state =
-                  //           carryForwardController?.text ?? "";
-                  //       final state = context.findAncestorStateOfType<
-                  //           _SalesPaymentScreenState>();
-                  //       state?._storeSalesPaymentData();
-                  //     },
-                  //     isNumberEnable: true,
-                  //   ),
-                  // ),
-
                   Expanded(
                     child: CommonTextFieldWidget(
                       header: "Carry Forward",
                       placeholder: "Enter Number",
                       errorText: null,
                       controller: carryForwardController!,
-                      onChanged: (val) {
-                        final state = context.findAncestorStateOfType<
-                            _SalesPaymentScreenState>();
-                        state?._storeSalesPaymentData();
-                      },
+                      onChanged: onChanged,
                       isNumberEnable: true,
                     ),
                   ),

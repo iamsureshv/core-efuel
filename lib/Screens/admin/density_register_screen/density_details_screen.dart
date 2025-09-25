@@ -260,7 +260,7 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                         children: [
                           _buildRow(
                               "Receipt Quantity",
-                              fuelData.receiptDetails?.receiptQuanitity,
+                              fuelData.receiptDetails?.receiptQuantity,
                               context),
                           const DividerWidget(),
                           _buildRow("Chamber 1",
