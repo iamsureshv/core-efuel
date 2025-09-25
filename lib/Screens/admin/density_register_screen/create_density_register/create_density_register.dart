@@ -308,44 +308,6 @@ class CreateDensityRegisterState
     remark[fuelType]?.text = model.densityDetailsRequest?.remark ?? '';
   }
 
-  // void populateControllersFromModel(String fuelType) {
-  //   final model = ref
-  //       .read(densityRegisterProvider)
-  //       .firstWhereOrNull((e) => e.fuelType == fuelType)
-  //       ?.model;
-
-  //   if (model == null) return;
-
-  //   final entries = model.tankerDetailsRequests ?? [];
-
-  //   for (int i = 0; i < entries.length; i++) {
-  //     tankNumberMap[fuelType]?[i].text = entries[i].tankName ?? '';
-  //     observedDensityMap[fuelType]?[i].text = entries[i].observedDensity ?? '';
-  //     observedTempMap[fuelType]?[i].text = entries[i].observedTemp ?? '';
-  //     correctedDensityMap[fuelType]?[i].text =
-  //         entries[i].densityAt15degCel ?? '';
-  //   }
-
-  //   final receipt = model.reciptDetailsReq;
-  //   if (receipt != null) {
-  //     receiptQuantityControllerMap[fuelType]?.text =
-  //         receipt.receiptQuantity?.toString() ?? "";
-
-  //     final chambers = chamberControllerMap[fuelType];
-  //     if (chambers != null && chambers.length >= 4) {
-  //       chambers[0].text = receipt.chamber1 ?? '';
-  //       chambers[1].text = receipt.chamber2 ?? '';
-  //       chambers[2].text = receipt.chamber3 ?? '';
-  //       chambers[3].text = receipt.chamber4 ?? '';
-  //     }
-
-  //     challanDensityControllerMap[fuelType]?.text =
-  //         receipt.density15DegCelPerChalan ?? '';
-  //   }
-
-  //   remark[fuelType]?.text = model.densityDetailsRequest?.remark ?? '';
-  // }
-
   bool _hasAnyDataEntered() {
     bool hasTextInMapList(
         Map<String, List<TextEditingController>> map, String fieldName) {
@@ -1112,22 +1074,36 @@ class CreateDensityRegisterState
 
   @override
   void dispose() {
-    for (var list in tankNumberMap.values) {
-      for (var c in list) c.dispose();
+    for (var map in [
+      tankNumberMap,
+      observedDensityMap,
+      observedTempMap,
+      correctedDensityMap,
+      chamberControllerMap,
+    ]) {
+      for (var controllers in map.values) {
+        for (var c in controllers) {
+          c.dispose();
+        }
+      }
     }
-    for (var list in observedDensityMap.values) {
-      for (var c in list) c.dispose();
+
+    for (var map in [
+      receiptQuantityControllerMap,
+      challanDensityControllerMap,
+      preObsDensityMap,
+      preObsTempMap,
+      preDensity15Map,
+      postObsDensityMap,
+      postObsTempMap,
+      postDensity15Map,
+      remark,
+    ]) {
+      for (var c in map.values) {
+        c.dispose();
+      }
     }
-    // repeat for all maps containing controllers
-    for (var c in receiptQuantityControllerMap.values) c.dispose();
-    for (var c in challanDensityControllerMap.values) c.dispose();
-    for (var c in preObsDensityMap.values) c.dispose();
-    for (var c in preObsTempMap.values) c.dispose();
-    for (var c in preDensity15Map.values) c.dispose();
-    for (var c in postObsDensityMap.values) c.dispose();
-    for (var c in postObsTempMap.values) c.dispose();
-    for (var c in postDensity15Map.values) c.dispose();
-    for (var c in remark.values) c.dispose();
+
     super.dispose();
   }
 }

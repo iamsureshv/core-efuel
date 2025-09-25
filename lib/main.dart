@@ -349,7 +349,6 @@ class _MyAppState extends ConsumerState<MyApp> {
         switch (settings.name) {
           case '/':
             return MaterialPageRoute(builder: (_) => const SplashScreen());
-          // return MaterialPageRoute(builder: (_) =>  AddDispensingUnit(isEdit: false, isFirstTime: false, despensingUnit: DispensingUnit(),  ));
           case '/login':
             return MaterialPageRoute(builder: (_) => const LoginScreen());
           case '/admin':

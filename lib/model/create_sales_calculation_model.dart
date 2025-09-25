@@ -206,9 +206,9 @@ class SalePaymentInputs {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['paymentType'] = this.paymentType;
     data['amount'] = this.amount;
-    data['paymentImage'] = this.paymentImage;
     data['utrNo'] = this.utrNo;
     data['carryForward'] = this.carryForward;
+    data['paymentImage'] = this.paymentImage;
 
     return data;
   }

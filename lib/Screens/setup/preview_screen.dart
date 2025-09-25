@@ -399,7 +399,7 @@ class InitialSetupPreviewState
                 title: "Confirm Submission",
                 message:
                     "Do you want to submit this data? Make sure all fields are filled accurately before proceeding",
-                onConfirm: _handleSubmit(pumpDetails),
+                onConfirm: () => _handleSubmit(pumpDetails),
               );
             },
             child: Text(
@@ -463,8 +463,10 @@ class InitialSetupPreviewState
           "companyEmail": pumpDetails.email,
           "userId": loginUserId,
         },
-        "fuelTypes": allFuelItems,
-        "nonFuelProducts": allNonFuelItems,
+        "fuelTypes": allFuelItems.join(','),
+        "nonFuelProducts": allNonFuelItems.join(','),
+        // "fuelTypes": allFuelItems,
+        // "nonFuelProducts": allNonFuelItems,
         "fuelStorage": fuelStorage,
         "nonFuelStock": nonFuelStock,
         "operationHours": [operationHours],
@@ -490,18 +492,25 @@ class InitialSetupPreviewState
       final response =
           await ref.read(initialSetupRequestProvider(params).future);
 
-      if ((response.message ?? '').isNotEmpty ||
-          (response.error ?? '').isNotEmpty) {
-        Utils.showToasts(
-          response.message ?? response.error ?? "",
+      final message = (response.message?.isNotEmpty ?? false)
+          ? response.message
+          : response.error;
+
+      final statusCode = response.statusCode ?? 500;
+
+      if (!mounted) return;
+
+      Utils.showToasts(
+          message ?? "Something went wrong",
           // ignore: use_build_context_synchronously
           context,
-          ToastGravity.CENTER,
-        );
-        setState(() {
-          _isLoading = false;
-        });
+          ToastGravity.CENTER);
 
+      setState(() => _isLoading = false);
+
+      if (statusCode == 200) {
+        await SharedPreferenceUtils.saveDataInSF(
+            StringsUtil.ISINITIALSETUP, true);
         NavUtil.clearAndNavigateTo(
           // ignore: use_build_context_synchronously
           context,
