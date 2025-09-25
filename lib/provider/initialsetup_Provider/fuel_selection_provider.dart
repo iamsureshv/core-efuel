@@ -28,7 +28,4 @@ class FuelSelectionNotifier extends StateNotifier<FuelSelectionModel> {
       customNonFuelOthers: others,
     );
   }
-
-
-  
 }

@@ -8,6 +8,7 @@ import 'package:efuelsoft/Screens/setup/operation_time_screen.dart';
 import 'package:efuelsoft/Screens/setup/petrol_pump_details.dart';
 import 'package:efuelsoft/Screens/setup/preview_screen.dart';
 import 'package:efuelsoft/Screens/setup/price_details.dart';
+import 'package:efuelsoft/provider/dropdown_notfier.dart';
 import 'package:efuelsoft/provider/initialsetup_Provider/approval_transaction_provider.dart';
 import 'package:efuelsoft/provider/initialsetup_Provider/dealer_margin_provider.dart';
 import 'package:efuelsoft/provider/initialsetup_Provider/fuelPrice_model.dart';
@@ -19,6 +20,7 @@ import 'package:efuelsoft/provider/provider.dart';
 import 'package:efuelsoft/utility/constant.dart';
 import 'package:efuelsoft/utility/nav_util.dart';
 import 'package:efuelsoft/utility/network_url.dart';
+import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
 import 'package:efuelsoft/utility/strings_utility.dart';
 import 'package:efuelsoft/utility/styles_utility.dart';
 import 'package:efuelsoft/utility/utils.dart';
@@ -54,6 +56,20 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
     'Admin Approvals',
     'Transaction',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    fetchLoginUserDetails();
+  }
+
+  fetchLoginUserDetails() async {
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    ref.read(dropdownProvider.notifier).fetchDropdownData(pumpId);
+
+    setState(() {});
+  }
 
   List<int> invalidSteps = [];
 
@@ -374,13 +390,14 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
                                   }
 
                                   if (index > 7 && isValid) {
-
-                                      final dealerMargins = ref.read(dealerMarginProvider);
+                                    final dealerMargins =
+                                        ref.read(dealerMarginProvider);
 
 // Check if all margins are valid
-    final validDealerMargin = dealerMargins.margins.values.every(
-      (margin) => margin.trim().isNotEmpty,
-    );
+                                    final validDealerMargin =
+                                        dealerMargins.margins.values.every(
+                                      (margin) => margin.trim().isNotEmpty,
+                                    );
                                     bool validation = true;
                                     if (!validDealerMargin ||
                                         enteredFuelPriceCount < 1) {
@@ -397,11 +414,11 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
                                         ref.read(approvalProvider);
                                     // final hasTransactions = transactions
                                     //     .selectedTransaction.isNotEmpty;
-                                     isValid = transactions
+                                    isValid = transactions
                                         .selectedApproval.isNotEmpty;
 
-                                        //   isValid = transactions
-                                        // .selectedTransaction.isNotEmpty;
+                                    //   isValid = transactions
+                                    // .selectedTransaction.isNotEmpty;
 
                                     if (!isValid) invalidSteps.add(8);
                                     // if (!hasTransactions) {

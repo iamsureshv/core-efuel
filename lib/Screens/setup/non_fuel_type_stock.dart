@@ -29,7 +29,7 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
       stockQuantityControllers[i].text = items[i].stockQuantity;
       priceControllers[i].text = items[i].price;
       expirationDateControllers[i].text = items[i].expirationDate != null
-          ? DateFormat('dd-MM-yyyy').format(items[i].expirationDate!)
+          ? DateFormat('dd/MM/yyyy').format(items[i].expirationDate!)
           : '';
     }
   }
@@ -68,7 +68,7 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
       onConfirm: (date) {
         Utils.printLog('Selected Date: $date');
         ref.read(nonFuelStockProvider.notifier).updateDate(index, date);
-        final formattedDate = DateFormat('dd-MM-yyyy').format(date);
+        final formattedDate = DateFormat('dd/MM/yyyy').format(date);
         expirationDateControllers[index].text = formattedDate;
       },
       locale: picker.LocaleType.en,

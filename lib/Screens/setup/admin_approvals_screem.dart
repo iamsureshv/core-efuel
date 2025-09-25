@@ -22,7 +22,7 @@ class AdminApprovalsScreenState extends ConsumerState<AdminApprovalsScreen> {
 
     // Define labels
     final List<String> labels = isApproval
-        ? ['Expense', 'DG Fueling']
+        ? ['Other Expense', 'DG Fueling']
         : ['ITPS', 'CCMS', 'UPI', 'Paytm', 'Online Banking', 'Bank Deposit'];
 
     // Map label to selected state
@@ -49,28 +49,72 @@ class AdminApprovalsScreenState extends ConsumerState<AdminApprovalsScreen> {
           softWrap: true,
         ),
         const SizedBox(height: 12),
+        // ...selectedItems.entries.map((entry) {
+        //   return CheckboxListTile(
+        //     title: Text(
+        //       entry.key,
+        //       style: AppStyles.customTextStyle(
+        //         context,
+        //         Constant.BLACK_PRIMARY,
+        //         Constant.FONT_WEIGHT_500,
+        //         Constant.CONTAINER_SIZE_16,
+        //       ),
+        //     ),
+        //     value: entry.value,
+        //     activeColor: Constant.GREEN_PRIMARY,
+
+        //     controlAffinity: ListTileControlAffinity.leading,
+        //     contentPadding: const EdgeInsets.symmetric(horizontal: 0),
+        //   );
+        // }).toList(),
+
         ...selectedItems.entries.map((entry) {
-          return CheckboxListTile(
-            title: Text(
-              entry.key,
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                Constant.FONT_WEIGHT_500,
-                Constant.CONTAINER_SIZE_16,
-              ),
-            ),
-            value: entry.value,
-            activeColor: Constant.GREEN_PRIMARY,
-            onChanged: (val) {
+          final isSelected = entry.value;
+          return GestureDetector(
+            onTap: () {
               setState(() {
                 isApproval
                     ? approvalNotifier.toggleApproval(entry.key)
                     : approvalNotifier.toggleTransaction(entry.key);
               });
             },
-            controlAffinity: ListTileControlAffinity.leading,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 0),
+            child: Container(
+              margin: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  Container(
+                    height: 24,
+                    width: 24,
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color:
+                            isSelected ? Constant.GREEN_PRIMARY : Colors.grey,
+                        width: 1,
+                      ),
+                      borderRadius: BorderRadius.circular(5),
+                      color: isSelected
+                          ? Constant.GREEN_PRIMARY
+                          : Colors.transparent,
+                    ),
+                    child: isSelected
+                        ? const Icon(Icons.check, size: 16, color: Colors.white)
+                        : null,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      entry.key,
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           );
         }).toList(),
       ],

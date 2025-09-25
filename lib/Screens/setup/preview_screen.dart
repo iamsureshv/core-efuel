@@ -205,33 +205,6 @@ class InitialSetupPreviewState
                   SizedBox(
                     height: Constant.SIZE_05,
                   ),
-                  // ...nonFuelStockItems.map((item) => Column(
-                  //       crossAxisAlignment: CrossAxisAlignment.start,
-                  //       children: [
-                  //         infoTile(context, "Product Category",
-                  //             item.selectedCategory ?? 'N/A'),
-                  //         const DividerWidget(),
-                  //         infoTile(context, "Product Name",
-                  //             item.selectedBrand ?? 'N/A'),
-                  //         const DividerWidget(),
-                  //         infoTile(context, "Product Type", item.productType),
-                  //         const DividerWidget(),
-                  //         infoTile(context, "Current Stock Level",
-                  //             item.stockQuantity),
-                  //         const DividerWidget(),
-                  //         infoTile(
-                  //             context,
-                  //             "Expiration Date",
-                  //             item.expirationDate
-                  //                     ?.toLocal()
-                  //                     .toString()
-                  //                     .split(' ')[0] ??
-                  //                 'N/A'),
-                  //         // const DividerWidget(),
-                  //       ],
-                  //     )
-
-                  //     ),
                   ...nonFuelStockItems.asMap().entries.map((entry) {
                     final index = entry.key;
                     final item = entry.value;
@@ -254,14 +227,16 @@ class InitialSetupPreviewState
                         infoTile(
                           context,
                           "Expiration Date",
-                          item.expirationDate
-                                  ?.toLocal()
-                                  .toString()
-                                  .split(' ')[0] ??
-                              'N/A',
+                          item.expirationDate != null
+                              ? DateFormat('dd/MM/yyyy')
+                                  .format(item.expirationDate!)
+                              : 'N/A',
+                          // item.expirationDate
+                          //         ?.toLocal()
+                          //         .toString()
+                          //         .split(' ')[0] ??
+                          //     'N/A',
                         ),
-
-                        // Add spacing + divider if not the last item
                         if (!isLast) ...[
                           const SizedBox(height: 10),
                           Divider(
@@ -463,6 +438,17 @@ class InitialSetupPreviewState
       final fuelPrices = _buildFuelPrices(fuelPriceList);
       final dealerMarginList = _buildDealerMargins(dealerMargins.margins);
 
+      // Merge both standard + custom
+      final allFuelItems = [
+        ...fuelState.selectedFuelItems,
+        ...fuelState.customFuelOthers,
+      ];
+
+      final allNonFuelItems = [
+        ...fuelState.selectedNonFuelItems,
+        ...fuelState.customNonFuelOthers,
+      ];
+
       final body = {
         "request": {
           "petrolPumpName": pumpDetails.pumpName,
@@ -477,8 +463,8 @@ class InitialSetupPreviewState
           "companyEmail": pumpDetails.email,
           "userId": loginUserId,
         },
-        "fuelTypes": fuelState.selectedFuelItems.join(','),
-        "nonFuelProducts": fuelState.selectedNonFuelItems.join(','),
+        "fuelTypes": allFuelItems,
+        "nonFuelProducts": allNonFuelItems,
         "fuelStorage": fuelStorage,
         "nonFuelStock": nonFuelStock,
         "operationHours": [operationHours],
@@ -659,7 +645,10 @@ class InitialSetupPreviewState
               "productType": item.productType,
               "productName": item.selectedBrand,
               "quantity": int.tryParse(item.stockQuantity) ?? 0,
-              "expirationDate": item.expirationDate?.toIso8601String(),
+              // "expirationDate": item.expirationDate,
+              "expirationDate": item.expirationDate != null
+                  ? DateFormat('dd/MM/yyyy').format(item.expirationDate!)
+                  : null,
               "price": int.tryParse(item.price) ?? 0,
             })
         .toList();

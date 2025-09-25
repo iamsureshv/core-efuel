@@ -460,6 +460,12 @@ class Utils {
     }
   }
 
+  static List<File> parseImagesFromString(
+      String? imagesString, String basePath) {
+    if (imagesString == null || imagesString.isEmpty) return [];
+    return imagesString.split(",").map((fileName) => File(fileName)).toList();
+  }
+
   /**
    * it will help to crop image 
    * */
@@ -749,7 +755,7 @@ class Utils {
       transitionBuilder: (context, animation, secondaryAnimation, _) {
         final curvedAnimation = CurvedAnimation(
           parent: animation,
-          curve: Curves.easeOutBack,
+          curve: Curves.linear,
         );
 
         return SlideTransition(

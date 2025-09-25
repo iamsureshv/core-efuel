@@ -58,7 +58,7 @@ class _OperationalHoursPageState extends ConsumerState<OperationalHoursPage> {
     }
 
     return SingleChildScrollView(
-      padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
+      padding: EdgeInsets.symmetric(horizontal: Constant.SIZE_08),
       child: Column(
         children: List.generate(
           3,
@@ -114,6 +114,7 @@ class ShiftTimingRow extends ConsumerWidget {
                 child: CommonDateFieldWidget(
                   controller: startController,
                   onTaped: (_) => onStartTimeTap(),
+                  isTransparent: true,
                 ),
               ),
               SizedBox(width: Constant.CONTAINER_SIZE_12),
@@ -121,6 +122,7 @@ class ShiftTimingRow extends ConsumerWidget {
                 child: CommonDateFieldWidget(
                   controller: endController,
                   onTaped: (_) => onEndTimeTap(),
+                  isTransparent: true,
                 ),
               ),
             ],

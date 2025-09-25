@@ -115,7 +115,8 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
           SizedBox(height: Constant.CONTAINER_SIZE_16),
           _buildPriceField(validationState),
           SizedBox(height: Constant.SIZE_10),
-          if (isShowEdit) _buildRemarksField(validationState),
+          if (isShowEdit && roleName != StringsUtil.ROLE_ADMIN)
+            _buildRemarksField(validationState),
           SizedBox(height: Constant.CONTAINER_SIZE_24),
           if (isShowEdit) _buildSubmitButton(context, data),
           SizedBox(height: Constant.CONTAINER_SIZE_20),

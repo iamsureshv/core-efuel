@@ -49,7 +49,7 @@ class _FuelPriceScreenState extends ConsumerState<FuelPriceScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: Alignment.topCenter,
             child: Wrap(
               spacing: Constant.CONTAINER_SIZE_12,
               runSpacing: Constant.CONTAINER_SIZE_12,
@@ -70,12 +70,13 @@ class _FuelPriceScreenState extends ConsumerState<FuelPriceScreen> {
                           .updatePriceByFuelType(model.fuelType, value);
                     },
                     isDecimalEnable: true,
+                    isTransparent: true,
                   ),
                 );
               }).toList(),
             ),
           ),
-          SizedBox(height: Constant.CONTAINER_SIZE_20),
+          SizedBox(height: Constant.CONTAINER_SIZE_10),
         ],
       ),
     );
