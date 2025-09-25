@@ -397,7 +397,7 @@ public class CreditServiceImpl implements CreditService {
                 Integer assignedUserId = credit.get(0).getAssignedToUserId();
 
                 recipients = userRepository.findByRoleIdsAndPetrolPumpId(
-                                List.of(2),
+                                targetRoleIds,
                                 petrolPumpId,
                                 assignedUserId)
                         .stream()

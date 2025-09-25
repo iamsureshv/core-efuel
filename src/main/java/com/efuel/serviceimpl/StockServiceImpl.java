@@ -462,7 +462,7 @@ public class StockServiceImpl implements StockService {
                     sale.setIsApproved(roleId == 3);
 
                     if (salesInput.getDailySalesReportImage() != null && !salesInput.getDailySalesReportImage().isEmpty()) {
-                        sale.setDailySalesReport(uploadImageHelper.uploadImages(List.of(salesInput.getDailySalesReportImage())).getFileNames().get(0));
+                        sale.setDailySalesReport(uploadImageHelper.saveBase64Image(salesInput.getDailySalesReportImage()));
                     }
 
                     savedSale = saleRepository.save(sale);
@@ -549,7 +549,7 @@ public class StockServiceImpl implements StockService {
                     if (salesInput.getDailySalesReportImage() != null && !salesInput.getDailySalesReportImage().isEmpty()) {
 
 
-                            existingSale.setDailySalesReport(uploadImageHelper.uploadImages(List.of(salesInput.getDailySalesReportImage())).getFileNames().get(0));
+                            existingSale.setDailySalesReport(uploadImageHelper.saveBase64Image(salesInput.getDailySalesReportImage()));
 
                     }
                     saleRepository.save(existingSale);
