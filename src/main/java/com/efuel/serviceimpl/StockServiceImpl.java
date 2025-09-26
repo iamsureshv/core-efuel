@@ -457,6 +457,7 @@ public class StockServiceImpl implements StockService {
                     Sale sale = new Sale();
                     sale.setPetrolPumpId(salesInput.getPetrolPumpId());
                     sale.setSaleDate(formattedTodayDate);
+                    sale.setApproveStatus(EfuelConstants.STATUS_ACTIVE);
                     sale.setUserId(userId);
                     sale.setFuelType(fuelType);
                     sale.setIsApproved(roleId == 3);
