@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -37,11 +38,17 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 	private final PetrolPumpEmployeeRepository petrolPumpEmployeeRepository;
 	private final UserRepository userRepository;
 	private final RoleRepository roleRepository;
+	private final FuelSaleRepository fuelSaleRepository;
+	private final NozzleRepository nozzleRepository;
+	private final SaleCalculationRepository saleCalculationRepository;
+	private final NozzleReadingRepository nozzleReadingRepository;
+	private final FuelStockRepository fuelStockRepository;
+	private final SalesPaymentRepository salesPaymentRepository;
+
 	private final PasswordEncoder encoder;
 	private final  PetrolPumpOperationalHoursRepository petrolPumpOperationalHoursRepository;
 	private final SellerMarginRepository sellerMarginRepository;
 	private final  NonFuelStockRepository nonfuelStockRepository;
-	private final FuelStockRepository fuelStockRepository;
 	private final FuelDetailsTableRepository fuelDetailsTableRepository;
 	private final TransactionTypeRepository transactionTypeRepository;
 	private final ProductsDetailsRepository productsDetailsRepository;
@@ -1172,6 +1179,179 @@ private void sendNotificationOfFuelPrice(Integer userId, Integer petrolPumpId, S
 	@Override
 	public List<AttendantListResponse> getManagerByPumpId(Integer petrolPumpId) {
 		return userRepository.findManagersByPumpId(petrolPumpId);	}
+
+	@Transactional(rollbackOn = Exception.class)
+	public String processExcelUpload(MultipartFile file) throws Exception {
+		Workbook workbook = WorkbookFactory.create(file.getInputStream());
+
+		// Build dispensing unit → nozzle number → nozzle ID map
+		Map<String, Map<Integer, Integer>> unitToNozzleMap = new HashMap<>();
+		for (Nozzle nozzle : nozzleRepository.findAllWithUnit()) {
+			String unitKey = nozzle.getDispensingUnit().getUnitSerialNo().trim().toUpperCase();
+			unitToNozzleMap.computeIfAbsent(unitKey, k -> new HashMap<>())
+					.put(nozzle.getNozzleNumber(), nozzle.getId());
+		}
+
+		// Sheet 1: Sales
+		Sheet salesSheet = workbook.getSheetAt(0);
+		Map<String, List<NozzleReading>> fuelSalesMap = new HashMap<>();
+		Integer petrolPumpId = null;
+		String rawDateTime = null;
+		double totalAmount = 0.0;
+
+		for (Row row : salesSheet) {
+			if (row.getRowNum() == 0) continue;
+
+			petrolPumpId = (int) row.getCell(0).getNumericCellValue();
+
+			// Handle date cell safely
+			Cell dateCell = row.getCell(1);
+			if (dateCell == null) throw new IllegalArgumentException("Date is missing at row " + row.getRowNum());
+
+			if (dateCell.getCellType() == CellType.STRING) {
+				rawDateTime = dateCell.getStringCellValue().trim();
+			} else if (dateCell.getCellType() == CellType.NUMERIC && DateUtil.isCellDateFormatted(dateCell)) {
+				LocalDateTime dateTime = dateCell.getDateCellValue()
+						.toInstant()
+						.atZone(ZoneId.systemDefault())
+						.toLocalDateTime();
+				rawDateTime = dateTime.format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm"));
+			} else {
+				throw new IllegalArgumentException("Invalid date format at row " + row.getRowNum());
+			}
+
+			String unit = row.getCell(2).getStringCellValue().trim().toUpperCase();
+			Map<Integer, Integer> nozzleMap = unitToNozzleMap.get(unit);
+			if (nozzleMap == null) throw new IllegalArgumentException("Unknown dispensing unit: " + unit);
+
+			for (int i = 0; i < 2; i++) {
+				int base = (i == 0) ? 3 : 7;
+
+				String nozzleStr = getCellValueAsString(row.getCell(base)).trim();
+				Integer nozzleNumber;
+				try { nozzleNumber = Integer.parseInt(nozzleStr); }
+				catch (NumberFormatException e) {
+					throw new IllegalArgumentException("Invalid nozzle number at row " + row.getRowNum() + ": " + nozzleStr);
+				}
+
+				Integer nozzleId = nozzleMap.get(nozzleNumber);
+				if (nozzleId == null) {
+					throw new IllegalArgumentException("Invalid nozzle number " + nozzleNumber + " for unit " + unit +
+							". Available: " + nozzleMap.keySet() + ". Check row " + row.getRowNum());
+				}
+
+				// Safe numeric parsing
+				double openingReading = parseDoubleCell(row.getCell(base + 1));
+				double closingReading = parseDoubleCell(row.getCell(base + 2));
+				double saleAmount = parseDoubleCell(row.getCell(base + 3));
+
+				NozzleReading reading = NozzleReading.builder()
+						.nozzleId(nozzleId)
+						.openingReading(openingReading)
+						.closingReading(closingReading)
+						.saleVolume(closingReading - openingReading)
+						.saleAmount(saleAmount)
+						.date(rawDateTime)
+						.build();
+
+				System.err.println(reading);
+
+				fuelSalesMap.computeIfAbsent(unit, k -> new ArrayList<>()).add(reading);
+				totalAmount += saleAmount;
+			}
+		}
+
+		// Sheet 2: Payments
+		Sheet paymentSheet = workbook.getSheetAt(1);
+		List<SalesPayment> payments = new ArrayList<>();
+		for (Row row : paymentSheet) {
+			if (row.getRowNum() == 0) continue;
+			payments.add(SalesPayment.builder()
+					.petrolPumpId((int) row.getCell(0).getNumericCellValue())
+					.paymentType(row.getCell(1).getStringCellValue())
+					.carryForward(parseDoubleCell(row.getCell(2)))
+					.amount(parseDoubleCell(row.getCell(3)))
+					.utrNo(row.getCell(4).getStringCellValue())
+					.build());
+		}
+
+		// Sheet 3: Stock Volumes
+		Sheet stockSheet = workbook.getSheetAt(2);
+		for (Row row : stockSheet) {
+			if (row.getRowNum() == 0) continue;
+			String fuelType = row.getCell(1).getStringCellValue();
+
+			for (int i = 0; i < 2; i++) {
+				int tankCol = 2 + i * 2;
+				if (row.getCell(tankCol) == null || row.getCell(tankCol + 1) == null) continue;
+
+				String tankStr = getCellValueAsString(row.getCell(tankCol)).trim();
+				Integer tankNumber = Integer.parseInt(tankStr.replaceAll("[^0-9]", ""));
+
+				Double volume = parseDoubleCell(row.getCell(tankCol + 1));
+
+				List<Integer> fuelStockIds = fuelStockRepository.findFuelStockIds(petrolPumpId, fuelType, tankNumber);
+				for (Integer stockId : fuelStockIds) {
+					fuelStockLogRepository.save(FuelStockLog.builder()
+							.fuelStockId(stockId)
+							.tankNumber(tankNumber)
+							.currentStock(volume)
+							.date(rawDateTime)
+							.build());
+
+					FuelStock stock = fuelStockRepository.findById(stockId).orElseThrow();
+					stock.setCurrentStock(volume);
+					fuelStockRepository.save(stock);
+				}
+			}
+		}
+
+		// Sheet 4: Summary
+		Sheet summarySheet = workbook.getSheetAt(3);
+		Row summaryRow = summarySheet.getRow(1);
+		double closingBalance = parseDoubleCell(summaryRow.getCell(2));
+
+		SaleCalculation calc = new SaleCalculation();
+		calc.setPetrolPumpId(petrolPumpId);
+		calc.setOpeningBalance(0.0);
+		calc.setClosingBalance(closingBalance);
+		calc.setStoredDate(rawDateTime);
+		calc.setIsActive(EfuelConstants.STATUS_ACTIVE);
+		calc.setStatus(EfuelConstants.APPROVED);
+		calc.setManagerId(1);
+		saleCalculationRepository.save(calc);
+
+		for (Map.Entry<String, List<NozzleReading>> entry : fuelSalesMap.entrySet()) {
+			FuelSale sale = new FuelSale();
+			sale.setDispensingUnit(entry.getKey());
+			sale.setPetrolPumpId(petrolPumpId);
+			sale.setSalesCalculationId(calc.getId());
+			fuelSaleRepository.save(sale);
+
+			for (NozzleReading reading : entry.getValue()) {
+				reading.setFuelSaleId(sale.getId());
+				reading.setSalesCalculationId(calc.getId());
+				reading.setDate(rawDateTime);
+			}
+			nozzleReadingRepository.saveAll(entry.getValue());
+		}
+
+		for (SalesPayment payment : payments) {
+			payment.setSalesCalculationId(calc.getId());
+			payment.setDate(rawDateTime);
+		}
+		salesPaymentRepository.saveAll(payments);
+
+		return "Sales calculation uploaded successfully.";
+	}
+
+	// Helper: safely parse numeric cells
+	private double parseDoubleCell(Cell cell) {
+		if (cell == null) return 0.0;
+		if (cell.getCellType() == CellType.NUMERIC) return cell.getNumericCellValue();
+		else if (cell.getCellType() == CellType.STRING) return Double.parseDouble(cell.getStringCellValue().trim());
+		else return 0.0;
+	}
 
 
 	public List<PetrolPumpExcelDto> parseExcel(MultipartFile file) {

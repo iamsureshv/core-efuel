@@ -245,21 +245,26 @@ public class SaleServiceImpl implements SaleService {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
 
-            // ✅ Today’s date
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+// Today
             LocalDate today = LocalDate.now();
+            String todayStr = today.format(formatter);
 
-            // ✅ Start date (6 months back, beginning of that month)
+// 6 months back (start of month)
             LocalDate startDate = today.minusMonths(6).withDayOfMonth(1);
+            String startDateStr = startDate.format(formatter);
 
-            // ✅ Fetch all sales in the range (your repository should already filter by createdTime)
-            List<Sale> sales = saleRepository.findByPetrolPumpIdAndCreatedTimeBetween(
+// Fetch by string range
+            List<Sale> sales = saleRepository.findByPetrolPumpIdAndSaleDateBetween(
                     petrolPumpId,
-                    startDate.atStartOfDay(),
-                    today.atTime(23, 59, 59)
+                    startDateStr,
+                    todayStr
             );
 
+
             // 🔹 Formatter for DB stored String saleDate
-            DateTimeFormatter dbFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+            DateTimeFormatter dbFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
             // 🔹 Map<LocalDate, Sale>
             Map<LocalDate, Sale> saleMap = new HashMap<>();

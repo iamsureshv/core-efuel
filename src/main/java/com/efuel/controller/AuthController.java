@@ -17,6 +17,7 @@ import com.efuel.input.ResetPasswordInput;
 import com.efuel.model.*;
 import com.efuel.repository.*;
 import com.efuel.response.UserPetrolPumpIdResponse;
+import com.efuel.service.PetrolPumpService;
 import com.efuel.service.StockService;
 import com.efuel.service.UserService;
 import com.efuel.util.EfuelUtil;
@@ -40,6 +41,7 @@ import com.efuel.security.CustomUserDetailsService;
 import com.efuel.security.JwtUtil;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @Slf4j
@@ -72,6 +74,7 @@ public class AuthController {
     private final DensityRegisterNotificationSettingRepository densityRegisterNotificationSettingRepository;
     private final DensityDetailsRepository densityDetailsRepository;
     private final FileHelper fileHelper;
+	private final PetrolPumpService petrolPumpService;
 
 
 	@PostMapping("/login")
@@ -816,6 +819,18 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Unexpected error"));
         }
     }
+
+
+	@PostMapping("/uploadsalesexcel")
+	public ResponseEntity<String> uploadSalesExcel(
+			@RequestPart("file") MultipartFile file) {
+		try {
+			String result = petrolPumpService.processExcelUpload(file);
+			return ResponseEntity.ok(result);
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Upload failed: " + e.getMessage());
+		}
+	}
 
 
 
