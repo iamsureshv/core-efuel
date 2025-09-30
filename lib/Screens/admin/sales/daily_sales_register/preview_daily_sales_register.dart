@@ -112,50 +112,8 @@ class PreviewDailySalesScreenState
                     },
                   ),
                 ),
+                SizedBox(height: Constant.SIZE_08),
 
-                Container(
-                  decoration: AppStyles.cardContainerDecoration(context),
-                  padding: const EdgeInsets.all(10),
-                  margin: const EdgeInsets.symmetric(horizontal: 8.0),
-                  child: Column(
-                    children: [
-                      _buildSectionTitle("Invoice PDF"),
-                      if (selectedImage != null)
-                        GestureDetector(
-                          onTap: () {
-                            NavUtil.navigateToPushScreen(context,
-                                ImagePreviewPage(imageUrls: [selectedImage]));
-                          },
-                          child: Container(
-                            padding: EdgeInsets.only(
-                                left: Constant.CONTAINER_SIZE_12),
-                            decoration: BoxDecoration(
-                              color: Constant.WHITE_SECONDARY,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              children: [
-                                SvgPicture.asset(
-                                    ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    selectedImage.path.split('/').last,
-                                    style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.BLACK_PRIMARY,
-                                      Constant.FONT_WEIGHT_400,
-                                      Constant.CONTAINER_SIZE_14,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
                 // Content
                 Expanded(
                   child: Padding(
@@ -163,6 +121,60 @@ class PreviewDailySalesScreenState
                     child: ListView(
                       children: [
                         Container(
+                          decoration:
+                              AppStyles.cardContainerDecoration(context),
+                          padding: const EdgeInsets.all(10),
+                          margin: const EdgeInsets.all(
+                            8.0,
+                          ),
+                          child: Column(
+                            children: [
+                              _buildSectionTitle("Invoice PDF"),
+                              SizedBox(height: Constant.SIZE_08),
+                              if (selectedImage != null)
+                                GestureDetector(
+                                  onTap: () {
+                                    NavUtil.navigateToPushScreen(
+                                        context,
+                                        ImagePreviewPage(
+                                            imageUrls: [selectedImage]));
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                        vertical: 10,
+                                        horizontal: Constant.CONTAINER_SIZE_12),
+                                    decoration: BoxDecoration(
+                                      color: Constant.WHITE_SECONDARY,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        SvgPicture.asset(ImageAndSvgUtils
+                                            .IMAGE_PLACEHOLDER_SVG),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Text(
+                                            selectedImage.path.split('/').last,
+                                            style: AppStyles.customTextStyle(
+                                              context,
+                                              Constant.BLACK_PRIMARY,
+                                              Constant.FONT_WEIGHT_400,
+                                              Constant.CONTAINER_SIZE_14,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Container(
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: 8.0,
+                          ),
                           decoration:
                               AppStyles.cardContainerDecoration(context),
                           child: Column(
@@ -184,6 +196,7 @@ class PreviewDailySalesScreenState
                                   .dipDetails
                                   .map((dip) {
                                 return Column(
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
                                     _buildRow("Tank Number", dip.tankNumber),
                                     const DividerWidget(),
@@ -199,6 +212,9 @@ class PreviewDailySalesScreenState
                         ),
                         const SizedBox(height: 10),
                         Container(
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: 8.0,
+                          ),
                           decoration:
                               AppStyles.cardContainerDecoration(context),
                           child: Column(
@@ -235,6 +251,9 @@ class PreviewDailySalesScreenState
                         ),
                         const SizedBox(height: 10),
                         Container(
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: 8.0,
+                          ),
                           decoration:
                               AppStyles.cardContainerDecoration(context),
                           child: Column(
