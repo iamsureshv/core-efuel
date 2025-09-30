@@ -116,6 +116,7 @@ class PreviewDailySalesScreenState
                 Container(
                   decoration: AppStyles.cardContainerDecoration(context),
                   padding: const EdgeInsets.all(10),
+                  margin: const EdgeInsets.symmetric(horizontal: 8.0),
                   child: Column(
                     children: [
                       _buildSectionTitle("Invoice PDF"),
@@ -147,12 +148,6 @@ class PreviewDailySalesScreenState
                                       Constant.CONTAINER_SIZE_14,
                                     ),
                                   ),
-                                ),
-                                Utils.buildPopupMenu(
-                                  context: context,
-                                  onRemove: () {
-                                    ref.invalidate(selectedImageProvider);
-                                  },
                                 ),
                               ],
                             ),
