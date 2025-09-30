@@ -920,9 +920,9 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                     String policeVerificationFileName = uploadImageHelper.uploadImages(List.of(policeVerificationImage)).getFileNames().get(0);
                     employee.setPoliceVerificationDoc(policeVerificationFileName);
                 }
-                userRepository.save(employee);
+                User saveUser = userRepository.save(employee);
 
-                return Map.of(EfuelConstants.MESSAGE, "Profile updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+                return Map.of(EfuelConstants.MESSAGE, "Profile updated successfully", "updatedImageName", saveUser.getProfilePicture(),  EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
             return Map.of(EfuelConstants.MESSAGE, "Please provide valid Employee details for updated", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
