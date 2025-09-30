@@ -182,7 +182,7 @@ class _AddOtherDGFuellingBottomSheetState
           }
         } catch (_) {
           Utils.showToasts(
-              "Something went wrong",
+              StringsUtil.SOMETHING_WENT_WRONG,
               // ignore: use_build_context_synchronously
               context,
               ToastGravity.CENTER);

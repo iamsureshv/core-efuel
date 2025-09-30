@@ -5,6 +5,7 @@ class ProfileScreen extends ConsumerStatefulWidget {
   final String userNumber;
   final String profileImage;
   final int loginUserId;
+  final String userRole;
 
   const ProfileScreen({
     super.key,
@@ -12,6 +13,7 @@ class ProfileScreen extends ConsumerStatefulWidget {
     required this.userNumber,
     required this.profileImage,
     required this.loginUserId,
+    required this.userRole,
   });
 
   @override
@@ -28,9 +30,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       context,
       picker,
       (cropped) {
-        setState(() {
-          selectedImage = File(cropped.path);
-        });
+        if (cropped.path.isNotEmpty) {
+          setState(() {
+            selectedImage = File(cropped.path);
+          });
+        }
       },
     );
   }
@@ -42,55 +46,58 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       final params = {
         'employeeKey': "employeedetails",
         'jsonEmployeeData': _addEmployeeJsonData(),
+        'profileImageKey': 'profileImage',
+        'selectedProfileImage': Utils.getValidFile(selectedImage),
         'url': NetworkUrl.updateEmployeeUrl,
       };
 
-      final SuccessErrorMessageModel response =
+      final response =
           await ref.read(updateEmployeeDetailsProvider(params).future);
 
       final message = response.message?.isNotEmpty == true
           ? response.message
           : response.error;
 
-      if (selectedImage != null && await selectedImage!.exists()) {
-        final base64Image = await Utils.encodeFileToBase64(selectedImage!);
+      if (message?.isNotEmpty == true) {
+        SharedPreferenceUtils.removeValueFromSF(StringsUtil.USERPROFILE);
+        ref.invalidate(getProfileDetailsProvider);
 
-        // Save new image first
-        await SharedPreferenceUtils.saveDataInSF(
-          StringsUtil.USERPROFILE,
-          base64Image,
-        );
-      }
+        if (mounted) {
+          Utils.showToasts(message!, context, ToastGravity.CENTER);
+        }
 
-      ref.invalidate(getProfileDetailsProvider);
+        if (selectedImage != null && await selectedImage!.exists()) {
+          await SharedPreferenceUtils.saveDataInSF(
+            StringsUtil.USERPROFILE,
+            response.updatedImageName ?? "",
+          );
+        }
 
-      Utils.showToasts(message ?? "", context, ToastGravity.CENTER);
+        if (mounted) {
+          setState(() => _isLoading = false);
 
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          selectedImage = null;
-        });
-        NavUtil.onBackPressed(context);
+          if (widget.userRole == StringsUtil.ROLE_CUSTOMER_ATTENDANT) {
+            NavUtil.navigateToPushScreen(
+              context,
+              const CustomerAttendentDashboardScreen(),
+            );
+          } else {
+            NavUtil.navigateToPushScreen(
+              context,
+              const SuperAdminDashboardScreen(),
+            );
+          }
+        }
       }
     } catch (e) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   Map<String, dynamic> _addEmployeeJsonData() {
     return {
       "employeeId": widget.loginUserId,
-      "profileBase64": _convertToBase64(selectedImage),
     };
-  }
-
-  String? _convertToBase64(File? file) {
-    if (file == null) return null;
-    final bytes = file.readAsBytesSync();
-    return base64Encode(bytes);
   }
 
   Future<void> _handleLogout() async {
@@ -104,18 +111,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ? response.message
           : response.error;
 
-      if (message?.isNotEmpty == true) {
+      if (message?.isNotEmpty == true && mounted) {
         Utils.showToasts(message!, context, ToastGravity.CENTER);
-
-        if (mounted) {
-          setState(() => _isLoading = false);
-          NavUtil.clearAndNavigateTo(context, const LoginScreen());
-        }
+        setState(() => _isLoading = false);
+        NavUtil.clearAndNavigateTo(context, const LoginScreen());
       }
     } catch (e) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -128,227 +130,221 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(Constant.SIZE_08),
-                    child: selectedImage != null
-                        ? Stack(
-                            children: [
-                              Image.file(
-                                selectedImage!,
-                                height:
-                                    MediaQuery.of(context).size.height / 3.5,
-                                width: double.infinity,
-                                fit: BoxFit.cover,
-                              ),
-                              Positioned(
-                                bottom: 10,
-                                left: 0,
-                                right: 0,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 18.0),
-                                  child: GestureDetector(
-                                    onTap: _pickImage,
-                                    child: Container(
-                                      height: 35,
-                                      width: Constant.CONTAINER_SIZE_100,
-                                      decoration: const BoxDecoration(
-                                        color: Color(0xFFF3F3F3),
-                                        borderRadius: BorderRadius.all(
-                                            Radius.circular(10)),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            "Retake",
-                                            style: AppStyles.customTextStyle(
-                                              context,
-                                              Constant.RED_PRIMARY,
-                                              FontWeight.w500,
-                                              Constant.CONTAINER_SIZE_16,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          )
-                        : Center(
-                            child: CircleAvatar(
-                              radius: Constant.CONTAINER_SIZE_50,
-                              backgroundImage: widget.profileImage.isNotEmpty
-                                  ? NetworkImage(
-                                      widget.profileImage) // ✅ Correct
-                                  : null, // show fallback if no image
-                              child: widget.profileImage.isEmpty
-                                  ? Icon(Icons.person,
-                                      size: 16) // fallback placeholder
-                                  : null,
-                            ),
-
-                            // child: CircleAvatar(
-                            //   radius: Constant.CONTAINER_SIZE_50,
-                            //   backgroundImage: widget.profileImage,
-                            // ),
-                          ),
-                  ),
-                  if (selectedImage == null)
-                    Positioned(
-                      top: 0,
-                      right: 110,
-                      child: GestureDetector(
-                        onTap: _pickImage,
-                        child: Container(
-                          padding: EdgeInsets.all(Constant.SIZE_06),
-                          decoration: BoxDecoration(
-                            color: Constant.WHITE_PRIMARY,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              )
-                            ],
-                          ),
-                          child: SvgPicture.asset(
-                            ImageAndSvgUtils.EDIT_SVG,
-                            height: Constant.CONTAINER_SIZE_18,
-                            width: Constant.CONTAINER_SIZE_18,
-                            color: Constant.GREEN_PRIMARY,
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (selectedImage == null)
-                    Positioned(
-                      top: 5,
-                      // left: 0,
-                      right: 2,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: GestureDetector(
-                          onTap: () {
-                            NavUtil.onBackPressed(context);
-                          },
-                          child: SvgPicture.asset(
-                            ImageAndSvgUtils.CLOSE_SVG,
-                            color: Constant.BLACK_PRIMARY,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-
+              _buildProfileImageSection(context),
               if (selectedImage == null) ...[
-                const SizedBox(height: 20),
-                Text(
-                  widget.userName,
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_600,
-                    Constant.CONTAINER_SIZE_20,
-                  ),
-                ),
-                Text(
-                  "Customer Attendant",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_SECONDARY,
-                    Constant.FONT_WEIGHT_400,
-                    Constant.CONTAINER_SIZE_16,
-                  ),
-                ),
-                Text(
-                  widget.userNumber,
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_SECONDARY,
-                    Constant.FONT_WEIGHT_400,
-                    Constant.CONTAINER_SIZE_16,
-                  ),
-                ),
+                SizedBox(height: Constant.CONTAINER_SIZE_20),
+                _buildUserInfo(context),
               ],
-
-              // selectedImage == null ?      const SizedBox(height: 20):
-              Spacer(),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: selectedImage != null
-                      ? _handleUploadImage
-                      : _handleLogout,
-                  style: AppStyles.alertBoxButtonStyle(),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.logout,
-                        color: Constant.WHITE_PRIMARY,
-                      ),
-                      SizedBox(
-                        width: Constant.CONTAINER_SIZE_10,
-                      ),
-                      Text(
-                        selectedImage != null ? "Upload Image" : "Logout",
-                        style: AppStyles.customTextStyle(
-                          context,
-                          Constant.WHITE_PRIMARY,
-                          Constant.FONT_WEIGHT_400,
-                          Constant.CONTAINER_SIZE_16,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              const Spacer(),
+              _buildActionButton(context),
             ],
           ),
         ),
-        if (selectedImage != null)
-          Positioned(
-            top: Constant.SIZE_08,
-            right: Constant.SIZE_08,
-            child: GestureDetector(
-              onTap: () {
-                setState(() => selectedImage = null);
-                NavUtil.onBackPressed(context);
-              },
-              child: Container(
-                padding: EdgeInsets.all(Constant.SIZE_05),
-                decoration: BoxDecoration(
-                  color: Constant.WHITE_PRIMARY,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Constant.BLACK_PRIMARY,
-                      blurRadius: Constant.SIZE_05,
-                    ),
-                  ],
-                ),
-                child: Icon(
-                  Icons.close,
-                  size: Constant.CONTAINER_SIZE_24,
-                  color: Constant.BLACK_PRIMARY,
-                ),
+        Positioned(
+          top: Constant.SIZE_08,
+          right: Constant.SIZE_08,
+          child: GestureDetector(
+            onTap: () => NavUtil.onBackPressed(context),
+            child: Container(
+              padding: EdgeInsets.all(Constant.SIZE_05),
+              decoration: BoxDecoration(
+                color: Constant.WHITE_PRIMARY,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.15),
+                    blurRadius: Constant.SIZE_06,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Icon(
+                Icons.close,
+                size: Constant.CONTAINER_SIZE_24,
+                color: Constant.BLACK_PRIMARY,
               ),
             ),
           ),
-        if (_isLoading)
-          Center(
-            child: ColorLoader3(),
-          ),
+        ),
+        if (_isLoading) Center(child: ColorLoader3()),
       ],
+    );
+  }
+
+  Widget _buildProfileImageSection(BuildContext context) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(Constant.SIZE_08),
+          child: selectedImage != null
+              ? Stack(
+                  children: [
+                    Image.file(
+                      selectedImage!,
+                      height: MediaQuery.of(context).size.height / 3.5,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                    Positioned(
+                      bottom: Constant.SIZE_10,
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: _buildRetakeButton(),
+                      ),
+                    ),
+                  ],
+                )
+              : _buildProfileAvatar(),
+        ),
+        if (selectedImage == null) _buildEditButton(),
+      ],
+    );
+  }
+
+  Widget _buildRetakeButton() {
+    return GestureDetector(
+      onTap: _pickImage,
+      child: Container(
+        height: Constant.CONTAINER_SIZE_33,
+        width: Constant.CONTAINER_SIZE_200,
+        decoration: BoxDecoration(
+          color: const Color(0xFFF3F3F3),
+          borderRadius: BorderRadius.all(Radius.circular(Constant.SIZE_10)),
+        ),
+        child: Center(
+          child: Text(
+            StringsUtil.RETAKE_LABEL,
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.RED_PRIMARY,
+              Constant.FONT_WEIGHT_500,
+              Constant.CONTAINER_SIZE_16,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProfileAvatar() {
+    return Center(
+      child: Container(
+        height: Constant.CONTAINER_SIZE_150,
+        width: Constant.CONTAINER_SIZE_150,
+        decoration: BoxDecoration(
+          color: Constant.WHITE_SECONDARY,
+          border: Border.all(
+              width: Constant.SIZE_01, color: Constant.WHITE_SECONDARY),
+          borderRadius:
+              BorderRadius.all(Radius.circular(Constant.CONTAINER_SIZE_100)),
+        ),
+        child: CircleAvatar(
+          radius: Constant.CONTAINER_SIZE_50,
+          backgroundImage: widget.profileImage.isNotEmpty
+              ? NetworkImage(widget.profileImage)
+              : null,
+          child: widget.profileImage.isEmpty
+              ? Icon(Icons.person, size: Constant.CONTAINER_SIZE_70)
+              : null,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEditButton() {
+    return Positioned(
+      top: 0,
+      right: 110,
+      child: GestureDetector(
+        onTap: _pickImage,
+        child: Container(
+          padding: EdgeInsets.all(Constant.SIZE_06),
+          decoration: BoxDecoration(
+            color: Constant.WHITE_PRIMARY,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              )
+            ],
+          ),
+          child: SvgPicture.asset(
+            ImageAndSvgUtils.EDIT_SVG,
+            height: Constant.CONTAINER_SIZE_18,
+            width: Constant.CONTAINER_SIZE_18,
+            color: Constant.GREEN_PRIMARY,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUserInfo(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          widget.userName,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            Constant.FONT_WEIGHT_600,
+            Constant.CONTAINER_SIZE_20,
+          ),
+        ),
+        Text(
+          widget.userRole,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_SECONDARY,
+            Constant.FONT_WEIGHT_400,
+            Constant.CONTAINER_SIZE_16,
+          ),
+        ),
+        Text(
+          widget.userNumber,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_SECONDARY,
+            Constant.FONT_WEIGHT_400,
+            Constant.CONTAINER_SIZE_16,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActionButton(BuildContext context) {
+    final isUploading = selectedImage != null;
+
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: isUploading ? _handleUploadImage : _handleLogout,
+        style: AppStyles.alertBoxButtonStyle(),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              isUploading ? Icons.file_upload_outlined : Icons.logout,
+              color: Constant.WHITE_PRIMARY,
+            ),
+            SizedBox(width: Constant.CONTAINER_SIZE_10),
+            Text(
+              isUploading ? StringsUtil.UPLOAD_IMAGE_LABEL : StringsUtil.LOGOUT,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.WHITE_PRIMARY,
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

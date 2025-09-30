@@ -53,7 +53,7 @@ class _ViewShiftBottomSheetState extends ConsumerState<ViewShiftBottomSheet> {
     return shiftListAsync.when(
       data: (shiftList) {
         if (shiftList.isEmpty) {
-          return const Center(child: Text("No shift data available"));
+          return const Center(child: Text(StringsUtil.NO_DATA_AVAILABLE));
         }
 
         final shift = shiftList.first;
@@ -69,7 +69,7 @@ class _ViewShiftBottomSheetState extends ConsumerState<ViewShiftBottomSheet> {
       ),
       error: (error, _) => SizedBox(
         height: Constant.CONTAINER_SIZE_350,
-        child: Center(child: Text("Error: $error")),
+        child: Center(child: Text("$error")),
       ),
     );
   }
@@ -81,21 +81,27 @@ class _ViewShiftBottomSheetState extends ConsumerState<ViewShiftBottomSheet> {
       children: [
         const DragIndicatorWidget(),
         SizedBox(height: Constant.CONTAINER_SIZE_20),
-        _buildHeaderRow("Shift Start", shift.shiftStartSelfie),
+        _buildHeaderRow(StringsUtil.SHIFT_START_LABEL, shift.shiftStartSelfie),
         SizedBox(height: Constant.CONTAINER_SIZE_20),
-        _buildShiftRow(context, "Date", formatDate(shift.shiftStartTime)),
+        _buildShiftRow(
+            context, StringsUtil.DATE, formatDate(shift.shiftStartTime)),
         const DividerWidget(),
-        _buildShiftRow(context, "Time", formatTime(shift.shiftStartTime)),
+        _buildShiftRow(
+            context, StringsUtil.TIME, formatTime(shift.shiftStartTime)),
         const DividerWidget(),
-        _buildShiftRow(context, "Day", Utils.toCamelCase(shift.shiftStartDay)),
+        _buildShiftRow(
+            context, StringsUtil.DAY, Utils.toCamelCase(shift.shiftStartDay)),
         SizedBox(height: Constant.CONTAINER_SIZE_20),
-        _buildHeaderRow("Shift End", shift.shiftEndSelfie),
+        _buildHeaderRow(StringsUtil.SHIFT_END_LABEL, shift.shiftEndSelfie),
         SizedBox(height: Constant.CONTAINER_SIZE_20),
-        _buildShiftRow(context, "Date", formatDate(shift.shiftEndTime)),
+        _buildShiftRow(
+            context, StringsUtil.DATE, formatDate(shift.shiftEndTime)),
         const DividerWidget(),
-        _buildShiftRow(context, "Time", formatTime(shift.shiftEndTime)),
+        _buildShiftRow(
+            context, StringsUtil.TIME, formatTime(shift.shiftEndTime)),
         const DividerWidget(),
-        _buildShiftRow(context, "Day", Utils.toCamelCase(shift.shiftEndDay)),
+        _buildShiftRow(
+            context, StringsUtil.DAY, Utils.toCamelCase(shift.shiftEndDay)),
       ],
     );
   }
@@ -120,7 +126,7 @@ class _ViewShiftBottomSheetState extends ConsumerState<ViewShiftBottomSheet> {
                   context, ImagePreviewPage(imageUrls: [imageUrl]));
             },
             child: Text(
-              "View Photo",
+              StringsUtil.VIEW_PHOTO_LABEL,
               style: AppStyles.customTextStyle(
                 context,
                 Constant.GREEN_PRIMARY,

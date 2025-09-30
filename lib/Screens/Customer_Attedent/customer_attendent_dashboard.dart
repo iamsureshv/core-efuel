@@ -28,7 +28,8 @@ class _CustomerAttendentDashboardScreenState
   String? selectedYear = DateTime.now().year.toString();
   bool _isInitialized = false;
 
-  String profileImage = "";
+  // String profileImage = "";
+  late String profileImage = "";
 
   fetchLoginUserDetails() async {
     final userId =
@@ -45,9 +46,9 @@ class _CustomerAttendentDashboardScreenState
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERMOBILE);
     final pic =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
-    if (pic != null && pic.isNotEmpty) {
-      profileImage = BaseApiImage.baseImageUrl(pic);
-    }
+
+    final baseImageIssueApi = BaseApiImage.baseImageUrl(pic);
+
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
@@ -55,6 +56,9 @@ class _CustomerAttendentDashboardScreenState
       userName = name;
       userNumber = phone;
       userRole = role;
+      if (pic != null && pic.isNotEmpty) {
+        profileImage = baseImageIssueApi;
+      }
       _isInitialized = true;
     });
 
@@ -77,20 +81,23 @@ class _CustomerAttendentDashboardScreenState
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // _loadProfiaaleImage();
+    _loadProfileImage();
   }
 
-  // Future<void> _loadProfileImage() async {
-  //   final profile =
-  //       await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
-  //   setState(() {
-  //     if (profile != null && profile.isNotEmpty) {
-  //       profileImage = MemoryImage(base64Decode(profile));
-  //     } else {
-  //       profileImage = const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
-  //     }
-  //   });
-  // }
+  Future<void> _loadProfileImage() async {
+    Utils.printLog("Loading");
+    final profile =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
+    final baseImageIssueApi = BaseApiImage.baseImageUrl(profile);
+
+    Utils.printLog("Profile Image $baseImageIssueApi");
+
+    setState(() {
+      if (profile != null && profile.isNotEmpty) {
+        profileImage = baseImageIssueApi;
+      }
+    });
+  }
 
   int? _selectedMonthIndex;
 
@@ -150,16 +157,12 @@ class _CustomerAttendentDashboardScreenState
               },
               child: CircleAvatar(
                 radius: 16,
-                backgroundImage: profileImage.isNotEmpty
-                    ? NetworkImage(profileImage) // ✅ Correct
-                    : null, // show fallback if no image
+                backgroundImage:
+                    profileImage.isNotEmpty ? NetworkImage(profileImage) : null,
                 child: profileImage.isEmpty
-                    ? Icon(Icons.person, size: 16) // fallback placeholder
+                    ? const Icon(Icons.person, size: 16)
                     : null,
               ),
-              // child: CircleAvatar(
-              //     radius: Constant.CONTAINER_SIZE_16,
-              //     backgroundImage: profileImage),
             ),
             const SizedBox(width: 12),
             GestureDetector(
@@ -367,6 +370,8 @@ class _CustomerAttendentDashboardScreenState
                                                 months: months,
                                                 profitLossData: profitLossData,
                                                 maxY: maxY,
+                                                selectedMonth:
+                                                    selectedMonth ?? "all",
                                                 selectedIndex:
                                                     _selectedMonthIndex,
                                                 onMonthSelected: (index) {
@@ -514,7 +519,7 @@ class _CustomerAttendentDashboardScreenState
   }
 
   Future<void> _showProfileDialog() async {
-    final updated = await showDialog<bool>(
+    await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (_) => Dialog(
@@ -532,155 +537,13 @@ class _CustomerAttendentDashboardScreenState
               userNumber: userNumber,
               profileImage: profileImage,
               loginUserId: loginUserId,
+              userRole: userRole,
             ),
           ),
         ),
       ),
     );
     ref.invalidate(getProfileDetailsProvider);
-    // _loadProfileImage();
-
-    // if (updated == true) {
-    //   ref.invalidate(getProfileDetailsProvider);
-    //   _loadProfileImage();
-    // }
-  }
-
-  Widget _buildUploadButton(setState) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Expanded(
-          child: ElevatedButton.icon(
-            onPressed: _handleUploadImage,
-            label: Text(
-              'Upload Image',
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.WHITE_PRIMARY,
-                Constant.FONT_WEIGHT_500,
-                Constant.CONTAINER_SIZE_16,
-              ),
-            ),
-            style: AppStyles.alertBoxButtonStyle(),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Future<void> _handleUploadImage() async {
-    setState(() => _isLoading = true);
-
-    try {
-      final params = {
-        'employeeKey': "employeedetails",
-        'jsonEmployeeData': addEmployeeJsonData(),
-        'url': NetworkUrl.updateEmployeeUrl
-      };
-      Utils.printLog("Json Params $params");
-      final SuccessErrorMessageModel response =
-          await ref.read(updateEmployeeDetailsProvider(params).future);
-      final message = response.message?.isNotEmpty == true
-          ? response.message
-          : response.error;
-
-      SharedPreferenceUtils.removeValueFromSF(StringsUtil.USERPROFILE);
-      ref.invalidate(getProfileDetailsProvider);
-      // ignore: use_build_context_synchronously
-      Utils.showToasts("Employee has been updated successfully", context,
-          ToastGravity.CENTER);
-
-      if (selectedImage != null && await selectedImage!.exists()) {
-        final base64Image = await Utils.encodeFileToBase64(selectedImage!);
-
-        await SharedPreferenceUtils.saveDataInSF(
-          StringsUtil.USERPROFILE,
-          base64Image,
-        );
-
-        final storedImage = await SharedPreferenceUtils.getStringValuesSF(
-            StringsUtil.USERPROFILE);
-        Utils.printLog("📦 Stored: ${storedImage?.substring(0, 50)}...");
-      } else {}
-
-      if (mounted) {
-        setState(() => _isLoading = false);
-        NavUtil.navigateToPushScreen(
-            context, const CustomerAttendentDashboardScreen());
-        // NavUtil.onBackPressed(context);
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
-  }
-
-  Map<String, dynamic> addEmployeeJsonData() {
-    return {
-      "employeeId": loginUserId,
-      "profileBase64": convertToBase64(selectedImage),
-    };
-  }
-
-  String? convertToBase64(File? file) {
-    if (file == null) return null;
-    final bytes = file.readAsBytesSync();
-    final base64Str = base64Encode(bytes);
-    return base64Str;
-  }
-
-  Widget _buildLogoutButton() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Expanded(
-          child: ElevatedButton.icon(
-            onPressed: _handleLogout,
-            icon: const Icon(Icons.logout, color: Constant.WHITE_PRIMARY),
-            label: Text(
-              'Logout',
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.WHITE_PRIMARY,
-                Constant.FONT_WEIGHT_500,
-                Constant.CONTAINER_SIZE_16,
-              ),
-            ),
-            style: AppStyles.alertBoxButtonStyle(),
-          ),
-        ),
-      ],
-    );
-  }
-
-  void _handleLogout() async {
-    setState(() => _isLoading = true);
-
-    try {
-      final params = {'partUrl': NetworkUrl.logoutApiUrl};
-
-      final response = await ref.read(postApiThroughUrlProvider(params).future);
-
-      final message = response.message?.isNotEmpty == true
-          ? response.message
-          : response.error;
-
-      if (message?.isNotEmpty == true) {
-        // ignore: use_build_context_synchronously
-        Utils.showToasts(message!, context, ToastGravity.CENTER);
-
-        if (mounted) {
-          setState(() => _isLoading = false);
-          NavUtil.clearAndNavigateTo(context, const LoginScreen());
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
   }
 
   Widget _buildGridItem(context, String title, icon, Color color, screen,
@@ -938,7 +801,6 @@ class _CustomerAttendentDashboardScreenState
     );
   }
 
-// Custom function to build highlighted cells
   Widget _buildCell(DateTime day, Color color, [bool isToday = false]) {
     return Center(
       child: Container(
@@ -974,7 +836,6 @@ class _CustomerAttendentDashboardScreenState
     );
   }
 
-  // Helper method to get month name
   String _getMonthName(int month) {
     return ListUtil.monthList[month - 1];
   }

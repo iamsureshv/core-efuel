@@ -108,6 +108,21 @@ class AppStyles {
     );
   }
 
+  static BoxDecoration footerTopElevation() {
+    return BoxDecoration(
+      color: Constant.WHITE_SECONDARY,
+      borderRadius: BorderRadius.circular(0),
+      boxShadow: [
+        BoxShadow(
+          color: Constant.BLACK_PRIMARY.withOpacity(0.1),
+          spreadRadius: 3,
+          blurRadius: 8,
+          offset: Offset(0, -4),
+        ),
+      ],
+    );
+  }
+
   static BoxDecoration cardContainerDecoration(BuildContext context) {
     return BoxDecoration(
       color: Constant.WHITE_PRIMARY,

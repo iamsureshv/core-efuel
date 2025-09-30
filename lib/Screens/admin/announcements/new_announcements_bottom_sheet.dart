@@ -179,7 +179,7 @@ class _AnnounceMentBottomSheetState
       final message = isSuccess ? response.message : response.error;
 
       Utils.showToasts(
-        message ?? 'Something went wrong',
+        message ?? StringsUtil.SOMETHING_WENT_WRONG,
         context,
         ToastGravity.CENTER,
       );

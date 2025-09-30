@@ -1,11 +1,11 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/widgets/shimmer_arrow_widget.dart';
 
 class NonFuelSaleChart extends ConsumerStatefulWidget {
   final List<String> months;
   final List<double?> profitLossData;
   final double maxY;
   final int? selectedIndex;
+  final String? selectedMonth;
   final Function(int) onMonthSelected;
 
   const NonFuelSaleChart({
@@ -15,6 +15,7 @@ class NonFuelSaleChart extends ConsumerStatefulWidget {
     required this.maxY,
     required this.selectedIndex,
     required this.onMonthSelected,
+    required this.selectedMonth,
   });
 
   @override
@@ -214,16 +215,20 @@ class _NonFuelSaleChartState extends ConsumerState<NonFuelSaleChart> {
                     right: 0,
                     top: 0,
                     bottom: 0,
-                    child: GestureDetector(
-                      onTap: _toggleScroll,
-                      child: _atEnd
-                          ? const ShimmerArrows(
-                              spacing: 1,
-                              direction: ShimmerArrowDirection.backward)
-                          : const ShimmerArrows(
-                              spacing: 1,
-                              direction: ShimmerArrowDirection.forward),
-                    ),
+                    child: (widget.selectedMonth == "all")
+                        ? GestureDetector(
+                            onTap: _toggleScroll,
+                            child: _atEnd
+                                ? const ShimmerArrows(
+                                    spacing: 1,
+                                    direction: ShimmerArrowDirection.backward,
+                                  )
+                                : const ShimmerArrows(
+                                    spacing: 1,
+                                    direction: ShimmerArrowDirection.forward,
+                                  ),
+                          )
+                        : const SizedBox.shrink(),
                   ),
                 ],
               ),

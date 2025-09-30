@@ -329,7 +329,7 @@ class _PreviewFuelPurchaseScreenState
               ? response.message
               : (response.error?.isNotEmpty ?? false)
                   ? response.error
-                  : 'Something went wrong';
+                  : StringsUtil.SOMETHING_WENT_WRONG;
 
           final statusCode = response.statusCode ?? 500;
 

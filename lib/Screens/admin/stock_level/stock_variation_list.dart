@@ -14,6 +14,8 @@ class StockVariationScreen extends ConsumerStatefulWidget {
 class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
   int petrolPumpId = 0;
   String selectedMonth = "All";
+  bool _isInitialized = false;
+
   @override
   void initState() {
     super.initState();
@@ -23,11 +25,16 @@ class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
   Future<void> _fetchPetrolPumpId() async {
     petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    _isInitialized = true;
+
     setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     final params = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'partUrl': "efuel/stock/getstocklevels",

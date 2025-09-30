@@ -140,7 +140,7 @@ class _NotificationSettingsBottomSheetState
                                                   true
                                               ? responseData.message
                                               : responseData.error ??
-                                                  "Something went wrong";
+                                                  StringsUtil.SOMETHING_WENT_WRONG;
 
                                       ref.invalidate(getProfileDetailsProvider);
 

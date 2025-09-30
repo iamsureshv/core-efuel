@@ -1,4 +1,3 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/leave_request_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class ViewLeavePendingBottomSheet extends ConsumerStatefulWidget {
@@ -64,10 +63,11 @@ class _ViewLeavePendingBottomSheetState
       children: [
         shiftListAsync.when(
           data: (shiftList) => _buildContent(context, shiftList),
-          loading: () =>
-              SizedBox(height: 350, child: Center(child: ColorLoader3())),
+          loading: () => SizedBox(
+              height: Constant.CONTAINER_SIZE_350,
+              child: Center(child: ColorLoader3())),
           error: (error, _) => SizedBox(
-            height: 350,
+            height: Constant.CONTAINER_SIZE_350,
             child: Center(child: Text("Error: $error")),
           ),
         ),
@@ -80,14 +80,14 @@ class _ViewLeavePendingBottomSheetState
       BuildContext context, List<ViewLeaveAndPendingModel> shiftList) {
     if (shiftList.isEmpty) {
       return SizedBox(
-        height: 350,
+        height: Constant.CONTAINER_SIZE_350,
         child: Center(
             child: Text(
           "No data available",
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_SECONDARY,
-            FontWeight.w500,
+            Constant.FONT_WEIGHT_500,
             Constant.CONTAINER_SIZE_20,
           ),
         )),
@@ -102,15 +102,15 @@ class _ViewLeavePendingBottomSheetState
       child: Stack(
         children: [
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(Constant.CONTAINER_SIZE_20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const DragIndicatorWidget(),
-                const SizedBox(height: 20),
+                SizedBox(height: Constant.CONTAINER_SIZE_20),
                 _buildHeaderRow(context, shift),
-                const SizedBox(height: 20),
+                SizedBox(height: Constant.CONTAINER_SIZE_20),
                 _buildInfoRow(
                     context, "Leave Type", _parseLeaveType(shift.type)),
                 const DividerWidget(),
@@ -120,27 +120,39 @@ class _ViewLeavePendingBottomSheetState
                 _buildInfoRow(context, "To",
                     Utils.toSlashDateFormat(shift.endTime ?? "-")),
                 const DividerWidget(),
-                const SizedBox(height: 8),
+                SizedBox(height: Constant.SIZE_08),
                 Text("Purpose of Leave",
-                    style: AppStyles.customTextStyle(context,
-                        Constant.BLACK_SECONDARY, FontWeight.w400, 14)),
-                const SizedBox(height: 10),
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14)),
+                SizedBox(height: Constant.SIZE_10),
                 Text(shift.purpose ?? "-",
                     style: AppStyles.customTextStyle(
-                        context, Colors.black, FontWeight.w500, 16)),
-                if (widget.status == "Rejected") ...[
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_16)),
+                if (widget.status == StringsUtil.REJECTED_LABEL) ...[
                   const DividerWidget(),
-                  const SizedBox(height: 8),
+                  SizedBox(height: Constant.SIZE_08),
                   Text("Rejected Remarks",
-                      style: AppStyles.customTextStyle(context,
-                          Constant.BLACK_SECONDARY, FontWeight.w400, 14)),
-                  const SizedBox(height: 10),
+                      style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_SECONDARY,
+                          Constant.FONT_WEIGHT_400,
+                          Constant.CONTAINER_SIZE_14)),
+                  SizedBox(height: Constant.SIZE_10),
                   Text(shift.remarks ?? "-",
                       style: AppStyles.customTextStyle(
-                          context, Colors.black, FontWeight.w500, 16)),
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_500,
+                          Constant.CONTAINER_SIZE_16)),
                 ],
-                const SizedBox(height: 20),
-                if (widget.status == "Pending")
+                SizedBox(height: Constant.CONTAINER_SIZE_20),
+                if (widget.status == StringsUtil.PENDING_LABEL)
                   _buildEditButton(context, shift),
               ],
             ),
@@ -157,15 +169,15 @@ class _ViewLeavePendingBottomSheetState
       children: [
         Expanded(
           child: Text(
-              widget.status == "Pending"
+              widget.status == StringsUtil.PENDING_LABEL
                   ? "Requested for leave"
                   : widget.status == "Leave"
                       ? "Approved Leave"
                       : "Rejected leave Request",
-              style: AppStyles.customTextStyle(
-                  context, Colors.black, FontWeight.w600, 20)),
+              style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20)),
         ),
-        if (widget.status == "Pending")
+        if (widget.status == StringsUtil.PENDING_LABEL)
           GestureDetector(
             onTap: () => _confirmDelete(context, shift),
             child: SvgPicture.asset(
@@ -179,21 +191,27 @@ class _ViewLeavePendingBottomSheetState
 
   Widget _buildInfoRow(BuildContext context, String label, String value) {
     return Padding(
-      padding:  EdgeInsets.symmetric(vertical:6.0),
+      padding: EdgeInsets.symmetric(vertical: Constant.SIZE_06),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
             child: Text(label,
                 style: AppStyles.customTextStyle(
-                    context, Constant.BLACK_SECONDARY, FontWeight.w400, 14)),
+                    context,
+                    Constant.BLACK_SECONDARY,
+                    Constant.FONT_WEIGHT_400,
+                    Constant.CONTAINER_SIZE_14)),
           ),
           const Text(":"),
           Expanded(
             child: Text(value,
                 textAlign: TextAlign.end,
                 style: AppStyles.customTextStyle(
-                    context, Colors.black, FontWeight.w500, 16)),
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_16)),
           ),
         ],
       ),
@@ -221,8 +239,8 @@ class _ViewLeavePendingBottomSheetState
         icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
         label: Text(
           'Edit',
-          style: AppStyles.customTextStyle(
-              context, const Color(0xFF268F5D), FontWeight.w500, 16),
+          style: AppStyles.customTextStyle(context, Constant.GREEN_PRIMARY,
+              Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
         ),
       ),
     );
@@ -230,20 +248,24 @@ class _ViewLeavePendingBottomSheetState
 
   Widget _buildCloseButton(BuildContext context) {
     return Positioned(
-      top: -50,
-      right: 12,
+      top: -Constant.CONTAINER_SIZE_50,
+      right: Constant.CONTAINER_SIZE_12,
       child: GestureDetector(
         onTap: () => Navigator.pop(context),
         child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          padding: EdgeInsets.all(Constant.SIZE_08),
+          decoration: BoxDecoration(
+            color: Constant.WHITE_PRIMARY,
             shape: BoxShape.circle,
             boxShadow: [
-              BoxShadow(color: Colors.black26, blurRadius: 5),
+              BoxShadow(color: Colors.black26, blurRadius: Constant.SIZE_05),
             ],
           ),
-          child: const Icon(Icons.close, size: 24, color: Colors.black),
+          child: Icon(
+            Icons.close,
+            size: Constant.CONTAINER_SIZE_24,
+            color: Constant.BLACK_PRIMARY,
+          ),
         ),
       ),
     );
@@ -257,9 +279,8 @@ class _ViewLeavePendingBottomSheetState
       BuildContext context, ViewLeaveAndPendingModel shift) async {
     await Utils.showCustomDialogueBox(
       context: context,
-      title: "Confirm Deletion",
-      message:
-          "Are you sure you want to delete this leave request? This action cannot be undone.",
+      title: StringsUtil.CONFIRM_DELETION_HEADER,
+      message: StringsUtil.CONFIRM_DELETE_LEAVE_MSG,
       onConfirm: () async {
         final isConnected =
             await ref.read(networkProvider.notifier).isNetworkAvailable();
@@ -281,7 +302,7 @@ class _ViewLeavePendingBottomSheetState
 
           final message = response.message?.isNotEmpty == true
               ? response.message
-              : response.error ?? "Something went wrong";
+              : response.error ?? StringsUtil.SOMETHING_WENT_WRONG;
 
           Utils.printLog("Final Message: $message");
 
@@ -298,7 +319,6 @@ class _ViewLeavePendingBottomSheetState
           }
         } catch (e) {
           setState(() => _isLoading = false);
-          Utils.printLog('Error deleting shift: $e');
         }
       },
     );

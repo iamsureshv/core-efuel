@@ -30,22 +30,30 @@ class _AttendanceSectionState extends State<AttendanceSection> {
       'partUrl': NetworkUrl.dboardAttendanceUrl,
     });
 
-    final attendanceDetailsAsync = widget.ref.watch(dashboardAttendanceProvider(params));
+    final attendanceDetailsAsync =
+        widget.ref.watch(dashboardAttendanceProvider(params));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(padding: const EdgeInsets.only(left: 20), child: Text("Attendance", style: AppStyles.customTextStyle(context, Colors.black, FontWeight.w600, 24))),
+        Padding(
+            padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_20),
+            child: Text("Attendance",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_600,
+                  Constant.CONTAINER_SIZE_24,
+                ))),
         Container(
-          margin: const EdgeInsets.all(16),
-          padding: const EdgeInsets.all(10),
+          margin: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
+          padding: EdgeInsets.all(Constant.SIZE_10),
           decoration: AppStyles.cardContainerDecoration(context),
           child: attendanceDetailsAsync.when(
             data: (attendanceData) {
-              // Fill presentDays/leaveDays here
               return _buildCalendar();
             },
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => Center(child: ColorLoader3()),
             error: (err, _) => Text("Error: $err"),
           ),
         )

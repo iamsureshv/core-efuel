@@ -1,4 +1,6 @@
+import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendant_dashboard/profile_dialog.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/utility/base_image_api.dart';
 
 class SuperAdminDashboardScreen extends ConsumerStatefulWidget {
   const SuperAdminDashboardScreen({super.key});
@@ -20,8 +22,7 @@ class _SuperAdminDashboardScreenState
   bool _isLoading = false;
   File? selectedImage;
 
-  late ImageProvider profileImage =
-      const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
+  late String profileImage = "";
 
   @override
   void initState() {
@@ -36,13 +37,16 @@ class _SuperAdminDashboardScreenState
   }
 
   Future<void> _loadProfileImage() async {
+    Utils.printLog("Loading");
     final profile =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
+    final baseImageIssueApi = BaseApiImage.baseImageUrl(profile);
+
+    Utils.printLog("Profile Image $baseImageIssueApi");
+
     setState(() {
       if (profile != null && profile.isNotEmpty) {
-        profileImage = MemoryImage(base64Decode(profile));
-      } else {
-        profileImage = const AssetImage(ImageAndSvgUtils.PLASEHOLDER_JPG);
+        profileImage = baseImageIssueApi;
       }
     });
   }
@@ -64,6 +68,10 @@ class _SuperAdminDashboardScreenState
     userRole =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE) ??
             '';
+    final pic =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
+
+    profileImage = BaseApiImage.baseImageUrl(pic);
 
     if (mounted) setState(() {});
   }
@@ -106,10 +114,20 @@ class _SuperAdminDashboardScreenState
       ),
       actions: [
         GestureDetector(
-          onTap: () => _showProfileDialog(),
+          onTap: () => {
+            setState(() {
+              selectedImage = null;
+            }),
+            _showProfileDialog(),
+          },
           child: CircleAvatar(
-              radius: Constant.CONTAINER_SIZE_16,
-              backgroundImage: profileImage),
+            radius: 16,
+            backgroundImage:
+                profileImage.isNotEmpty ? NetworkImage(profileImage) : null,
+            child: profileImage.isEmpty
+                ? const Icon(Icons.person, size: 16)
+                : null,
+          ),
         ),
         SizedBox(width: Constant.CONTAINER_SIZE_12),
       ],
@@ -211,347 +229,30 @@ class _SuperAdminDashboardScreenState
   }
 
   Future<void> _showProfileDialog() async {
-    await showDialog(
+    final updated = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (_) => Dialog(
+        backgroundColor: Constant.WHITE_PRIMARY,
         surfaceTintColor: Constant.WHITE_PRIMARY,
         insetPadding: EdgeInsets.all(Constant.SIZE_15),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
+          borderRadius: BorderRadius.circular(Constant.SIZE_08),
         ),
-        child: StatefulBuilder(
-          builder: (context, setState) {
-            Future<void> pickImage() async {
-              final picker = ImagePicker();
-              Utils.takePicture(
-                context,
-                picker,
-                (croppedImage) async {
-                  setState(() {
-                    selectedImage = File(croppedImage.path);
-                  });
-                },
-              );
-            }
-
-            return Stack(
-              children: [
-                Padding(
-                  padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(
-                                Constant.CONTAINER_SIZE_12),
-                            child: selectedImage != null
-                                ? Stack(
-                                    children: [
-                                      Image.file(
-                                        selectedImage!,
-                                        height: 400,
-                                        width: double.infinity,
-                                        fit: BoxFit.cover,
-                                      ),
-                                      Positioned(
-                                        bottom: 10,
-                                        left: 0,
-                                        right: 0,
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 18.0),
-                                          child: GestureDetector(
-                                            onTap: pickImage,
-                                            child: Container(
-                                              height: 35,
-                                              width:
-                                                  Constant.CONTAINER_SIZE_100,
-                                              decoration: const BoxDecoration(
-                                                color: Color(0xFFF3F3F3),
-                                                borderRadius: BorderRadius.all(
-                                                    Radius.circular(10)),
-                                              ),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                children: [
-                                                  Text(
-                                                    "Retake",
-                                                    textAlign: TextAlign.center,
-                                                    style: AppStyles
-                                                        .customTextStyle(
-                                                      context,
-                                                      Constant.RED_PRIMARY,
-                                                      FontWeight.w500,
-                                                      Constant
-                                                          .CONTAINER_SIZE_16,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                : CircleAvatar(
-                                    radius: Constant.CONTAINER_SIZE_50,
-                                    backgroundImage: profileImage),
-                          ),
-                          Positioned(
-                            top: -5,
-                            right: -5,
-                            child: GestureDetector(
-                              onTap: pickImage,
-                              child: Container(
-                                padding: EdgeInsets.all(Constant.SIZE_06),
-                                decoration: BoxDecoration(
-                                  color: Constant.WHITE_PRIMARY,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.1),
-                                      blurRadius: 4,
-                                      offset: const Offset(0, 2),
-                                    )
-                                  ],
-                                ),
-                                child: SvgPicture.asset(
-                                  ImageAndSvgUtils.EDIT_SVG,
-                                  height: Constant.CONTAINER_SIZE_18,
-                                  width: Constant.CONTAINER_SIZE_18,
-                                  color: Constant.GREEN_PRIMARY,
-                                ),
-                              ),
-                            ),
-                          ),
-                          if (_isLoading)
-                            Positioned(
-                              top: 0,
-                              bottom: 0,
-                              left: 0,
-                              right: 0,
-                              child: Center(child: ColorLoader3()),
-                            ),
-                        ],
-                      ),
-                      if (selectedImage == null) ...[
-                        SizedBox(height: Constant.CONTAINER_SIZE_20),
-                        SizedBox(height: Constant.SIZE_08),
-                        Text(
-                          userName,
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_PRIMARY,
-                            Constant.FONT_WEIGHT_600,
-                            Constant.CONTAINER_SIZE_20,
-                          ),
-                        ),
-                        Text(
-                          userRole,
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_SECONDARY,
-                            Constant.FONT_WEIGHT_400,
-                            Constant.CONTAINER_SIZE_16,
-                          ),
-                        ),
-                        Text(
-                          userNumber,
-                          style: AppStyles.customTextStyle(
-                            context,
-                            Constant.BLACK_SECONDARY,
-                            Constant.FONT_WEIGHT_400,
-                            Constant.CONTAINER_SIZE_16,
-                          ),
-                        ),
-                      ],
-                      SizedBox(height: Constant.CONTAINER_SIZE_20),
-                      selectedImage != null
-                          ? _buildUploadButton()
-                          : _buildLogoutButton(),
-                    ],
-                  ),
-                ),
-                if (_isLoading)
-                  Positioned(
-                    top: 0,
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    child: Center(child: ColorLoader3()),
-                  ),
-                Positioned(
-                  top: Constant.SIZE_08,
-                  right: Constant.SIZE_08,
-                  child: GestureDetector(
-                    onTap: () => {
-                      setState(() => selectedImage = null),
-                      NavUtil.onBackPressed(context),
-                    },
-                    child: Container(
-                      padding: EdgeInsets.all(Constant.SIZE_05),
-                      decoration: BoxDecoration(
-                        color: Constant.WHITE_PRIMARY,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Constant.BLACK_PRIMARY,
-                            blurRadius: Constant.SIZE_05,
-                          ),
-                        ],
-                      ),
-                      child: Icon(
-                        Icons.close,
-                        size: Constant.CONTAINER_SIZE_24,
-                        color: Constant.BLACK_PRIMARY,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
+        child: SizedBox(
+          height: MediaQuery.of(context).size.height / 2.5,
+          child: Center(
+            child: ProfileScreen(
+              userName: userName,
+              userNumber: userNumber,
+              profileImage: profileImage,
+              loginUserId: loginUserId,
+              userRole: userRole,
+            ),
+          ),
         ),
       ),
     );
-  }
-
-  Widget _buildUploadButton() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Expanded(
-          child: ElevatedButton.icon(
-            onPressed: _handleUploadImage,
-            label: Text(
-              'Upload Image',
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.WHITE_PRIMARY,
-                Constant.FONT_WEIGHT_500,
-                Constant.CONTAINER_SIZE_16,
-              ),
-            ),
-            style: AppStyles.alertBoxButtonStyle(),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLogoutButton() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Expanded(
-          child: ElevatedButton.icon(
-            onPressed: _handleLogout,
-            icon: const Icon(Icons.logout, color: Constant.WHITE_PRIMARY),
-            label: Text(
-              'Logout',
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.WHITE_PRIMARY,
-                Constant.FONT_WEIGHT_500,
-                Constant.CONTAINER_SIZE_16,
-              ),
-            ),
-            style: AppStyles.alertBoxButtonStyle(),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Future<void> _handleUploadImage() async {
-    setState(() => _isLoading = true);
-
-    try {
-      final params = {
-        'employeeKey': "employeedetails",
-        'jsonEmployeeData': addEmployeeJsonData(),
-        'url': NetworkUrl.updateEmployeeUrl
-      };
-      Utils.printLog("Json Params $params");
-      final SuccessErrorMessageModel response =
-          await ref.read(updateEmployeeDetailsProvider(params).future);
-      // final message = response.message?.isNotEmpty == true
-      //     ? response.message
-      //     : response.error;
-
-      SharedPreferenceUtils.removeValueFromSF(StringsUtil.USERPROFILE);
-      ref.invalidate(getProfileDetailsProvider);
-      // ignore: use_build_context_synchronously
-      Utils.showToasts("Employee has been updated successfully", context,
-          ToastGravity.CENTER);
-
-      if (selectedImage != null && await selectedImage!.exists()) {
-        final base64Image = await Utils.encodeFileToBase64(selectedImage!);
-
-        await SharedPreferenceUtils.saveDataInSF(
-          StringsUtil.USERPROFILE,
-          base64Image,
-        );
-
-        final storedImage = await SharedPreferenceUtils.getStringValuesSF(
-            StringsUtil.USERPROFILE);
-        Utils.printLog("📦 Stored: ${storedImage?.substring(0, 50)}...");
-      } else {}
-
-      if (mounted) {
-        setState(() => _isLoading = false);
-        NavUtil.navigateToPushScreen(
-            context, const SuperAdminDashboardScreen());
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
-  }
-
-  Map<String, dynamic> addEmployeeJsonData() {
-    return {
-      "employeeId": loginUserId,
-      "profileBase64": convertToBase64(selectedImage),
-    };
-  }
-
-  String? convertToBase64(File? file) {
-    if (file == null) return null;
-    final bytes = file.readAsBytesSync();
-    final base64Str = base64Encode(bytes);
-    return base64Str;
-  }
-
-  Future<void> _handleLogout() async {
-    setState(() => _isLoading = true);
-
-    try {
-      final params = {
-        'partUrl': NetworkUrl.logoutApiUrl,
-      };
-      final response = await ref.read(postApiThroughUrlProvider(params).future);
-
-      final message = response.message?.isNotEmpty == true
-          ? response.message
-          : response.error;
-
-      if (message?.isNotEmpty == true) {
-        if (mounted) {
-          Utils.showToasts(message!, context, ToastGravity.CENTER);
-          setState(() => _isLoading = false);
-          NavUtil.clearAndNavigateTo(context, const LoginScreen());
-        }
-      }
-    } catch (_) {
-      if (mounted) setState(() => _isLoading = false);
-    }
+    ref.invalidate(getProfileDetailsProvider);
   }
 }

@@ -48,20 +48,22 @@ class _ExcelUploadBottomSheetState
       children: [
         _buildUploadContent(),
         if (_isLoading)
-          SizedBox(
-              height: Constant.CONTAINER_SIZE_310,
-              child: Center(child: ColorLoader3())),
+          Positioned.fill(
+            child: Container(
+              color: Constant.transparent,
+              child: Center(
+                child: ColorLoader3(),
+              ),
+            ),
+          ),
       ],
     );
   }
 
   Widget _buildUploadContent() {
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-          Constant.CONTAINER_SIZE_16,
-          Constant.SIZE_10,
-          Constant.CONTAINER_SIZE_16,
-          Constant.SIZE_00),
+      padding: EdgeInsets.fromLTRB(Constant.CONTAINER_SIZE_16, Constant.SIZE_10,
+          Constant.CONTAINER_SIZE_16, Constant.SIZE_00),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -99,7 +101,7 @@ class _ExcelUploadBottomSheetState
         ),
         child: Row(
           children: [
-            const Icon(Icons.image, color: Colors.black54),
+            SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
             SizedBox(width: Constant.SIZE_10),
             Expanded(
               child: Text(
@@ -151,8 +153,7 @@ class _ExcelUploadBottomSheetState
                 backgroundColor: Constant.GREEN_PRIMARY,
                 foregroundColor: Constant.WHITE_PRIMARY,
                 shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(Constant.SIZE_10),
+                  borderRadius: BorderRadius.circular(Constant.SIZE_10),
                 ),
                 padding: EdgeInsets.symmetric(
                     horizontal: Constant.CONTAINER_SIZE_35,
@@ -164,13 +165,15 @@ class _ExcelUploadBottomSheetState
                           context, PreviewUploadedDetails(file: excelFile));
                     }
                   : null,
-              child: Text('Continue',
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.WHITE_PRIMARY,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_16,
-                  )),
+              child: Text(
+                'Continue',
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.WHITE_PRIMARY,
+                  Constant.FONT_WEIGHT_500,
+                  Constant.CONTAINER_SIZE_16,
+                ),
+              ),
             ),
           ),
         ],

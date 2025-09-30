@@ -89,7 +89,7 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
                         ),
                       )
                     : Container(
-                        margin:const EdgeInsets.only(top: 8),
+                        margin: const EdgeInsets.only(top: 8),
                         child: ListView.builder(
                           padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
                           itemCount: filteredEntries.length,
@@ -361,13 +361,16 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
                       ? await ref.read(updateDensityRegister(params).future)
                       : await ref.read(createDensityRegister(params).future);
 
-                  final message = response.message ?? 'Something went wrong';
+                  final message =
+                      response.message ?? StringsUtil.SOMETHING_WENT_WRONG;
                   final statusCode = response.statusCode ?? 500;
 
                   if (!mounted) return;
                   setState(() => _isLoading = false);
                   Utils.showToasts(
-                    message.isNotEmpty ? message : "Something went wrong",
+                    message.isNotEmpty
+                        ? message
+                        : StringsUtil.SOMETHING_WENT_WRONG,
                     // ignore: use_build_context_synchronously
                     context,
                     ToastGravity.CENTER,
@@ -448,6 +451,11 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
   }
 
   Widget _buildRow(String label, dynamic value) {
+    // normalize value
+    final displayValue = (value == null || value.toString().trim().isEmpty)
+        ? "0.0"
+        : value.toString();
+
     return Padding(
       padding: EdgeInsets.symmetric(vertical: Constant.SIZE_05),
       child: Row(
@@ -468,7 +476,7 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
             child: Align(
               alignment: Alignment.topRight,
               child: Text(
-                value?.toString() ?? "-",
+                displayValue,
                 textAlign: TextAlign.right,
                 style: AppStyles.customTextStyle(
                   context,
@@ -483,6 +491,43 @@ class DensityPreviewState extends ConsumerState<DensityPreviewPage> {
       ),
     );
   }
+
+  // Widget _buildRow(String label, dynamic value) {
+  //   return Padding(
+  //     padding: EdgeInsets.symmetric(vertical: Constant.SIZE_05),
+  //     child: Row(
+  //       children: [
+  //         Expanded(
+  //           child: Text(
+  //             label,
+  //             style: AppStyles.customTextStyle(
+  //               context,
+  //               Constant.BLACK_SECONDARY,
+  //               Constant.FONT_WEIGHT_400,
+  //               Constant.CONTAINER_SIZE_14,
+  //             ),
+  //           ),
+  //         ),
+  //         const Text(" : "),
+  //         Expanded(
+  //           child: Align(
+  //             alignment: Alignment.topRight,
+  //             child: Text(
+  //               value?.toString() ?? "-",
+  //               textAlign: TextAlign.right,
+  //               style: AppStyles.customTextStyle(
+  //                 context,
+  //                 Constant.BLACK_PRIMARY,
+  //                 Constant.FONT_WEIGHT_500,
+  //                 Constant.CONTAINER_SIZE_16,
+  //               ),
+  //             ),
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   Widget _buildSectionCard(BuildContext context,
       {required String title, required Widget child}) {

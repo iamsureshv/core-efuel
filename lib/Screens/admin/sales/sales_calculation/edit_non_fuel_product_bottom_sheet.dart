@@ -195,7 +195,7 @@ class _EditNonFuelProductBottomSheetState
                       if (!mounted) return;
 
                       Utils.showToasts(
-                        message ?? "Something went wrong",
+                        message ?? StringsUtil.SOMETHING_WENT_WRONG,
                         context,
                         ToastGravity.CENTER,
                       );

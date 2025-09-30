@@ -349,7 +349,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
           final statusCode = response.statusCode ?? 500;
 
           Utils.showToasts(
-            message ?? "Something went wrong",
+            message ?? StringsUtil.SOMETHING_WENT_WRONG,
             context,
             ToastGravity.CENTER,
           );

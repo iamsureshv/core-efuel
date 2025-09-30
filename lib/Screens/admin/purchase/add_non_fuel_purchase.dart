@@ -462,8 +462,8 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                           onChanged: (value) => {
                             invoiceNotifier.setInvoiceNo(value),
                           },
-                          // onChanged: (value) => invoiceNotifier.setInvoiceNo,
-                          isNumberEnable: true,
+                          // TODO
+                          // isNumberEnable: true,
                         ),
                       ),
                       const SizedBox(width: 8),

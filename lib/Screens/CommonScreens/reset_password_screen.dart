@@ -187,7 +187,7 @@ class ForgetPasswordResetScreenState
       final message = isSuccess ? response.message : response.error;
 
       Utils.showToasts(
-        message ?? 'Something went wrong',
+        message ?? StringsUtil.SOMETHING_WENT_WRONG,
         // ignore: use_build_context_synchronously
         context,
         ToastGravity.CENTER,
@@ -201,7 +201,7 @@ class ForgetPasswordResetScreenState
       }
     } catch (e) {
       // ignore: use_build_context_synchronously
-      Utils.showToasts("Something went wrong", context, ToastGravity.CENTER);
+      Utils.showToasts(StringsUtil.SOMETHING_WENT_WRONG, context, ToastGravity.CENTER);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

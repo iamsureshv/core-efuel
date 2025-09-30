@@ -272,7 +272,7 @@ class _ForgetPasswordOtpValidationScreenState
 
       if (!mounted) return;
 
-      final message = response.message ?? 'Something went wrong';
+      final message = response.message ?? StringsUtil.SOMETHING_WENT_WRONG;
       final statusCode = response.statusCode ?? 500;
 
       if (!mounted) return;
@@ -313,7 +313,7 @@ class _ForgetPasswordOtpValidationScreenState
 
       if (!mounted) return;
 
-      final message = response.message ?? 'Something went wrong';
+      final message = response.message ?? StringsUtil.SOMETHING_WENT_WRONG;
       final statusCode = response.statusCode ?? 500;
 
       if (!mounted) return;

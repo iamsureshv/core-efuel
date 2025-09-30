@@ -29,6 +29,8 @@ class _DealerMarginBottomSheetState
 
   int loginUserId = 0;
   int petrolPumpId = 0;
+  bool _isInitialized = false;
+
   @override
   void initState() {
     super.initState();
@@ -45,11 +47,15 @@ class _DealerMarginBottomSheetState
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.allFuelTypesUrl,
@@ -69,7 +75,7 @@ class _DealerMarginBottomSheetState
                 final fuelType = fuelTypes.fuelList;
                 if (fuelType == null) {
                   return Padding(
-                    padding: const EdgeInsets.all(20.0),
+                    padding: EdgeInsets.all(Constant.SIZE_10),
                     child: Text(
                       "No Data Available",
                       style: AppStyles.customTextStyle(
@@ -105,7 +111,7 @@ class _DealerMarginBottomSheetState
                         style: AppStyles.customTextStyle(
                           context,
                           Constant.BLACK_SECONDARY,
-                          FontWeight.w500,
+                          Constant.FONT_WEIGHT_500,
                           Constant.CONTAINER_SIZE_16,
                         ),
                       ),
@@ -114,9 +120,14 @@ class _DealerMarginBottomSheetState
                 );
               }),
           if (_isLoading)
-            SizedBox(
-                height: Constant.CONTAINER_SIZE_250,
-                child: Center(child: ColorLoader3())),
+            Positioned.fill(
+              child: Container(
+                color: Constant.transparent,
+                child: Center(
+                  child: ColorLoader3(),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -143,7 +154,10 @@ class _DealerMarginBottomSheetState
               final isLast = index == fuelTypes.length - 1;
 
               return SizedBox(
-                width: (MediaQuery.of(context).size.width - 32 - 12) / 2,
+                width: (MediaQuery.of(context).size.width -
+                        Constant.CONTAINER_SIZE_32 -
+                        Constant.CONTAINER_SIZE_12) /
+                    Constant.SIZE_02,
                 child: Consumer(builder: (context, ref, _) {
                   final error =
                       ref.watch(sellerMarginProvider).fuelTypeErrors[fuelType];
@@ -163,7 +177,7 @@ class _DealerMarginBottomSheetState
             }).toList(),
           ),
           SizedBox(height: Constant.CONTAINER_SIZE_16),
-          if (userRole == "ADMIN") _buildSubmitButton(fuelTypes),
+          if (userRole == StringsUtil.ROLE_ADMIN) _buildSubmitButton(fuelTypes),
           SizedBox(height: Constant.CONTAINER_SIZE_20),
         ],
       ),
@@ -175,17 +189,17 @@ class _DealerMarginBottomSheetState
       width: double.infinity,
       height: Constant.CONTAINER_SIZE_48,
       child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Constant.GREEN_PRIMARY,
-          foregroundColor: Constant.WHITE_PRIMARY,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Constant.SIZE_10),
+        style: AppStyles.alertBoxButtonStyle(),
+        onPressed: () => _handleSubmit(fuelTypes),
+        child: Text(
+          StringsUtil.UPDATE_TEXT,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.WHITE_PRIMARY,
+            Constant.FONT_WEIGHT_500,
+            Constant.CONTAINER_SIZE_16,
           ),
         ),
-        onPressed: () => _handleSubmit(fuelTypes),
-        child: Text('Update',
-            style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
-                FontWeight.w500, Constant.CONTAINER_SIZE_16)),
       ),
     );
   }
@@ -204,16 +218,15 @@ class _DealerMarginBottomSheetState
     final hasError = updatedState.fuelTypeErrors.isNotEmpty;
 
     if (hasError) {
-      Utils.showToasts(
-          "Please fill all the mandatory fields", context, ToastGravity.CENTER);
+      Utils.showToasts(StringsUtil.PLEASE_FILL_MANDATORY_FIELDS, context,
+          ToastGravity.CENTER);
       return;
     }
 
     Utils.showCustomDialogueBox(
       context: context,
-      title: "Confirm Update",
-      message:
-          "Please ensure the sales margin details entered are accurate. Do you want to proceed?",
+      title: StringsUtil.CONFIRM_UPDATE_HEADER,
+      message: StringsUtil.UPDATE_SALES_MARGIN_MSG,
       onConfirm: () => _submitToApi(),
     );
   }
@@ -227,8 +240,6 @@ class _DealerMarginBottomSheetState
       'url': NetworkUrl.updateSellerMarginUrl,
     };
 
-    Utils.printLog("Params $params");
-
     try {
       final response = await ref.read(updateListPutApiProvider(params).future);
 
@@ -240,12 +251,12 @@ class _DealerMarginBottomSheetState
 
       if (!mounted) return;
 
-      Utils.showToasts(
-          message ?? "Something went wrong", context, ToastGravity.CENTER);
+      Utils.showToasts(message ?? StringsUtil.SOMETHING_WENT_WRONG, context,
+          ToastGravity.CENTER);
 
       setState(() => _isLoading = false);
 
-      if (statusCode == 200) {
+      if (statusCode.toString() == Constant.STATUS_CODE_200) {
         NavUtil.onBackPressed(context);
       }
     } catch (_) {

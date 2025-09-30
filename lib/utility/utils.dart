@@ -199,13 +199,13 @@ class Utils {
     try {
       // Define possible formats you expect
       final List<DateFormat> formats = [
-        DateFormat('dd-MM-yyyy'), // ✅ your API format
+        DateFormat('dd-MM-yyyy'), 
         DateFormat('dd-MM-yyyy HH:mm'),
         DateFormat('dd-MM-yyyy HH:mm:ss'),
-        DateFormat('yyyy-MM-dd'), // yyyy-MM-dd
-        DateFormat("yyyy-MM-dd'T'HH:mm:ss"), // ISO datetime
-        DateFormat("yyyy-MM-dd HH:mm:ss"), // yyyy-MM-dd HH:mm:ss
-        DateFormat('dd/MM/yyyy'), // ✅ correct slash format
+        DateFormat('yyyy-MM-dd'), 
+        DateFormat("yyyy-MM-dd'T'HH:mm:ss"),
+        DateFormat("yyyy-MM-dd HH:mm:ss"), 
+        DateFormat('dd/MM/yyyy'), 
       ];
 
       DateTime? parsedDate;

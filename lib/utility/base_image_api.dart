@@ -1,5 +1,4 @@
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class BaseApiImage {
   static String baseImageUrl(String imageType) {

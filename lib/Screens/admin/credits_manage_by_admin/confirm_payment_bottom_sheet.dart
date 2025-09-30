@@ -246,7 +246,7 @@ class _ConfirmPaymentBottomSheetState
                                     if (!mounted) return;
 
                                     final message = responseData.message ??
-                                        'Something went wrong';
+                                        StringsUtil.SOMETHING_WENT_WRONG;
                                     final statusCode =
                                         responseData.statusCode ?? 500;
 

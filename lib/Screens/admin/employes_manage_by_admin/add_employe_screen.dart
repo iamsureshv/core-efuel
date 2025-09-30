@@ -585,7 +585,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                               .read(addEmployeeDetailsProvider(params).future);
 
                       final message =
-                          responseData.message ?? 'Something went wrong';
+                          responseData.message ?? StringsUtil.SOMETHING_WENT_WRONG;
                       final statusCode = responseData.statusCode ?? 500;
 
                       Utils.showToasts(message, context, ToastGravity.CENTER);

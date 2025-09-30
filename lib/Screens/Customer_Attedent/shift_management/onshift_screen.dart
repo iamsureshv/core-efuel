@@ -214,7 +214,7 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
           data: (shiftList) {
             if (shiftList.isEmpty) return _noData(context);
 
-            // ✅ Apply month and status filters
+            //  Apply month and status filters
             final filteredList = shiftList.where((shift) {
               final matchesMonth = selectedMonth == null ||
                   Utils.toMonthYear(shift.startDate!) == selectedMonth;
@@ -447,7 +447,7 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
       );
 
   Widget _buildShiftCard(BuildContext context, AttendancesModel shift) {
-    final statusColor = _handleShiftColor(shift.status!);
+    final statusColor = Utils.handleShiftColor(shift.status!);
     return GestureDetector(
       onTap: () => _handleShiftTap(shift),
       child: Container(
@@ -571,24 +571,6 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
             status: shift.status!,
           ),
         );
-    }
-  }
-
-  Color _handleShiftColor(String status) {
-    switch (status) {
-      case "Ongoing":
-        return Constant.BLACK_PRIMARY;
-      case "Present":
-      case "Approve":
-        return const Color(0xFF268F5D);
-      case "Pending":
-      case "Requested For Leave":
-        return const Color(0xFFFFC107);
-      case "Leave":
-      case "Rejected":
-        return const Color(0xFFF44336);
-      default:
-        return Constant.BLACK_PRIMARY;
     }
   }
 }

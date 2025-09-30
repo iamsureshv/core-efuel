@@ -537,9 +537,9 @@ class _UpdateProfileBottomSheetState
 
             final storedImage = await SharedPreferenceUtils.getStringValuesSF(
                 StringsUtil.USERPROFILE);
-            Utils.printLog("📦 Stored: ${storedImage}...");
+            Utils.printLog(" Stored: $storedImage...");
           } else {
-            print("⚠️ imageFile is null or does not exist.");
+            print(" imageFile is null or does not exist.");
           }
 
           if (mounted) {

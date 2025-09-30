@@ -1,6 +1,5 @@
-import 'package:efuelsoft/Screens/admin/sales/create_daily_sales_register.dart';
+import 'package:efuelsoft/Screens/admin/sales/daily_sales_register/create_daily_sales_register/create_daily_sales_register.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/selectImageProvider.dart';
 
 class ViewDailySalesRegister extends ConsumerStatefulWidget {
   const ViewDailySalesRegister({super.key, required this.salesDate});
@@ -81,8 +80,6 @@ class _ViewDailySalesRegisterState
           IconButton(
             icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
             onPressed: () {
-           
-
               nonFuelSaleDetailsAsync.whenOrNull(data: (data) {
                 if (data.isNotEmpty) {
                   NavUtil.navigateToPushScreen(

@@ -233,10 +233,18 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(tank.tankName ?? '-',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleMedium),
+                                  SizedBox(
+                                    height: Constant.SIZE_04,
+                                  ),
+                                  Text(
+                                    "Tank ${tank.tankName}" ?? '-',
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      Constant.FONT_WEIGHT_500,
+                                      Constant.CONTAINER_SIZE_16,
+                                    ),
+                                  ),
                                   _buildRow("Observed Density",
                                       tank.observedDensity, context),
                                   const DividerWidget(),
@@ -352,6 +360,9 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
   }
 
   Widget _buildRow(String label, dynamic value, BuildContext context) {
+    final displayValue = (value == null || value.toString().trim().isEmpty)
+        ? "0.0"
+        : value.toString();
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
@@ -373,7 +384,7 @@ class DensityDetailsState extends ConsumerState<DensityDetailsScreen> {
           Expanded(
             flex: 3,
             child: Text(
-              value?.toString() ?? "-",
+              displayValue,
               textAlign: TextAlign.right,
               style: AppStyles.customTextStyle(
                 context,

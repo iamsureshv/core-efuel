@@ -198,7 +198,7 @@ class _RejectFuelBottomSheetState extends ConsumerState<RejectFuelBottomSheet> {
       if (!mounted) return;
 
       Utils.showToasts(
-          message ?? "Something went wrong",
+          message ?? StringsUtil.SOMETHING_WENT_WRONG,
           // ignore: use_build_context_synchronously
           context,
           ToastGravity.CENTER);

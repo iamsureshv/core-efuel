@@ -154,7 +154,7 @@ class _TransactionBottomSheetState
                                       responseData.message?.isNotEmpty == true
                                           ? responseData.message
                                           : responseData.error ??
-                                              "Something went wrong";
+                                              StringsUtil.SOMETHING_WENT_WRONG;
 
                                   ref.invalidate(getAllTransactionListProvider);
 

@@ -571,8 +571,12 @@ class CreateDensityRegisterState
         final tank = tankList[index];
         final tankNo = tank.tankNumber ?? index + 1;
 
+        // ✅ Ensure tankNumber is stored into tankName controller
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
+          if (mounted && (tankNameList[index].text.isEmpty)) {
+            tankNameList[index].text = tankNo.toString();
+
+            // also update in provider for validation consistency
             ref.read(densityRegisterProvider.notifier).updateFieldAndClearError(
                   fuelType: fuelType,
                   index: index,
@@ -641,6 +645,91 @@ class CreateDensityRegisterState
       }),
     );
   }
+
+  // Widget _buildMorningDensitySection(String fuelType, List<TankFuel> tankList) {
+  //   final tankNameList = tankNumberMap[fuelType] ?? [];
+  //   final observedList = observedDensityMap[fuelType] ?? [];
+  //   final tempList = observedTempMap[fuelType] ?? [];
+  //   final correctedList = correctedDensityMap[fuelType] ?? [];
+
+  //   if (tankNameList.isEmpty) return const SizedBox.shrink();
+
+  //   return buildCard(
+  //     StringsUtil.MRNG_DENSITY_CHECK,
+  //     children: List.generate(tankList.length, (index) {
+  //       final tank = tankList[index];
+  //       final tankNo = tank.tankNumber ?? index + 1;
+
+  //       WidgetsBinding.instance.addPostFrameCallback((_) {
+  //         if (mounted) {
+  //           ref.read(densityRegisterProvider.notifier).updateFieldAndClearError(
+  //                 fuelType: fuelType,
+  //                 index: index,
+  //                 fieldName: "tankNumber",
+  //                 newValue: tankNo.toString(),
+  //               );
+  //         }
+  //       });
+
+  //       return Padding(
+  //         padding: EdgeInsets.only(
+  //             left: Constant.SIZE_08,
+  //             right: Constant.SIZE_08,
+  //             bottom: Constant.CONTAINER_SIZE_12),
+  //         child: Column(
+  //           crossAxisAlignment: CrossAxisAlignment.start,
+  //           children: [
+  //             Text(
+  //               "${StringsUtil.TANK} ${tankNo.toString()}",
+  //               style: AppStyles.customTextStyle(
+  //                 context,
+  //                 Constant.BLACK_PRIMARY,
+  //                 Constant.FONT_WEIGHT_500,
+  //                 Constant.CONTAINER_SIZE_16,
+  //               ),
+  //             ),
+  //             SizedBox(height: Constant.SIZE_06),
+  //             Row(
+  //               children: [
+  //                 Expanded(
+  //                   child: _buildCustomTextField(
+  //                     observedList[index],
+  //                     "${StringsUtil.OBSERVED_DENSITY}*",
+  //                     fuelType,
+  //                     index,
+  //                   ),
+  //                 ),
+  //                 SizedBox(width: Constant.CONTAINER_SIZE_10),
+  //                 Expanded(
+  //                   child: _buildCustomTextField(
+  //                     tempList[index],
+  //                     "${StringsUtil.OBSERVED_TEMP}*",
+  //                     fuelType,
+  //                     index,
+  //                   ),
+  //                 ),
+  //               ],
+  //             ),
+  //             SizedBox(height: Constant.CONTAINER_SIZE_10),
+  //             Row(
+  //               children: [
+  //                 Expanded(
+  //                   child: _buildCustomTextField(
+  //                     correctedList[index],
+  //                     "${StringsUtil.DENSITY_15_DEG}*",
+  //                     fuelType,
+  //                     index,
+  //                   ),
+  //                 ),
+  //                 const Expanded(child: SizedBox()),
+  //               ],
+  //             ),
+  //           ],
+  //         ),
+  //       );
+  //     }),
+  //   );
+  // }
 
   Widget _buildReceiptSection(String fuelType) {
     receiptQuantityControllerMap.putIfAbsent(

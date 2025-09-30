@@ -1,6 +1,6 @@
-import 'package:efuelsoft/Screens/admin/sales/create_daily_sales_register.dart';
+import 'package:efuelsoft/Screens/admin/sales/daily_sales_register/create_daily_sales_register/create_daily_sales_register.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/view_selected_sales_calculation/rejected_sales_calculation_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/sales/view_registered_sales_screen.dart';
+import 'package:efuelsoft/Screens/admin/sales/daily_sales_register/view_registered_sales_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/daily_sales_register_list_model.dart';
 import 'package:efuelsoft/provider/selectImageProvider.dart';
@@ -18,6 +18,7 @@ class _DailySalesRegisterScreenState
   int loginUserId = 0;
   int petrolPumpId = 0;
   String? selectedStatus;
+  bool _isInitialized = false;
 
   @override
   void initState() {
@@ -34,16 +35,17 @@ class _DailySalesRegisterScreenState
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
+      _isInitialized = true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    var params = jsonEncode({
-      'id': petrolPumpId,
-      'partUrl': NetworkUrl.getAllDsrListUrl
-      // "efuel/sales/getallsalesbydate",
-    });
+    if (!_isInitialized) {
+      return Center(child: ColorLoader3());
+    }
+    var params = jsonEncode(
+        {'id': petrolPumpId, 'partUrl': NetworkUrl.getAllDsrListUrl});
 
     final selectedMonth = ref.watch(selectedMonthProvider);
 
@@ -116,7 +118,6 @@ class _DailySalesRegisterScreenState
                 ),
               ],
             ),
-
             Expanded(
               child: sales.when(
                 data: (data) => _buildSaleList(context, data, selectedMonth),
@@ -124,162 +125,11 @@ class _DailySalesRegisterScreenState
                 error: (_, __) => _buildErrorWidget(context),
               ),
             ),
-            // Expanded(
-            //   child: sales.when(
-            //     data: (data) {
-            //       if (data.allDeWithMonth?.dateList?.isEmpty ?? true) {
-            //         return Center(
-            //           child: Text(
-            //             "No Data Found",
-            //             style: AppStyles.customTextStyle(
-            //               context,
-            //               Constant.BLACK_PRIMARY,
-            //               Constant.FONT_WEIGHT_400,
-            //               Constant.CONTAINER_SIZE_20,
-            //             ),
-            //           ),
-            //         );
-            //       }
-
-            //       debugPrint("fuelCreditDetails data: $data");
-
-            //       Map<String, List<Map<String, String>>> fullList = {};
-
-            //       if (data.allDateWithMonth != null) {
-            //         var monthItem = data.allDateWithMonth!;
-
-            //         if (monthItem.month != null && monthItem.dateList != null) {
-            //           List<Map<String, String>> dateList =
-            //               monthItem.dateList!.map((dateObj) {
-            //             return {
-            //               "date": dateObj.date ?? "",
-            //               "fullName": dateObj.fullName ?? "",
-            //             };
-            //           }).toList();
-
-            //           // 🔥 Sort the list by date descending (recent first)
-            //           dateList.sort((a, b) {
-            //             DateTime dateA =
-            //                 DateFormat('dd-MM-yyyy').parse(a['date']!);
-            //             DateTime dateB =
-            //                 DateFormat('dd-MM-yyyy').parse(b['date']!);
-            //             return dateB.compareTo(dateA); // Recent first
-            //           });
-
-            //           fullList[monthItem.month!] = dateList;
-            //         }
-            //       }
-
-            //       // Apply month filter
-            //       Map<String, List<Map<String, String>>> filteredData = {};
-            //       if (selectedMonth == "All") {
-            //         filteredData = fullList;
-            //       } else {
-            //         String formattedMonth = "$selectedMonth - 2025";
-            //         if (fullList.containsKey(formattedMonth)) {
-            //           filteredData[formattedMonth] = fullList[formattedMonth]!;
-            //         }
-            //       }
-
-            //       if (filteredData.isEmpty) {
-            //         return Center(
-            //           child: Text(
-            //             "No Data Found",
-            //             style: AppStyles.customTextStyle(
-            //                 context,
-            //                 Constant.BLACK_PRIMARY,
-            //                 Constant.FONT_WEIGHT_400,
-            //                 Constant.CONTAINER_SIZE_18),
-            //           ),
-            //         );
-            //       }
-
-            //       return ListView.builder(
-            //         itemCount: filteredData.keys.length,
-            //         padding: EdgeInsets.only(
-            //             top: Constant.SIZE_08, left: 5, right: 5),
-            //         itemBuilder: (context, monthIndex) {
-            //           String month = filteredData.keys.elementAt(monthIndex);
-            //           List<Map<String, String>> salesList =
-            //               filteredData[month]!;
-
-            //           return Column(
-            //             crossAxisAlignment: CrossAxisAlignment.start,
-            //             children: [
-            //               Container(
-            //                 width: double.infinity,
-            //                 decoration:
-            //                     AppStyles.listCardHeaderContainerDecoration(
-            //                         context),
-            //                 padding: const EdgeInsets.all(12),
-            //                 margin: EdgeInsets.symmetric(
-            //                     vertical: Constant.SIZE_05, horizontal: 8),
-            //                 child: Text(
-            //                   month,
-            //                   style: AppStyles.customTextStyle(
-            //                     context,
-            //                     Constant.BLACK_PRIMARY,
-            //                     Constant.FONT_WEIGHT_400,
-            //                     Constant.CONTAINER_SIZE_16,
-            //                   ),
-            //                 ),
-            //               ),
-            //               ...salesList.map((sale) {
-            //                 return Padding(
-            //                   padding: EdgeInsets.symmetric(
-            //                       vertical: 4.0, horizontal: Constant.SIZE_08),
-            //                   child: GestureDetector(
-            //                     onTap: () {
-            //                       ref.invalidate(viewDailyRegisterProvider);
-            //                       NavUtil.navigateToPushScreen(
-            //                           context,
-            //                           ViewDailySalesRegister(
-            //                             salesDate: sale['date']!,
-            //                           ));
-            //                       ref.invalidate(getNonFuelSaleProvider);
-            //                       ref.invalidate(selectedImageProvider);
-            //                     },
-            //                     child: Container(
-            //                       decoration:
-            //                           AppStyles.listCardContainerDecoration(
-            //                               context),
-            //                       child: ListTile(
-            //                         title: Text(
-            //                           Utils.toSlashDateFormat(sale['date']!),
-            //                           style: AppStyles.customTextStyle(
-            //                             context,
-            //                             Constant.BLACK_PRIMARY,
-            //                             Constant.FONT_WEIGHT_500,
-            //                             Constant.CONTAINER_SIZE_16,
-            //                           ),
-            //                         ),
-            //                         subtitle: Text(
-            //                           sale['fullName'] ?? "",
-            //                           style: AppStyles.customTextStyle(
-            //                             context,
-            //                             Constant.BLACK_PRIMARY,
-            //                             Constant.FONT_WEIGHT_400,
-            //                             Constant.CONTAINER_SIZE_14,
-            //                           ),
-            //                         ),
-            //                         trailing: SvgPicture.asset(
-            //                             ImageAndSvgUtils.ARROW_FORWARD_IOS),
-            //                       ),
-            //                     ),
-            //                   ),
-            //                 );
-            //               }).toList(),
-            //             ],
-            //           );
-            //         },
-            //       );
-            //     },
           ],
         ),
       ),
     );
   }
-// }
 
   Widget _buildSaleList(
     BuildContext context,

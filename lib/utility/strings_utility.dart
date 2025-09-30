@@ -21,14 +21,18 @@ class StringsUtil {
   static const SUBMIT_LEAVE_REQUEST_SUB_TEXT =
       "Are you sure you want to submit the leave request?";
 
-  static const CONFIRM_SUBMISSION_MSG ='Do you want to submit this data? Make sure all fields are filled accurately before proceeding.';
-  static const CONFIRM_SUBMISSION_IMG_MSG ='"You have uploaded the image. Do you want to submit it now?"';
+  static const CONFIRM_SUBMISSION_MSG =
+      'Do you want to submit this data? Make sure all fields are filled accurately before proceeding.';
+  static const CONFIRM_SUBMISSION_IMG_MSG =
+      '"You have uploaded the image. Do you want to submit it now?"';
   static const UPDATE_SUBMISSION_MSG =
       'Do you want to update this data? Make sure all fields are filled accurately before proceeding.';
 
   static const CONFIRM_UPDATE_HEADER = "Confirm Update?";
   static const CONFIRM_UPDATE_MSG =
       "Updating the stock will overwrite the current records. Please double-check the details before proceeding.";
+  static const UPDATE_SALES_MARGIN_MSG =
+      "Please ensure the sales margin details entered are accurate. Do you want to proceed?";
 
   //Login
   static const LOGIN_USER = "loginUser";
@@ -44,9 +48,12 @@ class StringsUtil {
   static const OBSERVED_TEMP = 'Observed Temp';
   static const OBSERVED_TEMPERATURE = 'Observed Temperature';
   static const PRE_DECANTATION_DENSITY_CHECK = 'Pre-Decantation Density Check';
-  static const POST_DECANTATION_DENSITY_CHECK = 'Post-Decantation Density Check';
-  static const DENSITY_15_AFTER_DECANTATION = 'Density at 15°C after decantation and dispensing 50 Ltrs';
-  static const PLEASE_COMPLETE_CURRENT_TAB_BEFORE_MOVING = 'Please complete current tab before moving ahead';
+  static const POST_DECANTATION_DENSITY_CHECK =
+      'Post-Decantation Density Check';
+  static const DENSITY_15_AFTER_DECANTATION =
+      'Density at 15°C after decantation and dispensing 50 Ltrs';
+  static const PLEASE_COMPLETE_CURRENT_TAB_BEFORE_MOVING =
+      'Please complete current tab before moving ahead';
   static const USERNAME = 'USERNAME';
   static const USERROLE = 'USERROLE';
   static const USERROLEID = 'USERROLEID';
@@ -75,7 +82,7 @@ class StringsUtil {
   static const SAVECHANGES = 'Save Changes';
   static const MRNG_DENSITY_CHECK = 'Morning Density Check';
   static const DELETE = 'Delete';
-  static const LOGOUT = "Log Out!";
+  static const LOGOUT = "Log Out";
   static const LOG_OUT_TEXT = "Do you want to log out?";
   static const SEND_OTP_BUTTON_TEXT = "Send OTP";
   static const OTP_HINT_TEXT = "Enter OTP";
@@ -99,7 +106,7 @@ class StringsUtil {
   static const CHAMBER = 'Chamber';
   static const DENSITY_15_DEGREE = '15°C Density (As Per Challan)';
   static const RECEIPT_DETAILS = 'Receipt Details';
-  static const TANK_TRUCK_RECIEPT= 'Tank Truck Receipt Density at 15°C';
+  static const TANK_TRUCK_RECIEPT = 'Tank Truck Receipt Density at 15°C';
   static const RECEIPT_QUANTITY = 'Receipt Quantity';
   static const ENTER_NEW_NAME = 'Enter new name';
   static const CHECK_NETWORK = 'Check Network';
@@ -172,7 +179,7 @@ class StringsUtil {
   static const ERROR_LOADING_DATA = "Error loading data";
   static const NO_CERTIFICATE_IMAGES_FOUND = "No certificate images found.";
   static const IMAGE_NOT_AVAILABLE = "Image not available";
-  
+
   static const RESET_PASSWORD = "Reset Password";
   static const SUBSCRIBE = "Subscribe";
   static const EMPLOYEE_NAME = "Employee Name";
@@ -188,6 +195,9 @@ class StringsUtil {
   static const FROM = "From";
   static const TO = "To";
   static const DATE = "Date";
+  static const TIME = "Time";
+  static const DAY = "Day";
+
   static const PURPOSE_OF_LEAVE = "Purpose of Leave";
 
   static const NO_CONNECTION_TEXT = "No Connection";
@@ -207,10 +217,12 @@ class StringsUtil {
   static const SALES_CALCULATION_TAB = "Sales Calculation";
   static const EXPANSE_TAB = "Expanse";
   static const EXPIRY_DATE = "Expiry Date";
-  static const UPLOAD_CERTIFICATE ='Upload Certificate';
-  static const PLEASE_ENTER_CERTIFICATE_NAME ='Please enter certificate name';
-  static const UPLOAD_CERTFICATE_TANK_TRUNK =   "Upload Certificates of Petrol Pump and Tank Truck";
-  static const UPLOAD_ALL_REQUIRED_CERTIFICTION =   "Upload all required certificates in PDF format. Multiple files are allowed. Max file size: 5 MB.";
+  static const UPLOAD_CERTIFICATE = 'Upload Certificate';
+  static const PLEASE_ENTER_CERTIFICATE_NAME = 'Please enter certificate name';
+  static const UPLOAD_CERTFICATE_TANK_TRUNK =
+      "Upload Certificates of Petrol Pump and Tank Truck";
+  static const UPLOAD_ALL_REQUIRED_CERTIFICTION =
+      "Upload all required certificates in PDF format. Multiple files are allowed. Max file size: 5 MB.";
   static const OTHER_TAB = "Other";
   static const REMARKS_TEXT = "Remarks";
   static const ENTER_TEXT = "Enter Text";
@@ -222,7 +234,8 @@ class StringsUtil {
   static const VIEW_IMAGES = "View Image";
   static const IMAGE = "Image";
   static const CAPTURE = "Capture";
-  static const CAPTURE_UPLOAD_IMAGE = "Capture and upload physical density register report";
+  static const CAPTURE_UPLOAD_IMAGE =
+      "Capture and upload physical density register report";
 
   static const NO_DATA_AVAILABLE = "No Data Available";
   static const APPROVED_REQUEST_TEXT = "Approved Request";
@@ -251,13 +264,14 @@ class StringsUtil {
   static const CONFIRM_DELETE_MESSAGE =
       "Are you sure want to delete this user?";
   static const PLEASE_SELECT_MANDATORY_FIELD = "Please select mandatory fields";
-  // static const NO_CHANGES_DETECTED ="No changes detected";
+  static const CONFIRM_DELETE_LEAVE_MSG =
+      "Are you sure you want to delete this leave request? This action cannot be undone.";
 
   //Role
   static const ROLE_ADMIN = 'ADMIN';
   static const ROLE_MANAGER = 'MANAGER';
   static const ROLE_SUPER_ADMIN = 'SUPER_ADMIN';
-  static const ROLE_CUSTOMER_ATTENDANT = 'ROLE_STAFF';
+  static const ROLE_CUSTOMER_ATTENDANT = 'CUSTOMER_ATTENDANT';
 
 // Registration
   static const CREATE_AN_ACCOUNT = "Create an Account";
@@ -336,6 +350,20 @@ class StringsUtil {
   static const WHAT_TYPE_OF_FUEL_DO_YOU_SELL_AT_STATION =
       'What types of fuel do you sell at this station?';
   static const PLEASE_SELECT = "Please Select";
+  static const RETAKE_LABEL = "Retake";
+  static const UPLOAD_IMAGE_LABEL = "Upload Image";
+
+  static const SHIFT_START_LABEL = "Shift Start";
+  static const SHIFT_END_LABEL = "Shift End";
+
+  static const VIEW_PHOTO_LABEL = "View Photo";
+
+  // Status
+
+  static const PENDING_LABEL = "Pending";
+  static const REJECTED_LABEL = "Rejected";
+  static const APPROVE_LABEL = "Approve";
+  static const PRESENT_LABEL = "Present";
 }
 
 //309

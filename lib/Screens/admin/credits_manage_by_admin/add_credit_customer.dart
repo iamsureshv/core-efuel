@@ -716,7 +716,7 @@ class _AddCreditCustomerScreenState
                         }
 
                         final message =
-                            response.message ?? 'Something went wrong';
+                            response.message ?? StringsUtil.SOMETHING_WENT_WRONG;
                         final statusCode = response.statusCode ?? 500;
 
                         if (!mounted) return;
@@ -743,7 +743,7 @@ class _AddCreditCustomerScreenState
                           Utils.showToasts(
                             message.isNotEmpty
                                 ? message
-                                : "Something went wrong",
+                                : StringsUtil.SOMETHING_WENT_WRONG,
                             // ignore: use_build_context_synchronously
                             context,
                             ToastGravity.CENTER,

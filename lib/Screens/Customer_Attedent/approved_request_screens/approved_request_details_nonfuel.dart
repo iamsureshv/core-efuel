@@ -1,29 +1,4 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:dotted_border/dotted_border.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/approved_request_screens/approved_request_list.dart';
-import 'package:efuelsoft/model/price_details_model.dart';
-import 'package:efuelsoft/model/view_non_fuel_credit_approval_model.dart';
-import 'package:efuelsoft/provider/boolean_approved_notifier.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_textfield.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class ApprovedRequestDetails extends ConsumerStatefulWidget {
   final int creditId;
@@ -45,6 +20,7 @@ class ApprovedRequestDetails extends ConsumerStatefulWidget {
     super.key,
   });
 
+  @override
   ApprovedRequestDetailsState createState() => ApprovedRequestDetailsState();
 }
 
@@ -61,8 +37,6 @@ class ApprovedRequestDetailsState
   Map<String, TextEditingController> approvedLitersControllers = {};
   Map<String, TextEditingController> requestedLitersControllers = {};
 
-// requestedLitersControllers
-
   File? selectedDriverImage;
   File? selectedReceptImage;
 
@@ -71,14 +45,13 @@ class ApprovedRequestDetailsState
     final pickedFile = await picker.pickImage(source: ImageSource.camera);
 
     if (pickedFile != null) {
-      // Store the image path in the correct field
       if (type == "Receipt") {
         selectedReceptImage = File(pickedFile.path);
       } else {
         selectedDriverImage = File(pickedFile.path);
       }
 
-      setState(() {}); // 🔹 Trigger UI Update
+      setState(() {});
     }
   }
 
@@ -100,15 +73,6 @@ class ApprovedRequestDetailsState
     }
   }
 
-  String _formatonlyDate(String date) {
-    try {
-      final DateTime parsedDate = DateFormat("dd-MM-yyyy HH:mm").parse(date);
-      return DateFormat("dd-MM-yyyy HH:mm").format(parsedDate);
-    } catch (e) {
-      return date;
-    }
-  }
-
   bool isEdit = false;
 
   @override
@@ -119,9 +83,7 @@ class ApprovedRequestDetailsState
       'partUrl': "efuel/credit/getcreditdetailsafterapprove?",
       'creditReqType': "NON_FUEL"
     });
-    Utils.printLog("Params : $params");
-    final width = MediaQuery.of(context).size.width;
-    final height = MediaQuery.of(context).size.height;
+
     final fuelCreditDetails =
         ref.watch(getNonFuelApprovedCreditDetailsProvider(params));
 
@@ -162,7 +124,7 @@ class ApprovedRequestDetailsState
             ),
         ],
       ),
-      backgroundColor:  Constant.WHITE_SECONDARY,
+      backgroundColor: Constant.WHITE_SECONDARY,
       body: Container(
         width: double.infinity,
         color: Constant.WHITE_SECONDARY,
@@ -232,11 +194,9 @@ class ApprovedRequestDetailsState
                             )
                           ],
                         ),
-                        SizedBox(
-                          height: Constant.CONTAINER_SIZE_12,
-                        ),
+                        SizedBox(height: Constant.CONTAINER_SIZE_12),
                         Container(
-                          padding: const EdgeInsets.only(top: 10),
+                          padding: EdgeInsets.only(top: Constant.SIZE_10),
                           decoration:
                               AppStyles.cardContainerDecoration(context),
                           child: Column(
@@ -290,7 +250,7 @@ class ApprovedRequestDetailsState
                             ],
                           ),
                         ),
-                        const SizedBox(height: 10),
+                        SizedBox(height: Constant.SIZE_10),
                         if (!isEdit)
                           Container(
                             decoration:
@@ -506,9 +466,7 @@ class ApprovedRequestDetailsState
                                         ),
                                       ),
                                     ),
-                                    SizedBox(
-                                      width: 10,
-                                    ),
+                                    SizedBox(width: Constant.SIZE_10),
                                     Expanded(
                                       child: SizedBox(
                                         height: Constant.CONTAINER_SIZE_200,
@@ -1004,9 +962,7 @@ class ApprovedRequestDetailsState
                                                     ),
                                                   ),
                                                   SizedBox(
-                                                    width: Constant
-                                                        .CONTAINER_SIZE_10,
-                                                  ),
+                                                      width: Constant.SIZE_10),
                                                   Expanded(child: Container())
                                                 ],
                                               ),
@@ -1086,117 +1042,113 @@ class ApprovedRequestDetailsState
       ),
       bottomNavigationBar: Container(
         margin: const EdgeInsets.all(0),
-        // color: Constant.WHITE_PRIMARY,
-         decoration: BoxDecoration(
-    color: Constant.WHITE_SECONDARY,
-    borderRadius: BorderRadius.circular(0),
-    boxShadow: [
-      BoxShadow(
-        color: Constant.BLACK_PRIMARY.withOpacity(0.1),
-        spreadRadius: 3,
-        blurRadius: 8,
-        offset: Offset(0, -4),
-      ),
-    ],
-  ),
-        height: Constant.CONTAINER_SIZE_60,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-              horizontal: Constant.CONTAINER_SIZE_16, vertical: 4),
-          child: isEdit
-              ? ElevatedButton(
-                  onPressed: () => _onSubmit(context, ref, fuelCreditDetails),
-                  style: AppStyles.alertBoxButtonStyle(),
-                  child: Text(
-                    StringsUtil.UPDATE_TEXT,
-                    style: AppStyles.customTextStyle(
-                        context,
-                        Constant.WHITE_PRIMARY,
-                        FontWeight.w500,
-                        Constant.CONTAINER_SIZE_16),
-                  ),
-                )
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Consumer(
-                        builder: (context, ref, child) {
-                          final productPrices = ref
-                              .watch(getProductPriceListProvider("Non-fuel"));
-                          _fuelPriceMap = _buildFuelPriceMap(productPrices);
-
-                          return fuelCreditDetails.when(
-                            data: (data) {
-                              final totalAmount = calculateTotalAmount(
-                                data,
-                                isEdit,
-                                givenLitersControllers,
-                                requestedLitersControllers,
-                                _fuelPriceMap,
-                              );
-                              return Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    "Total \nAmount",
-                                    style: AppStyles.customTextStyle(
-                                        context,
-                                        Constant.BLACK_PRIMARY,
-                                        Constant.FONT_WEIGHT_500,
-                                        Constant.CONTAINER_SIZE_16),
-                                  ),
-                                  const Padding(
-                                    padding: EdgeInsets.all(5.0),
-                                    child: Text(" : "),
-                                  ),
-                                  SvgPicture.asset(
-                                    ImageAndSvgUtils.RUPEE_SVG,
-                                    height: 14,
-                                    width: 14,
-                                    color: Constant.BLACK_PRIMARY,
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    totalAmount.toStringAsFixed(2),
-                                    style: AppStyles.customTextStyle(
-                                        context,
-                                        Constant.BLACK_PRIMARY,
-                                        Constant.FONT_WEIGHT_600,
-                                        Constant.CONTAINER_SIZE_24),
-                                  ),
-                                ],
-                              );
-                            },
-                            loading: () => Container(),
-                            error: (err, stack) => Text(
-                              "0.0",
-                              style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.BLACK_PRIMARY,
-                                  Constant.FONT_WEIGHT_500,
-                                  Constant.CONTAINER_SIZE_16),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    ElevatedButton(
-                      onPressed: () =>
-                          _onSubmit(context, ref, fuelCreditDetails),
-                      style: AppStyles.alertBoxButtonStyle(),
-                      child: Text(
-                        StringsUtil.SUBMIT_TEXT,
-                        style: AppStyles.customTextStyle(
-                            context,
-                            Constant.WHITE_PRIMARY,
-                            FontWeight.w500,
-                            Constant.CONTAINER_SIZE_16),
-                      ),
-                    ),
-                  ],
+        decoration: AppStyles.footerTopElevation(),
+        height: Utils.isiOSDevice
+            ? Constant.CONTAINER_SIZE_80
+            : Constant.CONTAINER_SIZE_60,
+        padding: Utils.isiOSDevice
+            ? EdgeInsets.fromLTRB(
+                Constant.CONTAINER_SIZE_16,
+                Constant.SIZE_04,
+                Constant.CONTAINER_SIZE_16,
+                Constant.CONTAINER_SIZE_16,
+              )
+            : EdgeInsets.symmetric(
+                horizontal: Constant.CONTAINER_SIZE_16,
+                vertical: Constant.SIZE_04,
+              ),
+        child: isEdit
+            ? ElevatedButton(
+                onPressed: () => _onSubmit(context, ref, fuelCreditDetails),
+                style: AppStyles.alertBoxButtonStyle(),
+                child: Text(
+                  StringsUtil.UPDATE_TEXT,
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.WHITE_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16),
                 ),
-        ),
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Consumer(
+                      builder: (context, ref, child) {
+                        final productPrices =
+                            ref.watch(getProductPriceListProvider("Non-fuel"));
+                        _fuelPriceMap = _buildFuelPriceMap(productPrices);
+
+                        return fuelCreditDetails.when(
+                          data: (data) {
+                            final totalAmount = calculateTotalAmount(
+                              data,
+                              isEdit,
+                              givenLitersControllers,
+                              requestedLitersControllers,
+                              _fuelPriceMap,
+                            );
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Total \nAmount",
+                                  style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      Constant.FONT_WEIGHT_500,
+                                      Constant.CONTAINER_SIZE_16),
+                                ),
+                                const Padding(
+                                  padding: EdgeInsets.all(5.0),
+                                  child: Text(" : "),
+                                ),
+                                SvgPicture.asset(
+                                  ImageAndSvgUtils.RUPEE_SVG,
+                                  height: 14,
+                                  width: 14,
+                                  color: Constant.BLACK_PRIMARY,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  totalAmount.toStringAsFixed(2),
+                                  style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      Constant.FONT_WEIGHT_600,
+                                      Constant.CONTAINER_SIZE_24),
+                                ),
+                              ],
+                            );
+                          },
+                          loading: () => Container(),
+                          error: (err, stack) => Text(
+                            "0.0",
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_PRIMARY,
+                                Constant.FONT_WEIGHT_500,
+                                Constant.CONTAINER_SIZE_16),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  ElevatedButton(
+                    onPressed: () => _onSubmit(context, ref, fuelCreditDetails),
+                    style: AppStyles.alertBoxButtonStyle(),
+                    child: Text(
+                      StringsUtil.SUBMIT_TEXT,
+                      style: AppStyles.customTextStyle(
+                          context,
+                          Constant.WHITE_PRIMARY,
+                          FontWeight.w500,
+                          Constant.CONTAINER_SIZE_16),
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }
@@ -1211,7 +1163,7 @@ class ApprovedRequestDetailsState
     productPrices.maybeWhen(
       data: (prices) {
         for (final p in prices) {
-          // ✅ Use a composite key for uniqueness
+          //  Use a composite key for uniqueness
           final key =
               "${p.productType?.trim()}|${p.productName?.trim()}|${p.productCategory?.trim()}";
           map[key] = _toDouble(p.price);
@@ -1245,7 +1197,6 @@ class ApprovedRequestDetailsState
       for (var vehicle in model.productDetails ?? []) {
         final creditId = vehicle.creditId.toString();
 
-        // ✅ Build the same composite key used in price map
         final productKey =
             "${vehicle.productType?.trim()}|${vehicle.productName?.trim()}|${vehicle.productCategory?.trim()}";
 
@@ -1297,19 +1248,15 @@ class ApprovedRequestDetailsState
 
           String givenLitresText =
               givenLitersControllers[creditId]?.text.trim() ?? "";
-          String approvedLitresText =
-              approvedLitersControllers[creditId]?.text.trim() ?? "";
           String? requestedLitresText = isEdit
               ? requestedLitersControllers[creditId]?.text.trim() ?? ""
               : null;
-
-          double? approvedLitres = double.tryParse(approvedLitresText);
 
           double? givenLitres = double.tryParse(givenLitresText);
           double? requestedLitres =
               isEdit ? double.tryParse(requestedLitresText ?? "") : null;
 
-          // ✅ VALIDATION
+          //   VALIDATION
           if (!isEdit && (givenLitres == null || givenLitres <= 0)) {
             hasValidationError = true;
             Utils.showToasts(
@@ -1460,4 +1407,4 @@ class ApprovedRequestDetailsState
     }
   }
 }
-//1808
+//1457

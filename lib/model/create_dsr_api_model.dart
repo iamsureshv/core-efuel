@@ -1,5 +1,6 @@
 class SalesEntry {
   final String fuelType;
+  final String date;
   final List<SalesDetails> sales;
   final List<DipDetails> dipDetails;
   final List<StockDetails> stockDetails;
@@ -7,6 +8,7 @@ class SalesEntry {
 
   SalesEntry({
     required this.fuelType,
+    this.date = '',
     this.sales = const [],
     this.dipDetails = const [],
     this.stockDetails = const [],
@@ -16,6 +18,7 @@ class SalesEntry {
   factory SalesEntry.fromJson(Map<String, dynamic> json) {
     return SalesEntry(
       fuelType: json['fuelType'] as String,
+      date: json['date'] as String,
       dailySalesReportImage: json['dailySalesReportImage'] as String? ?? '',
       sales: (json['sales'] as List<dynamic>?)
               ?.map((e) => SalesDetails.fromJson(e as Map<String, dynamic>))
@@ -34,6 +37,7 @@ class SalesEntry {
 
   SalesEntry copyWith({
     String? fuelType,
+    String? date,
     List<SalesDetails>? sales,
     List<DipDetails>? dipDetails,
     List<StockDetails>? stockDetails,
@@ -42,6 +46,7 @@ class SalesEntry {
     return SalesEntry(
       fuelType: fuelType ?? this.fuelType,
       sales: sales ?? this.sales,
+      date: date ?? this.date,
       dipDetails: dipDetails ?? this.dipDetails,
       stockDetails: stockDetails ?? this.stockDetails,
       dailySalesReportImage:
@@ -51,72 +56,13 @@ class SalesEntry {
 
   Map<String, dynamic> toJson() => {
         'fuelType': fuelType,
+        'date': date,
         'dailySalesReportImage': dailySalesReportImage,
         'sales': sales.map((e) => e.toJson()).toList(),
         'dipDetails': dipDetails.map((e) => e.toJson()).toList(),
         'stockDetails': stockDetails.map((e) => e.toJson()).toList(),
       };
 }
-
-// class SalesEntry {
-//   final String fuelType;
-//   final List<SalesDetails> sales;
-//   final List<DipDetails> dipDetails;
-//   final List<StockDetails> stockDetails;
-//   final String dailySalesReportImage;
-//   // final String?   image: ref.read(fuelTypeImageProvider)[fuel.fuelType], // ← this line
-
-//   SalesEntry({
-//     required this.fuelType,
-//     this.sales = const [],
-//     this.dipDetails = const [],
-//     this.stockDetails = const [],
-//     this.dailySalesReportImage = '',
-//   });
-
-//   factory SalesEntry.fromJson(Map<String, dynamic> json) {
-//     return SalesEntry(
-//       fuelType: json['fuelType'] as String,
-//       dailySalesReportImage: json['dailySalesReportImage'] as String,
-//       sales: (json['sales'] as List<dynamic>?)
-//               ?.map((e) => SalesDetails.fromJson(e as Map<String, dynamic>))
-//               .toList() ??
-//           [],
-//       dipDetails: (json['dipDetails'] as List<dynamic>?)
-//               ?.map((e) => DipDetails.fromJson(e as Map<String, dynamic>))
-//               .toList() ??
-//           [],
-//       stockDetails: (json['stockDetails'] as List<dynamic>?)
-//               ?.map((e) => StockDetails.fromJson(e as Map<String, dynamic>))
-//               .toList() ??
-//           [],
-//     );
-//   }
-//   SalesEntry copyWith({
-//     String? fuelType,
-//     List<SalesDetails>? sales,
-//     List<DipDetails>? dipDetails,
-//     List<StockDetails>? stockDetails,
-//     String? dailySalesReportImage,
-//   }) {
-//     return SalesEntry(
-//       fuelType: fuelType ?? this.fuelType,
-//       sales: sales ?? this.sales,
-//       dipDetails: dipDetails ?? this.dipDetails,
-//       stockDetails: stockDetails ?? this.stockDetails,
-//       dailySalesReportImage:
-//           dailySalesReportImage ?? this.dailySalesReportImage,
-//     );
-//   }
-
-//   Map<String, dynamic> toJson() => {
-//         'fuelType': fuelType,
-//         'dailySalesReportImage'
-//         'sales': sales.map((e) => e.toJson()).toList(),
-//         'dipDetails': dipDetails.map((e) => e.toJson()).toList(),
-//         'stockDetails': stockDetails.map((e) => e.toJson()).toList(),
-//       };
-// }
 
 class Sales {
   String? fuelType;

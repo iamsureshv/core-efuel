@@ -82,16 +82,14 @@ class LeaveRequestBottomSheetState
     );
   }
 
-
-
-
   Widget _buildForm(
       BuildContext context, CommonFieldsValidationNotifier validationState) {
     return Container(
-      padding:  EdgeInsets.all(Constant.CONTAINER_SIZE_20),
-      decoration:  BoxDecoration(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Constant.CONTAINER_SIZE_20)),
-        color: Colors.white,
+      padding: EdgeInsets.all(Constant.CONTAINER_SIZE_20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.vertical(
+            top: Radius.circular(Constant.CONTAINER_SIZE_20)),
+        color: Constant.WHITE_PRIMARY,
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -99,20 +97,20 @@ class LeaveRequestBottomSheetState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const DragIndicatorWidget(),
-             SizedBox(height: Constant.CONTAINER_SIZE_20),
+            SizedBox(height: Constant.CONTAINER_SIZE_20),
             if (selectedLeaveType.isEmpty) ...[
               _buildTitle(StringsUtil.LEAVE_REQUEST),
-               SizedBox(height: Constant.CONTAINER_SIZE_16),
+              SizedBox(height: Constant.CONTAINER_SIZE_16),
               _buildRadioOption(StringsUtil.FULL_DAY),
-               SizedBox(height: Constant.CONTAINER_SIZE_16),
+              SizedBox(height: Constant.CONTAINER_SIZE_16),
               _buildRadioOption(StringsUtil.HALF_A_DAY),
             ],
-             SizedBox(height: Constant.CONTAINER_SIZE_10),
+            SizedBox(height: Constant.CONTAINER_SIZE_10),
             if (selectedLeaveType == StringsUtil.FULL_DAY)
               ..._buildFullDayFields(validationState),
             if (selectedLeaveType == StringsUtil.HALF_A_DAY)
               ..._buildHalfDayFields(validationState),
-             SizedBox(height: Constant.CONTAINER_SIZE_10),
+            SizedBox(height: Constant.CONTAINER_SIZE_10),
             _buildSubmitButton(context),
           ],
         ),
@@ -133,8 +131,10 @@ class LeaveRequestBottomSheetState
   List<Widget> _buildFullDayFields(
           CommonFieldsValidationNotifier validationState) =>
       [
-        _buildTitle(widget.isEdit? StringsUtil.EDIT_FULL_DAY_REQUEST: StringsUtil.FULL_DAY_LEAVE_REQUEST),
-         SizedBox(height: Constant.CONTAINER_SIZE_10),
+        _buildTitle(widget.isEdit
+            ? StringsUtil.EDIT_FULL_DAY_REQUEST
+            : StringsUtil.FULL_DAY_LEAVE_REQUEST),
+        SizedBox(height: Constant.CONTAINER_SIZE_10),
         Row(
           children: [
             Expanded(
@@ -145,7 +145,7 @@ class LeaveRequestBottomSheetState
                 onTaped: (_) => _selectDate("${StringsUtil.FROM}*"),
               ),
             ),
-             SizedBox(width: Constant.CONTAINER_SIZE_10),
+            SizedBox(width: Constant.CONTAINER_SIZE_10),
             Expanded(
               child: CommonDateFieldWidget(
                 header: "${StringsUtil.TO}*",
@@ -156,9 +156,9 @@ class LeaveRequestBottomSheetState
             ),
           ],
         ),
-         SizedBox(height: Constant.CONTAINER_SIZE_10),
+        SizedBox(height: Constant.CONTAINER_SIZE_10),
         CommonTextFieldWidget(
-            maxLength :500,
+          maxLength: 500,
           maxLines: 5,
           header: "${StringsUtil.PURPOSE_OF_LEAVE}*",
           placeholder: StringsUtil.ENTER_TEXT,
@@ -173,23 +173,23 @@ class LeaveRequestBottomSheetState
           CommonFieldsValidationNotifier validationState) =>
       [
         _buildTitle("${StringsUtil.HALF_A_DAY} ${StringsUtil.LEAVE_REQUEST}"),
-         SizedBox(height: Constant.CONTAINER_SIZE_16),
+        SizedBox(height: Constant.CONTAINER_SIZE_16),
         Row(
           children: [
             Expanded(child: _buildHalfDayRadio(StringsUtil.FIRST_HALF)),
             Expanded(child: _buildHalfDayRadio(StringsUtil.SECOND_HALF)),
           ],
         ),
-         SizedBox(height: Constant.CONTAINER_SIZE_16),
+        SizedBox(height: Constant.CONTAINER_SIZE_16),
         CommonDateFieldWidget(
           header: "${StringsUtil.DATE}*",
           controller: _fromDateController,
           errorText: validationState.secondFieldError,
           onTaped: (_) => _selectDate("${StringsUtil.DATE}*"),
         ),
-         SizedBox(height: Constant.CONTAINER_SIZE_16),
+        SizedBox(height: Constant.CONTAINER_SIZE_16),
         CommonTextFieldWidget(
-          maxLength :500,
+          maxLength: 500,
           maxLines: 5,
           header: "${StringsUtil.PURPOSE_OF_LEAVE}*",
           placeholder: StringsUtil.ENTER_TEXT,
@@ -198,7 +198,7 @@ class LeaveRequestBottomSheetState
           onChanged: (value) =>
               ref.read(commonFormFieldsValidationProvider).setThirdField(value),
         ),
-         SizedBox(height: Constant.CONTAINER_SIZE_16),
+        SizedBox(height: Constant.CONTAINER_SIZE_16),
       ];
 
   Widget _buildSubmitButton(BuildContext context) {
@@ -206,7 +206,8 @@ class LeaveRequestBottomSheetState
       style: ElevatedButton.styleFrom(
         backgroundColor: Constant.GREEN_PRIMARY,
         minimumSize: const Size(double.infinity, 50),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10)),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10)),
       ),
       onPressed: selectedLeaveType.isNotEmpty ? _handleSubmit : null,
       child: Text(
@@ -241,17 +242,19 @@ class LeaveRequestBottomSheetState
             );
 
     if (!isValid) {
-      Utils.showToasts(
-          StringsUtil.PLEASE_SELECT_MANDATORY_FIELD, context, ToastGravity.CENTER);
+      Utils.showToasts(StringsUtil.PLEASE_SELECT_MANDATORY_FIELD, context,
+          ToastGravity.CENTER);
       return;
     }
 
     if (widget.isEdit && !_hasChanges()) {
-      Utils.showToasts(StringsUtil.NO_CHANGES_DETECTED, context, ToastGravity.CENTER);
+      Utils.showToasts(
+          StringsUtil.NO_CHANGES_DETECTED, context, ToastGravity.CENTER);
       return;
     }
 
-    final action = widget.isEdit ? StringsUtil.UPDATE_TEXT : StringsUtil.SUBMIT_TEXT;
+    final action =
+        widget.isEdit ? StringsUtil.UPDATE_TEXT : StringsUtil.SUBMIT_TEXT;
     final confirmationMessage = widget.isEdit
         ? StringsUtil.UPDATE_LEAVE_REQUEST_SUB_TEXT
         : StringsUtil.SUBMIT_LEAVE_REQUEST_SUB_TEXT;
@@ -282,8 +285,8 @@ class LeaveRequestBottomSheetState
 
           if (!mounted) return;
 
-          Utils.showToasts(
-              message ?? StringsUtil.SOMETHING_WENT_WRONG, context, ToastGravity.CENTER);
+          Utils.showToasts(message ?? StringsUtil.SOMETHING_WENT_WRONG, context,
+              ToastGravity.CENTER);
 
           setState(() => _isLoading = false);
 
@@ -311,18 +314,22 @@ class LeaveRequestBottomSheetState
 
     picker.DatePicker.showDatePicker(
       context,
-      theme:  picker.DatePickerTheme(containerHeight: Constant.CONTAINER_SIZE_210),
+      theme:
+          picker.DatePickerTheme(containerHeight: Constant.CONTAINER_SIZE_210),
       minTime: now,
       maxTime: DateTime(2100, 12, 31),
       showTitleActions: true,
       onConfirm: (date) {
-        final formattedDate = DateFormat(StringsUtil.SERVER_DATE_FORMAT).format(date);
+        final formattedDate =
+            DateFormat(StringsUtil.SERVER_DATE_FORMAT).format(date);
         if (label == "${StringsUtil.FROM}*") {
           if (_toDateController.text.isNotEmpty &&
-              date.isAfter(
-                  DateFormat(StringsUtil.SERVER_DATE_FORMAT).parse(_toDateController.text))) {
-            return Utils.showToasts(StringsUtil.FROMDATE_BEFORE_TODATE_VALIDATION,
-                context, ToastGravity.BOTTOM);
+              date.isAfter(DateFormat(StringsUtil.SERVER_DATE_FORMAT)
+                  .parse(_toDateController.text))) {
+            return Utils.showToasts(
+                StringsUtil.FROMDATE_BEFORE_TODATE_VALIDATION,
+                context,
+                ToastGravity.BOTTOM);
           }
           _fromDateController.text = formattedDate;
           ref
@@ -330,10 +337,12 @@ class LeaveRequestBottomSheetState
               .setfirstField(_fromDateController.text);
         } else if (label == "${StringsUtil.TO}*") {
           if (_fromDateController.text.isNotEmpty &&
-              date.isBefore(
-                  DateFormat(StringsUtil.SERVER_DATE_FORMAT).parse(_fromDateController.text))) {
-            return Utils.showToasts(StringsUtil.FROMDATE_BEFORE_TODATE_VALIDATION,
-                context, ToastGravity.BOTTOM);
+              date.isBefore(DateFormat(StringsUtil.SERVER_DATE_FORMAT)
+                  .parse(_fromDateController.text))) {
+            return Utils.showToasts(
+                StringsUtil.FROMDATE_BEFORE_TODATE_VALIDATION,
+                context,
+                ToastGravity.BOTTOM);
           }
           _toDateController.text = formattedDate;
           ref
@@ -367,7 +376,7 @@ class LeaveRequestBottomSheetState
               selectedColor: Constant.GREEN_PRIMARY,
               unselectedColor: Constant.BLACK_PRIMARY,
             ),
-             SizedBox(width: Constant.CONTAINER_SIZE_12),
+            SizedBox(width: Constant.CONTAINER_SIZE_12),
             Expanded(
               child: Text(
                 title,
@@ -398,7 +407,7 @@ class LeaveRequestBottomSheetState
               selectedColor: Constant.GREEN_PRIMARY,
               unselectedColor: Constant.BLACK_PRIMARY,
             ),
-             SizedBox(width: Constant.CONTAINER_SIZE_12),
+            SizedBox(width: Constant.CONTAINER_SIZE_12),
             Expanded(
               child: Text(
                 title,
@@ -415,8 +424,8 @@ class LeaveRequestBottomSheetState
       );
 
   Map<String, dynamic> getLeaveJsonData() {
-    final isHalfDay =
-        selectedHalfDay == StringsUtil.FIRST_HALF || selectedHalfDay == StringsUtil.SECOND_HALF;
+    final isHalfDay = selectedHalfDay == StringsUtil.FIRST_HALF ||
+        selectedHalfDay == StringsUtil.SECOND_HALF;
     return {
       "petrolPumpId": petrolPumpId,
       "leaveType": isHalfDay ? 'HALF_DAY' : 'FULL_DAY',

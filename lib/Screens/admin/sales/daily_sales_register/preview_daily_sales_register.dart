@@ -1,24 +1,4 @@
-import 'package:efuelsoft/Screens/admin/sales/sales_tabs_list.dart';
-import 'package:efuelsoft/model/create_dsr_api_model.dart';
-import 'package:efuelsoft/model/success_error_message_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/provider/selectImageProvider.dart';
-import 'package:efuelsoft/provider/selected_image_provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/customappbar.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/divider_widget.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class PreviewDailySalesScreen extends ConsumerStatefulWidget {
   final List<SalesEntry> salesDataList;
@@ -33,11 +13,10 @@ class PreviewDailySalesScreen extends ConsumerStatefulWidget {
       : super(key: key);
 
   @override
-  _PreviewDailySalesScreenState createState() =>
-      _PreviewDailySalesScreenState();
+  PreviewDailySalesScreenState createState() => PreviewDailySalesScreenState();
 }
 
-class _PreviewDailySalesScreenState
+class PreviewDailySalesScreenState
     extends ConsumerState<PreviewDailySalesScreen> {
   int selectedIndex = 0;
   bool _isLoading = false;
@@ -56,7 +35,6 @@ class _PreviewDailySalesScreenState
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
@@ -65,7 +43,6 @@ class _PreviewDailySalesScreenState
 
   @override
   Widget build(BuildContext context) {
-    // final selectedImage = ref.watch(selectedImageProvider);
     final salesDataList = widget.salesDataList;
     final selectedImage =
         ref.watch(fuelTypeImageProvider)[salesDataList.first.fuelType];
@@ -138,53 +115,15 @@ class _PreviewDailySalesScreenState
 
                 Container(
                   decoration: AppStyles.cardContainerDecoration(context),
-                  padding: EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(10),
                   child: Column(
                     children: [
                       _buildSectionTitle("Invoice PDF"),
-                      // if (selectedImage != null)
-                      //   Container(
-                      //     padding: const EdgeInsets.symmetric(
-                      //         horizontal: 12, vertical: 10),
-                      //     decoration: BoxDecoration(
-                      //       color: Constant.WHITE_SECONDARY,
-                      //       borderRadius: BorderRadius.circular(12),
-                      //     ),
-                      //     child: Row(
-                      //       children: [
-                      //         const Icon(Icons.image, color: Colors.black54),
-                      //         const SizedBox(width: 10),
-                      //         // Show only the file name
-                      //         Expanded(
-                      //           child: Text(
-                      //             selectedImage.path.split('/').last,
-                      //             style: AppStyles.customTextStyle(
-                      //               context,
-                      //               Constant.BLACK_PRIMARY,
-                      //               Constant.FONT_WEIGHT_400,
-                      //               Constant.CONTAINER_SIZE_14,
-                      //             ),
-                      //           ),
-                      //         ),
-                      //       ],
-                      //     ),
-                      //   ),
-
                       if (selectedImage != null)
                         GestureDetector(
                           onTap: () {
-                            showDialog(
-                              context: context,
-                              builder: (context) => Dialog(
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(12),
-                                  child: Image.file(selectedImage),
-                                ),
-                              ),
-                            );
+                            NavUtil.navigateToPushScreen(context,
+                                ImagePreviewPage(imageUrls: [selectedImage]));
                           },
                           child: Container(
                             padding: EdgeInsets.only(
@@ -263,7 +202,7 @@ class _PreviewDailySalesScreenState
                             ],
                           ),
                         ),
-                        SizedBox(height: 10),
+                        const SizedBox(height: 10),
                         Container(
                           decoration:
                               AppStyles.cardContainerDecoration(context),
@@ -299,7 +238,7 @@ class _PreviewDailySalesScreenState
                             ],
                           ),
                         ),
-                        SizedBox(height: 10),
+                        const SizedBox(height: 10),
                         Container(
                           decoration:
                               AppStyles.cardContainerDecoration(context),
@@ -352,6 +291,7 @@ class _PreviewDailySalesScreenState
           ],
         ),
       ),
+      // bottomNavigationBar: _buildBottomBar(context),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: SizedBox(
         width: double.infinity,
@@ -394,9 +334,51 @@ class _PreviewDailySalesScreenState
                         'jsonInvoiceData': salesDataJsonList,
                         'url': widget.isEdit
                             ? "${NetworkUrl.updateDsrUrl}?date=$createdDate&petrolPumpId=$petrolPumpId"
-                            : NetworkUrl.addDsrUrl,
+                            : "${NetworkUrl.addDsrUrl}?userId=$loginUserId&petrolPumpId=$petrolPumpId",
                       };
                       Utils.printLog("Json Params $params");
+
+                      // Download Started
+//                       final hasPermission =
+//                           await Utils.requestStoragePermission();
+
+//                       if (!hasPermission) {
+//                         Utils.printLog("Storage permission denied");
+//                         return;
+//                       }
+
+//                       final Directory downloadsDir =
+//                           Directory('/storage/emulated/0/Download');
+
+//                       if (!downloadsDir.existsSync()) {
+//                         downloadsDir.createSync(recursive: true);
+//                       }
+
+//                       String filePath = '${downloadsDir.path}/sales.txt';
+
+// // Avoid overwriting, add (1), (2)...
+//                       int count = 1;
+//                       while (File(filePath).existsSync()) {
+//                         filePath = '${downloadsDir.path}/sales($count).txt';
+//                         count++;
+//                       }
+
+//                       final file = File(filePath);
+
+// // ✅ Write params as JSON
+//                       final jsonString = jsonEncode(params);
+//                       await file.writeAsString(jsonString);
+
+//                       Utils.printLog("Android file saved at: $filePath");
+//                       Utils.showToasts(
+//                         "File downloaded successfully",
+//                         // ignore: use_build_context_synchronously
+//                         context,
+//                         ToastGravity.CENTER,
+//                       );
+
+//                       await OpenFile.open(filePath);
+// Download Ended
                       final SuccessErrorMessageModel responseData;
                       if (widget.isEdit) {
                         responseData =
@@ -424,7 +406,9 @@ class _PreviewDailySalesScreenState
                               });
                             }
                             NavUtil.navigateToPushScreen(
-                                context, const SalesListTabScreen());
+                                context,
+                                const SalesListTabScreen(
+                                    selectedStock: StockTab.stockVariation));
                             ref.invalidate(getDailySalesRegisterProvider);
                           });
                         }
@@ -440,16 +424,7 @@ class _PreviewDailySalesScreenState
                 },
               );
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Constant.GREEN_PRIMARY,
-              foregroundColor: Constant.WHITE_PRIMARY,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Constant.SIZE_10),
-              ),
-              padding: EdgeInsets.symmetric(
-                vertical: Constant.SIZE_10,
-              ),
-            ),
+            style: AppStyles.alertBoxButtonStyle(),
             child: Text(
               widget.isEdit ? 'Update' : 'Submit',
               style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
@@ -464,11 +439,15 @@ class _PreviewDailySalesScreenState
   Widget _buildSectionTitle(String title) {
     return Align(
       alignment: Alignment.topLeft,
-      child: Text(title,
-          style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-              FontWeight.w600, Constant.CONTAINER_SIZE_20)
-          // style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
+      child: Text(
+        title,
+        style: AppStyles.customTextStyle(
+          context,
+          Constant.BLACK_PRIMARY,
+          Constant.FONT_WEIGHT_600,
+          Constant.CONTAINER_SIZE_20,
+        ),
+      ),
     );
   }
 
@@ -483,7 +462,7 @@ class _PreviewDailySalesScreenState
                 style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_SECONDARY,
-                    FontWeight.w400,
+                    Constant.FONT_WEIGHT_400,
                     Constant.CONTAINER_SIZE_14)),
           ),
           const Text(":"),
@@ -494,7 +473,7 @@ class _PreviewDailySalesScreenState
                   style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
+                      Constant.FONT_WEIGHT_500,
                       Constant.CONTAINER_SIZE_16)),
             ),
           ),

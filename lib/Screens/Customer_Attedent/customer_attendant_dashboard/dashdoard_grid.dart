@@ -7,13 +7,13 @@ class DashboardGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
       child: GridView.count(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         crossAxisCount: 2,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
+        crossAxisSpacing: Constant.CONTAINER_SIZE_16,
+        mainAxisSpacing: Constant.CONTAINER_SIZE_16,
         childAspectRatio: 1.2,
         children: [
           _buildGridItem(context, "Shift", ImageAndSvgUtils.PERSION_SHIFT_SVG,
@@ -41,26 +41,38 @@ class DashboardGrid extends StatelessWidget {
       onTap: () => NavUtil.navigateToPushScreen(context, screen),
       child: Container(
         decoration: BoxDecoration(
-            color: color, borderRadius: BorderRadius.circular(20)),
+            color: color,
+            borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_20)),
         child: Stack(
           children: [
             Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SvgPicture.asset(icon, width: 38, height: 38),
-                  const SizedBox(height: 8),
+                  SvgPicture.asset(
+                    icon,
+                    width: Constant.CONTAINER_SIZE_38,
+                    height: Constant.CONTAINER_SIZE_38,
+                  ),
+                  SizedBox(height: Constant.SIZE_08),
                   Text(title,
                       style: AppStyles.customTextStyle(
-                          context, Colors.black, FontWeight.w500, 14)),
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_14,
+                      )),
                 ],
               ),
             ),
             if (showBadge)
-              const Positioned(
-                  top: 10,
-                  right: 12,
-                  child: CircleAvatar(radius: 5, backgroundColor: Colors.red)),
+              Positioned(
+                  top: Constant.SIZE_10,
+                  right: Constant.CONTAINER_SIZE_12,
+                  child: CircleAvatar(
+                    radius: Constant.SIZE_05,
+                    backgroundColor: Constant.RED_PRIMARY,
+                  )),
           ],
         ),
       ),
