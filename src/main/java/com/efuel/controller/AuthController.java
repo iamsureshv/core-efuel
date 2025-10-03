@@ -20,6 +20,7 @@ import com.efuel.response.UserPetrolPumpIdResponse;
 import com.efuel.service.PetrolPumpService;
 import com.efuel.service.StockService;
 import com.efuel.service.UserService;
+import com.efuel.serviceimpl.PurchaseServiceImpl;
 import com.efuel.util.EfuelUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -69,6 +70,7 @@ public class AuthController {
 	private final NonFuelStockRepository nonFuelStockRepository;
 	private final StockService stockService;
 	private final PushNotificationService pushNotificationService;
+	private final PurchaseServiceImpl purchaseService;
 	private final NotificationDetailsRepository notificationDetailsRepository;
 	private final UserNoticeMappingRepository userNoticeMappingRepository;
     private final DensityRegisterNotificationSettingRepository densityRegisterNotificationSettingRepository;
@@ -830,6 +832,18 @@ public class AuthController {
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Upload failed: " + e.getMessage());
 		}
+	}
+
+	@PostMapping("/uploadpurchaseexcel")
+	public ResponseEntity<String> excelUploadForPurchase(
+			@RequestPart("file") MultipartFile file){
+		try {
+			String result = purchaseService.excelUploadPurchase(file);
+			return ResponseEntity.ok(result);
+		}catch (Exception e){
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Upload failed: "+e.getMessage());
+		}
+
 	}
 
 
