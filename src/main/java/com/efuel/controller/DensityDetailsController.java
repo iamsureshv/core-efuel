@@ -51,6 +51,20 @@ public class DensityDetailsController {
 		}
 	}
 
+
+    @PostMapping("/uploadDensityExcel")
+    public ResponseEntity<String> uploadDensityExcel(@RequestPart("file") MultipartFile file) {
+        try {
+            String message = densityService.uploadDensityExcel(file);
+            return ResponseEntity.ok(message);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity
+                    .badRequest()
+                    .body("Failed to upload density data: " + e.getMessage());
+        }
+    }
+
 	@PutMapping("/updateDensityDetails")
 	public ResponseEntity<Map<String, Object>> updateDensityDetails(@RequestPart("data") String data,
 																	@RequestPart(value = "multipartFile", required = false)  List<MultipartFile> files) {

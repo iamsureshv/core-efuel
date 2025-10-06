@@ -8,6 +8,7 @@ import com.efuel.model.NonFuelStock;
 import com.efuel.model.Sale;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -44,6 +45,8 @@ public interface StockService {
 
     String saveDailySalesData(List<DailySalesInput> salesInput) throws Exception;
 
+    String uploadLastSixMonthsDailySalesExcel(MultipartFile file) throws Exception;
+
     String updateDailySalesData(List<DailySalesInput> salesInput,Integer petrolPumpId) throws Exception;
 
     ResponseEntity<?> getDailySalesRegiterDeails(String saleDate, Integer petrolPumpId);
@@ -65,5 +68,6 @@ public interface StockService {
     byte[] generateSalesCalculationExcel(List<LocalDate> dates, Integer petrolPumpId) throws IOException;
 
     ByteArrayInputStream generateFuelStockLogExcel(Integer petrolPumpId, String fromDate, String toDate) throws IOException;
+
     public Map<String, Object> getAllFuelDetails(Integer petrolPumpId, String date);
 }

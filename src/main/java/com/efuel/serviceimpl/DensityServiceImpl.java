@@ -11,11 +11,13 @@ import java.time.format.TextStyle;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import com.efuel.helper.RetrieveImageHelper;
+import com.efuel.input.*;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,10 +26,6 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.web.multipart.MultipartFile;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.helper.UploadImageHelper;
-import com.efuel.input.DensityDetailsFullRequest;
-import com.efuel.input.PostDecantationDensityReq;
-import com.efuel.input.PredecantationdensityReq;
-import com.efuel.input.ReciptDetailsreq;
 import com.efuel.model.DensityDetails;
 import com.efuel.model.PostDecantationCheck;
 import com.efuel.model.PreDecantationDensityCheck;
@@ -173,6 +171,85 @@ public class DensityServiceImpl implements DensityService {
 
         return Map.of(EfuelConstants.MESSAGE, "Density details saved successfully.");
     }
+
+    @Override
+    @Transactional
+    public String uploadDensityExcel(MultipartFile file) throws Exception {
+        List<DensityDetailsFullRequest> densityRequests = new ArrayList<>();
+        DataFormatter formatter = new DataFormatter();
+        DateTimeFormatter dtf = DateTimeFormatter.ofPattern("dd/MM/yyyy"); // for parsing string dates
+
+        try (XSSFWorkbook workbook = new XSSFWorkbook(file.getInputStream())) {
+            XSSFSheet sheet = workbook.getSheet("DensityData");
+            if (sheet == null) throw new RuntimeException("Sheet 'DensityData' not found");
+
+            for (int i = 1; i <= sheet.getLastRowNum(); i++) { // skip header
+                Row row = sheet.getRow(i);
+                if (row == null) continue;
+
+                String dateStr = formatter.formatCellValue(row.getCell(0)); // dd/MM/yyyy
+//                LocalDate rowDate = LocalDate.parse(dateStr, dtf); // just parse, no filter
+                String fuelType = formatter.formatCellValue(row.getCell(1));
+                String email = formatter.formatCellValue(row.getCell(2));
+                Integer petrolPumpId = (int) row.getCell(3).getNumericCellValue();
+                String remark = formatter.formatCellValue(row.getCell(4));
+                User user = userRepository.findByEmailId(email)
+                        .orElseThrow(() -> new IllegalArgumentException("No user found with email: " + email));
+                Integer userId = user.getId();
+
+                // Tanker Details
+                TankerDetailsRequest tanker = new TankerDetailsRequest();
+                tanker.setTankName(formatter.formatCellValue(row.getCell(5)));
+                tanker.setObservedDensity(formatter.formatCellValue(row.getCell(6)));
+                tanker.setObservedTemp(formatter.formatCellValue(row.getCell(7)));
+                tanker.setDensityAt15degCel(formatter.formatCellValue(row.getCell(8)));
+
+                // Receipt Details
+                ReciptDetailsreq receipt = new ReciptDetailsreq();
+                receipt.setReceiptQuantity(row.getCell(9).getNumericCellValue());
+                receipt.setChamber1(formatter.formatCellValue(row.getCell(10)));
+                receipt.setChamber2(formatter.formatCellValue(row.getCell(11)));
+                receipt.setChamber3(formatter.formatCellValue(row.getCell(12)));
+                receipt.setChamber4(formatter.formatCellValue(row.getCell(13)));
+                receipt.setDensity15DegCelPerChalan(formatter.formatCellValue(row.getCell(14)));
+
+                // Pre-Decantation
+                PredecantationdensityReq pre = new PredecantationdensityReq();
+                pre.setObservedDensity(formatter.formatCellValue(row.getCell(15)));
+                pre.setObservedTempreture(formatter.formatCellValue(row.getCell(16)));
+                pre.setDensityAt15DegCel(formatter.formatCellValue(row.getCell(17)));
+
+                // Post-Decantation
+                PostDecantationDensityReq post = new PostDecantationDensityReq();
+                post.setObservedDensity(formatter.formatCellValue(row.getCell(18)));
+                post.setObservedTempreture(formatter.formatCellValue(row.getCell(19)));
+                post.setDensityAt15DegCel(formatter.formatCellValue(row.getCell(20)));
+
+                // DensityDetailsRequest
+                DensityDetailsRequest densityReq = new DensityDetailsRequest();
+                densityReq.setDate(dateStr);
+                densityReq.setFuelType(fuelType);
+                densityReq.setUserId(userId);
+                densityReq.setPetrolpumpId(petrolPumpId);
+                densityReq.setRemark(remark);
+
+                // Build full request
+                DensityDetailsFullRequest fullRequest = new DensityDetailsFullRequest();
+                fullRequest.setDensityDetailsRequest(densityReq);
+                fullRequest.setTankerDetailsRequests(List.of(tanker));
+                fullRequest.setReciptDetailsReq(receipt);
+                fullRequest.setPredecantationdensityReq(pre);
+                fullRequest.setPostDecantationDensityReq(post);
+
+                densityRequests.add(fullRequest);
+            }
+        }
+
+        // Save all density details using your existing method (no images)
+        saveDensityDetails(densityRequests, null);
+        return "Density data uploaded successfully.";
+    }
+
 
 
     @Override

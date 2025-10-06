@@ -7,7 +7,6 @@ import com.efuel.response.UserPetrolPumpIdResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -375,7 +374,4 @@ ORDER BY sd.subscriptionEndDate DESC
             nativeQuery = true)
     List<Object[]> findUsersByPumpAndRole(@Param("petrolPumpId") Integer petrolPumpId,
                                           @Param("roleId") Integer roleId);
-
-
-
 }

@@ -17,6 +17,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -274,6 +276,13 @@ public class StockController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Collections.singletonMap(EfuelConstants.ERROR, "Something went wrong: " + e.getMessage()));
         }
+    }
+
+
+    @PostMapping("/uploadDailySalesLastSixMonths")
+    public ResponseEntity<String> uploadDailySalesLastSixMonths(@RequestParam("file") MultipartFile file) throws Exception {
+        String result = stockService.uploadLastSixMonthsDailySalesExcel(file);
+        return ResponseEntity.ok(result);
     }
 
 

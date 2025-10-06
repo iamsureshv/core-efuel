@@ -15,11 +15,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -29,6 +32,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -430,6 +434,7 @@ public class StockServiceImpl implements StockService {
         }
     }
 
+    @Transactional
     @Override
     public String saveDailySalesData(List<DailySalesInput> salesInputList) throws Exception {
         if (salesInputList == null || salesInputList.isEmpty()) {
@@ -509,6 +514,18 @@ public class StockServiceImpl implements StockService {
                         .map(stockInput -> {
                             FuelStock fuelStock = fuelStockRepository.findById(stockInput.getId())
                                     .orElseThrow(() -> new RuntimeException("FuelStock not found with ID: " + stockInput.getId()));
+
+                            // Convert date (dd/MM/yyyy) from Excel into LocalDateTime with current time
+                            DateTimeFormatter requestFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                            LocalDate parsedDate = LocalDate.parse(salesInput.getDate(), requestFormatter);
+
+                            // Combine parsed date with current local time
+                            LocalDateTime dateTimeWithNow = parsedDate.atTime(LocalTime.now());
+
+                            // Format it as dd-MM-yyyy HH:mm:ss
+                            DateTimeFormatter fullFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+                            String formattedDateTime = dateTimeWithNow.format(fullFormatter);
+
                             FuelStockLog stockLog = new FuelStockLog();
                             stockLog.setFuelStock(fuelStock);
                             stockLog.setTankNumber(saleInput.getTankNumber());
@@ -520,6 +537,7 @@ public class StockServiceImpl implements StockService {
                             stockLog.setSaleId(savedSale.getId());
                             stockLog.setCreatedTime(formattedTodayDate);
                             stockLog.setUpdatedTime(formattedTodayDate);
+                            stockLog.setDate(formattedDateTime);
                             return stockLog;
                         })
                         .collect(Collectors.toList());
@@ -529,6 +547,84 @@ public class StockServiceImpl implements StockService {
 
         return EfuelConstants.SALES_FUEL_SUBMIT;
     }
+
+
+
+    @Override
+    public String uploadLastSixMonthsDailySalesExcel(MultipartFile file) throws Exception {
+        List<DailySalesInput> salesInputList = new ArrayList<>();
+        DataFormatter formatter = new DataFormatter();
+
+        try (XSSFWorkbook workbook = new XSSFWorkbook(file.getInputStream())) {
+            XSSFSheet sheet = workbook.getSheet("DailySalesData");
+            if (sheet == null) throw new RuntimeException("Sheet 'DailySalesData' not found");
+
+            for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+                Row row = sheet.getRow(i);
+                if (row == null) continue;
+
+                String date = formatter.formatCellValue(row.getCell(0)); // dd/MM/yyyy
+                String fuelType = formatter.formatCellValue(row.getCell(1));
+                Integer tankNumber = (int) row.getCell(2).getNumericCellValue();
+                Integer testingQuantity = (int) row.getCell(3).getNumericCellValue();
+                Double yesterdaySales = row.getCell(4).getNumericCellValue();
+                Double todaysSales = row.getCell(5).getNumericCellValue();
+                Double cumulativeSales = row.getCell(6).getNumericCellValue();
+                Double dip = row.getCell(7).getNumericCellValue();
+                Double waterDip = row.getCell(8).getNumericCellValue();
+                Double openingStock = row.getCell(9).getNumericCellValue();
+                Double receipt = row.getCell(10).getNumericCellValue();
+                Double closingStock = row.getCell(11).getNumericCellValue();
+                Double currentStock = row.getCell(12).getNumericCellValue();
+                Integer petrolPumpId = (int) row.getCell(13).getNumericCellValue();
+                String email = formatter.formatCellValue(row.getCell(14));
+
+                User user = userRepository.findByEmailId(email)
+                        .orElseThrow(() -> new RuntimeException("User not found with email: " + email));
+                Integer userId = user.getId();
+
+                // Build SalesInput
+                SalesInput salesInput = new SalesInput();
+                salesInput.setTankNumber(tankNumber);
+                salesInput.setTestingQuantity(testingQuantity);
+                salesInput.setYesterdaySales(yesterdaySales);
+                salesInput.setTodaysSales(todaysSales);
+                salesInput.setCumulativeSales(cumulativeSales);
+
+                // DipInput
+                DipInput dipInput = new DipInput(tankNumber, dip, waterDip);
+
+                // StockInput
+                FuelStockInput stockInput = new FuelStockInput();
+                FuelStock fuelStock = fuelStockRepository.findByFuelTypeAndTankNumberAndPetrolPumpId(fuelType, tankNumber, petrolPumpId)
+                        .orElseThrow(() -> new RuntimeException("FuelStock not found for FuelType: " + fuelType + ", TankNumber: " + tankNumber + ", PetrolPumpId: " + petrolPumpId));
+                stockInput.setId(fuelStock.getId());
+                stockInput.setFuelType(fuelType);
+                stockInput.setTankNumber(tankNumber);
+                stockInput.setOpeningStock(openingStock);
+                stockInput.setReceipt(receipt);
+                stockInput.setClosingStock(closingStock);
+                stockInput.setCurrentStock(currentStock);
+                stockInput.setPetrolPumpId(petrolPumpId);
+
+                // Build main DailySalesInput
+                DailySalesInput dailySales = new DailySalesInput();
+                dailySales.setDate(date);
+                dailySales.setFuelType(fuelType);
+                dailySales.setUserId(userId);
+                dailySales.setPetrolPumpId(petrolPumpId);
+                dailySales.setSales(List.of(salesInput));
+                dailySales.setDipDetails(List.of(dipInput));
+                dailySales.setStockDetails(List.of(stockInput));
+
+                salesInputList.add(dailySales);
+            }
+        }
+
+        // Call your existing method
+        return saveDailySalesData(salesInputList);
+    }
+
 
     @Override
     @Transactional
