@@ -13,6 +13,8 @@ import java.util.Map;
 
 @Service
 public interface ExpenseService {
+
+
     void saveDGFuelling(DGFuelingInput dgFuellingInput, MultipartFile receiptImage);
 
     List<MonthlyDGFuelingResponse> getAllDGFuelings(Integer petrolPumpId);
@@ -39,4 +41,5 @@ public interface ExpenseService {
 
     Map<String, Object> approveOrRejectExpenseDetails(Integer expenseId, String action,Integer approverId, String rejectionReason) throws Exception;
 
+    String excelUploadExpense(MultipartFile file);
 }
