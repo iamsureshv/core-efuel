@@ -3,8 +3,6 @@ package com.efuel.input;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.time.LocalDate;
 import java.util.List;
 
 @Getter
@@ -14,9 +12,9 @@ public class DailySalesInput {
     private Integer id;
     private String date;
     private String  fuelType;
-   private Integer petrolPumpId;
+    private Integer petrolPumpId;
 
-   private List<DipInput> dipDetails;
+    private List<DipInput> dipDetails;
 
     private List<FuelStockInput> stockDetails;
 
@@ -24,5 +22,5 @@ public class DailySalesInput {
 
     private List<SalesInput> sales;
 
-    private MultipartFile dailySalesReportImage;
+    private String dailySalesReportImage;
 }

@@ -13,7 +13,7 @@ import java.util.Date;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(exclude = "createdDate")
+@EqualsAndHashCode(exclude ={"createdDate","approvedDate"} )
 public class ApprovedResponse {
 
 	private String customerName;

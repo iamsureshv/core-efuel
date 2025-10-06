@@ -397,7 +397,7 @@ public class CreditServiceImpl implements CreditService {
                 Integer assignedUserId = credit.get(0).getAssignedToUserId();
 
                 recipients = userRepository.findByRoleIdsAndPetrolPumpId(
-                                List.of(2),
+                                targetRoleIds,
                                 petrolPumpId,
                                 assignedUserId)
                         .stream()
@@ -951,8 +951,11 @@ public class CreditServiceImpl implements CreditService {
     }
 
     public List<ApprovedMonthResponse> getApprovedRequests(Integer petrolPumpId) {
-        List<ApprovedResponse> approvedCredits =
-                creditRepository.findApprovedResponses(EfuelConstants.APPROVED, petrolPumpId);
+        List<ApprovedResponse> approvedCredits = creditRepository
+                .findApprovedResponses(EfuelConstants.APPROVED, petrolPumpId)
+                .stream()
+                .distinct() // remove duplicates here
+                .collect(Collectors.toList());
 
         log.info("Fetched approved credits: {}", approvedCredits.size());
 
@@ -961,15 +964,9 @@ public class CreditServiceImpl implements CreditService {
 
         Map<String, List<ApprovedResponse>> groupedByMonth = approvedCredits.stream()
                 .collect(Collectors.groupingBy(response -> {
-                    try {
-                        if (response.getApprovedDate() != null) {
-                            YearMonth ym = YearMonth.from(
-                                    response.getApprovedDate().atZone(zone).toLocalDate()
-                            );
-                            return ym.format(monthFormatter);
-                        }
-                    } catch (Exception e) {
-                        log.error("Error formatting date: {}", response.getApprovedDate(), e);
+                    if (response.getApprovedDate() != null) {
+                        YearMonth ym = YearMonth.from(response.getApprovedDate().atZone(zone).toLocalDate());
+                        return ym.format(monthFormatter);
                     }
                     return "Unknown";
                 }, LinkedHashMap::new, Collectors.toList()));
@@ -981,7 +978,8 @@ public class CreditServiceImpl implements CreditService {
 
 
 
-        @Override
+
+    @Override
         @Transactional
         public String completeCreditRequests(Integer customerId, List<CreditCompleteInput> inputList,
                                              List<MultipartFile> driverPhotos, List<MultipartFile> receiptPhotos, String remarks) throws Exception {

@@ -848,15 +848,77 @@ public class ShiftServiceImpl implements ShiftService {
                 .build();
     }
 
+//    public Map<String, Object> getValuesByKey(String key, Integer petrolPumpId) {
+//        Map<String, Object> result = new LinkedHashMap<>();
+//        Set<String> combinedValues = new LinkedHashSet<>();
+//
+//        if (key == null || key.trim().isEmpty()) {
+//            List<Dropdown> dropdowns = dropDownRepository.findAll();
+//            for (Dropdown dropdown : dropdowns) {
+//                result.put(dropdown.getKey(), cleanValue(dropdown.getValue()));
+//            }
+//        } else {
+//            if ("payment_type".equalsIgnoreCase(key)) {
+//                petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, petrolPumpId).ifPresentOrElse(pump -> {
+//                    result.put("key", key);
+//                    result.put("values", cleanValue(pump.getValue()));
+//                }, () -> {
+//                    throw new RuntimeException("Payment types not found for petrol pump ID: " + petrolPumpId);
+//                });
+//
+//            } else {
+//                dropDownRepository.findByKey(key).ifPresent(global -> {
+//                    String[] values = cleanValue(global.getValue()).split(",");
+//                    Arrays.stream(values).map(String::trim).forEach(combinedValues::add);
+//                });
+//
+//                petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, petrolPumpId).ifPresent(pump -> {
+//                    String[] values = cleanValue(pump.getValue()).split(",");
+//                    Arrays.stream(values).map(String::trim).forEach(combinedValues::add);
+//                });
+//
+//                if (combinedValues.isEmpty()) {
+//                    throw new RuntimeException("Key not found in any dropdown table");
+//                }
+//
+//                result.put("key", key);
+//                result.put("values", String.join(",", combinedValues));
+//            }
+//        }
+//
+//        return result;
+//    }
+//
+//    private String cleanValue(String value) {
+//        return value == null ? "" : value.replace("\n", "").replace("\r", "").trim();
+//    }
+
+
     public Map<String, Object> getValuesByKey(String key, Integer petrolPumpId) {
         Map<String, Object> result = new LinkedHashMap<>();
-        Set<String> combinedValues = new LinkedHashSet<>();
 
         if (key == null || key.trim().isEmpty()) {
-            List<Dropdown> dropdowns = dropDownRepository.findAll();
-            for (Dropdown dropdown : dropdowns) {
-                result.put(dropdown.getKey(), cleanValue(dropdown.getValue()));
+            // Fetch all global keys
+            List<Dropdown> globalDropdowns = dropDownRepository.findAll();
+
+            for (Dropdown global : globalDropdowns) {
+                Set<String> combinedValues = new LinkedHashSet<>();
+
+                // Add global values
+                String[] globalValues = cleanValue(global.getValue()).split(",");
+                Arrays.stream(globalValues).map(String::trim).forEach(combinedValues::add);
+
+                // Add petrol pump specific values (if present for same key)
+                petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(global.getKey(), petrolPumpId)
+                        .ifPresent(pump -> {
+                            String[] pumpValues = cleanValue(pump.getValue()).split(",");
+                            Arrays.stream(pumpValues).map(String::trim).forEach(combinedValues::add);
+                        });
+
+                // Put into result
+                result.put(global.getKey(), String.join(",", combinedValues));
             }
+
         } else {
             if ("payment_type".equalsIgnoreCase(key)) {
                 petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, petrolPumpId).ifPresentOrElse(pump -> {
@@ -867,11 +929,15 @@ public class ShiftServiceImpl implements ShiftService {
                 });
 
             } else {
+                Set<String> combinedValues = new LinkedHashSet<>();
+
+                // Global values
                 dropDownRepository.findByKey(key).ifPresent(global -> {
                     String[] values = cleanValue(global.getValue()).split(",");
                     Arrays.stream(values).map(String::trim).forEach(combinedValues::add);
                 });
 
+                // Pump-specific values
                 petrolPumpDropDownRepository.findByKeyAndPetrolPumpId(key, petrolPumpId).ifPresent(pump -> {
                     String[] values = cleanValue(pump.getValue()).split(",");
                     Arrays.stream(values).map(String::trim).forEach(combinedValues::add);

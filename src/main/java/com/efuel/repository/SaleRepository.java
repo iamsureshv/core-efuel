@@ -60,5 +60,5 @@ public interface SaleRepository extends JpaRepository<Sale, Integer> {
 
     List<Sale> findByPetrolPumpIdAndSaleDateBetween(Integer petrolPumpId, String startDate, String endDate);
 
-    List<Sale> findByPetrolPumpIdAndCreatedTimeBetween(Integer petrolPumpId, LocalDateTime localDateTime, LocalDateTime localDateTime1);
+//    List<Sale> findByPetrolPumpIdAndSaleDateBetween(Integer petrolPumpId, String localDateTime, String localDateTime1);
 }

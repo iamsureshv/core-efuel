@@ -450,19 +450,26 @@ public class StockServiceImpl implements StockService {
             Integer roleId = user.getRole().getId();
 
             for (SalesInput saleInput : salesInput.getSales()) {
-                boolean saleExists = saleRepository.existsByFuelTypeAndSaleDate(fuelType, formattedTodayDate);
+                boolean saleExists = saleRepository.existsByFuelTypeAndSaleDate(fuelType, salesInput.getDate());
 
                 Sale savedSale;
                 if (!saleExists) {
                     Sale sale = new Sale();
                     sale.setPetrolPumpId(salesInput.getPetrolPumpId());
-                    sale.setSaleDate(formattedTodayDate);
+                    DateTimeFormatter requestFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                    DateTimeFormatter dbFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+                    LocalDate parsedDate = LocalDate.parse(salesInput.getDate(), requestFormatter);
+                    String formattedDate = parsedDate.format(dbFormatter);
+
+                    sale.setSaleDate(formattedDate);
+                    sale.setApproveStatus(EfuelConstants.STATUS_ACTIVE);
                     sale.setUserId(userId);
                     sale.setFuelType(fuelType);
                     sale.setIsApproved(roleId == 3);
 
                     if (salesInput.getDailySalesReportImage() != null && !salesInput.getDailySalesReportImage().isEmpty()) {
-                        sale.setDailySalesReport(uploadImageHelper.uploadImages(List.of(salesInput.getDailySalesReportImage())).getFileNames().get(0));
+                        sale.setDailySalesReport(uploadImageHelper.saveBase64Image(salesInput.getDailySalesReportImage()));
                     }
 
                     savedSale = saleRepository.save(sale);
@@ -549,7 +556,7 @@ public class StockServiceImpl implements StockService {
                     if (salesInput.getDailySalesReportImage() != null && !salesInput.getDailySalesReportImage().isEmpty()) {
 
 
-                            existingSale.setDailySalesReport(uploadImageHelper.uploadImages(List.of(salesInput.getDailySalesReportImage())).getFileNames().get(0));
+                            existingSale.setDailySalesReport(uploadImageHelper.saveBase64Image(salesInput.getDailySalesReportImage()));
 
                     }
                     saleRepository.save(existingSale);

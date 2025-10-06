@@ -42,4 +42,6 @@ public interface PetrolPumpService {
 	List<AttendantListResponse> getCustomerAttendantsByPumpId(Integer petrolPumpId);
 
 	List<AttendantListResponse> getManagerByPumpId(Integer petrolPumpId);
+
+	String processExcelUpload(MultipartFile file) throws Exception;
 }

@@ -22,7 +22,7 @@ public class SaleCalculation {
 	@Column(name = "stored_date", nullable = false)
 	private String storedDate;
 
-	@Column(name = "manager_id", nullable = false)
+	@Column(name = "manager_id")
 	private Integer managerId;
 
 	@Column(name = "created_time", nullable = false)
