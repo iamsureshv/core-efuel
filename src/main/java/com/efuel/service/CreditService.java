@@ -84,4 +84,6 @@ public interface CreditService {
     byte[] generateFuelAndNonFuelCreditExcel(Integer petrolPumpId, String startDate, String endDate);
 
     List<AdvanceSalaryResponse> getApprovedAdvanceSalaryList(Integer userId, Integer petrolPumpId);
+
+    String uploadBulkCreditExcel(MultipartFile file) throws Exception;
 }
