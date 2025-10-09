@@ -1,7 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/model/add_purchase_model.dart';
-import 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provider.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
 
 class FuelInputBottomSheet extends ConsumerStatefulWidget {
   final String fuelType;
@@ -54,7 +51,6 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
       vat = base * 0.24;
       vatController.text = vat.toStringAsFixed(2);
     } else {
-      // Allow manual VAT input for other fuel types
       vat = double.tryParse(vatController.text) ?? 0.0;
     }
 
@@ -75,17 +71,13 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
     return Stack(
       children: [
         Padding(
-          padding: EdgeInsets.all(
-            Constant.CONTAINER_SIZE_16,
-          ),
+          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const DragIndicatorWidget(),
-              SizedBox(
-                height: Constant.CONTAINER_SIZE_16,
-              ),
+              SizedBox(height: Constant.CONTAINER_SIZE_16),
               Text(
                 widget.fuelType,
                 style: AppStyles.customTextStyle(
@@ -95,13 +87,13 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                   Constant.CONTAINER_SIZE_20,
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: Constant.CONTAINER_SIZE_16),
               Row(
                 children: [
                   Expanded(
                     child: CommonTextFieldWidget(
                       header: "${widget.fuelType} (In Liter)*",
-                      placeholder: "Enter Number",
+                      placeholder: StringsUtil.ENTER_NUMBER,
                       errorText: validationState.litresError,
                       controller: litresController,
                       onChanged: (value) {
@@ -112,11 +104,11 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                       isDecimalEnable: true,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(height: Constant.SIZE_10),
                   Expanded(
                     child: CommonTextFieldWidget(
                       header: "Base Value*",
-                      placeholder: "Enter Number",
+                      placeholder: StringsUtil.ENTER_NUMBER,
                       errorText: validationState.baseValueError,
                       controller: baseValueController,
                       onChanged: (value) {
@@ -130,13 +122,13 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: Constant.SIZE_10),
               Row(
                 children: [
                   Expanded(
                     child: CommonTextFieldWidget(
                       header: "VAT*",
-                      placeholder: "Enter Number",
+                      placeholder: StringsUtil.ENTER_NUMBER,
                       errorText: validationState.vatError,
                       controller: vatController,
                       onChanged: (value) {
@@ -153,11 +145,11 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                       //     widget.fuelType.toUpperCase() == "HSD",
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(height: Constant.SIZE_10),
                   Expanded(
                     child: CommonTextFieldWidget(
                       header: "TCS*",
-                      placeholder: "Enter Number",
+                      placeholder: StringsUtil.ENTER_NUMBER,
                       errorText: validationState.tcsError,
                       controller: tcsController,
                       onChanged: (value) {
@@ -169,10 +161,10 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: Constant.SIZE_10),
               CommonTextFieldWidget(
                 header: "${widget.fuelType} Amount*",
-                placeholder: "Enter Number",
+                placeholder: StringsUtil.ENTER_NUMBER,
                 errorText: validationState.msAmountError,
                 controller: amountController,
                 onChanged: (value) =>
@@ -180,21 +172,22 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                 isReadOnly: true,
                 isDecimalEnable: true,
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: Constant.CONTAINER_SIZE_20),
               SizedBox(
                 width: double.infinity,
-                height: 48,
+                height: Constant.CONTAINER_SIZE_48,
                 child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Constant.GREEN_PRIMARY,
-                    foregroundColor: Constant.WHITE_PRIMARY,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(Constant.SIZE_10),
-                    ),
-                    padding: EdgeInsets.symmetric(
-                      vertical: Constant.CONTAINER_SIZE_12,
-                    ),
-                  ),
+                  style: AppStyles.alertBoxButtonStyle(),
+                  //  ElevatedButton.styleFrom(
+                  //   backgroundColor: Constant.GREEN_PRIMARY,
+                  //   foregroundColor: Constant.WHITE_PRIMARY,
+                  //   shape: RoundedRectangleBorder(
+                  //     borderRadius: BorderRadius.circular(Constant.SIZE_10),
+                  //   ),
+                  //   padding: EdgeInsets.symmetric(
+                  //     vertical: Constant.CONTAINER_SIZE_12,
+                  //   ),
+                  // ),
                   onPressed: () {
                     final notifier = ref.read(addPurchaseProvider.notifier);
                     notifier.setLitres(litresController.text);
@@ -225,12 +218,13 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                     }
                   },
                   child: Text(
-                    'Submit',
+                    StringsUtil.SUBMIT_TEXT,
                     style: AppStyles.customTextStyle(
-                        context,
-                        Constant.WHITE_PRIMARY,
-                        FontWeight.w500,
-                        Constant.CONTAINER_SIZE_16),
+                      context,
+                      Constant.WHITE_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
                   ),
                 ),
               ),

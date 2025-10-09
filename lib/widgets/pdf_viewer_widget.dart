@@ -1,7 +1,4 @@
-import 'dart:io';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:flutter/material.dart';
-import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 
 class PDFViewWidget extends StatelessWidget {
   final String filePath;
@@ -30,8 +27,6 @@ class PDFUrlViewWidget extends StatelessWidget {
     return SfPdfViewer.network(filePath);
   }
 }
-
-
 
 // import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 // import 'package:efuelsoft/common/app_imports.dart';

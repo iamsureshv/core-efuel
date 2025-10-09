@@ -1,9 +1,4 @@
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 final selectedFiltersProvider = StateProvider<Map<String, String>>((ref) => {});
 final originalFiltersProvider = StateProvider<Map<String, String>>((ref) => {});
@@ -58,7 +53,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      height: 400,
+      height: Constant.CONATAINER_SIZE_400,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -122,7 +117,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
             onTap: () =>
                 ref.read(selectedCategoryProvider.notifier).state = category,
             child: Container(
-              padding:const EdgeInsets.symmetric(vertical: 10),
+              padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
                 color:
                     isSelected ? Colors.green.withOpacity(0.1) : Colors.white,
@@ -208,7 +203,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                 }).toList(),
               ),
             ),
-          const  SizedBox(height: 8),
+            const SizedBox(height: 8),
           ],
           // Month selection
           Expanded(

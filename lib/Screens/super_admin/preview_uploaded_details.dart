@@ -1,6 +1,5 @@
-import 'package:efuelsoft/Screens/super_admin/subscriber_details_screen.dart';
-import 'package:efuelsoft/common/app_imports.dart';
 import 'package:excel/excel.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class PreviewUploadedDetails extends ConsumerStatefulWidget {
   const PreviewUploadedDetails({super.key, required this.file});

@@ -1,7 +1,7 @@
 import 'package:efuelsoft/common/app_imports.dart';
 
 class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
-  final dynamic title; // Allow dynamic type (String or Widget or Image)
+  final dynamic title;
   final Widget? leading;
   final List<Widget>? actions;
   final bool automaticallyImplyLeading;
@@ -59,7 +59,6 @@ class _CustomAppBarState extends State<CustomAppBar> {
   Widget _buildTitle(dynamic title) {
     if (title is String) {
       return Text(
-        
         title,
         style: widget.titleTextStyle ??
             AppStyles.customTextStyle(

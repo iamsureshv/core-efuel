@@ -1,10 +1,6 @@
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
-class ExpandableProductTile extends StatefulWidget {
+class ExpandableProductTile extends ConsumerStatefulWidget {
   final String title;
   final List<Widget> children;
   final bool isExpanded;
@@ -19,10 +15,11 @@ class ExpandableProductTile extends StatefulWidget {
   });
 
   @override
-  State<ExpandableProductTile> createState() => _ExpandableProductTileState();
+  ConsumerState<ExpandableProductTile> createState() =>
+      _ExpandableProductTileState();
 }
 
-class _ExpandableProductTileState extends State<ExpandableProductTile>
+class _ExpandableProductTileState extends ConsumerState<ExpandableProductTile>
     with SingleTickerProviderStateMixin {
   late AnimationController _arrowAnimation;
 
@@ -62,11 +59,15 @@ class _ExpandableProductTileState extends State<ExpandableProductTile>
         GestureDetector(
           onTap: widget.onToggle,
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+            padding: EdgeInsets.symmetric(
+                vertical: Constant.CONTAINER_SIZE_12,
+                horizontal: Constant.SIZE_02),
             decoration: const BoxDecoration(
               border: Border(
-                  bottom:
-                      BorderSide(width: 0.5, color: Constant.BLACK_SECONDARY)),
+                  bottom: BorderSide(
+                width: 0.5,
+                color: Constant.BLACK_SECONDARY,
+              )),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -77,7 +78,7 @@ class _ExpandableProductTileState extends State<ExpandableProductTile>
                     style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_PRIMARY,
-                        FontWeight.w600,
+                        Constant.FONT_WEIGHT_600,
                         Constant.CONTAINER_SIZE_20),
                   ),
                 ),

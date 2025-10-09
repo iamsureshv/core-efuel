@@ -103,7 +103,8 @@ class ViewRejectedCreditBottomSheetState
             padding: EdgeInsets.only(
               bottom: MediaQuery.of(context).viewInsets.bottom,
             ),
-            child: SizedBox(height: 330, child: Center(child: ColorLoader3())),
+            child: const SizedBox(
+                height: 330, child: Center(child: ColorLoader3())),
           ),
           error: (err, stack) => Padding(
             padding: EdgeInsets.only(

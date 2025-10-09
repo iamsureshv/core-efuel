@@ -1,6 +1,4 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendant_dashboard/profile_dialog.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/utility/base_image_api.dart';
 
 class SuperAdminDashboardScreen extends ConsumerStatefulWidget {
   const SuperAdminDashboardScreen({super.key});
@@ -19,7 +17,6 @@ class _SuperAdminDashboardScreenState
   String userRole = "";
   String userNumber = "";
 
-  bool _isLoading = false;
   File? selectedImage;
 
   late String profileImage = "";
@@ -92,7 +89,6 @@ class _SuperAdminDashboardScreenState
             child: Stack(
               children: [
                 _buildDashboardGrid(context),
-                if (_isLoading) Center(child: ColorLoader3()),
               ],
             ),
           ),
@@ -121,11 +117,14 @@ class _SuperAdminDashboardScreenState
             _showProfileDialog(),
           },
           child: CircleAvatar(
-            radius: 16,
+            radius: Constant.CONTAINER_SIZE_16,
             backgroundImage:
                 profileImage.isNotEmpty ? NetworkImage(profileImage) : null,
             child: profileImage.isEmpty
-                ? const Icon(Icons.person, size: 16)
+                ? Icon(
+                    Icons.person,
+                    size: Constant.CONTAINER_SIZE_16,
+                  )
                 : null,
           ),
         ),
@@ -148,7 +147,7 @@ class _SuperAdminDashboardScreenState
         children: [
           _buildGridItem(
             context,
-            title: "Upload Excel",
+            title: StringsUtil.UPLOAD_EXCEL_LABEL,
             iconPath: ImageAndSvgUtils.EXCEL_SVG,
             color: const Color(0xFFCBDBFF),
             onTap: () => _openExcelUploadDialog(),
@@ -220,7 +219,7 @@ class _SuperAdminDashboardScreenState
     showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black54,
+      barrierColor: Constant.BLACK_PRIMARY,
       builder: (_) => const FuelInputDialog(
         fuelType: '',
         child: ExcelUploadBottomSheet(header: "Upload Excel", isEdit: false),

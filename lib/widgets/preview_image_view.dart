@@ -1,7 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/utility/base_image_api.dart';
-import 'package:efuelsoft/widgets/pdf_viewer_widget.dart';
-import 'package:photo_view/photo_view.dart';
 import 'package:path/path.dart' as p;
 
 class ImagePreviewPage extends StatefulWidget {

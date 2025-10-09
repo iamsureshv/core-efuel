@@ -1,9 +1,4 @@
-import 'package:efuelsoft/provider/initialsetup_Provider/approval_transaction_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class AdminApprovalsScreen extends ConsumerStatefulWidget {
   const AdminApprovalsScreen({Key? key}) : super(key: key);

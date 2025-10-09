@@ -1,10 +1,4 @@
-import 'package:dotted_border/dotted_border.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class DottedBoxCaptureButton extends ConsumerStatefulWidget {
   const DottedBoxCaptureButton(

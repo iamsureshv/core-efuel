@@ -357,6 +357,41 @@ class StringsUtil {
   static const SHIFT_END_LABEL = "Shift End";
 
   static const VIEW_PHOTO_LABEL = "View Photo";
+  static const NO_PHOTO_AVAILABLE_LABEL = "No photos available";
+
+  static const UPLOAD_EXCEL_LABEL = "Upload Excel";
+
+// Purchase
+
+  static const UPLOAD_INVOICE_LABEL = "Upload Invoice";
+  static const UPLOAD_INVOICE_MESSAGE_LABEL =
+      "Supported formats: PDF maximum size 5MB";
+  static const UPLOAD_INVOICE_TITLE_LABEL =
+      "Please upload the invoice for this purchase";
+  static const UPLOAD_INVOICE_WARNING_LABEL = "Please upload invoice";
+  static const ADD_FUEL_TYPE_WARNING_LABEL =
+      "Please add at least one fuel type";
+  static const UPDATE_PURCHASE_BUTTON_LABEL = "Update Purchase";
+
+  // Ctedit Management
+
+  static const CREDIT_PENDING_APPROVAL_LABEL = "Credit Pending Approval";
+  static const DRIVER_NAME_LABEL = "Driver Full Name";
+  static const RECIPIENT_NAME_LABEL = "Recipient Name";
+  static const VEHICLE_NUMBER_LABEL = "Vehicle Number";
+  static const VEHICLE_DETAILS_LABEL = "Vechicle Details";
+
+  static const AMOUNT_LABEL = "Amount";
+  static const LITRES_LABEL = "Litres";
+  static const FUEL_TYPE_LABEL = "Fuel Type";
+  static const FILL_TYPE_LABEL = "Fill Type";
+  static const FULL_TANK_LABEL = "Full Tank";
+
+  static const GIVEN_LITRES_LABEL = "Given Litres";
+
+  static const COMPLETED_CREDIT_DETAILS_LABEL = "Completed Credit Details";
+  static const PENDING_CREDIT_DETAILS_LABEL = "Credit Pending Details";
+  static const APPROVED_CREDIT_DETAILS_LABEL = "Approved Credit Details";
 
   // Status
 
@@ -364,6 +399,7 @@ class StringsUtil {
   static const REJECTED_LABEL = "Rejected";
   static const APPROVE_LABEL = "Approve";
   static const PRESENT_LABEL = "Present";
+  static const COMPLETED_LABEL = "Completed";
 }
 
 //309

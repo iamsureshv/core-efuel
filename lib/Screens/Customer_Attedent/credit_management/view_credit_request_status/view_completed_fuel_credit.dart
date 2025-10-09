@@ -25,372 +25,365 @@ class ViewCompletedCreditFuel extends ConsumerStatefulWidget {
 class ViewCompletedCreditFuelState
     extends ConsumerState<ViewCompletedCreditFuel> {
   late final String _params;
-  String? selectedVehicle;
-  String _formatDate(String date) {
-    try {
-      final DateTime parsedDate = DateFormat("dd/MM/yyyy HH:mm").parse(date);
-      return DateFormat("dd/MM/yyyy").format(parsedDate);
-    } catch (e) {
-      return date;
-    }
-  }
-
-  String _formatApiDate(String date) {
-    try {
-      final DateTime parsedDate = DateFormat("dd-MM-yyyy HH:mm").parse(date);
-      return DateFormat("dd-MM-yyyy HH:mm").format(parsedDate);
-    } catch (e) {
-      return date;
-    }
-  }
+  String? _selectedVehicle;
 
   @override
   void initState() {
     super.initState();
+    _params = _buildParams();
+  }
 
-    _params = jsonEncode({
+  /// Builds encoded params for API call.
+  String _buildParams() {
+    return jsonEncode({
       'id': widget.id.toString(),
       'creditIds': widget.creditIds,
-      'createdDate': _formatApiDate(widget.date),
+      'createdDate': widget.date,
       'partUrl': "efuel/credit/fuelcreditapproveddetails?",
-      'creditReqType': "FUEL"
+      'creditReqType': "FUEL",
     });
+  }
+
+  /// Calculates total price from all vehicle details.
+  String _calculateTotalAmount(List<VehicleDetails>? vehicles) {
+    if (vehicles == null || vehicles.isEmpty) return "0";
+    final total = vehicles
+        .map((e) => e.price ?? 0.0)
+        .fold<double>(0.0, (sum, price) => sum + price);
+    return total.toStringAsFixed(2);
+  }
+
+  /// Common row builder for key–value display.
+  Widget _buildRow(
+    BuildContext context, {
+    required String label,
+    required String value,
+    bool isIcon = false,
+  }) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        vertical: Constant.SIZE_04,
+        horizontal: Constant.CONTAINER_SIZE_16,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_SECONDARY,
+                Constant.FONT_WEIGHT_400,
+                Constant.CONTAINER_SIZE_14,
+              ),
+            ),
+          ),
+          const Text(":"),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  if (isIcon)
+                    SvgPicture.asset(
+                      ImageAndSvgUtils.RUPEE_SVG,
+                      width: Constant.CONTAINER_SIZE_12,
+                      height: Constant.CONTAINER_SIZE_12,
+                    ),
+                  if (isIcon) const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      value.isNotEmpty ? value : "-",
+                      textAlign: TextAlign.right,
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Builds the ExpansionTile for each vehicle item.
+  Widget _buildVehicleTile(
+      BuildContext context, VehicleDetails item, int index) {
+    final title = item.vehicleNumber?.trim().isNotEmpty == true
+        ? item.vehicleNumber
+        : item.recipientName;
+
+    return Container(
+      decoration: _selectedVehicle == item.vehicleNumber
+          ? AppStyles.cardContainerDecoration(context)
+          : AppStyles.listCardContainerDecoration(context),
+      margin: EdgeInsets.all(Constant.SIZE_05),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          key: Key(item.vehicleNumber ?? index.toString()),
+          initiallyExpanded: _selectedVehicle == item.vehicleNumber,
+          onExpansionChanged: (expanded) {
+            setState(() {
+              _selectedVehicle =
+                  expanded ? item.vehicleNumber ?? "$index" : null;
+            });
+          },
+          title: Text(
+            "${index + 1}. $title",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              Constant.FONT_WEIGHT_500,
+              Constant.CONTAINER_SIZE_18,
+            ),
+          ),
+          children: [
+            _buildRow(context,
+                label: StringsUtil.FUEL_TYPE_LABEL,
+                value: item.fuelType ?? "-"),
+            const DividerWidget(),
+            _buildRow(context,
+                label: StringsUtil.FILL_TYPE_LABEL,
+                value: item.fillType ?? "-"),
+            const DividerWidget(),
+            _buildRow(context,
+                label: StringsUtil.LITRES_LABEL,
+                value: item.requestedLitres?.toString() ?? "-"),
+            const DividerWidget(),
+            _buildRow(context,
+                label: StringsUtil.AMOUNT_LABEL,
+                value: item.price?.toString() ?? "0",
+                isIcon: true),
+            if (widget.status == StringsUtil.COMPLETED_LABEL)
+              const DividerWidget(),
+            if (widget.status == StringsUtil.COMPLETED_LABEL)
+              _buildRow(context,
+                  label: StringsUtil.GIVEN_LITRES_LABEL,
+                  value: item.approvedLitres?.toString() ?? "-"),
+            SizedBox(height: Constant.SIZE_08),
+            GestureDetector(
+              onTap: () {
+                final imageList = [
+                  if (item.driverPhoto?.isNotEmpty == true) item.driverPhoto!,
+                  if (item.receiptPhoto?.isNotEmpty == true) item.receiptPhoto!,
+                ];
+
+                if (imageList.isEmpty) {
+                  Utils.showToasts(StringsUtil.NO_PHOTO_AVAILABLE_LABEL,
+                      context, ToastGravity.CENTER);
+                  return;
+                }
+
+                NavUtil.navigateToPushScreen(
+                    context, ImagePreviewPage(imageUrls: imageList));
+              },
+              child: Text(
+                StringsUtil.VIEW_PHOTO_LABEL,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.GREEN_PRIMARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_14,
+                ),
+              ),
+            ),
+            SizedBox(height: Constant.SIZE_08),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    // var params = jsonEncode({
-    //   'id': widget.id.toString(),
-    //   'creditIds': widget.creditIds,
-    //   'createdDate': _formatApiDate(widget.date),
-    //   'partUrl': "efuel/credit/fuelcreditapproveddetails?",
-    //   'creditReqType': "FUEL"
-    // });
-    final creditDetials =
+    final creditDetails =
         ref.watch(getApprovedFuelCreditDetailsProvider(_params));
-    Utils.printLog("creditDetials ::::  $creditDetials");
-    Utils.printLog("creditDetials state: ${creditDetials.runtimeType}");
-    return WillPopScope(
-      onWillPop: () async {
-        NavUtil.onBackPressed(context);
-        return false;
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          surfaceTintColor: Constant.transparent,
-          backgroundColor: Constant.WHITE_SECONDARY,
-          title: Text(
-            "Given Credit",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w600,
-              Constant.CONTAINER_SIZE_20,
-            ),
-          ),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios),
-            onPressed: () {
-              NavUtil.onBackPressed(context);
-            },
+    return Scaffold(
+      appBar: AppBar(
+        surfaceTintColor: Constant.transparent,
+        backgroundColor: Constant.WHITE_SECONDARY,
+        title: Text(
+          StringsUtil.COMPLETED_CREDIT_DETAILS_LABEL,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            Constant.FONT_WEIGHT_600,
+            Constant.CONTAINER_SIZE_20,
           ),
         ),
-        body: Container(
-          color: Constant.WHITE_SECONDARY,
-          child: Stack(
-            children: [
-              creditDetials.when(
-                data: (data) {
-                  // if (data == null) {
-                  //   return Center(
-                  //     child: Text(
-                  //       "No Data Available",
-                  //       style: AppStyles.customTextStyle(
-                  //         context,
-                  //         Constant.BLACK_PRIMARY,
-                  //         FontWeight.w500,
-                  //         Constant.CONTAINER_SIZE_16,
-                  //       ),
-                  //     ),
-                  //   );
-                  // }
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () => NavUtil.onBackPressed(context),
+        ),
+      ),
+      body: Container(
+        color: Constant.WHITE_SECONDARY,
+        child: creditDetails.when(
+          data: (data) {
+            if (data == null || data.isEmpty) {
+              return _buildEmptyState(context);
+            }
 
-                  if (data == null || data.isEmpty) {
-                    // ✅ SAFELY CHECK EMPTY LIST
-                    return Center(
-                      child: Text(
-                        "No Data Available",
-                        style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_PRIMARY,
-                          FontWeight.w500,
-                          Constant.CONTAINER_SIZE_16,
-                        ),
-                      ),
-                    );
-                  }
+            final model = data.first;
+            final vehicles = model.vehicleDetails ?? [];
 
-                  return Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Column(children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            data.first.customerName ?? "",
-                            style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_PRIMARY,
-                              Constant.FONT_WEIGHT_600,
-                              Constant.CONTAINER_SIZE_24,
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      Padding(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 8.0, vertical: 4),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            data.first.createdBy ?? "",
-                            style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_SECONDARY,
-                              Constant.FONT_WEIGHT_500,
-                              Constant.CONTAINER_SIZE_16,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            // _formatDate(data.first.createdDate ?? "")
-                            //     .split(' ')
-                            //     .first,
-                            Utils.toSlashDateFormat(
-                                data.first.createdDate ?? ""),
-                            style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_SECONDARY,
-                              Constant.FONT_WEIGHT_400,
-                              Constant.CONTAINER_SIZE_16,
-                            ),
-                          ),
-                        ),
-                      ),
-                      // const SizedBox(height: 10),
-                      Container(
-                        height: 50,
-                        margin: const EdgeInsets.symmetric(horizontal: 4.0),
-                        padding: const EdgeInsets.all(8.0),
-                        width: double.infinity,
-                        decoration: AppStyles.listCardHeaderContainerDecoration(
-                            context),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                "Amount",
-                                style: AppStyles.customTextStyle(
-                                  context,
-                                  Constant.BLACK_PRIMARY,
-                                  Constant.FONT_WEIGHT_500,
-                                  Constant.CONTAINER_SIZE_16,
-                                ),
-                              ),
-                            ),
-                            const Text(":"),
-                            Expanded(
-                              child: Align(
-                                alignment: Alignment.centerRight,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    SvgPicture.asset(
-                                        ImageAndSvgUtils.RUPEE_SVG),
-                                    SizedBox(
-                                      width: 04,
-                                    ),
-                                    Text(
-                                      data.first.vehicleDetails!
-                                          .map((e) => e.price)
-                                          .reduce((a, b) => a! + b!)
-                                          .toString(),
-                                      style: AppStyles.customTextStyle(
-                                        context,
-                                        Constant.BLACK_PRIMARY,
-                                        Constant.FONT_WEIGHT_600,
-                                        Constant.CONTAINER_SIZE_24,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Expanded(
-                        child: ListView.builder(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          shrinkWrap: true,
-                          itemCount: data.first.vehicleDetails?.length ?? 0,
-                          itemBuilder: (context, index) {
-                            if (data.first.vehicleDetails == null ||
-                                index >= data.first.vehicleDetails!.length) {
-                              return const SizedBox();
-                            }
-                            final item = data.first.vehicleDetails![index];
-                            return Container(
-                              decoration:
-                                  AppStyles.cardContainerDecoration(context),
-                              margin: const EdgeInsets.all(5),
-                              child: Theme(
-                                data: Theme.of(context)
-                                    .copyWith(dividerColor: Colors.transparent),
-                                child: ExpansionTile(
-                                  key: Key(
-                                      item.vehicleNumber ?? index.toString()),
-                                  initiallyExpanded: (index <
-                                          data.first.vehicleDetails!.length) &&
-                                      (selectedVehicle ==
-                                          data.first.vehicleDetails![index]
-                                              .toString()),
-                                  onExpansionChanged: (isExpanded) {
-                                    setState(() {
-                                      selectedVehicle = isExpanded
-                                          ? data.first.vehicleDetails![index]
-                                              .toString()
-                                          : null;
-                                    });
-                                  },
-                                  title: Text(
-                                    "${index + 1}. ${item.vehicleNumber?.trim().isNotEmpty == true ? item.vehicleNumber : item.recipientName}",
-                                    style: AppStyles.customTextStyle(
-                                        context,
-                                        Constant.BLACK_PRIMARY,
-                                        Constant.FONT_WEIGHT_500,
-                                        Constant.CONTAINER_SIZE_18),
-                                  ),
-                                  children: [
-                                    buildRowsKeyValue(
-                                        "Fuel Type", item.fuelType),
-                                    const DividerWidget(),
-                                    buildRowsKeyValue(
-                                        "Fill Type", item.fillType),
-                                    const DividerWidget(),
-                                    buildRowsKeyValue("Litres",
-                                        item.requestedLitres.toString()),
-                                    const DividerWidget(),
-                                    buildRowsKeyValue(
-                                        "Amount", item.price.toString(),
-                                        isIcon: true),
-                                    if (widget.status == "Completed")
-                                      const DividerWidget(),
-                                    if (widget.status == "Completed")
-                                      buildRowsKeyValue("Given Litres",
-                                          item.approvedLitres.toString()),
-                                    SizedBox(height: Constant.SIZE_08),
-                                    GestureDetector(
-                                      onTap: () {
-                                        List<String> imageList = [
-                                          item.driverPhoto ?? "",
-                                          item.receiptPhoto ?? "",
-                                        ];
-
-                                        NavUtil.navigateToPushScreen(
-                                          context,
-                                          ImagePreviewPage(
-                                              imageUrls: imageList),
-                                        );
-                                      },
-                                      child: Text(
-                                        "View Photo",
-                                        style: AppStyles.customTextStyle(
-                                            context,
-                                            Constant.GREEN_PRIMARY,
-                                            Constant.FONT_WEIGHT_400,
-                                            Constant.CONTAINER_SIZE_14),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ]),
-                  );
-                },
-                loading: () => Center(child: ColorLoader3()),
-                error: (err, stack) => Center(
-                    child: Text(
-                  "$err",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    FontWeight.w500,
-                    Constant.CONTAINER_SIZE_16,
+            return Padding(
+              padding: EdgeInsets.all(Constant.SIZE_08),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeaderInfo(context, model),
+                  SizedBox(height: Constant.SIZE_10),
+                  _buildTotalAmountSection(context, vehicles),
+                  SizedBox(height: Constant.SIZE_06),
+                  Expanded(
+                    child: ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      itemCount: vehicles.length,
+                      itemBuilder: (context, index) =>
+                          _buildVehicleTile(context, vehicles[index], index),
+                    ),
                   ),
-                )),
+                ],
               ),
-            ],
+            );
+          },
+          loading: () => const Center(child: ColorLoader3()),
+          error: (err, stack) => Center(
+            child: Text(
+              "$err",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget buildRowsKeyValue(String label, dynamic value, {bool isIcon = false}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
+  /// Header section for customer name, createdBy, and date.
+  Widget _buildHeaderInfo(
+      BuildContext context, ViewFuelCreditApprovedModel model) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildTextLine(context, model.customerName ?? "",
+            fontSize: Constant.CONTAINER_SIZE_24,
+            fontWeight: Constant.FONT_WEIGHT_600),
+        _buildTextLine(context, model.createdBy ?? "",
+            fontSize: Constant.CONTAINER_SIZE_16,
+            fontWeight: Constant.FONT_WEIGHT_500,
+            color: Constant.BLACK_SECONDARY),
+        _buildTextLine(
+            context, Utils.toSlashDateFormat(model.createdDate ?? ""),
+            fontSize: Constant.CONTAINER_SIZE_16,
+            fontWeight: Constant.FONT_WEIGHT_400,
+            color: Constant.BLACK_SECONDARY),
+      ],
+    );
+  }
+
+  /// Total amount row container.
+  Widget _buildTotalAmountSection(
+      BuildContext context, List<VehicleDetails> vehicles) {
+    final total = _calculateTotalAmount(vehicles);
+    return Container(
+      height: Constant.CONTAINER_SIZE_50,
+      margin: EdgeInsets.symmetric(horizontal: Constant.SIZE_04),
+      padding: EdgeInsets.all(Constant.SIZE_08),
+      width: double.infinity,
+      decoration: AppStyles.listCardHeaderContainerDecoration(context),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            child: Text(label,
-                style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_SECONDARY,
-                    FontWeight.w400,
-                    Constant.CONTAINER_SIZE_14)),
+            child: Text(
+              StringsUtil.AMOUNT_LABEL,
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_500,
+                Constant.CONTAINER_SIZE_16,
+              ),
+            ),
           ),
           const Text(":"),
           Expanded(
             child: Align(
-              alignment: Alignment.topRight,
+              alignment: Alignment.centerRight,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  (isIcon)
-                      ? SvgPicture.asset(
-                          ImageAndSvgUtils.RUPEE_SVG,
-                          width: Constant.CONTAINER_SIZE_12,
-                          height: Constant.CONTAINER_SIZE_12,
-                        )
-                      : SizedBox(),
-                  SizedBox(
-                    width: 04,
+                  SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG),
+                  SizedBox(width: Constant.SIZE_04),
+                  Text(
+                    total,
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_600,
+                      Constant.CONTAINER_SIZE_24,
+                    ),
                   ),
-                  Text(value.toString(),
-                      style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_PRIMARY,
-                          FontWeight.w500,
-                          Constant.CONTAINER_SIZE_16)),
                 ],
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Displays text line with consistent style.
+  Widget _buildTextLine(
+    BuildContext context,
+    String text, {
+    double? fontSize,
+    FontWeight? fontWeight,
+    Color? color,
+  }) {
+    final double fs = fontSize ?? Constant.CONTAINER_SIZE_16;
+    final FontWeight fw = fontWeight ?? FontWeight.w400;
+    final Color col = color ?? Constant.BLACK_PRIMARY;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(
+          horizontal: Constant.SIZE_08, vertical: Constant.SIZE_04),
+      child: Text(
+        text,
+        style: AppStyles.customTextStyle(
+          context,
+          col,
+          fw,
+          fs,
+        ),
+      ),
+    );
+  }
+
+  /// Displays an empty state message.
+  Widget _buildEmptyState(BuildContext context) {
+    return Center(
+      child: Text(
+        StringsUtil.NO_DATA_AVAILABLE,
+        style: AppStyles.customTextStyle(
+          context,
+          Constant.BLACK_PRIMARY,
+          Constant.FONT_WEIGHT_500,
+          Constant.CONTAINER_SIZE_16,
+        ),
       ),
     );
   }

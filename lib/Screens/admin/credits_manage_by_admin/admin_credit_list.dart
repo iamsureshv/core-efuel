@@ -468,7 +468,6 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                       context,
                                       ViewApprovedNonFuelCreditApproval(
                                         id: item.customerId ?? 0,
-                                        creditId: 0,
                                         status: item.status!,
                                         creditIds: item.creditIds!,
                                         name: item.customerName ?? "N/A",
@@ -509,7 +508,6 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
                                       context,
                                       ViewApprovedNonFuelCreditApproval(
                                         id: item.customerId ?? 0,
-                                        creditId: 0,
                                         status: item.status!,
                                         creditIds: item.creditIds!,
                                         name: item.customerName ?? "N/A",

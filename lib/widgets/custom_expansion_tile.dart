@@ -1,7 +1,7 @@
 import 'package:efuelsoft/common/app_imports.dart';
 
 class CustomExpansionTile extends StatefulWidget {
-  final ProductDetails item; // replace with your actual model type
+  final ProductDetails item;
   const CustomExpansionTile({Key? key, required this.item}) : super(key: key);
 
   @override
@@ -20,7 +20,6 @@ class _CustomExpansionTileState extends State<CustomExpansionTile> {
       collapsedShape: const Border(),
       tilePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
 
-     
       trailing: SvgPicture.asset(
         _isExpanded
             ? ImageAndSvgUtils.ARROW_UPWARD_IOS

@@ -133,7 +133,6 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
               textScaler: TextScaler.linear(
                 Utils.textScaleFactor(context), // your existing method
               ),
-              // textScaleFactor: Utils.textScaleFactor(context),
             ),
           ),
         ],
@@ -191,7 +190,7 @@ class _FuelStockSectionState extends ConsumerState<FuelStockSection> {
             ),
             overflow: TextOverflow.ellipsis,
             textScaler: TextScaler.linear(
-              Utils.textScaleFactor(context), // your existing method
+              Utils.textScaleFactor(context), 
             ),
           ),
           SizedBox(height: screenHeight * 0.008),

@@ -197,7 +197,6 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                           setState(() {
                             selectedImage = null;
                             ref.invalidate(selectedImageProvider);
-
                             receiptImageFile = null;
                           });
                         },
@@ -208,9 +207,9 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
               )
             : DottedBoxCaptureButton(
                 onPressed: pickPdfFile,
-                title: 'Please upload the invoice for this purchase',
-                subtitle: "Supported formats: PDF maximum size 5MB",
-                buttonText: 'Upload Invoice',
+                title: StringsUtil.UPLOAD_INVOICE_TITLE_LABEL,
+                subtitle: StringsUtil.UPLOAD_INVOICE_MESSAGE_LABEL,
+                buttonText: StringsUtil.UPLOAD_INVOICE_LABEL,
               );
   }
 
@@ -286,14 +285,14 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
               }
 
               if (fuelList.isEmpty) {
-                Utils.showToasts("Please add at least one fuel type", context,
-                    ToastGravity.CENTER);
+                Utils.showToasts(StringsUtil.ADD_FUEL_TYPE_WARNING_LABEL,
+                    context, ToastGravity.CENTER);
                 return;
               }
 
               if (selectedImage == null) {
-                Utils.showToasts(
-                    "Please upload invoice ", context, ToastGravity.CENTER);
+                Utils.showToasts(StringsUtil.UPLOAD_INVOICE_WARNING_LABEL,
+                    context, ToastGravity.CENTER);
                 return;
               }
 
@@ -312,9 +311,11 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
             },
             style: AppStyles.alertBoxButtonStyle(),
             child: Text(
-              widget.isEdit ? "Update Purchase" : StringsUtil.CONTINUE_LABEL,
+              widget.isEdit
+                  ? StringsUtil.UPDATE_PURCHASE_BUTTON_LABEL
+                  : StringsUtil.CONTINUE_LABEL,
               style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_16),
+                  Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
             ),
           ),
         ),
@@ -322,36 +323,36 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
       body: Container(
         color: Constant.WHITE_SECONDARY,
         child: ListView(
-          padding: const EdgeInsets.all(10),
+          padding: EdgeInsets.all(Constant.SIZE_10),
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              padding: EdgeInsets.symmetric(horizontal: Constant.SIZE_10),
               decoration: AppStyles.cardContainerDecoration(context),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(top: 8.0),
+                    padding: EdgeInsets.only(top: Constant.SIZE_08),
                     child: Text(
                       "Invoice",
                       style: AppStyles.customTextStyle(
                           context,
                           Constant.BLACK_PRIMARY,
-                          FontWeight.w600,
+                          Constant.FONT_WEIGHT_600,
                           Constant.CONTAINER_SIZE_20),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: Constant.CONTAINER_SIZE_16),
                   _buildImageSection(selectedImage),
-                  const SizedBox(height: 14),
+                  SizedBox(height: Constant.CONTAINER_SIZE_14),
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: Constant.CONTAINER_SIZE_24),
             Container(
               decoration: AppStyles.cardContainerDecoration(context),
-              padding: const EdgeInsets.all(14),
+              padding: EdgeInsets.all(Constant.CONTAINER_SIZE_14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -363,7 +364,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                         FontWeight.w500,
                         Constant.CONTAINER_SIZE_18),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: Constant.CONTAINER_SIZE_16),
                   Row(
                     children: [
                       Expanded(
@@ -377,7 +378,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                               .setVendorName(value),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: Constant.SIZE_08),
                       Expanded(
                         child: CommonDateFieldWidget(
                           header: "Invoice Date*",
@@ -390,13 +391,13 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: Constant.SIZE_08),
                   Row(
                     children: [
                       Expanded(
                         child: CommonTextFieldWidget(
                           header: "Invoice No*",
-                          placeholder: "Enter Number",
+                          placeholder: StringsUtil.ENTER_NUMBER,
                           errorText: invoice.invoiceNumberError,
                           controller: invoiceNoController,
                           onChanged: (value) => ref
@@ -404,7 +405,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                               .setInvoiceNo(value),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: Constant.SIZE_08),
                       Expanded(
                         child: CommonDateFieldWidget(
                           header: "Delivery Date",
@@ -417,13 +418,13 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: Constant.SIZE_08),
                   Row(
                     children: [
                       Expanded(
                         child: CommonTextFieldWidget(
                           header: "Round Off*",
-                          placeholder: "Enter Number",
+                          placeholder: StringsUtil.ENTER_NUMBER,
                           errorText: invoice.roundOffError,
                           controller: roundOffController,
                           onChanged: (value) => ref
@@ -432,11 +433,11 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                           isDecimalEnable: true,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: Constant.SIZE_08),
                       Expanded(
                         child: CommonTextFieldWidget(
                           header: "Invoice Amount*",
-                          placeholder: "Enter Number",
+                          placeholder: StringsUtil.ENTER_NUMBER,
                           errorText: invoice.invoiceAmountError,
                           controller: inVoiceAmountController,
                           onChanged: (value) {
@@ -455,11 +456,11 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: Constant.CONTAINER_SIZE_24),
             Column(
               children: fuelTypes.map((type) => _fuelTile(type)).toList(),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: Constant.CONTAINER_SIZE_24),
           ],
         ),
       ),

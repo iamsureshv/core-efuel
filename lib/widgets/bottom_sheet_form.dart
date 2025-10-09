@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class FuelInputDialog extends ConsumerStatefulWidget {
   final String fuelType;
@@ -52,7 +51,6 @@ class _FuelInputDialogState extends ConsumerState<FuelInputDialog>
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-             
               Container(
                 margin: const EdgeInsets.only(
                     top: 45), // add extra padding for close button space
@@ -62,7 +60,6 @@ class _FuelInputDialogState extends ConsumerState<FuelInputDialog>
                 ),
                 child: widget.child,
               ),
-
               Positioned(
                 top: 0,
                 right: 16,

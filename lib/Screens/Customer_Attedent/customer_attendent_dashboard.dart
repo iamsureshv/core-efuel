@@ -1,9 +1,4 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendant_dashboard/approve_indecator.dart';
-import 'package:efuelsoft/Screens/Customer_Attedent/customer_attendant_dashboard/profile_dialog.dart';
-import 'package:efuelsoft/Screens/admin/admin_notification.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/boolean_approved_notifier.dart';
-import 'package:efuelsoft/utility/base_image_api.dart';
 
 class CustomerAttendentDashboardScreen extends ConsumerStatefulWidget {
   const CustomerAttendentDashboardScreen({super.key});

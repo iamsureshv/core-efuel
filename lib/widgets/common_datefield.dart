@@ -1,11 +1,4 @@
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class CommonDateFieldWidget extends ConsumerWidget {
   final String? errorText;

@@ -1,5 +1,4 @@
-import 'package:efuelsoft/utility/route_animation.dart';
-import 'package:flutter/material.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 /**
  * class Navi Util
@@ -9,8 +8,6 @@ import 'package:flutter/material.dart';
  * */
 
 class NavUtil {
-  final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
-
   /// Navigate to screen without clearing back stack
   static void navigateToPushScreen(BuildContext context, screen) {
     Navigator.of(context).push(createRoute(screen));

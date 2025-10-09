@@ -1,5 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/model/booliean_approved_request.dart';
 
 /**
  * class LoginService

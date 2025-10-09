@@ -1,7 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/model/nonfuel_stockDetails_model.dart';
-import 'package:efuelsoft/model/pump_detail_model.dart';
-import 'package:efuelsoft/model/shift_time.dart';
 
 class InitialSetupPreviewScreen extends ConsumerStatefulWidget {
   const InitialSetupPreviewScreen({super.key});
