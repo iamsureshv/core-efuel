@@ -1,7 +1,6 @@
 package com.efuel.repository;
 
 import com.efuel.model.Certificate;
-import com.efuel.response.CertificateResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
