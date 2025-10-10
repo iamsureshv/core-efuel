@@ -1,8 +1,6 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 
-import 'package:efuelsoft/utility/utils.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:http/http.dart' as http;
 
 /**
@@ -414,82 +412,80 @@ class ApiHelper {
     return response;
   }
 
-
   Future<http.StreamedResponse> asyncPostListMultipleUploadHelper(
-  String url,
-  String keyName,
-  String requestData,
-  dynamic customerId,
-  List<File> driverPhotos,
-  List<File> receiptPhotos,
-  String remarks,
-) async {
-  try {
-    final token = await Utils.getBearerToken();
-    final request = http.MultipartRequest("POST", Uri.parse(url));
+    String url,
+    String keyName,
+    String requestData,
+    dynamic customerId,
+    List<File> driverPhotos,
+    List<File> receiptPhotos,
+    String remarks,
+  ) async {
+    try {
+      final token = await Utils.getBearerToken();
+      final request = http.MultipartRequest("POST", Uri.parse(url));
 
-    // ✅ Add JSON data and basic fields
-    request.fields[keyName] = requestData;
-    request.fields["customerId"] = customerId.toString();
+      // ✅ Add JSON data and basic fields
+      request.fields[keyName] = requestData;
+      request.fields["customerId"] = customerId.toString();
 
-    if (remarks.isNotEmpty) {
-      request.fields["remarks"] = remarks;
-    }
-
-    // ✅ Set headers
-    if (token != null) {
-      request.headers['Authorization'] = 'Bearer $token';
-    }
-    request.headers['Accept'] = '*/*';
-
-    Utils.printLog("Uploading to URL: $url");
-    Utils.printLog("Customer ID: $customerId");
-    Utils.printLog("Request JSON: $requestData");
-
-    // ✅ Attach multiple driver photos
-    for (int i = 0; i < driverPhotos.length; i++) {
-      File file = driverPhotos[i];
-      if (file.existsSync()) {
-        request.files.add(await http.MultipartFile.fromPath(
-          'driverPhotos', // ✅ Same key name for multiple files
-          file.path,
-        ));
-        Utils.printLog("Attached driverPhoto[$i]: ${file.path}");
+      if (remarks.isNotEmpty) {
+        request.fields["remarks"] = remarks;
       }
-    }
 
-    // ✅ Attach multiple receipt photos
-    for (int i = 0; i < receiptPhotos.length; i++) {
-      File file = receiptPhotos[i];
-      if (file.existsSync()) {
-        request.files.add(await http.MultipartFile.fromPath(
-          'receiptPhotos',
-          file.path,
-        ));
-        Utils.printLog("Attached receiptPhoto[$i]: ${file.path}");
+      // ✅ Set headers
+      if (token != null) {
+        request.headers['Authorization'] = 'Bearer $token';
       }
+      request.headers['Accept'] = '*/*';
+
+      Utils.printLog("Uploading to URL: $url");
+      Utils.printLog("Customer ID: $customerId");
+      Utils.printLog("Request JSON: $requestData");
+
+      // ✅ Attach multiple driver photos
+      for (int i = 0; i < driverPhotos.length; i++) {
+        File file = driverPhotos[i];
+        if (file.existsSync()) {
+          request.files.add(await http.MultipartFile.fromPath(
+            'driverPhotos', // ✅ Same key name for multiple files
+            file.path,
+          ));
+          Utils.printLog("Attached driverPhoto[$i]: ${file.path}");
+        }
+      }
+
+      // ✅ Attach multiple receipt photos
+      for (int i = 0; i < receiptPhotos.length; i++) {
+        File file = receiptPhotos[i];
+        if (file.existsSync()) {
+          request.files.add(await http.MultipartFile.fromPath(
+            'receiptPhotos',
+            file.path,
+          ));
+          Utils.printLog("Attached receiptPhoto[$i]: ${file.path}");
+        }
+      }
+
+      Utils.printLog("📝 MultipartRequest created:");
+      Utils.printLog("🔗 URL: ${request.url}");
+      Utils.printLog("📄 Fields: ${request.fields}");
+      Utils.printLog(
+          "📁 Files attached: ${request.files.map((f) => f.filename).toList()}");
+
+      // ✅ Send the request
+      final streamedResponse = await request.send();
+      Utils.printLog("Upload status: ${streamedResponse.statusCode}");
+
+      return streamedResponse;
+    } on TimeoutException {
+      Utils.printLog('⏰ Request timed out');
+      return http.StreamedResponse(Stream.empty(), 408);
+    } catch (e) {
+      Utils.printLog("❌ Upload failed: $e");
+      return http.StreamedResponse(Stream.empty(), 409);
     }
-
-
-   Utils.printLog("📝 MultipartRequest created:");
-Utils.printLog("🔗 URL: ${request.url}");
-Utils.printLog("📄 Fields: ${request.fields}");
-Utils.printLog("📁 Files attached: ${request.files.map((f) => f.filename).toList()}");
-
-    // ✅ Send the request
-    final streamedResponse = await request.send();
-    Utils.printLog("Upload status: ${streamedResponse.statusCode}");
-
-    return streamedResponse;
-  } on TimeoutException {
-    Utils.printLog('⏰ Request timed out');
-    return http.StreamedResponse(Stream.empty(), 408);
-  } catch (e) {
-    Utils.printLog("❌ Upload failed: $e");
-    return http.StreamedResponse(Stream.empty(), 409);
   }
-}
-
 
   Future asyncPostPurchaseMultipleUploadHelper(
       String url,

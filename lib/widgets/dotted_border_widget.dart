@@ -23,25 +23,25 @@ class _DottedBoxCaptureButtonState
   Widget build(BuildContext context) {
     return DottedBorder(
       color: Colors.grey,
-      strokeWidth: 1,
-      dashPattern: const [6, 3],
+      strokeWidth: Constant.SIZE_01,
+      dashPattern: [Constant.SIZE_06, Constant.SIZE_03],
       borderType: BorderType.RRect,
-      radius: const Radius.circular(12),
+      radius: Radius.circular(Constant.CONTAINER_SIZE_12),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
         width: double.infinity,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
         ),
         child: Column(
           children: [
             SvgPicture.asset(
               ImageAndSvgUtils.UPLOAD_SVG,
               color: Constant.BLACK_SECONDARY,
-              height: 30,
-              width: 30,
+              height: Constant.CONTAINER_SIZE_30,
+              width: Constant.CONTAINER_SIZE_30,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: Constant.CONTAINER_SIZE_12),
             Text(
               widget.title,
               style: AppStyles.customTextStyle(
@@ -62,16 +62,16 @@ class _DottedBoxCaptureButtonState
                     Constant.CONTAINER_SIZE_14),
                 textAlign: TextAlign.center,
               ),
-            const SizedBox(height: 12),
+            SizedBox(height: Constant.CONTAINER_SIZE_12),
             Center(
               child: GestureDetector(
                 onTap: widget.onPressed,
                 child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 7),
+                  padding: EdgeInsets.symmetric(vertical: Constant.SIZE_07),
                   decoration: BoxDecoration(
                     color: Constant.WHITE_SECONDARY,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(Constant.SIZE_10),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -84,7 +84,7 @@ class _DottedBoxCaptureButtonState
                         style: AppStyles.customTextStyle(
                           context,
                           const Color(0xFF268F5D),
-                          FontWeight.w500,
+                          Constant.FONT_WEIGHT_500,
                           Constant.CONTAINER_SIZE_16,
                         ),
                       ),

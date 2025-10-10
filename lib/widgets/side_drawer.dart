@@ -205,9 +205,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                                 ),
                               ),
                             ),
-                            // CircleAvatar(
-                            //     radius: Constant.CONTAINER_SIZE_16,
-                            //     backgroundImage: profileImage),
+                           
                             SizedBox(width: Constant.CONTAINER_SIZE_16),
                             Expanded(
                               child: Column(
@@ -250,7 +248,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                     ),
                   ),
                   SizedBox(
-                    height: Constant.SIZE_10,
+                    height: Constant.SIZE_10
                   ),
                   Expanded(
                     child: ListView.builder(

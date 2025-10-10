@@ -106,7 +106,7 @@ class _CommonDropdownBottomSheetState
       // height: contentHeight,
       height: finalHeight,
 
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
       decoration: BoxDecoration(
         color: Constant.WHITE_PRIMARY,
         borderRadius: BorderRadius.vertical(
@@ -122,16 +122,16 @@ class _CommonDropdownBottomSheetState
               _buildHeader(context, dropdownItems),
               if (showEdit) SizedBox(height: Constant.SIZE_10),
               if (widget.selectedType == "product_name") ...[
-                const SizedBox(height: 12),
+                SizedBox(height: Constant.CONTAINER_SIZE_12),
                 _buildSearchField(context),
                 SizedBox(height: Constant.SIZE_08),
               ],
               _buildList(filteredData, context),
-              const SizedBox(height: 12),
+              SizedBox(height: Constant.CONTAINER_SIZE_12),
               _buildActionButton(context),
             ],
           ),
-          if (_isLoading) Center(child: ColorLoader3()),
+          if (_isLoading) const Center(child: ColorLoader3()),
         ],
       ),
     );
@@ -307,12 +307,12 @@ class _CommonDropdownBottomSheetState
             padding: const EdgeInsets.all(6.0),
             child: SvgPicture.asset(
               ImageAndSvgUtils.EDIT_SVG,
-              height: 16,
-              width: 16,
+              height: Constant.CONTAINER_SIZE_16,
+              width: Constant.CONTAINER_SIZE_16,
             ),
           ),
         ),
-        const SizedBox(width: 16),
+        SizedBox(width: Constant.CONTAINER_SIZE_16),
         InkWell(
           onTap: () async {
             await Utils.showCustomDialogueBox(
@@ -351,11 +351,11 @@ class _CommonDropdownBottomSheetState
             );
           },
           child: Padding(
-            padding: const EdgeInsets.all(6.0),
+            padding: EdgeInsets.all(Constant.SIZE_06),
             child: SvgPicture.asset(
               ImageAndSvgUtils.TRASH_BIN_SVG,
-              height: 16,
-              width: 16,
+              height: Constant.CONTAINER_SIZE_16,
+              width: Constant.CONTAINER_SIZE_16,
             ),
           ),
         ),
@@ -380,7 +380,7 @@ class _CommonDropdownBottomSheetState
           style: AppStyles.customTextStyle(
             context,
             Constant.WHITE_PRIMARY,
-            FontWeight.w500,
+            Constant.FONT_WEIGHT_500,
             Constant.CONTAINER_SIZE_16,
           ),
         ),

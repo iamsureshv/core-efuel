@@ -47,41 +47,40 @@ class _FuelInputDialogState extends ConsumerState<FuelInputDialog>
         duration: const Duration(milliseconds: 300),
         padding: EdgeInsets.only(bottom: keyboardHeight),
         child: Material(
-          color: Colors.transparent,
+          color: Constant.transparent,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
               Container(
-                margin: const EdgeInsets.only(
-                    top: 45), // add extra padding for close button space
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+                margin: EdgeInsets.only(top: Constant.CONTAINER_SIZE_45),
+                decoration: BoxDecoration(
+                  color: Constant.WHITE_PRIMARY,
+                  borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(Constant.CONTAINER_SIZE_25)),
                 ),
                 child: widget.child,
               ),
               Positioned(
-                top: 0,
-                right: 16,
+                top: Constant.SIZE_00,
+                right: Constant.CONTAINER_SIZE_16,
                 child: GestureDetector(
                   onTap: () {
                     FocusScope.of(context).requestFocus(FocusNode());
                     Navigator.of(context).pop();
-                    FocusScope.of(context).requestFocus(FocusNode());
                   },
                   child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
+                    padding: EdgeInsets.all(Constant.SIZE_08),
+                    decoration: BoxDecoration(
+                      color: Constant.WHITE_PRIMARY,
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black26,
-                          blurRadius: 6,
+                          blurRadius: Constant.SIZE_06,
                         ),
                       ],
                     ),
-                    child: const Icon(Icons.close, size: 20),
+                    child: Icon(Icons.close, size: Constant.CONTAINER_SIZE_20),
                   ),
                 ),
               ),

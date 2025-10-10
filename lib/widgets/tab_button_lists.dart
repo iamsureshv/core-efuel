@@ -47,7 +47,7 @@ class FuelTabButtons extends StatelessWidget {
               style: AppStyles.customTextStyle(
                 context,
                 isSelected ? Constant.WHITE_PRIMARY : Constant.BLACK_PRIMARY,
-                FontWeight.w400,
+                Constant.FONT_WEIGHT_400,
                 Constant.CONTAINER_SIZE_14,
               ),
             ),

@@ -1,5 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/network/AppDataManager.dart';
 import 'package:flutter/foundation.dart';
 
 /**

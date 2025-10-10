@@ -27,7 +27,7 @@ class CommonDateFieldWidget extends ConsumerWidget {
           Padding(
             padding: EdgeInsets.only(bottom: Constant.SIZE_05),
             child: Text(
-              header!,
+              header ?? "",
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
@@ -54,7 +54,7 @@ class CommonDateFieldWidget extends ConsumerWidget {
                 ImageAndSvgUtils.CALENDAR_SVG,
                 color: Constant.BLACK_SECONDARY,
                 height: 18.8,
-                width: 15,
+                width: Constant.CONTAINER_SIZE_15,
               ),
               onPressed: () => onTaped(header ?? ""),
             ),

@@ -42,10 +42,10 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
       child: Stack(
         children: [
           Container(
-            padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-              color: Colors.white,
+            padding:  EdgeInsets.all(Constant.CONTAINER_SIZE_20),
+            decoration:  BoxDecoration(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(Constant.CONTAINER_SIZE_24)),
+              color: Constant.WHITE_PRIMARY,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
