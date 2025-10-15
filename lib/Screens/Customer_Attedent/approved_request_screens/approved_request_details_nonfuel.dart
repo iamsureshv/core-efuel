@@ -1277,13 +1277,13 @@ class ApprovedRequestDetailsState
             break;
           }
 
-          if (!isEdit &&
-              (selectedDriverImage == null || selectedReceptImage == null)) {
-            hasValidationError = true;
-            Utils.showToasts("Please select both driver and receipt images",
-                context, ToastGravity.CENTER);
-            break;
-          }
+          // if (!isEdit &&
+          //     (selectedDriverImage == null || selectedReceptImage == null)) {
+          //   hasValidationError = true;
+          //   Utils.showToasts("Please select both driver and receipt images",
+          //       context, ToastGravity.CENTER);
+          //   break;
+          // }
 
           if (isEdit) {
             final totalAmount = calculateTotalAmount(

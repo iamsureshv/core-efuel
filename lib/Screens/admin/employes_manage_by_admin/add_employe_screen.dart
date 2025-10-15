@@ -2,7 +2,6 @@ import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employees_list.
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_notifier.dart';
 import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';
-import 'package:efuelsoft/utility/base_image_api.dart';
 import 'package:efuelsoft/widgets/dropdown_widget_container.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
@@ -158,7 +157,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
             case 'pan':
               panImage = imageFile;
               break;
-            case 'Bank Pass Book*':
+            case 'Bank Pass Book':
               bankPassbookImage = imageFile;
               break;
             case 'Police Verification':
@@ -180,7 +179,7 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
             case 'pan':
               panImage = imageFile;
               break;
-            case 'Bank Pass Book*':
+            case 'Bank Pass Book':
               bankPassbookImage = imageFile;
               break;
             case 'Police Verification':
@@ -459,9 +458,9 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                                     onUploadTap: () => pickImage("pan"),
                                     file: panImage),
                                 _sectionCard(
-                                  title: 'Bank Pass Book*',
+                                  title: 'Bank Pass Book',
                                   child: _uploadCard(
-                                      title: 'Bank Pass Book*',
+                                      title: 'Bank Pass Book',
                                       icon: ImageAndSvgUtils.PASS_BOOK_SVG,
                                       text:
                                           'Upload the bank passbook to verify the account details.',
@@ -491,10 +490,8 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
               ),
             ),
             if (_isLoading)
-              SizedBox(
-                child: Center(
-                  child: ColorLoader3(),
-                ),
+              const SizedBox(
+                child: Center(child: ColorLoader3()),
               )
           ],
         ),
@@ -530,11 +527,11 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                   return;
                 }
 
-                if (bankPassbookImage == null) {
-                  Utils.showToasts("Please upload a valid Passbook document.",
-                      context, ToastGravity.CENTER);
-                  return;
-                }
+                // if (bankPassbookImage == null) {
+                //   Utils.showToasts("Please upload a valid Passbook document.",
+                //       context, ToastGravity.CENTER);
+                //   return;
+                // }
                 Utils.showCustomDialogueBox(
                   context: context,
                   title: widget.isEdit
@@ -584,8 +581,8 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
                           : await ref
                               .read(addEmployeeDetailsProvider(params).future);
 
-                      final message =
-                          responseData.message ?? StringsUtil.SOMETHING_WENT_WRONG;
+                      final message = responseData.message ??
+                          StringsUtil.SOMETHING_WENT_WRONG;
                       final statusCode = responseData.statusCode ?? 500;
 
                       Utils.showToasts(message, context, ToastGravity.CENTER);
@@ -913,23 +910,50 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
     );
   }
 
+  // Future<void> _selectDate(String label) async {
+  //   DateTime now = DateTime.now();
+  //   // TODO Allow Past Dates
+  //   // DateTime minDate = now.subtract(const Duration(days: 365));
+  //   DateTime maxDate = now.add(const Duration(days: 365));
+
+  //   picker.DatePicker.showDatePicker(
+  //     context,
+  //     theme: const picker.DatePickerTheme(
+  //       containerHeight: 210.0,
+  //     ),
+  //     minTime: now,
+  //     maxTime: maxDate,
+  //     showTitleActions: true,
+  //     onConfirm: (date) {
+  //       Utils.printLog('Selected Date: $date');
+
+  //       String formattedDate = DateFormat('dd/MM/yyyy').format(date);
+  //       setState(() {
+  //         _dateController.text = formattedDate;
+  //       });
+  //     },
+  //     currentTime: now,
+  //     locale: picker.LocaleType.en,
+  //   );
+  // }
+
   Future<void> _selectDate(String label) async {
     DateTime now = DateTime.now();
-    // TODO Allow Past Dates
-    // DateTime minDate = now.subtract(const Duration(days: 365));
-    DateTime maxDate = now.add(const Duration(days: 365));
+
+    // Allow past 5 years and next 5 years (you can adjust as needed)
+    DateTime minDate = now.subtract(const Duration(days: 365 * 5));
+    DateTime maxDate = now.add(const Duration(days: 365 * 5));
 
     picker.DatePicker.showDatePicker(
       context,
       theme: const picker.DatePickerTheme(
         containerHeight: 210.0,
       ),
-      minTime: now,
+      minTime: minDate,
       maxTime: maxDate,
       showTitleActions: true,
       onConfirm: (date) {
         Utils.printLog('Selected Date: $date');
-
         String formattedDate = DateFormat('dd/MM/yyyy').format(date);
         setState(() {
           _dateController.text = formattedDate;

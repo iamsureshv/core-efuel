@@ -49,7 +49,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     return WillPopScope(
       onWillPop: () async {
@@ -156,7 +156,12 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4.0),
               child: TextButton(
-                onPressed: () => setState(() => selectedTab = tab),
+                onPressed: () => setState(() {
+                  selectedTab = tab;
+                  if (selectedTab == CreditTab.creditHistory) {
+                    ref.invalidate(getCreditListProvider);
+                  }
+                }),
                 style: TextButton.styleFrom(
                   backgroundColor:
                       isSelected ? Constant.GREEN_PRIMARY : Colors.transparent,
@@ -385,7 +390,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
               ..sort((a, b) {
                 DateTime dateA = DateFormat("MMMM-yyyy").parse(a);
                 DateTime dateB = DateFormat("MMMM-yyyy").parse(b);
-                return dateB.compareTo(dateA); // Newest month first
+                return dateB.compareTo(dateA);
               });
 
             return AnimatedSwitcher(

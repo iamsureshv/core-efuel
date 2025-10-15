@@ -373,7 +373,7 @@ class _FuelCreditRequestScreenState
               ),
             );
           },
-          loading: () => Center(child: ColorLoader3()),
+          loading: () => const Center(child: ColorLoader3()),
           error: (_, __) => _buildErrorWidget(context),
         );
   }
@@ -557,8 +557,8 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
 
     driverController =
         TextEditingController(text: widget.vehicleData.driverFullName);
-    vehicleController = TextEditingController(
-        text: widget.vehicleData.vehicleNumber);
+    vehicleController =
+        TextEditingController(text: widget.vehicleData.vehicleNumber);
     litresController = TextEditingController(
       text: widget.vehicleData.requestedLiters?.toString() ?? '',
     );

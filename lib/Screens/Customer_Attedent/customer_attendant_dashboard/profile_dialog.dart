@@ -154,7 +154,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   BoxShadow(
                     color: Colors.black.withOpacity(0.15),
                     blurRadius: Constant.SIZE_06,
-                    offset: const Offset(0, 2),
+                    offset: Offset(Constant.SIZE_00, Constant.SIZE_02),
                   ),
                 ],
               ),
@@ -166,7 +166,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
         ),
-        if (_isLoading) Center(child: ColorLoader3()),
+        if (_isLoading) const Center(child: ColorLoader3()),
       ],
     );
   }
@@ -188,8 +188,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                     Positioned(
                       bottom: Constant.SIZE_10,
-                      left: 0,
-                      right: 0,
+                      left: Constant.SIZE_00,
+                      right: Constant.SIZE_00,
                       child: Center(
                         child: _buildRetakeButton(),
                       ),
@@ -231,8 +231,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget _buildProfileAvatar() {
     return Center(
       child: Container(
-        height: Constant.CONTAINER_SIZE_150,
-        width: Constant.CONTAINER_SIZE_150,
+        height: Constant.CONTAINER_SIZE_120,
+        width: Constant.CONTAINER_SIZE_120,
         decoration: BoxDecoration(
           color: Constant.WHITE_SECONDARY,
           border: Border.all(
@@ -255,8 +255,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Widget _buildEditButton() {
     return Positioned(
-      top: 0,
-      right: 110,
+      top: Constant.SIZE_00,
+      right: Constant.CONTAINER_SIZE_110,
       child: GestureDetector(
         onTap: _pickImage,
         child: Container(
@@ -267,8 +267,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.1),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
+                blurRadius: Constant.SIZE_04,
+                offset: Offset(Constant.SIZE_00, Constant.SIZE_02),
               )
             ],
           ),

@@ -19,10 +19,10 @@ plugins {
 
 android {
     namespace = "com.ksnalabs.efuelsoft"
-     compileSdk = 35
+     compileSdk = 36
     defaultConfig {
         applicationId = "com.ksnalabs.efuelsoft" // update with your actual package
-        minSdk = 23
+        minSdk = flutter.minSdkVersion
         targetSdk = 34
         versionCode = (properties["flutter.versionCode"] as? String)?.toInt() ?: 1
         versionName = properties["flutter.versionName"] as? String ?: "1.0"

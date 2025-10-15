@@ -295,7 +295,7 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
                     padding: EdgeInsets.only(
                       bottom: MediaQuery.of(context).viewInsets.bottom,
                     ),
-                    child: SizedBox(child: Center(child: ColorLoader3())),
+                    child:const SizedBox(child: Center(child: ColorLoader3())),
                   ),
               ],
             ),
@@ -564,7 +564,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                             context,
                             label: "Payment Type*",
                             selectedValue: paymentType ?? "",
-                            selecedType: "paymentType",
+                            selecedType: "creditUpiPayment",
                             onSelected: (val) {
                               setState(() => paymentType = val);
                               updateProduct();

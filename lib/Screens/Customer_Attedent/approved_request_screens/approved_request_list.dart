@@ -53,7 +53,7 @@ class _ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
         padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
         child: approvedRequests.when(
           data: _buildApprovedRequestList,
-          loading: () => Center(child: ColorLoader3()),
+          loading: () => const Center(child: ColorLoader3()),
           error: (_, __) => _buildErrorMessage(context),
         ),
       ),
@@ -80,13 +80,13 @@ class _ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildMonthHeader(monthData.month ?? "Unknown Month", context),
+            _buildMonthHeader(monthData.month ?? "", context),
             ...sortedRequests.map((request) => RequestCard(
                   creditId: request.creditId ?? 0,
                   customerId: request.customerId ?? 0,
-                  name: request.customerName ?? "Unknown Customer",
-                  role: request.approvedBy ?? "Unknown",
-                  date: request.approvedDate ?? "Unknown Date",
+                  name: request.customerName ?? "",
+                  role: request.approvedBy ?? "",
+                  date: request.approvedDate ?? "",
                   category: request.creditRequestType == "NON_FUEL"
                       ? "Non-fuel"
                       : "Fuel",

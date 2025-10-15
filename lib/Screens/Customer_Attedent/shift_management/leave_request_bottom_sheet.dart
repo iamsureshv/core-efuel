@@ -223,6 +223,7 @@ class LeaveRequestBottomSheetState
   }
 
   void _handleSubmit() async {
+    FocusScope.of(context).requestFocus(FocusNode());
     final isValid = selectedLeaveType == StringsUtil.FULL_DAY
         ? ref
             .read(commonFormFieldsValidationProvider.notifier)

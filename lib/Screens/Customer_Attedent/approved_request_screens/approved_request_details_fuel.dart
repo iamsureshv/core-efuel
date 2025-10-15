@@ -1,7 +1,5 @@
-import 'package:dotted_border/dotted_border.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/view_fuel_credit_pending_model.dart';
-import 'package:efuelsoft/provider/boolean_approved_notifier.dart';
 
 class ApprovedRequestFuelDetails extends ConsumerStatefulWidget {
   final int creditId;
@@ -176,7 +174,7 @@ class ApprovedRequestFuelDetailsState
   void initState() {
     super.initState();
     Utils.printLog(
-        "LOG: [INIT] name=${widget.name} role=${widget.role} date=${widget.date} category=${widget.category}");
+        "LOG: [INIT] name=${widget.name} role=${widget.role} date=${widget.date}  ");
   }
 
   String _formatApiDate(String date) {
@@ -211,26 +209,26 @@ class ApprovedRequestFuelDetailsState
         backgroundColor: Constant.WHITE_SECONDARY,
         leading: IconButton(
           onPressed: () {
-            if (isEdit) {
-              setState(() {
-                isEdit = false;
-              });
-              return;
-            }
+            //   if (isEdit) {
+            //     setState(() {
+            //       isEdit = false;
+            //     });
+            //     return;
+            //   }
 
-            bool imagesEmpty = vehicleImages.isEmpty;
-            bool remarkEmpty = _remark.text.trim().isEmpty;
+            //   bool imagesEmpty = vehicleImages.isEmpty;
+            //   bool remarkEmpty = _remark.text.trim().isEmpty;
 
-            if (!imagesEmpty || !remarkEmpty) {
-              Utils.showCustomDialogueBox(
-                context: context,
-                title: StringsUtil.UNDO_HEADER,
-                message: StringsUtil.UNDO_MESSAGE,
-                onConfirm: () => NavUtil.onBackPressed(context),
-              );
-            } else {
-              NavUtil.onBackPressed(context);
-            }
+            //   if (!imagesEmpty || !remarkEmpty) {
+            //     Utils.showCustomDialogueBox(
+            //       context: context,
+            //       title: StringsUtil.UNDO_HEADER,
+            //       message: StringsUtil.UNDO_MESSAGE,
+            //       onConfirm: () => NavUtil.onBackPressed(context),
+            //     );
+            //   } else {
+            NavUtil.onBackPressed(context);
+            //   }
           },
           icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
         ),
@@ -314,7 +312,7 @@ class ApprovedRequestFuelDetailsState
                   ),
                 );
               },
-              loading: () => Center(child: ColorLoader3()),
+              loading: () => const Center(child: ColorLoader3()),
               error: (err, stack) => Center(child: Text("Error: $err\n$stack")),
             ),
             if (_isLoading)
@@ -322,7 +320,7 @@ class ApprovedRequestFuelDetailsState
                 padding: EdgeInsets.only(
                   bottom: MediaQuery.of(context).viewInsets.bottom,
                 ),
-                child: Center(child: ColorLoader3()),
+                child: const Center(child: ColorLoader3()),
               ),
           ],
         ),
@@ -349,9 +347,22 @@ class ApprovedRequestFuelDetailsState
     );
   }
 
+  Map<String, bool> fullTankMap = {};
+  Map<String, TextEditingController> initialRequestedLitersControllers = {};
+
   Widget _buildExpansionTile(BuildContext context, dynamic request, int index) {
     final creditId = request.creditId.toString();
     final selected = selectedVehicle == request.vehicleNumber;
+    final initialLitresText =
+        initialRequestedLitersControllers[creditId]?.text ?? "0";
+    final initialRequestedLitres = double.tryParse(initialLitresText) ?? 0.0;
+
+    double requestedLitres =
+        double.tryParse(requestedLitersControllers[creditId]?.text ?? "0.0") ??
+            0.0;
+
+    // Initialize full tank checkbox state for this creditId
+    fullTankMap.putIfAbsent(creditId, () => requestedLitres == 0.0);
 
     return Container(
       decoration: selected
@@ -409,7 +420,7 @@ class ApprovedRequestFuelDetailsState
                             isReadOnly: true,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: Constant.SIZE_08),
                         Expanded(
                           child: CommonTextFieldWidget(
                             header: "Fuel Type",
@@ -424,7 +435,6 @@ class ApprovedRequestFuelDetailsState
                   ),
                   SizedBox(height: Constant.SIZE_10),
 
-                  // Fill Type / Requested Litres
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: Constant.SIZE_10),
                     child: Row(
@@ -438,23 +448,94 @@ class ApprovedRequestFuelDetailsState
                             isReadOnly: true,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: Constant.SIZE_08),
                         Expanded(
-                          child: CommonTextFieldWidget(
-                            header: "Requested Litres",
-                            placeholder: "Enter Number",
-                            controller: requestedLitersControllers[creditId] ??
-                                TextEditingController(),
-                            isReadOnly: !isEdit,
-                            isDecimalEnable: true,
-                            onChanged: isEdit
-                                ? (v) {
-                                    // LOG: requested changed
-                                    Utils.printLog(
-                                        "LOG: [INPUT] creditId=$creditId RequestedLitres changed -> '$v'");
-                                    setState(() {}); // trigger total recompute
-                                  }
-                                : null,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Full Tank Checkbox
+                              initialRequestedLitres == 0.0
+                                  ? Padding(
+                                      padding: EdgeInsets.only(
+                                          top: 20.0, left: Constant.SIZE_04),
+                                      child: Row(
+                                        children: [
+                                          GestureDetector(
+                                            onTap: isEdit
+                                                ? () {
+                                                    setState(() {
+                                                      fullTankMap[creditId] =
+                                                          !(fullTankMap[
+                                                                  creditId] ??
+                                                              false);
+                                                      requestedLitersControllers[
+                                                              creditId]
+                                                          ?.clear();
+                                                    });
+                                                  }
+                                                : null,
+                                            child: Container(
+                                              height:
+                                                  Constant.CONTAINER_SIZE_24,
+                                              width: Constant.CONTAINER_SIZE_24,
+                                              decoration: BoxDecoration(
+                                                border: Border.all(
+                                                  color: Constant.GREEN_PRIMARY,
+                                                  width: Constant.SIZE_01,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                        Constant.SIZE_05),
+                                                color: (fullTankMap[creditId] ??
+                                                        false)
+                                                    ? Constant.GREEN_PRIMARY
+                                                    : Colors.transparent,
+                                              ),
+                                              child: (fullTankMap[creditId] ??
+                                                      false)
+                                                  ? Icon(Icons.check,
+                                                      color: Constant
+                                                          .WHITE_PRIMARY,
+                                                      size: Constant
+                                                          .CONTAINER_SIZE_18)
+                                                  : null,
+                                            ),
+                                          ),
+                                          SizedBox(
+                                              width:
+                                                  Constant.CONTAINER_SIZE_12),
+                                          Text(
+                                            "Full Tank",
+                                            style: AppStyles.customTextStyle(
+                                              context,
+                                              Constant.BLACK_PRIMARY,
+                                              Constant.FONT_WEIGHT_400,
+                                              Constant.CONTAINER_SIZE_14,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    )
+                                  :
+
+                                  // Requested Litres Field (enabled only when unchecked)
+                                  CommonTextFieldWidget(
+                                      header: "Requested Litres",
+                                      placeholder: "Enter Number",
+                                      controller: requestedLitersControllers[
+                                              creditId] ??
+                                          TextEditingController(),
+                                      isReadOnly:
+                                          (fullTankMap[creditId] ?? false) ||
+                                              !isEdit,
+                                      isDecimalEnable: true,
+                                      onChanged: isEdit
+                                          ? (v) {
+                                              setState(() {});
+                                            }
+                                          : null,
+                                    ),
+                            ],
                           ),
                         ),
                       ],
@@ -462,63 +543,84 @@ class ApprovedRequestFuelDetailsState
                   ),
                   SizedBox(height: Constant.SIZE_10),
 
-                  // Approved / Given Litres
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: Constant.SIZE_10),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: CommonTextFieldWidget(
-                            header: "Approved Litres",
-                            placeholder: "Enter Number",
-                            controller: approvedLitersControllers[creditId] ??
-                                TextEditingController(),
-                            isReadOnly: true,
-                            isDecimalEnable: true,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        !isEdit
-                            ? Expanded(
-                                child: CommonTextFieldWidget(
-                                  header: "Given Litres*",
-                                  placeholder: "Enter Number",
-                                  controller:
-                                      givenLitersControllers[creditId] ??
-                                          TextEditingController(),
-                                  onChanged: (value) {
-                                    final approvedText =
-                                        approvedLitersControllers[creditId]
-                                                ?.text ??
-                                            "0";
-                                    final approved = _toDouble(approvedText);
-                                    final given = _toDouble(value);
-
-                                    // LOG: given changed
-                                    // Utils.printLog(
-                                    //     "LOG: [INPUT] creditId=$creditId GivenLitres changed -> '$value' (approved=$approved)");
-
-                                    if (given > approved) {
-                                      Utils.showToasts(
-                                        "Given Litres must be less than Approved Litres",
-                                        context,
-                                        ToastGravity.CENTER,
-                                      );
-                                      givenLitersControllers[creditId]?.clear();
-                                      // LOG: invalid cleared
-                                      // Utils.printLog(
-                                      //     "LOG: [INPUT] creditId=$creditId Given > Approved. Cleared.");
+                  // Fill Type + Requested Litres / Checkbox
+                  if (initialRequestedLitres == 0.0 && !fullTankMap[creditId]!)
+                    Padding(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: Constant.SIZE_10),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: CommonTextFieldWidget(
+                              header: "Requested Litres",
+                              placeholder: "Enter Number",
+                              controller:
+                                  requestedLitersControllers[creditId] ??
+                                      TextEditingController(),
+                              isReadOnly:
+                                  fullTankMap[creditId] == true || !isEdit,
+                              isDecimalEnable: true,
+                              onChanged: isEdit
+                                  ? (v) {
+                                      setState(() {});
                                     }
-
-                                    setState(() {}); // trigger total recompute
-                                  },
-                                  isDecimalEnable: true,
-                                ),
-                              )
-                            : const Expanded(child: SizedBox.shrink()),
-                      ],
+                                  : null,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Expanded(child: SizedBox.shrink())
+                        ],
+                      ),
                     ),
-                  ),
+                  SizedBox(height: Constant.SIZE_10),
+
+                  // ✅ Hide Approved / Given Litres when editing
+                  if (!isEdit)
+                    Padding(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: Constant.SIZE_10),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: CommonTextFieldWidget(
+                              header: "Approved Litres",
+                              placeholder: "Enter Number",
+                              controller: approvedLitersControllers[creditId] ??
+                                  TextEditingController(),
+                              isReadOnly: true,
+                              isDecimalEnable: true,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: CommonTextFieldWidget(
+                              header: "Given Litres*",
+                              placeholder: "Enter Number",
+                              controller: givenLitersControllers[creditId] ??
+                                  TextEditingController(),
+                              onChanged: (value) {
+                                final approvedText =
+                                    approvedLitersControllers[creditId]?.text ??
+                                        "0";
+                                final approved = _toDouble(approvedText);
+                                final given = _toDouble(value);
+
+                                if (given > approved) {
+                                  Utils.showToasts(
+                                    "Given Litres must be less than Approved Litres",
+                                    context,
+                                    ToastGravity.CENTER,
+                                  );
+                                  givenLitersControllers[creditId]?.clear();
+                                }
+                                setState(() {});
+                              },
+                              isDecimalEnable: true,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   SizedBox(height: Constant.CONTAINER_SIZE_16),
 
                   if (!isEdit)
@@ -537,7 +639,6 @@ class ApprovedRequestFuelDetailsState
                         ],
                       ),
                     ),
-
                   SizedBox(height: Constant.CONTAINER_SIZE_16),
                 ],
               ),
@@ -557,7 +658,7 @@ class ApprovedRequestFuelDetailsState
         SizedBox(
           height: Constant.CONTAINER_SIZE_150,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6.0),
+            padding: EdgeInsets.symmetric(horizontal: Constant.SIZE_06),
             child: DottedBorder(
               borderType: BorderType.RRect,
               radius: Radius.circular(Constant.CONTAINER_SIZE_20),
@@ -588,8 +689,8 @@ class ApprovedRequestFuelDetailsState
                               width: double.infinity,
                             ),
                             Positioned(
-                              top: 5,
-                              right: 5,
+                              top: Constant.SIZE_05,
+                              right: Constant.SIZE_05,
                               child: GestureDetector(
                                 onTap: () {
                                   setState(() {
@@ -716,7 +817,7 @@ class ApprovedRequestFuelDetailsState
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: EdgeInsets.all(Constant.SIZE_08),
             child: CommonTextFieldWidget(
               placeholder: StringsUtil.ENTER_TEXT,
               controller: _remark,
@@ -797,24 +898,26 @@ class ApprovedRequestFuelDetailsState
                                     Constant.FONT_WEIGHT_500,
                                     Constant.CONTAINER_SIZE_16),
                               ),
-                              const Padding(
-                                padding: EdgeInsets.all(5.0),
-                                child: Text(" : "),
+                              Padding(
+                                padding: EdgeInsets.all(Constant.SIZE_05),
+                                child: const Text(" : "),
                               ),
                               SvgPicture.asset(
                                 ImageAndSvgUtils.RUPEE_SVG,
-                                height: 14,
-                                width: 14,
+                                height: Constant.CONTAINER_SIZE_14,
+                                width: Constant.CONTAINER_SIZE_14,
                                 color: Constant.BLACK_PRIMARY,
                               ),
-                              const SizedBox(width: 5),
-                              Text(
-                                totalAmount.toStringAsFixed(2),
-                                style: AppStyles.customTextStyle(
-                                    context,
-                                    Constant.BLACK_PRIMARY,
-                                    Constant.FONT_WEIGHT_600,
-                                    Constant.CONTAINER_SIZE_24),
+                              SizedBox(width: Constant.SIZE_05),
+                              Expanded(
+                                child: Text(totalAmount.toStringAsFixed(2),
+                                    style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        Constant.FONT_WEIGHT_600,
+                                        Constant.CONTAINER_SIZE_24),
+                                    overflow: TextOverflow.ellipsis,
+                                    softWrap: true),
                               ),
                             ],
                           );
@@ -839,11 +942,10 @@ class ApprovedRequestFuelDetailsState
                   child: Text(
                     StringsUtil.SUBMIT_TEXT,
                     style: AppStyles.customTextStyle(
-                      context,
-                      Constant.WHITE_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16,
-                    ),
+                        context,
+                        Constant.WHITE_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_16),
                   ),
                 ),
               ],
@@ -858,7 +960,7 @@ class ApprovedRequestFuelDetailsState
         style: AppStyles.customTextStyle(
           context,
           Constant.BLACK_PRIMARY,
-          FontWeight.w500,
+          Constant.FONT_WEIGHT_500,
           Constant.CONTAINER_SIZE_16,
         ),
       ),
@@ -924,6 +1026,10 @@ class ApprovedRequestFuelDetailsState
         request.creditId.toString(),
         () => TextEditingController(
             text: request.requestedLitres?.toString() ?? ""));
+    initialRequestedLitersControllers.putIfAbsent(
+        request.creditId.toString(),
+        () => TextEditingController(
+            text: request.requestedLitres?.toString() ?? ""));
 
     originalRequestedLiters = requestedLitersControllers.map(
       (key, controller) => MapEntry(key, controller.text),
@@ -985,12 +1091,12 @@ class ApprovedRequestFuelDetailsState
                 ToastGravity.CENTER);
             break;
           }
-          if (!isEdit && (driverImage == null || receiptImage == null)) {
-            hasValidationError = true;
-            Utils.showToasts("Please select both driver and receipt images",
-                context, ToastGravity.CENTER);
-            break;
-          }
+          // if (!isEdit && (driverImage == null || receiptImage == null)) {
+          //   hasValidationError = true;
+          //   Utils.showToasts("Please select both driver and receipt images",
+          //       context, ToastGravity.CENTER);
+          //   break;
+          // }
 
           if (isEdit) {
             final totalAmount = calculateTotalAmount(
@@ -1101,13 +1207,16 @@ class ApprovedRequestFuelDetailsState
         ref.invalidate(getApprovedRequestProvider);
         ref.invalidate(booleanApprovedReuestProvider);
         await Utils.showSuccessDialogueBox(
+          // ignore: use_build_context_synchronously
           context: context,
           title: ImageAndSvgUtils.SUCESS,
           message: message,
           buttonLabel: "Non_Fuel",
         );
+        // ignore: use_build_context_synchronously
         NavUtil.onBackPressed(context);
         NavUtil.navigateToWithReplacement(
+          // ignore: use_build_context_synchronously
           context,
           const ApprovedRequestList(),
         );
