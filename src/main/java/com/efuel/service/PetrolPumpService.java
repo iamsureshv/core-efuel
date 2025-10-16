@@ -24,7 +24,7 @@ public interface PetrolPumpService {
 
 	String checkAndUpdateSubscriptionStatus(Integer petrolPumpId);
 
-	Map<String, Object> updateFuelPrice(List<FuelPriceInput> fuelPriceInput);
+	Map<String, Object> updateFuelPrice(List<FuelPriceInput> fuelPriceInput, String action);
 
 	Map<String, Object> approveOrRejectFuelPriceRequest(Integer id , String status, String remark);
 
@@ -43,5 +43,5 @@ public interface PetrolPumpService {
 
 	List<AttendantListResponse> getManagerByPumpId(Integer petrolPumpId);
 
-	String processExcelUpload(MultipartFile file) throws Exception;
+	String processExcelUpload(MultipartFile file, Integer petrolPumpId) throws Exception;
 }

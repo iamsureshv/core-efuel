@@ -60,4 +60,16 @@ public interface LeaveRepository extends JpaRepository<Leaves, Integer> {
             "AND :shiftStart BETWEEN l.startTime AND l.endTime")
     boolean existsActiveLeaveDuringShift(@Param("user") User user,
                                          @Param("shiftStart") LocalDateTime shiftStart);
+
+    @Query("""
+    SELECT l
+    FROM Leaves l
+    WHERE l.user.id = :userId
+      AND (FUNCTION('DATE', l.startTime) = FUNCTION('DATE', :start)
+           OR FUNCTION('DATE', l.endTime) = FUNCTION('DATE', :end))
+      AND l.active = true
+      AND l.leaveType = :leaveType
+      AND l.status in ('Pending','Leave')
+    """)
+    List<Leaves> findHalfDayOverlappingLeaves(Integer userId, LocalDateTime start, LocalDateTime end, String leaveType);
 }

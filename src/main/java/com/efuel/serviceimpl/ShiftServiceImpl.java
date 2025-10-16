@@ -344,18 +344,131 @@ public class ShiftServiceImpl implements ShiftService {
                 .build();
     }
 
+//    @Transactional
+//    public void requestLeave(LeaveInput leaveInput) {
+//        if (leaveInput == null) {
+//            throw new IllegalArgumentException("Leave request cannot be null.");
+//        }
+//
+//        if (!EfuelConstants.HALF_DAY.equals(leaveInput.getLeaveType()) &&
+//                !EfuelConstants.FULL_DAY.equals(leaveInput.getLeaveType())) {
+//            throw new IllegalArgumentException("Invalid leave type. Use 'HALF_DAY' or 'FULL_DAY'.");
+//        }
+//
+//        if (EfuelConstants.HALF_DAY.equals(leaveInput.getLeaveType())) {
+//            if (leaveInput.getEndTime() != null && !leaveInput.getStartTime().isEqual(leaveInput.getEndTime())) {
+//                throw new IllegalArgumentException("For HALF_DAY leave, start time and end time must be the same.");
+//            }
+//            leaveInput.setEndTime(leaveInput.getStartTime());
+//        }
+//
+//        if (EfuelConstants.FULL_DAY.equals(leaveInput.getLeaveType())) {
+//            if (leaveInput.getStartTime() == null || leaveInput.getEndTime() == null) {
+//                throw new IllegalArgumentException("Start time and end time are required for FULL_DAY leave.");
+//            }
+//        }
+//        log.info("Processing leave request: startTime=" + leaveInput.getStartTime() + ", endTime=" + leaveInput.getEndTime());
+//
+//        User user = userRepository.findById(leaveInput.getUserId())
+//                .orElseThrow(() -> new RuntimeException("User not found"));
+//
+//        LocalDate startDate = leaveInput.getStartTime();
+//        LocalDate endDate = leaveInput.getEndTime();
+//
+//        if (startDate == null) {
+//            log.error("Start date is null");
+//        }
+//        if (endDate == null) {
+//            log.error("End date is null");
+//        }
+//
+//        if (startDate.isAfter(endDate)) {
+//            throw new RuntimeException("Leave start date should be before the leave end date!");
+//        }
+//
+//        log.info("Checking existing leaves for user={} between {} and {}",
+//                leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
+//
+//
+//        List<Leaves> existingLeaves = leaveRepository.findOverlappingLeaves(leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
+//
+//        if (!existingLeaves.isEmpty()) {
+//            throw new RuntimeException("Leave request already exists for this day.");
+//        }
+//
+//        Optional<Shift> existingShift = shiftRepository.findByUserIdAndShiftStartDate(
+//                leaveInput.getUserId(), startDate
+//        );
+//
+//        if (existingShift.isPresent()) {
+//            Shift shift = existingShift.get();
+//            LocalDateTime shiftStart = shift.getShiftStartTime();
+//            LocalDateTime shiftEnd = shift.getShiftEndTime();
+//
+//            if (EfuelConstants.FULL_DAY.equals(leaveInput.getLeaveType())) {
+//                throw new RuntimeException("User is scheduled for a shift on this day and cannot take a full-day leave.");
+//            }
+//
+//            if (startDate.atStartOfDay().isBefore(shiftEnd) && endDate.atTime(LocalTime.MAX).isAfter(shiftStart)) {
+//                throw new RuntimeException("User is scheduled for a shift at this time. Half-day leave cannot fully overlap.");
+//            }
+//        }
+//
+//        Leaves leave = new Leaves();
+//        leave.setLeaveType(leaveInput.getLeaveType());
+//        leave.setStartTime(startDate.atStartOfDay());
+//
+//        if (EfuelConstants.HALF_DAY.equals(leaveInput.getLeaveType())) {
+//            leave.setEndTime(startDate.atStartOfDay().withSecond(0).withNano(0));
+//        } else {
+//            leave.setEndTime(endDate.atTime(LocalTime.MAX).withSecond(0).withNano(0));
+//        }
+//
+//        leave.setPurpose(leaveInput.getPurpose());
+//        leave.setPetrolPumpId(leaveInput.getPetrolPumpId());
+//        leave.setStatus(EfuelConstants.PENDING);
+//        leave.setCreatedDate(new Date());
+//        leave.setUser(user);
+//        leaveRepository.save(leave);
+//
+//        AttendanceDetails attendance = new AttendanceDetails();
+//        attendance.setUser(user);
+//        attendance.setLeave(leave);
+//
+//        attendance.setStartDate(leave.getStartTime());
+//        attendance.setStatus(EfuelConstants.PENDING);
+//
+//        if (EfuelConstants.HALF_DAY.equals(leaveInput.getLeaveType())) {
+//            attendance.setEndDate(startDate.atStartOfDay().withSecond(0).withNano(0));
+//        } else {
+//            attendance.setEndDate(endDate.atTime(LocalTime.MAX).withSecond(0).withNano(0));
+//        }
+//
+//        attendanceDetailsRepository.save(attendance);
+//        try {
+//            sendLeaveNotification(user, leaveInput);
+//        } catch (Exception e) {
+//            log.error("Failed to send leave notification", e);
+//            throw new RuntimeException("Failed to send leave notification: " + e.getMessage(), e);
+//        }
+//
+//        log.info("Leave & Attendance Saved: " + leave.getStatus());
+//    }
+
+
     @Transactional
     public void requestLeave(LeaveInput leaveInput) {
         if (leaveInput == null) {
             throw new IllegalArgumentException("Leave request cannot be null.");
         }
 
-        if (!EfuelConstants.HALF_DAY.equals(leaveInput.getLeaveType()) &&
+        if (!EfuelConstants.FIRST_HALF.equals(leaveInput.getLeaveType()) &&
+                !EfuelConstants.SECOND_HALF.equals(leaveInput.getLeaveType()) &&
                 !EfuelConstants.FULL_DAY.equals(leaveInput.getLeaveType())) {
             throw new IllegalArgumentException("Invalid leave type. Use 'HALF_DAY' or 'FULL_DAY'.");
         }
 
-        if (EfuelConstants.HALF_DAY.equals(leaveInput.getLeaveType())) {
+        if (EfuelConstants.FIRST_HALF.equals(leaveInput.getLeaveType()) && EfuelConstants.SECOND_HALF.equals(leaveInput.getLeaveType())) {
             if (leaveInput.getEndTime() != null && !leaveInput.getStartTime().isEqual(leaveInput.getEndTime())) {
                 throw new IllegalArgumentException("For HALF_DAY leave, start time and end time must be the same.");
             }
@@ -390,7 +503,19 @@ public class ShiftServiceImpl implements ShiftService {
                 leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
 
 
-        List<Leaves> existingLeaves = leaveRepository.findOverlappingLeaves(leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
+        List<Leaves> existingLeaves = new ArrayList<>();
+
+        if (EfuelConstants.FULL_DAY.equalsIgnoreCase(leaveInput.getLeaveType())){
+            existingLeaves = leaveRepository.findOverlappingLeaves(leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
+        }
+
+        if (EfuelConstants.FIRST_HALF.equalsIgnoreCase(leaveInput.getLeaveType())){
+            existingLeaves = leaveRepository.findHalfDayOverlappingLeaves(leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX), EfuelConstants.FIRST_HALF);
+        }
+
+        if (EfuelConstants.SECOND_HALF.equalsIgnoreCase(leaveInput.getLeaveType())){
+            existingLeaves = leaveRepository.findHalfDayOverlappingLeaves(leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX), EfuelConstants.SECOND_HALF);
+        }
 
         if (!existingLeaves.isEmpty()) {
             throw new RuntimeException("Leave request already exists for this day.");
@@ -468,28 +593,28 @@ public class ShiftServiceImpl implements ShiftService {
         notificationDetailsRepository.save(notificationDetails);
 
         Integer roleId = user.getRole().getId();
-        List<Integer> targetRoleId = null;
+        List<Integer> targetRoleId = new ArrayList<>();
 
-        if (roleId == 1) {
+        if (roleId == 1 || roleId == 2) {
             targetRoleId.add(3); // Notify Admin
         }
-        if (roleId == 2) {
-            targetRoleId = List.of(2,3); // Notify Admin
-        }
+//        if (roleId == 2) {
+//            targetRoleId = List.of(2,3); // Notify Admin
+//        }
 
         if (targetRoleId == null) {
             log.warn("No target role defined for user role {}", roleId);
             return;
         }
 
-        LocalDateTime today = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+//        LocalDateTime today = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
 
         List<User> recipients = new ArrayList<>();
 
         if (user.getRole().getId() == 2) {
             // ✅ Customer Attendant raised leave
             recipients.addAll(userRepository.findAdminsForNotification(leaveInput.getPetrolPumpId()));
-            recipients.addAll(userRepository.findManagersForNotification(leaveInput.getPetrolPumpId()));
+//            recipients.addAll(userRepository.findManagersForNotification(leaveInput.getPetrolPumpId()));
         } else if (user.getRole().getId() == 1) {
             // ✅ Manager raised leave
             recipients.addAll(userRepository.findAdminsForNotification(leaveInput.getPetrolPumpId()));

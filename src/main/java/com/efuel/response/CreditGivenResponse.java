@@ -2,10 +2,7 @@ package com.efuel.response;
 
 import com.efuel.model.FuelSale;
 import com.efuel.model.NonFuelSale;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.List;
 
@@ -13,6 +10,7 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class CreditGivenResponse {
 
     private Integer customerId;

@@ -154,6 +154,8 @@ public class EfuelConstants {
 	public static final String CASH ="Cash" ;
 	public static final String FUEL_TYPE_CREDIT_FAILED ="Fuel type credit failed." ;
     public static final String ASSIGNED_TO_USER_NAME ="assignedToUserName" ;
+    public static final String FIRST_HALF = "FIRST_HALF";
+    public static final String SECOND_HALF = "SECOND_HALF";
     public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
     public static final String NON_FUEL_DASHBOARD = "nonFuelDashboard";
 	public static final String DG_FUELLING ="DG Fueling" ;

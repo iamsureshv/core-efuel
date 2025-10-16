@@ -21,4 +21,6 @@ public interface AuditRepository extends JpaRepository<Audit, Integer> {
     AuditResponse getAuditResponse(@Param("petrolPumpId") Integer petrolPumpId, @Param("date") String date, @Param("auditReportType") String auditReportType);
 
     Audit findByPetrolPumpIdAndAuditType(Integer petrolPumpId, String auditReportType);
+
+    Audit findByPetrolPumpIdAndAuditTypeAndDate(Integer petrolPumpId, String auditType, String date);
 }

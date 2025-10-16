@@ -714,9 +714,9 @@ public class UserController {
    This api raise a update request for fuel price of a petrol pump
   */
     @PutMapping("/updatefuelprice")
-    public ResponseEntity<?> updateFuelPrice(@RequestBody List<FuelPriceInput> fuelPriceInputs) {
+    public ResponseEntity<?> updateFuelPrice(@RequestBody List<FuelPriceInput> fuelPriceInputs, @RequestParam String action) {
         try {
-            Map<String, Object> response = petrolPumpService.updateFuelPrice(fuelPriceInputs);
+            Map<String, Object> response = petrolPumpService.updateFuelPrice(fuelPriceInputs, action);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             log.info(e.getMessage());

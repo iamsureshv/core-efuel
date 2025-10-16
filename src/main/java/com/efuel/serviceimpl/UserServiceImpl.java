@@ -958,6 +958,8 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("hh:mm a");
+            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
             List<AttendanceDetails> attendanceDetails = attendanceDetailsRepository.findByUserId(userId);
             if (CollectionUtils.isNotEmpty(attendanceDetails)) {
                 List<AttendanceDetailsResponse> responses = attendanceDetails.stream()
@@ -966,7 +968,7 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                                 .status(attendance.getStatus().equalsIgnoreCase("Ongoing") ? "InShift" : attendance.getStatus())
                                 .startDate(attendance.getStartDate() != null ? attendance.getStartDate().format(formatter) : null)
                                 .endDate(attendance.getEndDate() != null ? attendance.getEndDate().format(formatter) : null)
-                                .date(attendance.getDate() != null ? attendance.getDate() : null)
+                                .date(attendance.getDate() != null ? attendance.getDate() : attendance.getStartDate().format(dateFormatter))
                                 .build())
                         .toList();
                 return Map.of(EfuelConstants.MESSAGE, "Attendance details", "attendance_list", responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);

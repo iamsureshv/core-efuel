@@ -126,6 +126,15 @@ public class AuditServiceImpl implements AuditService {
                 throw new RuntimeException("Invalid audit report type: " + auditType);
             }
 
+            Audit oldAudit = auditRepository.findByPetrolPumpIdAndAuditTypeAndDate(
+                    input.getPetrolPumpId(), auditType,
+                    EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10).replace("-","/")
+            );
+            if (oldAudit != null){
+                return Map.of(EfuelConstants.MESSAGE, "An audit of type " + auditType + " already exists for today. Please edit the existing audit if you want to make changes.",
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+
             Audit.AuditBuilder auditBuilder = Audit.builder()
                     .auditDocName(auditDocName)
                     .date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10).replace("-","/"))

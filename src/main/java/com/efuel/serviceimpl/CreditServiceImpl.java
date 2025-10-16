@@ -38,6 +38,7 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -211,6 +212,7 @@ public class CreditServiceImpl implements CreditService {
         creditAmount.setPetrolPumpId(petrolPumpId);
         creditAmount.setCustomerId(customerId);
         creditAmount.setStatus(status);
+        creditAmount.setCreditDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10));
         creditAmountRepository.save(creditAmount);
 
         CompletableFuture.runAsync(() -> sendCreditNotification(createdByUser.getId(), petrolPumpId, CreditRequestType.FUEL, creditId));
@@ -352,6 +354,7 @@ public class CreditServiceImpl implements CreditService {
         creditAmount.setCustomerId(customerId);
         creditAmount.setPetrolPumpId(petrolPumpId);
         creditAmount.setTotalCreditGivenAmount(totalCreditAmount);
+        creditAmount.setCreditDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0, 10));
         creditAmountRepository.save(creditAmount);
 
         sendCreditNotification(createdByUserId, petrolPumpId, CreditRequestType.NON_FUEL, creditId);
@@ -424,8 +427,6 @@ public class CreditServiceImpl implements CreditService {
 
 
             String title = "New Credit Request - " + creditRequestType.name();
-//            String body = String.format("User %s has initiated a %s credit. Approval required.",
-//                    senderUser.getFullName(), creditRequestType.name(), petrolPumpId);
 
             NotificationDetails notificationDetails = new NotificationDetails();
             notificationDetails.setTitle(title);
@@ -2596,19 +2597,24 @@ public class CreditServiceImpl implements CreditService {
 
             DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
             DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            DateTimeFormatter outCreditFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
             LocalDate d = LocalDate.parse(date, inputFormatter);
             String formattedDate = d.format(outputFormatter);
+            String creditGivenFormat = d.format(outCreditFormatter);
             String dateFormat =date.replace("/","-");
 
             List<CreditPaymentResponse> creditPaymentResponses = paymentRepository.getApprovedPaymentsByDate(dateFormat, petrolPumpId);
             List<AdvanceSalary> advanceSalary = advanceSalaryRepository.findByCreatedDate(formattedDate,petrolPumpId);
-            List<CreditGivenResponse> creditGivenResponses = creditRepository.findCreditGivenByPumpAndDate(petrolPumpId, formattedDate);
+            List<CreditGivenResponse> creditGivenResponses = creditRepository.findCreditGivenByPumpAndDate(petrolPumpId, creditGivenFormat);
+            System.err.println("CreditGivenResponse"+creditGivenResponses);
             for (CreditGivenResponse response : creditGivenResponses){
                 System.out.println(response.getCustomerId());
                 List<FuelCreditResponse>  fuelCreditResponses = creditRepository.getFuelCreditDetails(response.getCustomerId(), petrolPumpId, formattedDate);
                 List<NonFuelCreditResponse> nonFuelCreditResponses = creditRepository.getNonFuelCreditDetails(response.getCustomerId(), petrolPumpId, formattedDate);
                 response.setFUEL(fuelCreditResponses);
                 response.setNon_Fuel(nonFuelCreditResponses);
+                System.err.println(fuelCreditResponses);
+                System.err.println(nonFuelCreditResponses);
                 double totalFuelCreditAmount = fuelCreditResponses.stream()
                         .mapToDouble(FuelCreditResponse::getCreditAmount)
                         .sum();
@@ -2906,104 +2912,99 @@ public class CreditServiceImpl implements CreditService {
 
     @Override
     @Transactional(rollbackOn = Exception.class)
-    public String uploadBulkCreditExcel(MultipartFile file) throws Exception {
+    public String uploadBulkCreditExcel(MultipartFile file, Integer petrolPumpId) throws Exception {
         try (XSSFWorkbook workbook = new XSSFWorkbook(file.getInputStream())) {
             for (int i = 0; i < workbook.getNumberOfSheets(); i++) {
                 XSSFSheet sheet = workbook.getSheetAt(i);
                 String sheetName = sheet.getSheetName();
 
                 if (sheetName.equalsIgnoreCase("Fuel Credit")) {
-                    processFuelCreditSheet(sheet);
+                    processFuelCreditSheet(sheet, petrolPumpId);
                 } else if (sheetName.equalsIgnoreCase("Non-Fuel Credit")) {
-                    processNonFuelCreditSheet(sheet);
+                    processNonFuelCreditSheet(sheet,petrolPumpId);
                 }
             }
         }
         return "Bulk Credit Upload Completed Successfully.";
     }
 
-    private void processFuelCreditSheet(XSSFSheet sheet) {
+    private void processFuelCreditSheet(XSSFSheet sheet, Integer petrolPumpId) {
         DataFormatter formatter = new DataFormatter();
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+
 
         for (int i = 1; i <= sheet.getLastRowNum(); i++) {
             Row row = sheet.getRow(i);
             if (row == null) continue;
 
             try {
-                String adminEmail = formatter.formatCellValue(row.getCell(0)).trim();
-                PetrolPump petrolPump = petrolPumpRepository.findByAdminEmail(adminEmail)
-                        .orElseThrow(() -> new RuntimeException("Petrol Pump not found for admin email: " + adminEmail));
-                Integer petrolPumpId = petrolPump.getId();
-                String customerMobile = formatter.formatCellValue(row.getCell(1)).trim();
 
-                String fuelType = formatter.formatCellValue(row.getCell(2)).trim().toUpperCase();
-                String vehicleNumber = formatter.formatCellValue(row.getCell(3)).trim();
-                String fillType = formatter.formatCellValue(row.getCell(4)).trim().toUpperCase();
+                String dateStr = formatter.formatCellValue(row.getCell(0)).trim();
 
-                Double requestedLitres = Double.valueOf(formatter.formatCellValue(row.getCell(5)));
-                Double approvedLitres = Double.valueOf(formatter.formatCellValue(row.getCell(6)));
-                Double givenLitres = Double.valueOf(formatter.formatCellValue(row.getCell(7)));
-                Double price = Double.valueOf(formatter.formatCellValue(row.getCell(8)));
+                LocalDateTime createdDate = null;
 
-                String driverName = formatter.formatCellValue(row.getCell(9)).trim();
-                Boolean fullTank = "yes".equalsIgnoreCase(formatter.formatCellValue(row.getCell(10)).trim())
-                        || "true".equalsIgnoreCase(formatter.formatCellValue(row.getCell(10)).trim());
-
-                String recipientName = null;
-                if ("JAR".equals(fillType)) {
-                    recipientName = formatter.formatCellValue(row.getCell(11)).trim();
+                // --- Try parsing ---
+                if (dateStr != null && !dateStr.isEmpty()) {
+                    try {
+                        // Try full date-time first (dd-MM-yyyy HH:mm:ss)
+                        createdDate = LocalDateTime.parse(dateStr, dateTimeFormatter);
+                    } catch (Exception e) {
+                        // Fallback to date-only (dd-MM-yyyy)
+                        LocalDate localDate = LocalDate.parse(dateStr, dateFormatter);
+                        createdDate = localDate.atStartOfDay();
+                    }
                 }
 
+                String customerMobile = formatter.formatCellValue(row.getCell(1)).trim();
+                String fuelType = formatter.formatCellValue(row.getCell(2)).trim().toUpperCase();
+                Double givenLitres = Double.valueOf(formatter.formatCellValue(row.getCell(3)));
+                Double price = Double.valueOf(formatter.formatCellValue(row.getCell(4)));
+
                 // ✅ Parse dates from Excel (dd-MM-yyyy)
-                LocalDate createdDate = LocalDate.parse(formatter.formatCellValue(row.getCell(12)), dateFormatter);
-                LocalDate approvedDate = LocalDate.parse(formatter.formatCellValue(row.getCell(13)), dateFormatter);
+//                LocalDateTime createdDate = LocalDateTime.parse(formatter.formatCellValue(row.getCell(0)), dateFormatter);
+//                LocalDateTime approvedDate = LocalDateTime.parse(formatter.formatCellValue(row.getCell(0)), dateFormatter);
 
                 LocalDate completedDate = null;
-                String completedStr = formatter.formatCellValue(row.getCell(14));
+                String completedStr = formatter.formatCellValue(row.getCell(0));
                 if (completedStr != null && !completedStr.isEmpty()) {
                     completedDate = LocalDate.parse(completedStr, dateFormatter);
                 }
 
-                User admin = userRepository.findByEmailId(adminEmail)
-                        .orElseThrow(() -> new RuntimeException("Admin not found: " + adminEmail));
+                System.err.println("Row " + (i+1) + " values: " +
+                        formatter.formatCellValue(row.getCell(0)) + " | " +
+                        formatter.formatCellValue(row.getCell(1)) + " | " +
+                        formatter.formatCellValue(row.getCell(2)) + " | " +
+                        formatter.formatCellValue(row.getCell(3)) + " | " +
+                        formatter.formatCellValue(row.getCell(4)));
+
+
                 Customer customer = customerRepository.findByPhoneNumberANDPetrolPumpId(customerMobile, petrolPumpId)
                         .orElseThrow(() -> new RuntimeException("Customer not found: " + customerMobile));
 
                 // ✅ Vehicle Details
                 VehicleDetails vehicle = new VehicleDetails();
                 vehicle.setFuelType(FuelType.valueOf(fuelType));
-                vehicle.setFillType(fillType);
-                vehicle.setRequestedLitres(requestedLitres);
-                vehicle.setApprovedLitres(approvedLitres);
+                vehicle.setRequestedLitres(givenLitres);
+                vehicle.setApprovedLitres(givenLitres);
                 vehicle.setGivenLitres(givenLitres);
                 vehicle.setAmount(price);
-                vehicle.setFullTank(fullTank);
-                vehicle.setVehicleNumber(vehicleNumber);
                 vehicle.setCustomer(customer);
                 vehicle.setPetrolPumpId(petrolPumpId);
                 vehicleRepository.save(vehicle);
 
                 // ✅ Credit Details
                 CreditDetails credit = new CreditDetails();
-                credit.setDriverName(driverName);
-                credit.setVehicleNumber(vehicleNumber);
                 credit.setCreditAmount(price);
                 credit.setCreditRequestType(CreditRequestType.FUEL);
                 credit.setStatus(EfuelConstants.APPROVED);
                 credit.setIsApprovedRequest(true);
-                credit.setApprovedBy(admin.getFullName());
-                credit.setApprovedDate(approvedDate.atStartOfDay());
-                credit.setCreatedBy(admin.getFullName());
-                credit.setCreatedDate(createdDate.atStartOfDay());
+                credit.setApprovedDate(createdDate);
+                credit.setCreatedDate(createdDate);
                 credit.setCompletedDate(completedDate != null ? completedDate.atStartOfDay() : null);
                 credit.setPetrolPumpId(petrolPumpId);
                 credit.setCustomer(customer);
                 credit.setVehicleDetails(vehicle);
-                credit.setUser(admin);
-                if ("JAR".equals(fillType)) {
-                    credit.setRecipientName(recipientName);
-                }
                 creditRepository.save(credit);
 
                 // ✅ Credit Amount
@@ -3012,8 +3013,9 @@ public class CreditServiceImpl implements CreditService {
                 creditAmount.setPetrolPumpId(petrolPumpId);
                 creditAmount.setStatus(EfuelConstants.APPROVED);
                 creditAmount.setTotalCreditGivenAmount(price);
-                creditAmount.setCreatedDate(createdDate.atStartOfDay());
-                creditAmount.setUpdatedDate(approvedDate.atStartOfDay());
+                creditAmount.setCreatedDate(createdDate);
+                creditAmount.setUpdatedDate(createdDate);
+                creditAmount.setCreditDate(createdDate.format(dateFormatter));
                 creditAmountRepository.save(creditAmount);
 
             } catch (Exception e) {
@@ -3022,45 +3024,52 @@ public class CreditServiceImpl implements CreditService {
         }
     }
 
-    private void processNonFuelCreditSheet(XSSFSheet sheet) {
+    private void processNonFuelCreditSheet(XSSFSheet sheet, Integer petrolPumpId) {
         DataFormatter formatter = new DataFormatter();
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+
 
         for (int i = 1; i <= sheet.getLastRowNum(); i++) {
             Row row = sheet.getRow(i);
             if (row == null) continue;
 
             try {
-                String adminEmail = formatter.formatCellValue(row.getCell(0)).trim();
-                PetrolPump petrolPump = petrolPumpRepository.findByAdminEmail(adminEmail)
-                        .orElseThrow(() -> new RuntimeException("Petrol Pump not found for admin email: " + adminEmail));
-                Integer petrolPumpId = petrolPump.getId();
-                String customerMobile = formatter.formatCellValue(row.getCell(1)).trim();
 
+                String dateStr = formatter.formatCellValue(row.getCell(0)).trim();
+
+                LocalDateTime createdDate = null;
+
+                // --- Try parsing ---
+                if (dateStr != null && !dateStr.isEmpty()) {
+                    try {
+                        // Try full date-time first (dd-MM-yyyy HH:mm:ss)
+                        createdDate = LocalDateTime.parse(dateStr, dateTimeFormatter);
+                    } catch (Exception e) {
+                        // Fallback to date-only (dd-MM-yyyy)
+                        LocalDate localDate = LocalDate.parse(dateStr, dateFormatter);
+                        createdDate = localDate.atStartOfDay();
+                    }
+                }
+
+
+                String customerMobile = formatter.formatCellValue(row.getCell(1)).trim();
                 String category = formatter.formatCellValue(row.getCell(2)).trim();
                 String type = formatter.formatCellValue(row.getCell(3)).trim();
                 String productName = formatter.formatCellValue(row.getCell(4)).trim();
-
-                Double requestedQuantity = Double.valueOf(formatter.formatCellValue(row.getCell(5)));
-                Double approvedQuantity = Double.valueOf(formatter.formatCellValue(row.getCell(6)));
-                Double givenQuantity = Double.valueOf(formatter.formatCellValue(row.getCell(7)));
-                Double price = Double.valueOf(formatter.formatCellValue(row.getCell(8)));
-
-                String driverName = formatter.formatCellValue(row.getCell(9)).trim();
-                String vehicleNumber = formatter.formatCellValue(row.getCell(10)).trim();
+                Double givenQuantity = Double.valueOf(formatter.formatCellValue(row.getCell(5)));
+                Double price = Double.valueOf(formatter.formatCellValue(row.getCell(6)));
 
                 // ✅ Parse dates from Excel (dd-MM-yyyy)
-                LocalDate createdDate = LocalDate.parse(formatter.formatCellValue(row.getCell(11)), dateFormatter);
-                LocalDate approvedDate = LocalDate.parse(formatter.formatCellValue(row.getCell(12)), dateFormatter);
+//                LocalDateTime createdDate =  LocalDateTime.parse(formatter.formatCellValue(row.getCell(0)), dateFormatter);
+//                LocalDateTime approvedDate = LocalDateTime.parse(formatter.formatCellValue(row.getCell(0)), dateFormatter);
 
                 LocalDate completedDate = null;
-                String completedStr = formatter.formatCellValue(row.getCell(13));
+                String completedStr = formatter.formatCellValue(row.getCell(0));
                 if (completedStr != null && !completedStr.isEmpty()) {
                     completedDate = LocalDate.parse(completedStr, dateFormatter);
                 }
 
-                User admin = userRepository.findByEmailId(adminEmail)
-                        .orElseThrow(() -> new RuntimeException("Admin not found: " + adminEmail));
                 Customer customer = customerRepository.findByPhoneNumberANDPetrolPumpId(customerMobile, petrolPumpId)
                         .orElseThrow(() -> new RuntimeException("Customer not found: " + customerMobile));
 
@@ -3070,8 +3079,8 @@ public class CreditServiceImpl implements CreditService {
                 product.setProductType(type);
                 product.setProductName(productName);
                 product.setPetrolPumpId(petrolPumpId);
-                product.setUomQuantity(requestedQuantity);
-                product.setApprovedQuantity(approvedQuantity);
+                product.setUomQuantity(givenQuantity);
+                product.setApprovedQuantity(givenQuantity);
                 product.setGivenQuantity(givenQuantity);
                 product.setPrice(price);
                 product.setSoldDate(createdDate.format(dateFormatter));
@@ -3079,21 +3088,16 @@ public class CreditServiceImpl implements CreditService {
 
                 // ✅ Credit Details
                 CreditDetails credit = new CreditDetails();
-                credit.setDriverName(driverName);
-                credit.setVehicleNumber(vehicleNumber);
                 credit.setCreditAmount(price);
                 credit.setCreditRequestType(CreditRequestType.NON_FUEL);
                 credit.setStatus(EfuelConstants.APPROVED);
                 credit.setIsApprovedRequest(true);
-                credit.setApprovedBy(admin.getFullName());
-                credit.setApprovedDate(approvedDate.atStartOfDay());
-                credit.setCreatedBy(admin.getFullName());
-                credit.setCreatedDate(createdDate.atStartOfDay());
+                credit.setApprovedDate(createdDate);
+                credit.setCreatedDate(createdDate);
                 credit.setCompletedDate(completedDate != null ? completedDate.atStartOfDay() : null);
                 credit.setPetrolPumpId(petrolPumpId);
                 credit.setCustomer(customer);
                 credit.setProductDetails(product);
-                credit.setUser(admin);
                 creditRepository.save(credit);
 
                 // ✅ Credit Amount
@@ -3102,8 +3106,9 @@ public class CreditServiceImpl implements CreditService {
                 creditAmount.setPetrolPumpId(petrolPumpId);
                 creditAmount.setStatus(EfuelConstants.APPROVED);
                 creditAmount.setTotalCreditGivenAmount(price);
-                creditAmount.setCreatedDate(createdDate.atStartOfDay());
-                creditAmount.setUpdatedDate(approvedDate.atStartOfDay());
+                creditAmount.setCreatedDate(createdDate);
+                creditAmount.setUpdatedDate(createdDate);
+                creditAmount.setCreditDate(createdDate.format(dateFormatter));
                 creditAmountRepository.save(creditAmount);
 
             } catch (Exception e) {

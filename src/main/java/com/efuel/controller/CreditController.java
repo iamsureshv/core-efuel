@@ -753,9 +753,9 @@ public ResponseEntity<?> initiateCreditForNonFuel(@RequestBody List<NonFuelTypeI
 
 
     @PostMapping("/creditExcelupload")
-    public ResponseEntity<String> uploadBulkCreditExcel(@RequestPart("file") MultipartFile file) {
+    public ResponseEntity<String> uploadBulkCreditExcel(@RequestPart("file") MultipartFile file, @RequestParam Integer petrolPumpId) {
         try {
-            String message = creditService.uploadBulkCreditExcel(file);
+            String message = creditService.uploadBulkCreditExcel(file, petrolPumpId);
             return ResponseEntity.ok(message);
         } catch (Exception e) {
             e.printStackTrace();

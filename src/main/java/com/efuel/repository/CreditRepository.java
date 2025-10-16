@@ -92,11 +92,21 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
     Optional<CreditDetails> findByIdAndCustomerId(Integer creditId, Integer customerId);
     List<CreditDetails> findByIdInAndCustomerId(List<Integer> creditIds, Integer customerId);
 
+//    @Query("SELECT new com.efuel.response.CreditGivenResponse(c.id, c.name, SUM(ca.totalCreditGivenAmount)) " +
+//            "FROM CreditAmount ca " +
+//            "JOIN ca.customer c " +
+//            "WHERE ca.petrolPumpId = :petrolPumpId " +
+//            "AND FUNCTION('TO_CHAR', ca.updatedDate, 'YYYY-MM-DD') = :completedDate " +
+//            "AND ca.status = 'Approved' " +
+//            "GROUP BY c.id, c.name")
+//    List<CreditGivenResponse> findCreditGivenByPumpAndDate(@Param("petrolPumpId") Integer petrolPumpId,
+//                                                           @Param("completedDate") String completedDate);
+
     @Query("SELECT new com.efuel.response.CreditGivenResponse(c.id, c.name, SUM(ca.totalCreditGivenAmount)) " +
             "FROM CreditAmount ca " +
             "JOIN ca.customer c " +
             "WHERE ca.petrolPumpId = :petrolPumpId " +
-            "AND FUNCTION('TO_CHAR', ca.updatedDate, 'YYYY-MM-DD') = :completedDate " +
+            "AND ca.creditDate = :completedDate " +
             "AND ca.status = 'Approved' " +
             "GROUP BY c.id, c.name")
     List<CreditGivenResponse> findCreditGivenByPumpAndDate(@Param("petrolPumpId") Integer petrolPumpId,
@@ -154,7 +164,7 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
             "SUM(pd.approvedQuantity), " +
             "SUM(cd.creditAmount)) " +
             "FROM CreditDetails cd " +
-            "LEFT JOIN cd.productDetails pd " +
+            "JOIN cd.productDetails pd " +
             "LEFT JOIN cd.customer c " +
             "WHERE c.id = :customerId " +
             "AND cd.petrolPumpId = :petrolPumpId " +

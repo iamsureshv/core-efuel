@@ -85,5 +85,5 @@ public interface CreditService {
 
     List<AdvanceSalaryResponse> getApprovedAdvanceSalaryList(Integer userId, Integer petrolPumpId);
 
-    String uploadBulkCreditExcel(MultipartFile file) throws Exception;
+    String uploadBulkCreditExcel(MultipartFile file, Integer petrolPumpId) throws Exception;
 }
