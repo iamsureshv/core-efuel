@@ -83,7 +83,7 @@ public class StockServiceImpl implements StockService {
     @Override
     public Map<String, Object> getFuelStock(Integer petrolPumpId) {
         try {
-            if (petrolPumpId == null) {
+            if (petrolPumpId == null || petrolPumpId <= 0) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
 

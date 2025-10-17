@@ -81,7 +81,7 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
 
     @Query(value = "SELECT * FROM fuel_stock_log fsl " +
             "WHERE fsl.fuel_stock_id = :fuelStockId " +
-            "ORDER BY fsl.created_time DESC " +
+            "ORDER BY fsl.date DESC " +
             "LIMIT 1",
             nativeQuery = true)
     Optional<FuelStockLog> findByFuelStockId(Integer fuelStockId);
