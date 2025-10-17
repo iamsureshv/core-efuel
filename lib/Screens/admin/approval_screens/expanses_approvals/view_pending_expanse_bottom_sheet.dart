@@ -168,7 +168,8 @@ class _ViewPendingExpanseBottomSheetState
                   _buildInfo("Manager Name", data?.managerName, context),
                   const DividerWidget(),
                 ],
-                _buildInfo("Date", data?.expenseDate, context),
+                _buildInfo("Date",
+                    Utils.toSlashDateFormat(data?.expenseDate ?? ""), context),
                 if (data?.description != null) ...[
                   const DividerWidget(),
                   _buildInfo("Description", data?.description, context),

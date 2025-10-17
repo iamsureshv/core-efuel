@@ -1,5 +1,3 @@
-import 'package:efuelsoft/Screens/admin/approval_screens/other_approvals/view_pending_fuel_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/approval_screens/other_approvals/view_pending_leave_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class OtherApprovalScreen extends ConsumerStatefulWidget {
@@ -13,20 +11,11 @@ class OtherApprovalScreen extends ConsumerStatefulWidget {
 
 class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
   int loginUserId = 0;
-  int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId =
+    loginUserId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
-    setState(() {
-      loginUserId = userId;
-      petrolPumpId = petrolPumpId;
-    });
-
-    Utils.printLog("PUMP IS $pumpId");
+    setState(() {});
   }
 
   @override
@@ -36,45 +25,44 @@ class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
     });
     final approvalAsync = ref.watch(getApprovalListProvider(params));
 
-    return WillPopScope(
-      onWillPop: () async {
-        NavUtil.onBackPressed(context);
-        return true;
-      },
-      child: Scaffold(
-        body: Container(
-          color: Constant.WHITE_SECONDARY,
-          child: approvalAsync.when(
-            data: (approvalList) {
-              final leaves = approvalList.pendingLeaves;
-              final fuelApprovals = approvalList.pendingFuelApprovals;
+    return Scaffold(
+      body: Container(
+        color: Constant.WHITE_SECONDARY,
+        child: approvalAsync.when(
+          data: (approvalList) {
+            final leaves = approvalList.pendingLeaves;
+            final fuelApprovals = approvalList.pendingFuelApprovals;
 
-              if (leaves.isEmpty && fuelApprovals.isEmpty) {
-                return  Center(child: Text("No data available",style: AppStyles.customTextStyle(
-          context,
-          Constant.BLACK_PRIMARY,
-          Constant.FONT_WEIGHT_500,
-          Constant.CONTAINER_SIZE_20,
-        ),));
-              }
-
-              return ListView(
-                children: [
-                  ...leaves.map((leave) => _buildLeaveCard(context, leave)),
-                  ...fuelApprovals.map((fuel) => _buildFuelCard(context, fuel)),
-                ],
-              );
-            },
-            loading: () => Center(child: ColorLoader3()),
-            error: (error, _) => Center(
-              child: Text(
-                "$error",
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  FontWeight.w500,
-                  Constant.CONTAINER_SIZE_16,
+            if (leaves.isEmpty && fuelApprovals.isEmpty) {
+              return Center(
+                child: Text(
+                  StringsUtil.NO_DATA_AVAILABLE,
+                  style: AppStyles.customTextStyle(
+                    context,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_500,
+                    Constant.CONTAINER_SIZE_20,
+                  ),
                 ),
+              );
+            }
+
+            return ListView(
+              children: [
+                ...leaves.map((leave) => _buildLeaveCard(context, leave)),
+                ...fuelApprovals.map((fuel) => _buildFuelCard(context, fuel)),
+              ],
+            );
+          },
+          loading: () => const Center(child: ColorLoader3()),
+          error: (error, _) => Center(
+            child: Text(
+              "$error",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                Constant.FONT_WEIGHT_500,
+                Constant.CONTAINER_SIZE_16,
               ),
             ),
           ),
@@ -87,8 +75,12 @@ class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
     return GestureDetector(
       onTap: () => _showBottomSheet(context, leave),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 10, left: 5, right: 5, top: 5),
-        padding: const EdgeInsets.all(10),
+        margin: EdgeInsets.only(
+            bottom: Constant.SIZE_10,
+            left: Constant.SIZE_05,
+            right: Constant.SIZE_05,
+            top: Constant.SIZE_05),
+        padding: EdgeInsets.all(Constant.SIZE_10),
         decoration: AppStyles.listCardContainerDecoration(context),
         child: Row(
           children: [
@@ -101,7 +93,7 @@ class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
+                      Constant.FONT_WEIGHT_500,
                       Constant.CONTAINER_SIZE_18,
                     ),
                   ),
@@ -110,24 +102,25 @@ class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_SECONDARY,
-                      FontWeight.w500,
+                      Constant.FONT_WEIGHT_500,
                       Constant.CONTAINER_SIZE_14,
                     ),
                   ),
                   Text(
-               Utils.toSlashDateFormat(leave.startTime??"")     ,
+                    Utils.toSlashDateFormat(leave.startTime),
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_SECONDARY,
-                      FontWeight.w400,
+                      Constant.FONT_WEIGHT_400,
                       Constant.CONTAINER_SIZE_14,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios,
-                size: 16, color: Color(0xFF666666)),
+            Icon(Icons.arrow_forward_ios,
+                size: Constant.CONTAINER_SIZE_16,
+                color: Constant.BLACK_SECONDARY),
           ],
         ),
       ),
@@ -146,8 +139,12 @@ class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
         ),
       ),
       child: Container(
-       // margin: const EdgeInsets.only(bottom: 10, left: 5, right: 5, top: 5),
-        padding: const EdgeInsets.all(10),
+        margin: EdgeInsets.only(
+            bottom: Constant.SIZE_10,
+            left: Constant.SIZE_05,
+            right: Constant.SIZE_05,
+            top: Constant.SIZE_05),
+        padding: EdgeInsets.all(Constant.SIZE_10),
         decoration: AppStyles.listCardContainerDecoration(context),
         child: Row(
           children: [
@@ -160,7 +157,7 @@ class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
+                      Constant.FONT_WEIGHT_500,
                       Constant.CONTAINER_SIZE_18,
                     ),
                   ),
@@ -169,24 +166,25 @@ class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_SECONDARY,
-                      FontWeight.w400,
+                      Constant.FONT_WEIGHT_400,
                       Constant.CONTAINER_SIZE_16,
                     ),
                   ),
                   Text(
-                    Utils.toSlashDateFormat(fuel.date??""),
+                    Utils.toSlashDateFormat(fuel.date ?? ""),
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_SECONDARY,
-                      FontWeight.w500,
+                      Constant.FONT_WEIGHT_500,
                       Constant.CONTAINER_SIZE_14,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios,
-                size: 16, color: Color(0xFF666666)),
+            Icon(Icons.arrow_forward_ios,
+                size: Constant.CONTAINER_SIZE_16,
+                color: Constant.BLACK_SECONDARY),
           ],
         ),
       ),
@@ -196,10 +194,11 @@ class _OtherApprovalScreenState extends ConsumerState<OtherApprovalScreen> {
   void _showBottomSheet(BuildContext context, LeaveModel leave) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent,
+      backgroundColor: Constant.transparent,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+            top: Radius.circular(Constant.CONTAINER_SIZE_20)),
       ),
       builder: (_) => ViewPendingApprovalBottomSheet(leave: leave),
     );

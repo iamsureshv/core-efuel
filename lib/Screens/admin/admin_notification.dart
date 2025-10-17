@@ -1,5 +1,3 @@
-import 'package:efuelsoft/Screens/admin/admin_approvals_list.dart';
-import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employees_list.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class AdminNotificationScreen extends ConsumerStatefulWidget {
@@ -18,7 +16,6 @@ class _AdminNotificationScreenState
   void initState() {
     super.initState();
     fetchLoginUserDetails();
-  
   }
 
   int loginUserId = 0;
@@ -44,7 +41,6 @@ class _AdminNotificationScreenState
 
   @override
   Widget build(BuildContext context) {
-  
     if (!_isInitialized) {
       return Center(child: ColorLoader3());
     }
@@ -142,8 +138,6 @@ class _AdminNotificationScreenState
         final item = notifications[index];
         return GestureDetector(
           onTap: () => _handleNotificationTap(item),
-
-          // onTap: () => _markNotificationAsRead(item.notificationId ?? 0),
           child: _buildNotificationCard(context, item),
         );
       },
@@ -265,6 +259,7 @@ class _AdminNotificationScreenState
     // Step 2: Navigate based on title
     switch (item.title) {
       case "Confirm Payment":
+        ref.invalidate(getCreditPaymentApprovalListProvider);
         NavUtil.navigateToPushScreen(
           context,
           const AdminApprovalScreen(
@@ -273,6 +268,7 @@ class _AdminNotificationScreenState
         );
         break;
       case "Advance Salary Request":
+        ref.invalidate(getCreditAndSalaryApprovalListProvider);
         NavUtil.navigateToPushScreen(
           context,
           const AdminApprovalScreen(
@@ -280,18 +276,18 @@ class _AdminNotificationScreenState
           ),
         );
         break;
-         case "Leave Request Approved":
-         case "Leave Request Rejected":
-         ref.invalidate(getShiftLitProvider);
+      case "Leave Request Approved":
+      case "Leave Request Rejected":
+        ref.invalidate(getShiftLitProvider);
         NavUtil.navigateToPushScreen(
           context,
-          const OnShiftScreen(
-           
-          ),
+          const OnShiftScreen(),
         );
         break;
       case "New Credit Request - FUEL":
       case "New Credit Request - NON_FUEL":
+        ref.invalidate(getCreditAndSalaryApprovalListProvider);
+
         NavUtil.navigateToPushScreen(
           context,
           const AdminApprovalScreen(
@@ -300,7 +296,7 @@ class _AdminNotificationScreenState
         );
         break;
       case "Leave Request Submitted":
-        // Example: Navigate to leave approval screen
+        ref.invalidate(getApprovalListProvider);
         NavUtil.navigateToPushScreen(
           context,
           const AdminApprovalScreen(
@@ -308,15 +304,21 @@ class _AdminNotificationScreenState
           ),
         );
         break;
+
+      case "Expense Approved":
+      case "Expense Rejected":
+        ref.invalidate(getExpansesListProvider);
+        NavUtil.navigateToPushScreen(
+          context,
+          const ExpanseTabsScreen(),
+        );
+        break;
+
       case "CUSTOMER_ATTENDANT Shift Started":
       case "CUSTOMER_ATTENDANT Shift Ended":
       case "MANAGER Shift Started":
-        // Example: Nvigate to shift screen
         NavUtil.navigateToPushScreen(context, const EmployeesScreen());
         break;
-      // default:
-      //   Utils.showToasts(
-      //       "No screen mapped for ${item.title}", context, ToastGravity.CENTER);
     }
   }
 

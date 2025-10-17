@@ -66,8 +66,8 @@ class DropdownNotifier extends StateNotifier<DropdownData?> {
           productCategory: state?.productCategory ?? [],
           productType: data.productType,
           productName: data.productName,
-          upiPayment: data.upiPayment,
-          creditUpiPayment: data.creditUpiPayment,
+          upiPayment: state?.upiPayment ?? [],
+          creditUpiPayment: state?.creditUpiPayment ?? [],
         );
       }
     } catch (e) {

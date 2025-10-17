@@ -605,7 +605,8 @@ class ApprovedRequestFuelDetailsState
                                 final approved = _toDouble(approvedText);
                                 final given = _toDouble(value);
 
-                                if (given > approved) {
+                                // ✅ Only apply restriction when approved > 0.0
+                                if (approved > 0.0 && given > approved) {
                                   Utils.showToasts(
                                     "Given Litres must be less than Approved Litres",
                                     context,
@@ -613,8 +614,26 @@ class ApprovedRequestFuelDetailsState
                                   );
                                   givenLitersControllers[creditId]?.clear();
                                 }
+
                                 setState(() {});
                               },
+                              // onChanged: (value) {
+                              //   final approvedText =
+                              //       approvedLitersControllers[creditId]?.text ??
+                              //           "0";
+                              //   final approved = _toDouble(approvedText);
+                              //   final given = _toDouble(value);
+
+                              //   if (given > approved) {
+                              //     Utils.showToasts(
+                              //       "Given Litres must be less than Approved Litres",
+                              //       context,
+                              //       ToastGravity.CENTER,
+                              //     );
+                              //     givenLitersControllers[creditId]?.clear();
+                              //   }
+                              //   setState(() {});
+                              // },
                               isDecimalEnable: true,
                             ),
                           ),

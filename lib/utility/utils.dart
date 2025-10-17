@@ -65,6 +65,8 @@ class Utils {
     return {
           "HALF_DAY": "Half Day",
           "FULL_DAY": "Full Day",
+          "FIRST_HALF": "First Half",
+          "SECOND_HALF": "Second Half",
           "MANAGER": "Manager",
           "FUEL": "Fuel",
           "NON-FUEL": "Non-fuel",
@@ -1428,6 +1430,8 @@ class Utils {
       String selectedType, DropdownData? dropdownData) {
     if (dropdownData == null) return [];
 
+    Utils.printLog("Selected Type: $selectedType");
+
     switch (selectedType) {
       case 'fill_type':
         return dropdownData.fillType;
@@ -1445,8 +1449,8 @@ class Utils {
         return dropdownData.paymentType;
       case 'upi_payment':
         return dropdownData.upiPayment;
-      case 'creditUpiPayment':
-        return dropdownData.creditUpiPayment;
+      // case 'creditUpiPayment':
+      //   return dropdownData.creditUpiPayment;
       case 'brand':
         return dropdownData.brand;
       case 'creditPaymentType':
@@ -1642,6 +1646,32 @@ class Utils {
           label: "Purchase",
         ),
       ],
+    );
+  }
+
+  static Widget buildErrorMessage(
+    BuildContext context,
+    String? message, {
+    double? padding,
+  }) {
+    final safeMessage = (message == null || message.trim().isEmpty)
+        ? StringsUtil.SOMETHING_WENT_WRONG
+        : message;
+
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(padding ?? Constant.CONTAINER_SIZE_16),
+        child: Text(
+          safeMessage,
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            Constant.FONT_WEIGHT_500,
+            Constant.CONTAINER_SIZE_16,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ),
     );
   }
 }

@@ -1,16 +1,12 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/model/approved_advance_salary.dart';
 import 'package:efuelsoft/model/creditSaleCalculation.dart';
-import 'package:efuelsoft/model/customer_attendant_list_model.dart';
 import 'package:efuelsoft/model/daily_sales_register_list_model.dart';
 import 'package:efuelsoft/model/dashboard_models/attendance_report_model.dart';
 import 'package:efuelsoft/model/dashboard_models/profit_and_loss_dashboard_model.dart';
 import 'package:efuelsoft/model/dashboard_models/sales_and_purchase_non_fuel_model.dart';
 import 'package:efuelsoft/model/density_register_detail_model.dart';
 import 'package:efuelsoft/model/dispensingUnitDetails.dart';
-import 'package:efuelsoft/model/fuel_price_details_model.dart';
 import 'package:efuelsoft/model/get_all_givien_credit_model.dart';
-import 'package:efuelsoft/model/get_all_tank_and_fuel_type_model.dart';
 import 'package:efuelsoft/model/get_audit_report_by_date_model.dart';
 import 'package:efuelsoft/model/non_fuel_sale_chart_model.dart';
 import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
@@ -20,9 +16,7 @@ import 'package:efuelsoft/model/profit_and_loss_by_month_model.dart';
 import 'package:efuelsoft/model/sales_calculation_model/get_daily_sales_register_model.dart';
 import 'package:efuelsoft/model/sales_calculation_model/report_summary_model.dart';
 import 'package:efuelsoft/model/sales_calculation_model/view_sales_calculation_model.dart';
-import 'package:efuelsoft/model/tank_details_model.dart';
 import 'package:efuelsoft/model/view_daily_sales_register_model.dart';
-import 'package:efuelsoft/model/view_fuel_credit_pending_model.dart';
 import 'package:efuelsoft/model/view_non_fuel_purchase_model.dart';
 import 'package:efuelsoft/model/view_non_fuel_sale_model.dart';
 import 'package:efuelsoft/model/view_profit_and_loss_model.dart';
@@ -3151,95 +3145,6 @@ final updatePendingCreditProvider =
   }
 });
 
-// final updatePendingFuelCreditProvider =
-//     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
-//         (ref, params) async {
-//   final networkConnected = ref.watch(networkProvider);
-//   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
-
-//   try {
-//     var loginService = ref.read(loginApiProvider);
-
-//     String customerId = params['customerId']?.toString() ?? "0";
-//     String partUrl = params['url'] as String? ?? "";
-//     String jsonKeyName = params['jsonKeyName'] as String? ?? "";
-
-//     List<Map<String, dynamic>> body = (params['jsonData'] as List<dynamic>)
-//         .map((e) => e as Map<String, dynamic>)
-//         .toList();
-
-//     String remarks = params['remarks'] as String? ?? "";
-
-//     File? driverImage = File("");
-//     File? receiptImage = File("");
-
-//     String url = '${NetworkUrl.BASE_URL}$partUrl';
-
-//     var responseData = await loginService.postMultipleBaseFormDataServices(
-//       url,
-//       jsonKeyName,
-//       json.encode(body),
-//       customerId,
-//       driverImage,
-//       receiptImage,
-//       remarks,
-//     );
-
-//     return responseData;
-//   } catch (e) {
-//     throw ('Failed to update credit');
-//   }
-// });
-
-// final updatePendingFuelCreditProvider =
-//     FutureProvider.family<SuccessErrorMessageModel, Map<dynamic, dynamic>>(
-//   (ref, params) async {
-//     final networkConnected = ref.watch(networkProvider);
-//     if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
-
-//     try {
-//       var loginService = ref.read(loginApiProvider);
-
-//       String customerId = params['customerId']?.toString() ?? "0";
-//       String partUrl = params['url'] as String? ?? "";
-//       String jsonKeyName = params['jsonKeyName'] as String? ?? "";
-
-//       List<Map<String, dynamic>> body = (params['jsonData'] as List<dynamic>)
-//           .map((e) => e as Map<String, dynamic>)
-//           .toList();
-
-//       String remarks = params['remarks'] as String? ?? "";
-
-//       // ✅ Read file lists from params
-//       List<File> driverImages = (params['driverImages'] as List<dynamic>)
-//           .map((e) => e as File)
-//           .toList();
-//       List<File> receiptImages = (params['receiptImages'] as List<dynamic>)
-//           .map((e) => e as File)
-//           .toList();
-
-//           Utils.printLog("driverImages :::: $driverImages    receiptImages ::::$receiptImages  ");
-
-//       String url = '${NetworkUrl.BASE_URL}$partUrl';
-
-//       // ✅ Pass file lists to the service method
-//       var responseData = await loginService.postMultipleBaselistFormDataServices(
-//         url,
-//         jsonKeyName,
-//         json.encode(body),
-//         customerId,
-//         driverImages,
-//         receiptImages,
-//         remarks,
-//       );
-
-//       return responseData;
-//     } catch (e) {
-//       throw ('Failed to update credit');
-//     }
-//   },
-// );
-
 final updatePendingFuelCreditProvider =
     FutureProvider.family<SuccessErrorMessageModel, Map<dynamic, dynamic>>(
   (ref, params) async {
@@ -3869,63 +3774,6 @@ final updateDespensingUnitProvider =
     throw (StringsUtil.NO_CONNECTION_TEXT);
   }
 });
-
-// final updateDespensingUnitProvider =
-//     FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
-//   (ref, params) async {
-//     final networkConnected = ref.watch(networkProvider);
-//     if (!networkConnected) {
-//       throw Exception(StringsUtil.NO_CONNECTION_TEXT);
-//     }
-
-//     try {
-//       final loginService = ref.read(loginApiProvider);
-//       final String partUrl = params['url'];
-//       final String jsonKeyName = params['jsonKeyName'];
-//       final Map<String, dynamic> body = params['jsonData'] as Map<String, dynamic>;
-//       final String url = '${NetworkUrl.BASE_URL}$partUrl';
-
-//       final dynamic imageParam = params['selectedImage'];
-//       final String? fileKeyName = params['filekeyname'];
-
-//       File? capturedImage;
-//       if (imageParam != null && imageParam is File) {
-//         capturedImage = imageParam;
-//         Utils.printLog("Captured image path: ${capturedImage.path}");
-//       } else {
-//         Utils.printLog("No image selected for update.");
-//       }
-
-//       SuccessErrorMessageModel response;
-//       if (capturedImage != null && fileKeyName != null) {
-//         response = await loginService.putMultipartFormDataServices(
-//           url,
-//           jsonKeyName,
-//           json.encode(body),
-//           fileKeyName,
-//           capturedImage,
-//           "",
-//         );
-//       } else {
-//         response = await loginService.putMultipartFormDataServices(
-//           url,
-//           jsonKeyName,
-//           json.encode(body),
-//           "",
-//           File(""),
-//           ""
-//         );
-//       }
-
-//       Utils.printLog("Response in Provider: $response");
-//       return response;
-//     } catch (e, st) {
-//       Utils.printLog("updateDespensingUnitProvider Error: $e");
-//       Utils.printLog("Stack Trace: $st");
-//       throw Exception("Failed to update dispensing unit: $e");
-//     }
-//   },
-// );
 
 final getDensityDetails =
     FutureProvider.family<DensityRegisterDetail, String>((ref, params) async {

@@ -355,6 +355,8 @@ class EmployeeAttendanceListState
 
   Widget _buildEmployeeCard(AttendanceList employee) {
     final name = employee.date ?? '';
+    final selectedDate = employee.date ?? '';
+
     final startDate = employee.startDate ?? '';
     final endDate = employee.endDate ?? '';
     final shiftStatus = employee.status ?? '';
@@ -393,7 +395,7 @@ class EmployeeAttendanceListState
               header: "",
               child: Viewemployeebottomsheet(
                 id: employeeId,
-                startDate: date,
+                startDate: selectedDate,
                 starttime: startDate,
                 endDate: endDate,
               ),

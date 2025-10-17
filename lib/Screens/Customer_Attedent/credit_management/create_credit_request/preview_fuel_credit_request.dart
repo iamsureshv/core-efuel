@@ -40,82 +40,79 @@ class PreviewScreenState extends ConsumerState<PreviewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
-        NavUtil.onBackPressed(context);
-        return false;
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          surfaceTintColor: Constant.transparent,
-          backgroundColor: Constant.WHITE_SECONDARY,
-          title: Text(
-            "Preview",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              Constant.FONT_WEIGHT_600,
-              Constant.CONTAINER_SIZE_20,
-            ),
-          ),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios),
-            onPressed: () => NavUtil.onBackPressed(context),
+    return Scaffold(
+      appBar: AppBar(
+        surfaceTintColor: Constant.transparent,
+        backgroundColor: Constant.WHITE_SECONDARY,
+        title: Text(
+          "Preview",
+          style: AppStyles.customTextStyle(
+            context,
+            Constant.BLACK_PRIMARY,
+            Constant.FONT_WEIGHT_600,
+            Constant.CONTAINER_SIZE_20,
           ),
         ),
-        body: Stack(
-          children: [
-            Container(
-              color: Constant.WHITE_SECONDARY,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Header
-                  _buildHeaderWidhget(),
-                  // Vehicle list
-                  Expanded(
-                      child: widget.vehicleDetails.isEmpty
-                          ? _buildNoDataFoundWidget()
-                          : _buildVehicleListVidget()),
-                ],
-              ),
-            ),
-
-            // Loader
-            if (_isLoading)
-              Positioned.fill(
-                child: Container(
-                  color: Constant.transparent,
-                  child: Center(child: ColorLoader3()),
-                ),
-              ),
-          ],
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () => NavUtil.onBackPressed(context),
         ),
-
-        // Bottom button
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        // floatingActionButton: _buildContinueButton(),
-        bottomNavigationBar: _buildContinueButton(),
       ),
+      body: Stack(
+        children: [
+          Container(
+            color: Constant.WHITE_SECONDARY,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                _buildHeaderWidhget(),
+                // Vehicle list
+                Expanded(
+                    child: widget.vehicleDetails.isEmpty
+                        ? _buildNoDataFoundWidget()
+                        : _buildVehicleListVidget()),
+              ],
+            ),
+          ),
+
+          // Loader
+          if (_isLoading)
+            Positioned.fill(
+              child: Container(
+                color: Constant.transparent,
+                child: Center(child: ColorLoader3()),
+              ),
+            ),
+        ],
+      ),
+
+      // Bottom button
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: _buildContinueButton(),
     );
   }
 
   Widget _buildContinueButton() {
     return Container(
-         decoration: BoxDecoration(
-      color: Constant.WHITE_SECONDARY,
-      borderRadius: BorderRadius.circular(0),
-      boxShadow: [
-        BoxShadow(
-    color: Constant.BLACK_PRIMARY.withOpacity(0.1),
-    spreadRadius: 3,
-    blurRadius: 8,
-    offset: Offset(0, -4),
-        ),
-      ],
-    ),
+      decoration: BoxDecoration(
+        color: Constant.WHITE_SECONDARY,
+        borderRadius: BorderRadius.circular(0),
+        boxShadow: [
+          BoxShadow(
+            color: Constant.BLACK_PRIMARY.withOpacity(0.1),
+            spreadRadius: 3,
+            blurRadius: 8,
+            offset: Offset(0, -4),
+          ),
+        ],
+      ),
       child: Padding(
-        padding: (Platform.isIOS) ? EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_20,horizontal:Constant.CONTAINER_SIZE_20):EdgeInsets.all(8.0),
+        padding: (Platform.isIOS)
+            ? EdgeInsets.symmetric(
+                vertical: Constant.CONTAINER_SIZE_20,
+                horizontal: Constant.CONTAINER_SIZE_20)
+            : EdgeInsets.all(Constant.SIZE_08),
         child: ElevatedButton(
           onPressed: _isLoading ? null : _handleContinuePressed,
           style: ElevatedButton.styleFrom(
@@ -235,7 +232,7 @@ class PreviewScreenState extends ConsumerState<PreviewScreen> {
             ),
             child: ExpansionTile(
               showTrailingIcon: false,
-               tilePadding: EdgeInsets.all(0),
+              tilePadding: EdgeInsets.all(Constant.SIZE_00),
               key: ValueKey(vehicleNumber),
               initiallyExpanded: isSelected,
               onExpansionChanged: (expanded) {
@@ -244,10 +241,9 @@ class PreviewScreenState extends ConsumerState<PreviewScreen> {
                 });
               },
               title: Padding(
-                padding: const EdgeInsets.only( right:   8.0 , left: 12 ),
+                padding: const EdgeInsets.only(right: 8.0, left: 12),
                 child: Row(
                   children: [
-         
                     Expanded(
                       child: Text(
                         "${index + 1}. ${vehicleNumber.trim().isNotEmpty ? vehicleNumber : (vehicle.driverFullName ?? '-')}",
@@ -259,29 +255,27 @@ class PreviewScreenState extends ConsumerState<PreviewScreen> {
                         ),
                       ),
                     ),
-                
-               
                     Icon(
-                      isSelected ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                      isSelected
+                          ? Icons.keyboard_arrow_up
+                          : Icons.keyboard_arrow_down,
                       color: Constant.BLACK_PRIMARY,
                       size: Constant.CONTAINER_SIZE_28,
                     ),
                   ],
                 ),
               ),
-
-           
               children: [
                 _buildRow("Fuel Type", vehicle.fuelType),
-                 const Padding(
-                    padding:  EdgeInsets.symmetric(horizontal:   8.0),
-                    child:  DividerWidget(),
-                  ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 8.0),
+                  child: DividerWidget(),
+                ),
                 _buildRow("Fill Type", vehicle.fillType),
                 const Padding(
-                    padding:  EdgeInsets.symmetric(horizontal:   8.0),
-                    child:  DividerWidget(),
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 8.0),
+                  child: DividerWidget(),
+                ),
                 vehicle.fullTank
                     ? _buildRow("Liters", "Full Tank")
                     : _buildRow(
@@ -289,9 +283,9 @@ class PreviewScreenState extends ConsumerState<PreviewScreen> {
                         vehicle.requestedLiters,
                       ),
                 if (vehicle.price != null && !vehicle.fullTank) ...[
-                 const Padding(
-                    padding:  EdgeInsets.symmetric(horizontal:   8.0),
-                    child:  DividerWidget(),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8.0),
+                    child: DividerWidget(),
                   ),
                   _buildRow("Amount", vehicle.price),
                 ],

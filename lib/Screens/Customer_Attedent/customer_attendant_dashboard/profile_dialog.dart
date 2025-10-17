@@ -296,7 +296,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
         ),
         Text(
-          widget.userRole,
+          Utils.formattedText(widget.userRole),
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_SECONDARY,

@@ -1,33 +1,4 @@
-import 'package:efuelsoft/Screens/CommonScreens/login_screen.dart';
-import 'package:efuelsoft/Screens/setup/admin_approvals_screem.dart';
-import 'package:efuelsoft/Screens/setup/dealer_margin_screen.dart';
-import 'package:efuelsoft/Screens/setup/fuel_storage_capacity.dart';
-import 'package:efuelsoft/Screens/setup/fuel_types.dart';
-import 'package:efuelsoft/Screens/setup/non_fuel_type_stock.dart';
-import 'package:efuelsoft/Screens/setup/operation_time_screen.dart';
-import 'package:efuelsoft/Screens/setup/petrol_pump_details.dart';
-import 'package:efuelsoft/Screens/setup/preview_screen.dart';
-import 'package:efuelsoft/Screens/setup/price_details.dart';
-import 'package:efuelsoft/provider/dropdown_notfier.dart';
-import 'package:efuelsoft/provider/initialsetup_Provider/approval_transaction_provider.dart';
-import 'package:efuelsoft/provider/initialsetup_Provider/dealer_margin_provider.dart';
-import 'package:efuelsoft/provider/initialsetup_Provider/fuelPrice_model.dart';
-import 'package:efuelsoft/provider/initialsetup_Provider/fuel_selection_provider.dart';
-import 'package:efuelsoft/provider/initialsetup_Provider/fuel_storage_provider.dart';
-import 'package:efuelsoft/provider/initialsetup_Provider/nonFuel_StockDetails_Provider.dart';
-import 'package:efuelsoft/provider/initialsetup_Provider/pumpdetails_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/nav_util.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 final expandedIndexProvider = StateProvider<int?>((ref) => null);
 
@@ -82,9 +53,9 @@ class _InitialSetupScreenState extends ConsumerState<InitialSetupScreen>
       case 0:
         return PetrolpumpDetails(formKey: _pumpFormKey);
       case 1:
-        return FuelTypes(formKey: _fuelTypesFormKey, index: 1);
+        return InitialFuelTypes(formKey: _fuelTypesFormKey, index: 1);
       case 2:
-        return FuelTypes(formKey: _nonfuelTypesFormKey, index: 2);
+        return InitialFuelTypes(formKey: _nonfuelTypesFormKey, index: 2);
       case 3:
         return const FuelStorageCapacitySection();
       case 4:

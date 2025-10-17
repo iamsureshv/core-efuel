@@ -57,6 +57,7 @@ class LeaveModel {
 class FuelApprovalModel {
   int? id;
   String? fuelType;
+  double? oldPrice;
   double? price;
   int? petrolPumpId;
   String? status;
@@ -67,6 +68,7 @@ class FuelApprovalModel {
   FuelApprovalModel(
       {this.id,
       this.fuelType,
+      this.oldPrice,
       this.price,
       this.petrolPumpId,
       this.status,
@@ -77,7 +79,9 @@ class FuelApprovalModel {
   FuelApprovalModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     fuelType = json['fuelType'];
+    oldPrice = json['oldPrice'];
     price = json['price'];
+
     petrolPumpId = json['petrolPumpId'];
     status = json['status'];
     remark = json['remark'];
@@ -89,6 +93,7 @@ class FuelApprovalModel {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['id'] = this.id;
     data['fuelType'] = this.fuelType;
+    data['oldPrice'] = this.oldPrice;
     data['price'] = this.price;
     data['petrolPumpId'] = this.petrolPumpId;
     data['status'] = this.status;
@@ -98,33 +103,3 @@ class FuelApprovalModel {
     return data;
   }
 }
-
-// class FuelApprovalModel {
-//   final int id;
-//   final String fuelType;
-//   final double price;
-//   final int petrolPumpId;
-//   final String status;
-//   final String remark;
-//   createdBy
-
-//   FuelApprovalModel({
-//     required this.id,
-//     required this.fuelType,
-//     required this.price,
-//     required this.petrolPumpId,
-//     required this.status,
-//     required this.remark,
-//   });
-
-//   factory FuelApprovalModel.fromJson(Map<String, dynamic> json) {
-//     return FuelApprovalModel(
-//       id: json['id'],
-//       fuelType: json['fuelType'],
-//       price: (json['price'] as num).toDouble(),
-//       petrolPumpId: json['petrolPumpId'],
-//       status: json['status'],
-//       remark: json['remark'],
-//     );
-//   }
-// }

@@ -111,8 +111,8 @@ class _ViewLeavePendingBottomSheetState
                 SizedBox(height: Constant.CONTAINER_SIZE_20),
                 _buildHeaderRow(context, shift),
                 SizedBox(height: Constant.CONTAINER_SIZE_20),
-                _buildInfoRow(
-                    context, "Leave Type", _parseLeaveType(shift.type)),
+                _buildInfoRow(context, "Leave Type",
+                    Utils.formattedText(shift.type ?? "")),
                 const DividerWidget(),
                 _buildInfoRow(context, "From",
                     Utils.toSlashDateFormat(shift.startTime ?? "-")),
@@ -229,7 +229,7 @@ class _ViewLeavePendingBottomSheetState
             context: context,
             header: "Leave Request",
             child: LeaveRequestBottomSheet(
-              selectedLeaveType: _parseLeaveType(shift.type),
+              selectedLeaveType: Utils.formattedText(shift.type ?? ""),
               isEdit: true,
               leaveData: shift,
             ),
@@ -269,10 +269,6 @@ class _ViewLeavePendingBottomSheetState
         ),
       ),
     );
-  }
-
-  String _parseLeaveType(String? value) {
-    return value == 'HALF_DAY' ? 'Half a Day' : 'Full day';
   }
 
   Future<void> _confirmDelete(

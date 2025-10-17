@@ -32,54 +32,68 @@ class DashboardShimmeringWidgetState extends State<DashboardShimmeringWidget>
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.all(16.0),
+                    padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                            height: textSize, width: 100, color: Colors.white),
-                        const SizedBox(height: 8),
+                            height: textSize,
+                            width: Constant.CONTAINER_SIZE_100,
+                            color: Constant.WHITE_PRIMARY),
+                        SizedBox(height: Constant.SIZE_08),
                         Container(
-                            height: textSize + 8,
-                            width: 140,
-                            color: Colors.white),
+                            height: textSize + Constant.SIZE_08,
+                            width: Constant.CONTAINER_SIZE_140,
+                            color: Constant.WHITE_PRIMARY),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(width: 16),
+                SizedBox(width: Constant.CONTAINER_SIZE_16),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.all(16.0),
+                    padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
                     child: Column(
                       children: [
                         Container(
-                            height: textSize, width: 100, color: Colors.white),
-                        const SizedBox(height: 8),
+                            height: textSize,
+                            width: Constant.CONTAINER_SIZE_100,
+                            color: Constant.WHITE_PRIMARY),
+                        SizedBox(height: Constant.SIZE_08),
                         Container(
-                            height: textSize + 8,
-                            width: 120,
-                            color: Colors.white),
+                            height: textSize + Constant.SIZE_08,
+                            width: Constant.CONTAINER_SIZE_120,
+                            color: Constant.WHITE_PRIMARY),
                       ],
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: Constant.SIZE_08),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Container(height: 1, color: Colors.white, width: 150),
+              padding:
+                  EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
+              child: Container(
+                  height: Constant.SIZE_01,
+                  color: Constant.WHITE_PRIMARY,
+                  width: Constant.CONTAINER_SIZE_150),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: Constant.SIZE_08),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              padding:
+                  EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(height: textSize, width: 150, color: Colors.white),
                   Container(
-                      height: textSize + 4, width: 80, color: Colors.white),
+                      height: textSize,
+                      width: Constant.CONTAINER_SIZE_150,
+                      color: Constant.WHITE_PRIMARY),
+                  Container(
+                      height: textSize + Constant.SIZE_04,
+                      width: Constant.CONTAINER_SIZE_80,
+                      color: Constant.WHITE_PRIMARY),
                 ],
               ),
             ),

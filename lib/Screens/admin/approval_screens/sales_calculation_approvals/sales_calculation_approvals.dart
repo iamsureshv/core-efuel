@@ -1,68 +1,43 @@
 import 'package:efuelsoft/common/app_imports.dart';
 
 class SalesCalculationApprovalList extends ConsumerStatefulWidget {
-  const SalesCalculationApprovalList({super.key});
+  const SalesCalculationApprovalList({super.key, required this.petrolPumpId});
 
+  final int petrolPumpId;
   @override
   ConsumerState<SalesCalculationApprovalList> createState() =>
-      SalesCalculationApprovalListState();
+      _SalesCalculationApprovalListState();
 }
 
-class SalesCalculationApprovalListState
+class _SalesCalculationApprovalListState
     extends ConsumerState<SalesCalculationApprovalList> {
-  int loginUserId = 0;
-  int petrolPumpId = 0;
-  bool _isInitialized = false;
-
-  @override
-  void initState() {
-    super.initState();
-    fetchLoginUserDetails();
-  }
-
-  fetchLoginUserDetails() async {
-    final userId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
-    setState(() {
-      loginUserId = userId;
-      petrolPumpId = pumpId;
-      _isInitialized = true;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    if (!_isInitialized) {
-      return Center(child: ColorLoader3());
-    }
-    var params = jsonEncode({
-      'petrolPumpId': petrolPumpId,
-      'partUrl': "efuel/salesCalculation/listofsalescalculation",
+    final params = jsonEncode({
+      'petrolPumpId': widget.petrolPumpId,
+      'partUrl': NetworkUrl.salesCalculationApprovalListUrl,
     });
+
     final creditListAsync =
         ref.watch(getSalesCalculationApprovalProvider(params));
 
     return Container(
       color: Constant.WHITE_SECONDARY,
       child: creditListAsync.when(
-        loading: () => Center(child: ColorLoader3()),
-        error: (err, stack) => _buildErrorMessage(context, err.toString()),
+        loading: () => const Center(child: ColorLoader3()),
+        error: (err, stack) => Utils.buildErrorMessage(context, "$err"),
         data: (creditList) {
-          final items = creditList;
-
-          if (items == null || items.isEmpty) {
-            return _buildNoDataMessage(context);
+          if (creditList == null || creditList.isEmpty) {
+            return Utils.buildErrorMessage(
+                context, StringsUtil.NO_SALES_DATA_AVAILABLE);
           }
 
           return ListView.separated(
-            padding: const EdgeInsets.all(6),
-            itemCount: items.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            padding: EdgeInsets.all(Constant.SIZE_06),
+            itemCount: creditList.length,
+            separatorBuilder: (_, __) => SizedBox(height: Constant.SIZE_08),
             itemBuilder: (context, index) {
-              final item = items[index];
+              final item = creditList[index];
               return _buildCreditPaymentTile(context, item);
             },
           );
@@ -72,16 +47,26 @@ class SalesCalculationApprovalListState
   }
 
   Widget _buildCreditPaymentTile(BuildContext context, dynamic item) {
+    final createdDate = item?.createdDate?.toString() ?? '';
+    final createdBy = item?.createdBy?.toString() ?? '';
+    final salesCalculationId = item?.salesCalculationId?.toString() ?? '';
+    final status = item?.status?.toString() ?? '';
+    final openingBalance = item?.openingBalance?.toString() ?? '0.0';
+    final closingBalance = item?.openingBalance?.toString() ?? '0.0';
+
     return Container(
       decoration: AppStyles.listCardContainerDecoration(context),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: Constant.CONTAINER_SIZE_14,
+          vertical: Constant.SIZE_05,
+        ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (item.createdDate?.isNotEmpty ?? false)
+            if (createdDate.isNotEmpty)
               Text(
-                item.createdDate!,
+                createdDate,
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,
@@ -89,11 +74,11 @@ class SalesCalculationApprovalListState
                   Constant.CONTAINER_SIZE_18,
                 ),
               ),
-            if (item.createdBy?.isNotEmpty ?? false)
+            if (createdBy.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: EdgeInsets.only(top: Constant.SIZE_04),
                 child: Text(
-                  item.createdBy!,
+                  createdBy,
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_SECONDARY,
@@ -104,58 +89,21 @@ class SalesCalculationApprovalListState
               ),
           ],
         ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(width: 15),
-            SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS),
-          ],
-        ),
+        trailing: SvgPicture.asset(ImageAndSvgUtils.ARROW_FORWARD_IOS),
         onTap: () {
           NavUtil.navigateToPushScreen(
-              context,
-              SalesCalculationPage(
-                id: item.salesCalculationId.toString() ?? "",
-                saleDate: item.createdDate ?? "",
-                status: item.status ?? "",
-                managerName: item.createdBy ?? "",
-                openingBalance: item.openingBalance.toString() ?? "0.0",
-                closingBalance: item.openingBalance.toString() ?? "0.0",
-                isApproval: true,
-              ));
-        },
-      ),
-    );
-  }
-
-  Widget _buildNoDataMessage(BuildContext context) {
-    return Center(
-      child: Text(
-        'No Data Found',
-        style: AppStyles.customTextStyle(
-          context,
-          Constant.BLACK_PRIMARY,
-          FontWeight.w500,
-          Constant.CONTAINER_SIZE_16,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildErrorMessage(BuildContext context, String message) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Text(
-          message,
-          style: AppStyles.customTextStyle(
             context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w500,
-            Constant.CONTAINER_SIZE_16,
-          ),
-          textAlign: TextAlign.center,
-        ),
+            SalesCalculationPage(
+              id: salesCalculationId,
+              saleDate: createdDate,
+              status: status,
+              managerName: createdBy,
+              openingBalance: openingBalance,
+              closingBalance: closingBalance,
+              isApproval: true,
+            ),
+          );
+        },
       ),
     );
   }

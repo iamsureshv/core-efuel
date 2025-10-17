@@ -98,7 +98,6 @@ class _CustomerAttendentDashboardScreenState
 
   DateTime _focusedDay = DateTime.now();
   String _selectedMonth = DateFormat.MMMM().format(DateTime.now());
-  bool _isLoading = false;
   List<DateTime> presentDays = [];
   List<DateTime> leaveDays = [];
   List<DateTime> approvedLeaveDays = [];
@@ -135,7 +134,7 @@ class _CustomerAttendentDashboardScreenState
         appBar: AppBar(
           surfaceTintColor: Constant.transparent,
           backgroundColor: Constant.WHITE_SECONDARY,
-          elevation: 0,
+          elevation: Constant.SIZE_00,
           automaticallyImplyLeading: false,
           title: SvgPicture.asset(
             ImageAndSvgUtils.LOGO_MAIN_GREEN,
@@ -151,15 +150,15 @@ class _CustomerAttendentDashboardScreenState
                 _showProfileDialog(),
               },
               child: CircleAvatar(
-                radius: 16,
+                radius: Constant.CONTAINER_SIZE_16,
                 backgroundImage:
                     profileImage.isNotEmpty ? NetworkImage(profileImage) : null,
                 child: profileImage.isEmpty
-                    ? const Icon(Icons.person, size: 16)
+                    ? Icon(Icons.person, size: Constant.CONTAINER_SIZE_16)
                     : null,
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: Constant.CONTAINER_SIZE_12),
             GestureDetector(
               onTap: () {
                 NavUtil.navigateToPushScreen(
@@ -170,7 +169,7 @@ class _CustomerAttendentDashboardScreenState
                 color: Colors.black,
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: Constant.CONTAINER_SIZE_12),
           ],
         ),
         body: SafeArea(
@@ -184,14 +183,15 @@ class _CustomerAttendentDashboardScreenState
                   child: Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16.0, vertical: 12),
+                        padding: EdgeInsets.symmetric(
+                            horizontal: Constant.CONTAINER_SIZE_16,
+                            vertical: Constant.CONTAINER_SIZE_12),
                         child: GridView.count(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           crossAxisCount: 2,
-                          crossAxisSpacing: 16,
-                          mainAxisSpacing: 16,
+                          crossAxisSpacing: Constant.CONTAINER_SIZE_16,
+                          mainAxisSpacing: Constant.CONTAINER_SIZE_16,
                           childAspectRatio: 1.2,
                           children: [
                             _buildGridItem(
@@ -226,13 +226,14 @@ class _CustomerAttendentDashboardScreenState
                       Align(
                         alignment: Alignment.topLeft,
                         child: Padding(
-                          padding: const EdgeInsets.only(left: 20.0),
+                          padding:
+                              EdgeInsets.only(left: Constant.CONTAINER_SIZE_20),
                           child: Text(
                             "Attendance",
                             style: AppStyles.customTextStyle(
                                 context,
-                                const Color(0xFF000000),
-                                FontWeight.w600,
+                                Constant.BLACK_PRIMARY,
+                                Constant.FONT_WEIGHT_600,
                                 Constant.CONTAINER_SIZE_24),
                             textAlign: TextAlign.right,
                           ),
@@ -240,16 +241,18 @@ class _CustomerAttendentDashboardScreenState
                       ),
                       Container(
                         decoration: AppStyles.cardContainerDecoration(context),
-                        margin: const EdgeInsets.symmetric(
-                            horizontal: 16.0, vertical: 10),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
+                        margin: EdgeInsets.symmetric(
+                            horizontal: Constant.CONTAINER_SIZE_16,
+                            vertical: Constant.SIZE_10),
+                        padding: EdgeInsets.symmetric(
+                            horizontal: Constant.CONTAINER_SIZE_16,
+                            vertical: Constant.SIZE_10),
                         child: Column(
                           children: [
                             _buildLegend(context),
-                            const SizedBox(height: 5),
+                            SizedBox(height: Constant.SIZE_05),
                             _buildCustomHeader(),
-                            const SizedBox(height: 5),
+                            SizedBox(height: Constant.SIZE_05),
                             attendanceDetailsAsync.when(
                               data: (attendanceData) {
                                 final data = attendanceData.data;
@@ -296,13 +299,14 @@ class _CustomerAttendentDashboardScreenState
                       Align(
                         alignment: Alignment.topLeft,
                         child: Padding(
-                          padding: const EdgeInsets.only(left: 20.0),
+                          padding:
+                              EdgeInsets.only(left: Constant.CONTAINER_SIZE_20),
                           child: Text(
                             "Non-fuel  Sales Overview",
                             style: AppStyles.customTextStyle(
                                 context,
-                                const Color(0xFF000000),
-                                FontWeight.w600,
+                                Constant.BLACK_PRIMARY,
+                                Constant.FONT_WEIGHT_600,
                                 Constant.CONTAINER_SIZE_24),
                             textAlign: TextAlign.right,
                           ),
@@ -310,8 +314,9 @@ class _CustomerAttendentDashboardScreenState
                       ),
                       Container(
                         decoration: AppStyles.cardContainerDecoration(context),
-                        margin: const EdgeInsets.symmetric(
-                            horizontal: 16.0, vertical: 10),
+                        margin: EdgeInsets.symmetric(
+                            horizontal: Constant.CONTAINER_SIZE_16,
+                            vertical: Constant.SIZE_10),
                         child: Column(
                           children: [
                             SizedBox(height: Constant.CONTAINER_SIZE_16),
@@ -353,11 +358,13 @@ class _CustomerAttendentDashboardScreenState
                                           decoration:
                                               AppStyles.cardContainerDecoration(
                                                   context),
-                                          margin: const EdgeInsets.symmetric(
-                                            horizontal: 16.0,
+                                          margin: EdgeInsets.symmetric(
+                                            horizontal:
+                                                Constant.CONTAINER_SIZE_16,
                                           ),
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 16,
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal:
+                                                Constant.CONTAINER_SIZE_16,
                                           ),
                                           child: Column(
                                             children: [
@@ -394,7 +401,6 @@ class _CustomerAttendentDashboardScreenState
                     ],
                   ),
                 ),
-                if (_isLoading) Center(child: ColorLoader3())
               ],
             ),
           ),
@@ -413,7 +419,7 @@ class _CustomerAttendentDashboardScreenState
     final allMonths = ListUtil.monthList;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+      padding: EdgeInsets.symmetric(horizontal: Constant.SIZE_10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
@@ -555,16 +561,14 @@ class _CustomerAttendentDashboardScreenState
         ref.invalidate(selectedStatusProvider);
         ref.invalidate(selectedsearchData);
         ref.invalidate(selectedPendingCreditProvider);
-        Utils.printLog("message get approve invlidate before");
         ref.invalidate(getApprovedRequestProvider);
 
-        Utils.printLog("message get approve invlidate after");
         NavUtil.navigateToPushScreen(context, screen);
       },
       child: Container(
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_20),
         ),
         child: Stack(
           children: [
@@ -574,16 +578,20 @@ class _CustomerAttendentDashboardScreenState
                 children: [
                   SvgPicture.asset(
                     icon,
-                    width: title == "Credit" ? 25 : 38,
-                    height: title == "Credit" ? 25 : 38,
+                    width: title == "Credit"
+                        ? Constant.CONTAINER_SIZE_25
+                        : Constant.CONTAINER_SIZE_38,
+                    height: title == "Credit"
+                        ? Constant.CONTAINER_SIZE_25
+                        : Constant.CONTAINER_SIZE_38,
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: Constant.SIZE_08),
                   Text(
                     title,
                     style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_PRIMARY,
-                        FontWeight.w500,
+                        Constant.FONT_WEIGHT_500,
                         Constant.CONTAINER_SIZE_14),
                   ),
                 ],
@@ -601,9 +609,9 @@ class _CustomerAttendentDashboardScreenState
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         _buildLegendItem(context, "Present", Constant.PRESENT_ATTEDANCE),
-        const SizedBox(width: 12),
+        SizedBox(width: Constant.CONTAINER_SIZE_12),
         _buildLegendItem(context, "Leave", Constant.LEAVE_ATTEDANCE),
-        const SizedBox(width: 12),
+        SizedBox(width: Constant.CONTAINER_SIZE_12),
         _buildLegendItem(
             context, "Approved leave", Constant.APPROVED_ATTEDANCE),
       ],
@@ -613,11 +621,15 @@ class _CustomerAttendentDashboardScreenState
   Widget _buildLegendItem(BuildContext context, String text, Color color) {
     return Row(
       children: [
-        CircleAvatar(radius: 4, backgroundColor: color),
-        const SizedBox(width: 5),
+        CircleAvatar(radius: Constant.SIZE_04, backgroundColor: color),
+        SizedBox(width: Constant.SIZE_05),
         Text(text,
             style: AppStyles.customTextStyle(
-                context, Constant.BLACK_PRIMARY, FontWeight.w400, 12)),
+              context,
+              Constant.BLACK_PRIMARY,
+              Constant.FONT_WEIGHT_400,
+              Constant.CONTAINER_SIZE_12,
+            )),
       ],
     );
   }
@@ -674,13 +686,13 @@ class _CustomerAttendentDashboardScreenState
                     });
                   }),
               Padding(
-                padding: const EdgeInsets.only(bottom: 1.0),
+                padding: EdgeInsets.only(bottom: Constant.SIZE_01),
                 child: Text(
                   _getMonthName(_focusedDay.month),
                   style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
-                      FontWeight.w400,
+                      Constant.FONT_WEIGHT_400,
                       Constant.CONTAINER_SIZE_14),
                 ),
               ),
@@ -706,75 +718,73 @@ class _CustomerAttendentDashboardScreenState
 
   Widget _buildCalendar() {
     return TableCalendar(
-      daysOfWeekHeight: 32,
-      rowHeight: 50,
+      daysOfWeekHeight: Constant.CONTAINER_SIZE_32,
+      rowHeight: Constant.CONTAINER_SIZE_50,
       firstDay: DateTime.utc(2020, 1, 1),
       lastDay: DateTime.utc(2030, 12, 31),
       focusedDay: _focusedDay,
       calendarFormat: _calendarFormat,
-      // Disable day selection by always returning false here
       selectedDayPredicate: (_) => false,
       startingDayOfWeek: StartingDayOfWeek.sunday,
       headerVisible: false,
-      // Disable all gestures (no tap, swipe, etc)
       availableGestures: AvailableGestures.none,
       daysOfWeekStyle: DaysOfWeekStyle(
         decoration: BoxDecoration(
           color: const Color(0xFFACE1C7),
           shape: BoxShape.rectangle,
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: BorderRadius.circular(Constant.SIZE_05),
           border: Border.all(color: Colors.grey.shade300),
         ),
-        weekdayStyle: const TextStyle(
-            fontWeight: FontWeight.w400,
+        weekdayStyle: TextStyle(
+            fontWeight: Constant.FONT_WEIGHT_400,
             color: Constant.BLACK_PRIMARY,
-            fontSize: 10),
-        weekendStyle: const TextStyle(
-            fontWeight: FontWeight.w400,
+            fontSize: Constant.SIZE_10),
+        weekendStyle: TextStyle(
+            fontWeight: Constant.FONT_WEIGHT_400,
             color: Constant.BLACK_PRIMARY,
-            fontSize: 10),
+            fontSize: Constant.SIZE_10),
       ),
       calendarStyle: CalendarStyle(
         cellMargin: EdgeInsets.zero,
         cellPadding: EdgeInsets.zero,
         // No selected decoration because no selection
-        selectedDecoration: BoxDecoration(),
-        selectedTextStyle: TextStyle(),
+        selectedDecoration: const BoxDecoration(),
+        selectedTextStyle: const TextStyle(),
         outsideTextStyle: TextStyle(
           fontFamily: 'outfit',
           color: Constant.GREYISH_BLUE,
           fontSize: Constant.CONTAINER_SIZE_12,
-          fontWeight: FontWeight.w400,
+          fontWeight: Constant.FONT_WEIGHT_400,
         ),
         todayTextStyle: TextStyle(
           // Remove any special today text style
           fontFamily: 'outfit',
           color: Constant.BLACK_PRIMARY,
           fontSize: Constant.CONTAINER_SIZE_12,
-          fontWeight: FontWeight.w400,
+          fontWeight: Constant.FONT_WEIGHT_400,
         ),
         weekendTextStyle: TextStyle(
           fontFamily: 'outfit',
           color: Constant.BLACK_PRIMARY,
           fontSize: Constant.CONTAINER_SIZE_12,
-          fontWeight: FontWeight.w400,
+          fontWeight: Constant.FONT_WEIGHT_400,
         ),
         disabledTextStyle: TextStyle(
           fontFamily: 'outfit',
           color: Constant.GREYISH_BLUE,
           fontSize: Constant.CONTAINER_SIZE_12,
-          fontWeight: FontWeight.w400,
+          fontWeight: Constant.FONT_WEIGHT_400,
         ),
         defaultTextStyle: TextStyle(
           fontFamily: 'outfit',
           color: Constant.BLACK_PRIMARY,
           fontSize: Constant.CONTAINER_SIZE_12,
-          fontWeight: FontWeight.w400,
+          fontWeight: Constant.FONT_WEIGHT_400,
         ),
-        todayDecoration: BoxDecoration(), // Remove today decoration
+        todayDecoration: const BoxDecoration(), // Remove today decoration
         defaultDecoration: BoxDecoration(
           shape: BoxShape.rectangle,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(Constant.SIZE_10),
         ),
       ),
       calendarBuilders: CalendarBuilders(
@@ -801,8 +811,8 @@ class _CustomerAttendentDashboardScreenState
       child: Container(
         margin: EdgeInsets.zero,
         padding: EdgeInsets.zero,
-        width: 50,
-        height: 50,
+        width: Constant.CONTAINER_SIZE_50,
+        height: Constant.CONTAINER_SIZE_50,
         decoration: BoxDecoration(
           color: color,
           shape: BoxShape.rectangle,
@@ -815,14 +825,14 @@ class _CustomerAttendentDashboardScreenState
                     fontFamily: 'outfit',
                     color: Colors.white,
                     fontSize: Constant.CONTAINER_SIZE_12,
-                    fontWeight: FontWeight.w400,
+                    fontWeight: Constant.FONT_WEIGHT_400,
                   )
                 : AppStyles.customTextStyle(
                     context,
                     color == Constant.APPROVED_ATTEDANCE
                         ? Constant.BLACK_PRIMARY
-                        : const Color(0xFFFFFFFF),
-                    FontWeight.w400,
+                        : Constant.WHITE_PRIMARY,
+                    Constant.FONT_WEIGHT_400,
                     Constant.CONTAINER_SIZE_12,
                   ),
           ),

@@ -27,7 +27,7 @@ class _AddCertificateBottomSheetState
   final TextEditingController _dateController = TextEditingController();
   final List<File> _receiptImages = [];
   final Map<String, dynamic> _initialValues = {};
- List<File> images = [];
+  List<File> images = [];
   int _certificateId = 0;
   int _petrolPumpId = 0;
   bool _isLoading = false;
@@ -62,15 +62,13 @@ class _AddCertificateBottomSheetState
   }
 
   Future<void> _decodeBase64Images(List<ImageDetails> details) async {
-   
     for (var detail in details) {
-      if (detail.imageName != null &&
-          detail.imageName!.isNotEmpty) {
+      if (detail.imageName != null && detail.imageName!.isNotEmpty) {
         // final file = await _base64ToFile(
         //   detail.certificateImages!,
         //   detail.imageName ?? 'file.png',
         // );
-        images.add(File(detail.imageName??""));
+        images.add(File(detail.imageName ?? ""));
       }
     }
 
@@ -82,12 +80,12 @@ class _AddCertificateBottomSheetState
     }
   }
 
-  Future<File> _base64ToFile(String base64Str, String fileName) async {
-    final bytes = base64Decode(base64Str);
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/$fileName');
-    return await file.writeAsBytes(bytes);
-  }
+  // Future<File> _base64ToFile(String base64Str, String fileName) async {
+  //   final bytes = base64Decode(base64Str);
+  //   final dir = await getTemporaryDirectory();
+  //   final file = File('${dir.path}/$fileName');
+  //   return await file.writeAsBytes(bytes);
+  // }
 
   Future<void> _captureReceipt(String certificate) async {
     final picker = ImagePicker();
@@ -140,7 +138,8 @@ class _AddCertificateBottomSheetState
       maxTime: DateTime(2100, 12, 31),
       currentTime: now,
       showTitleActions: true,
-      theme:  picker.DatePickerTheme(containerHeight: Constant.CONTAINER_SIZE_210),
+      theme:
+          picker.DatePickerTheme(containerHeight: Constant.CONTAINER_SIZE_210),
       onConfirm: (date) {
         _dateController.text =
             DateFormat(StringsUtil.SERVER_DATE_FORMAT).format(date);
@@ -184,7 +183,7 @@ class _AddCertificateBottomSheetState
       return;
     }
 
-    if (widget.isEdit!=true &&    _receiptImages.isEmpty) {
+    if (widget.isEdit != true && _receiptImages.isEmpty) {
       Utils.showToasts(
           StringsUtil.PLEASE_UPLOAD_CERTIFICATE, context, ToastGravity.CENTER);
       return;
@@ -272,19 +271,22 @@ class _AddCertificateBottomSheetState
                       Utils.printLog(
                           " _certificateController.text  :::${_certificateController.text}");
                       if (_certificateController.text.isEmpty) {
-                        Utils.showToasts(StringsUtil.PLEASE_ENTER_CERTIFICATE_NAME,
-                            context, ToastGravity.CENTER);
+                        Utils.showToasts(
+                            StringsUtil.PLEASE_ENTER_CERTIFICATE_NAME,
+                            context,
+                            ToastGravity.CENTER);
                         return;
                       } else {
                         await _captureReceipt(_certificateController.text);
                       }
                     },
-                    title:
-                        StringsUtil.UPLOAD_ALL_REQUIRED_CERTIFICTION,
+                    title: StringsUtil.UPLOAD_ALL_REQUIRED_CERTIFICTION,
                     buttonText: StringsUtil.UPLOAD_CERTIFICATE,
                   ),
                 SizedBox(height: Constant.CONTAINER_SIZE_12),
-                 (_receiptImages.isNotEmpty) ?_buildImageList(_receiptImages):_buildImageList(images),
+                (_receiptImages.isNotEmpty)
+                    ? _buildImageList(_receiptImages)
+                    : _buildImageList(images),
                 SizedBox(height: Constant.CONTAINER_SIZE_24),
                 _buildActions(context),
                 SizedBox(height: Constant.CONTAINER_SIZE_20),
@@ -322,7 +324,7 @@ class _AddCertificateBottomSheetState
               height: Constant.CONTAINER_SIZE_15,
             ),
             Text(
-             StringsUtil.UPLOAD_CERTFICATE_TANK_TRUNK,
+              StringsUtil.UPLOAD_CERTFICATE_TANK_TRUNK,
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
@@ -336,7 +338,7 @@ class _AddCertificateBottomSheetState
     );
   }
 
-  Widget _buildImageList( List<File> img) {
+  Widget _buildImageList(List<File> img) {
     return Column(
       children: img.map((image) {
         final name = image.path;
@@ -373,8 +375,8 @@ class _AddCertificateBottomSheetState
                 Utils.buildPopupMenu(
                   context: context,
                   onRemove: () => setState(() {
-_receiptImages.remove(image);
-images.remove(image);
+                    _receiptImages.remove(image);
+                    images.remove(image);
                   }),
                 ),
               ],

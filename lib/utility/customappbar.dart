@@ -12,6 +12,7 @@ class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
   final Brightness? statusBarIconcolor;
 
   const CustomAppBar({
+    super.key,
     required this.title,
     this.leading,
     this.actions,
@@ -24,14 +25,13 @@ class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
   });
 
   @override
-  _CustomAppBarState createState() => _CustomAppBarState();
+  CustomAppBarState createState() => CustomAppBarState();
 
   @override
-  Size get preferredSize =>
-      const Size.fromHeight(kToolbarHeight); // Default toolbar height
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }
 
-class _CustomAppBarState extends State<CustomAppBar> {
+class CustomAppBarState extends State<CustomAppBar> {
   @override
   Widget build(BuildContext context) {
     return AppBar(
@@ -41,11 +41,11 @@ class _CustomAppBarState extends State<CustomAppBar> {
         statusBarIconBrightness: widget.statusBarIconcolor ?? Brightness.dark,
         statusBarBrightness: Brightness.light,
       ),
-      surfaceTintColor: Colors.transparent,
+      surfaceTintColor: Constant.transparent,
       backgroundColor: widget.backgroundColor ?? Constant.WHITE_PRIMARY,
       automaticallyImplyLeading: widget.automaticallyImplyLeading,
       leading: Padding(
-        padding: const EdgeInsets.only(left: 8.0),
+        padding: EdgeInsets.only(left: Constant.SIZE_08),
         child: widget.leading,
       ),
       actions: widget.actions,
@@ -55,7 +55,6 @@ class _CustomAppBarState extends State<CustomAppBar> {
     );
   }
 
-  // Helper method to build the title widget based on its type
   Widget _buildTitle(dynamic title) {
     if (title is String) {
       return Text(
@@ -69,54 +68,45 @@ class _CustomAppBarState extends State<CustomAppBar> {
             ),
       );
     } else if (title is Widget) {
-      return title; // If it's already a widget (e.g., an image widget)
+      return title;
     } else if (title is String) {
-      // Handling SVG Image with Border Radius
       return ClipRRect(
-        borderRadius:
-            BorderRadius.circular(8), // Border radius for rounded corners
+        borderRadius: BorderRadius.circular(Constant.SIZE_08),
         child: SizedBox(
-          width: 32, // Reduced width
-          height: 32, // Reduced height
+          width: Constant.CONTAINER_SIZE_32,
+          height: Constant.CONTAINER_SIZE_32,
           child: SvgPicture.asset(
-            title, // Assuming the title is the SVG asset path
-            fit:
-                BoxFit.contain, // Ensures the image fits in the available space
+            title,
+            fit: BoxFit.contain,
           ),
         ),
       );
     } else if (title is String) {
-      // Handling Asset Image with Border Radius
       return ClipRRect(
-        borderRadius:
-            BorderRadius.circular(8), // Border radius for rounded corners
+        borderRadius: BorderRadius.circular(Constant.SIZE_08),
         child: SizedBox(
-          width: 32, // Reduced width
-          height: 32, // Reduced height
+          width: Constant.CONTAINER_SIZE_32,
+          height: Constant.CONTAINER_SIZE_32,
           child: Image.asset(
-            title, // Assuming the title is the image asset path
-            fit:
-                BoxFit.contain, // Ensures the image fits in the available space
+            title,
+            fit: BoxFit.contain,
           ),
         ),
       );
     } else if (title is String) {
-      // Handling Network Image with Border Radius
       return ClipRRect(
-        borderRadius:
-            BorderRadius.circular(8), // Border radius for rounded corners
+        borderRadius: BorderRadius.circular(Constant.SIZE_08),
         child: SizedBox(
-          width: 32, // Reduced width
-          height: 32, // Reduced height
+          width: Constant.CONTAINER_SIZE_32,
+          height: Constant.CONTAINER_SIZE_32,
           child: Image.network(
-            title, // Assuming the title is the image URL
-            fit:
-                BoxFit.contain, // Ensures the image fits in the available space
+            title,
+            fit: BoxFit.contain,
           ),
         ),
       );
     } else {
-      return Container(); // Return an empty container if title is neither String nor Widget
+      return Container();
     }
   }
 }

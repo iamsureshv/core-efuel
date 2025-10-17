@@ -8,6 +8,7 @@ class Constant {
   static int MAX_LINE_4 = 4;
   static int MAX_LINE_5 = 5;
   static int MAX_LINE_200 = 200;
+  static int MAX_LENGTH_500 = 500;
 
   static double SIZE_005 = 0.5;
   static double SIZE_103 = 1.3;

@@ -1,5 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/widgets/side_drawer.dart';
 
 class AdvanceSalaryListScreen extends ConsumerStatefulWidget {
   const AdvanceSalaryListScreen({super.key});
@@ -148,14 +147,15 @@ class _AdvanceSalaryListScreenState
               });
             },
             child: Container(
-              margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+              margin: EdgeInsets.symmetric(
+                  vertical: Constant.SIZE_08, horizontal: 10),
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
                     color: (isAllSelected || isSelected)
                         ? Constant.GREEN_PRIMARY
-                        : Colors.transparent,
-                    width: 1,
+                        : Constant.transparent,
+                    width: Constant.SIZE_01,
                   ),
                 ),
               ),
@@ -222,7 +222,7 @@ class _AdvanceSalaryListScreenState
         }
 
         return Padding(
-          padding: const EdgeInsets.only(top: 16.0),
+          padding: EdgeInsets.only(top: Constant.CONTAINER_SIZE_16),
           child: ListView.builder(
             itemCount: employees.length,
             itemBuilder: (context, index) =>
@@ -238,15 +238,16 @@ class _AdvanceSalaryListScreenState
   Widget _buildEmployeeDetailsCard(EmployeeList employee) {
     return Container(
       decoration: AppStyles.listCardContainerDecoration(context),
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: EdgeInsets.symmetric(
+          horizontal: Constant.CONTAINER_SIZE_16, vertical: Constant.SIZE_08),
       child: ListTile(
         dense: true,
         contentPadding: EdgeInsets.zero,
         leading: Padding(
-          padding: const EdgeInsets.only(left: 8.0),
+          padding: EdgeInsets.only(left: Constant.SIZE_08),
           child: CircleAvatar(
             backgroundColor: Colors.grey.shade200,
-            radius: 24,
+            radius: Constant.CONTAINER_SIZE_24,
             child: ClipOval(child: _buildProfileImage(employee.base64Image)),
           ),
         ),
@@ -255,7 +256,7 @@ class _AdvanceSalaryListScreenState
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            FontWeight.w500,
+            Constant.FONT_WEIGHT_500,
             Constant.CONTAINER_SIZE_18,
           ),
         ),
@@ -264,16 +265,16 @@ class _AdvanceSalaryListScreenState
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_SECONDARY,
-            FontWeight.w500,
+            Constant.FONT_WEIGHT_500,
             Constant.CONTAINER_SIZE_14,
           ),
         ),
         trailing: Padding(
-          padding: const EdgeInsets.only(right: 16.0),
+          padding: EdgeInsets.only(right: Constant.CONTAINER_SIZE_16),
           child: SvgPicture.asset(
             ImageAndSvgUtils.ARROW_FORWARD_IOS,
-            height: 14,
-            width: 14,
+            height: Constant.CONTAINER_SIZE_14,
+            width: Constant.CONTAINER_SIZE_14,
             color: Constant.BLACK_SECONDARY,
           ),
         ),
@@ -466,7 +467,7 @@ class _AdvanceSalaryListScreenState
                     width: Constant.CONTAINER_SIZE_16,
                     height: Constant.CONTAINER_SIZE_16,
                   ),
-                  const SizedBox(width: 4),
+                  SizedBox(width: Constant.SIZE_04),
                   Text(
                     item.requestedAmount.toString(),
                     style: AppStyles.customTextStyle(
@@ -480,7 +481,7 @@ class _AdvanceSalaryListScreenState
                   ),
                 ],
               ),
-            const SizedBox(width: 10),
+            SizedBox(width: Constant.SIZE_10),
             Icon(Icons.arrow_forward_ios,
                 size: Constant.CONTAINER_SIZE_16,
                 color: Constant.BLACK_SECONDARY),

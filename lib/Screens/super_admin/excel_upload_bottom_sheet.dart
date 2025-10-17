@@ -127,8 +127,8 @@ class _ExcelUploadBottomSheetState
 
   Widget _buildDottedUpload() => DottedBoxCaptureButton(
         onPressed: _pickExcelFile,
-        title: 'Please upload the Excel',
-        buttonText: 'Upload Excel',
+        title: StringsUtil.EXCEL_FILE_WARNING_LABEL,
+        buttonText: StringsUtil.UPLOAD_EXCEL_LABEL,
       );
 
   Widget _buildActionButtons() => Row(
@@ -137,7 +137,7 @@ class _ExcelUploadBottomSheetState
             child: OutlinedButton(
               style: AppStyles.outlineButtonStyle(),
               onPressed: () => NavUtil.onBackPressed(context),
-              child: Text('Cancel',
+              child: Text(StringsUtil.CANCEL_TEXT,
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.GREEN_PRIMARY,
@@ -149,16 +149,17 @@ class _ExcelUploadBottomSheetState
           SizedBox(width: Constant.SIZE_10),
           Expanded(
             child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Constant.GREEN_PRIMARY,
-                foregroundColor: Constant.WHITE_PRIMARY,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(Constant.SIZE_10),
-                ),
-                padding: EdgeInsets.symmetric(
-                    horizontal: Constant.CONTAINER_SIZE_35,
-                    vertical: Constant.CONTAINER_SIZE_12),
-              ),
+              style: AppStyles.alertBoxButtonStyle(),
+              //  ElevatedButton.styleFrom(
+              //   backgroundColor: Constant.GREEN_PRIMARY,
+              //   foregroundColor: Constant.WHITE_PRIMARY,
+              //   shape: RoundedRectangleBorder(
+              //     borderRadius: BorderRadius.circular(Constant.SIZE_10),
+              //   ),
+              //   padding: EdgeInsets.symmetric(
+              //       horizontal: Constant.CONTAINER_SIZE_35,
+              //       vertical: Constant.CONTAINER_SIZE_12),
+              // ),
               onPressed: excelFile != null
                   ? () {
                       NavUtil.navigateToPushScreen(
@@ -166,7 +167,7 @@ class _ExcelUploadBottomSheetState
                     }
                   : null,
               child: Text(
-                'Continue',
+                StringsUtil.CONTINUE_LABEL,
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.WHITE_PRIMARY,

@@ -1,19 +1,5 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/shift_management/month_filter_bottom_sheet.dart';
-import 'package:efuelsoft/provider/initialsetup_Provider/pumpdetails_provider.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/image_svg_utility.dart';
-import 'package:efuelsoft/utility/list_util.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/common_textfield.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 import 'package:geocoding/geocoding.dart' as geocoding;
-import 'package:location/location.dart';
 
 class PetrolpumpDetails extends ConsumerStatefulWidget {
   final GlobalKey<FormState> formKey;
@@ -184,7 +170,6 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
             onChanged: notifier.updateEmail,
             isTransparent: true,
           ),
-         
         ],
       ),
     );
@@ -271,60 +256,47 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
       );
 
   Widget _buildLocationButton() => SizedBox(
-      width: double.infinity,
-      child: loading
-          ? ColorLoader3()
-          : GestureDetector(
-              onTap: getLocationData,
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(Constant.SIZE_08),
-                  border: Border.all(
-                    color: Constant.BLACK_SECONDARY_1,
-                    width: 1,
-                  ),
-                  color: Constant.WHITE_SECONDARY_2,
-                  boxShadow: [
-                    BoxShadow(
-                      color:
-                          Constant.WHITE_PRIMARY.withOpacity(Constant.SIZE_005),
-                      blurRadius: Constant.SIZE_02,
+        width: double.infinity,
+        child: loading
+            ? ColorLoader3()
+            : GestureDetector(
+                onTap: getLocationData,
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(Constant.SIZE_08),
+                    border: Border.all(
+                      color: Constant.BLACK_SECONDARY_1,
+                      width: 1,
                     ),
-                  ],
-                ),
-                height: Constant.CONTAINER_SIZE_48,
-                width: double.infinity,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.location_searching_outlined,
-                        color: Constant.BLACK_PRIMARY),
-                    SizedBox(width: 04),
-                    Text(
-                      StringsUtil.CURRENT_LOCATION,
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_500,
-                        Constant.CONTAINER_SIZE_16,
+                    color: Constant.WHITE_SECONDARY_2,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Constant.WHITE_PRIMARY
+                            .withOpacity(Constant.SIZE_005),
+                        blurRadius: Constant.SIZE_02,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+                  height: Constant.CONTAINER_SIZE_48,
+                  width: double.infinity,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.location_searching_outlined,
+                          color: Constant.BLACK_PRIMARY),
+                      SizedBox(width: 04),
+                      Text(
+                        StringsUtil.CURRENT_LOCATION,
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_500,
+                          Constant.CONTAINER_SIZE_16,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            )
-
-      //  ElevatedButton.icon(
-      //     onPressed: getLocationData,
-      // icon:
-      //     label:
-      //     style: ElevatedButton.styleFrom(
-      //       // backgroundColor: Constant.WHITE_SECONDARY_2,
-      //       // foregroundColor: Constant.WHITE_SECONDARY_2,
-      //       shape: RoundedRectangleBorder(
-      //         borderRadius: BorderRadius.circular(Constant.SIZE_08),
-      //       ),
-      //     ),
-      //   ),
       );
 }

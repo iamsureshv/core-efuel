@@ -1,5 +1,5 @@
 class GetAuditByDateReportModel {
-  AuditData? auditData;
+  AuditReportData? auditData;
   String? status;
   Datemonthlist? datemonthlist;
   String? message;
@@ -9,7 +9,7 @@ class GetAuditByDateReportModel {
 
   GetAuditByDateReportModel.fromJson(Map<String, dynamic> json) {
     auditData = json['audit_data'] != null
-        ? new AuditData.fromJson(json['audit_data'])
+        ? new AuditReportData.fromJson(json['audit_data'])
         : null;
     status = json['status'];
     datemonthlist = json['datemonthlist'] != null
@@ -32,14 +32,14 @@ class GetAuditByDateReportModel {
   }
 }
 
-class AuditData {
+class AuditReportData {
   int? id;
   String? reportName;
   int? petrolPumpId;
 
-  AuditData({this.id, this.reportName, this.petrolPumpId});
+  AuditReportData({this.id, this.reportName, this.petrolPumpId});
 
-  AuditData.fromJson(Map<String, dynamic> json) {
+  AuditReportData.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     reportName = json['reportName'];
     petrolPumpId = json['petrolPumpId'];

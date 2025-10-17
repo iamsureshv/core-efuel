@@ -66,7 +66,7 @@ class _RejectedPendingApprovalBottomSheetState
             Positioned.fill(
                 child: Container(
               color: Constant.transparent,
-              child: ColorLoader3(),
+              child: const ColorLoader3(),
             )),
         ],
       ),
@@ -82,7 +82,7 @@ class _RejectedPendingApprovalBottomSheetState
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            FontWeight.w600,
+            Constant.FONT_WEIGHT_600,
             Constant.CONTAINER_SIZE_20,
           ),
         ),
@@ -96,7 +96,7 @@ class _RejectedPendingApprovalBottomSheetState
       style: AppStyles.customTextStyle(
         context,
         Constant.BLACK_SECONDARY,
-        FontWeight.w400,
+        Constant.FONT_WEIGHT_400,
         Constant.CONTAINER_SIZE_16,
       ),
     );
@@ -132,7 +132,7 @@ class _RejectedPendingApprovalBottomSheetState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.GREEN_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),
@@ -170,7 +170,7 @@ class _RejectedPendingApprovalBottomSheetState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.WHITE_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),

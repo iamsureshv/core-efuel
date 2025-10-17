@@ -18,15 +18,16 @@ class _CustomExpansionTileState extends State<CustomExpansionTile> {
     return ExpansionTile(
       shape: const Border(),
       collapsedShape: const Border(),
-      tilePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-
+      tilePadding: EdgeInsets.symmetric(
+        horizontal: Constant.CONTAINER_SIZE_12,
+        vertical: Constant.SIZE_02,
+      ),
       trailing: SvgPicture.asset(
         _isExpanded
             ? ImageAndSvgUtils.ARROW_UPWARD_IOS
             : ImageAndSvgUtils.ARROW_DOWN_SVG,
         color: Colors.black,
       ),
-
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -59,10 +60,14 @@ class _CustomExpansionTileState extends State<CustomExpansionTile> {
           Constant.CONTAINER_SIZE_14,
         ),
       ),
-
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+          padding: EdgeInsets.fromLTRB(
+            Constant.CONTAINER_SIZE_12,
+            Constant.SIZE_00,
+            Constant.CONTAINER_SIZE_12,
+            Constant.SIZE_00,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -75,13 +80,11 @@ class _CustomExpansionTileState extends State<CustomExpansionTile> {
               _buildKeyValue("Given UOM/ Qty", item.givenQuantity?.toString()),
               const DividerWidget(),
               _buildKeyValue("Product Amount", item.price?.toString()),
-              const SizedBox(height: 10),
+              SizedBox(height: Constant.SIZE_10),
             ],
           ),
         ),
       ],
-
-      // 👇 this toggles the icon state
       onExpansionChanged: (expanded) {
         setState(() {
           _isExpanded = expanded;
@@ -92,7 +95,7 @@ class _CustomExpansionTileState extends State<CustomExpansionTile> {
 
   Widget _buildKeyValue(String key, String? value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      padding: EdgeInsets.symmetric(vertical: Constant.SIZE_04),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

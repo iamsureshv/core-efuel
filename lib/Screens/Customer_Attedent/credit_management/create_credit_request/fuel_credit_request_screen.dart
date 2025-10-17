@@ -287,7 +287,7 @@ class _FuelCreditRequestScreenState
         padding:
             EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -296,7 +296,7 @@ class _FuelCreditRequestScreenState
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,
-                  FontWeight.w600,
+                  Constant.FONT_WEIGHT_600,
                   Constant.CONTAINER_SIZE_24,
                 ),
                 overflow: TextOverflow.ellipsis,
@@ -304,11 +304,11 @@ class _FuelCreditRequestScreenState
               SizedBox(height: Constant.SIZE_08),
               if (userTypes != "CUSTOMER_ATTENDANT")
                 buildCustomerListDropDown(context),
-              const SizedBox(height: 10),
+              SizedBox(height: Constant.SIZE_10),
               Expanded(
                 child: ListView.builder(
                   itemCount: vehicleList.length,
-                  padding: const EdgeInsets.only(bottom: 50),
+                  padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_50),
                   itemBuilder: (context, index) => VehicleForm(
                     index: index,
                     vehicleData: vehicleList[index],
@@ -401,10 +401,12 @@ class _FuelCreditRequestScreenState
             );
           },
           child: Container(
-            height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            height: Constant.CONTAINER_SIZE_40,
+            padding: EdgeInsets.symmetric(
+                horizontal: Constant.CONTAINER_SIZE_12,
+                vertical: Constant.SIZE_10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(Constant.SIZE_08),
               border: Border.all(
                 color: Constant.BLACK_SECONDARY,
                 width: 0.3,
@@ -432,8 +434,8 @@ class _FuelCreditRequestScreenState
                           });
                         },
                         child: SizedBox(
-                          height: 10,
-                          width: 10,
+                          height: Constant.SIZE_10,
+                          width: Constant.SIZE_10,
                           child: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG),
                         ),
                       )
@@ -449,8 +451,8 @@ class _FuelCreditRequestScreenState
                           );
                         },
                         child: SizedBox(
-                          height: 10,
-                          width: 10,
+                          height: Constant.SIZE_10,
+                          width: Constant.SIZE_10,
                           child:
                               SvgPicture.asset(ImageAndSvgUtils.ARROW_DOWN_SVG),
                         ),
@@ -495,11 +497,11 @@ class _FuelCreditRequestScreenState
                   EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_15),
             ),
             child: Text(
-              'Continue',
+              StringsUtil.CONTINUE_LABEL,
               style: AppStyles.customTextStyle(
                 context,
                 Constant.WHITE_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),
@@ -609,7 +611,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
         updateVehicleData();
       });
     } catch (e) {
-      debugPrint("❌ Error fetching fuel prices: $e");
+      debugPrint(" Error fetching fuel prices: $e");
     }
   }
 
@@ -673,10 +675,10 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
     final amount = calculateAmount();
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 5),
+      margin: EdgeInsets.symmetric(vertical: Constant.SIZE_05),
       decoration: AppStyles.cardContainerDecoration(context),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -687,7 +689,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,
-                    FontWeight.w500,
+                    Constant.FONT_WEIGHT_500,
                     Constant.CONTAINER_SIZE_18,
                   ),
                 ),
@@ -699,7 +701,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                   ),
               ],
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: Constant.SIZE_10),
             Row(
               children: [
                 Expanded(
@@ -718,7 +720,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                     },
                   ),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: Constant.SIZE_10),
                 Expanded(
                   child: _buildDropdownField(
                     context,
@@ -727,7 +729,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                     selecedType: "fuel_type",
                     onSelected: hasFetchedPrices
                         ? (val) {
-                            debugPrint("✅ Fuel type selected: $val");
+                            debugPrint(" Fuel type selected: $val");
                             setState(() {
                               fuelType = val;
                             });
@@ -737,7 +739,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                           }
                         : (_) {
                             debugPrint(
-                                "⚠️ Fuel prices not yet loaded. Please wait.");
+                                " Fuel prices not yet loaded. Please wait.");
                             Utils.showToasts(
                                 "Fuel prices are still loading. Try again shortly.",
                                 context,
@@ -747,7 +749,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: Constant.SIZE_10),
             Row(
               children: [
                 Expanded(
@@ -758,7 +760,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                     controller: driverController,
                   ),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: Constant.SIZE_10),
                 isJar
                     ? Expanded(
                         child: CommonTextFieldWidget(
@@ -780,7 +782,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                       ),
               ],
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: Constant.SIZE_10),
             if (!isJar)
               Row(
                 children: [
@@ -793,10 +795,10 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                         isDecimalEnable: true,
                         isReadOnly: fuelType == null || fullTank),
                   ),
-                  const SizedBox(width: 14),
+                  SizedBox(width: Constant.CONTAINER_SIZE_14),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.only(top: 20.0),
+                      padding: EdgeInsets.only(top: Constant.CONTAINER_SIZE_20),
                       child: GestureDetector(
                         onTap: () {
                           setState(() {
@@ -806,30 +808,32 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                           updateVehicleData();
                         },
                         child: Container(
-                          margin: const EdgeInsets.symmetric(vertical: 6),
+                          margin:
+                              EdgeInsets.symmetric(vertical: Constant.SIZE_06),
                           child: Row(
                             children: [
                               Container(
-                                height: 24,
-                                width: 24,
+                                height: Constant.CONTAINER_SIZE_24,
+                                width: Constant.CONTAINER_SIZE_24,
                                 decoration: BoxDecoration(
                                   border: Border.all(
-                                    color: fullTank
-                                        ? Constant.GREEN_PRIMARY
-                                        : Colors.grey,
-                                    width: 1,
-                                  ),
-                                  borderRadius: BorderRadius.circular(5),
+                                      color: fullTank
+                                          ? Constant.GREEN_PRIMARY
+                                          : Colors.grey,
+                                      width: Constant.SIZE_01),
+                                  borderRadius:
+                                      BorderRadius.circular(Constant.SIZE_05),
                                   color: fullTank
                                       ? Constant.GREEN_PRIMARY
                                       : Colors.transparent,
                                 ),
                                 child: fullTank
-                                    ? const Icon(Icons.check,
-                                        size: 18, color: Colors.white)
+                                    ? Icon(Icons.check,
+                                        size: Constant.CONTAINER_SIZE_18,
+                                        color: Constant.WHITE_PRIMARY)
                                     : null,
                               ),
-                              const SizedBox(width: 12),
+                              SizedBox(width: Constant.CONTAINER_SIZE_12),
                               Expanded(
                                 child: Text(
                                   "Full Tank",
@@ -849,7 +853,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                   ),
                 ],
               ),
-            const SizedBox(height: 10),
+            SizedBox(height: Constant.SIZE_10),
             if ((isJar || (!isJar && !fullTank)))
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -858,17 +862,19 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                       style: AppStyles.customTextStyle(
                           context,
                           Constant.BLACK_PRIMARY,
-                          FontWeight.w400,
+                          Constant.FONT_WEIGHT_400,
                           Constant.CONTAINER_SIZE_14)),
-                  const SizedBox(height: 5),
+                  SizedBox(height: Constant.SIZE_05),
                   Row(
                     children: [
                       Expanded(
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 8),
+                          padding: EdgeInsets.symmetric(
+                              vertical: Constant.CONTAINER_SIZE_12,
+                              horizontal: Constant.SIZE_08),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius:
+                                BorderRadius.circular(Constant.SIZE_06),
                             border: Border.all(color: Colors.grey),
                             color: Constant.WHITE_SECONDARY,
                           ),
@@ -879,7 +885,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                             style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_PRIMARY,
-                                FontWeight.w400,
+                                Constant.FONT_WEIGHT_400,
                                 Constant.CONTAINER_SIZE_14),
                           ),
                         ),
@@ -906,9 +912,13 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                FontWeight.w400, Constant.CONTAINER_SIZE_14)),
-        const SizedBox(height: 5),
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_PRIMARY,
+              Constant.FONT_WEIGHT_400,
+              Constant.CONTAINER_SIZE_14,
+            )),
+        SizedBox(height: Constant.SIZE_05),
         GestureDetector(
           onTap: () {
             ref.invalidate(searchQueryProvider);
@@ -925,14 +935,16 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
             );
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            padding: EdgeInsets.symmetric(
+                horizontal: Constant.CONTAINER_SIZE_12,
+                vertical: Constant.CONTAINER_SIZE_14),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(Constant.SIZE_10),
               border: Border.all(
                 color: Constant.BLACK_SECONDARY,
                 width: 0.3,
               ),
-              color: Colors.white,
+              color: Constant.WHITE_PRIMARY,
             ),
             child: Row(
               children: [
@@ -943,7 +955,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                     style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_PRIMARY,
-                        FontWeight.w500,
+                        Constant.FONT_WEIGHT_500,
                         Constant.CONTAINER_SIZE_14),
                   ),
                 ),

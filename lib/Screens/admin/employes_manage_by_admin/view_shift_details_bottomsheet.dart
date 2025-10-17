@@ -42,15 +42,15 @@ class _ViewShiftBottomSheetState
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     String time = "";
-    // Parse the original date string
-    DateTime parsedDate =
-        DateFormat("dd/MM/yyyy").parse(widget.startDate ?? "");
+    // // Parse the original date string
+    // DateTime parsedDate =
+    //     DateFormat("dd/MM/yyyy").parse(widget.startDate ?? "");
 
-    // Format it into the desired output format
-    String formattedDate = DateFormat("dd-MM-yyyy").format(parsedDate);
+    // // Format it into the desired output format
+    // String formattedDate = DateFormat("dd-MM-yyyy").format(parsedDate);
     if (widget.starttime != null) {
       time = widget.starttime!
           .toLowerCase()
@@ -60,7 +60,7 @@ class _ViewShiftBottomSheetState
 
     final params = jsonEncode({
       "semiurl":
-          "efuel/shift/present?userId=${widget.id ?? 0}&startDate=${formattedDate ?? ""} ${time}"
+          "efuel/shift/present?userId=${widget.id}&startDate=${widget.startDate ?? ""} $time"
     });
     Utils.printLog("Params : $params");
 
@@ -69,9 +69,8 @@ class _ViewShiftBottomSheetState
     return shiftListAsync.when(
       data: (shiftList) {
         if (shiftList.isEmpty) {
-          return Container(
-              height: 350,
-              child: const Center(child: Text("No shift data available")));
+          return const SizedBox(
+              height: 350, child: Center(child: Text("No data available")));
         }
 
         final shift = shiftList.first;
@@ -83,39 +82,11 @@ class _ViewShiftBottomSheetState
       },
       loading: () => SizedBox(
         height: Constant.CONTAINER_SIZE_350,
-        child: Center(child: ColorLoader3()),
+        child: const Center(child: ColorLoader3()),
       ),
       error: (error, _) => SizedBox(
         height: Constant.CONTAINER_SIZE_350,
         child: Center(child: Text("Error: $error")),
-      ),
-    );
-  }
-
-  Widget _buildCloseButton(BuildContext context) {
-    return Positioned(
-      top: -Constant.CONTAINER_SIZE_50,
-      right: Constant.CONTAINER_SIZE_12,
-      child: GestureDetector(
-        onTap: () => Navigator.pop(context),
-        child: Container(
-          padding: EdgeInsets.all(Constant.SIZE_08),
-          decoration: BoxDecoration(
-            color: Constant.WHITE_PRIMARY,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Constant.BLACK_PRIMARY,
-                blurRadius: Constant.SIZE_05,
-              ),
-            ],
-          ),
-          child: Icon(
-            Icons.close,
-            size: Constant.CONTAINER_SIZE_24,
-            color: Constant.BLACK_PRIMARY,
-          ),
-        ),
       ),
     );
   }

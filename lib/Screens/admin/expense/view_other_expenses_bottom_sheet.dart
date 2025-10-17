@@ -62,7 +62,8 @@ class _ViewOtherExpensesBottomSheetState
 
   Widget _buildMainContent(BuildContext context, ViewOtherExpanseModel data) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      padding: EdgeInsets.fromLTRB(Constant.CONTAINER_SIZE_16, Constant.SIZE_10,
+          Constant.CONTAINER_SIZE_16, Constant.SIZE_00),
       child: SingleChildScrollView(
         child: Stack(
           children: [
@@ -70,9 +71,9 @@ class _ViewOtherExpensesBottomSheetState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const DragIndicatorWidget(),
-                const SizedBox(height: 16),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
                 _buildHeader(context, data),
-                const SizedBox(height: 20),
+                SizedBox(height: Constant.CONTAINER_SIZE_20),
                 _buildInfoRow(
                   context,
                   label: "Title",
@@ -90,31 +91,34 @@ class _ViewOtherExpensesBottomSheetState
                 _buildInfoRow(context,
                     label: "Date",
                     value: Utils.toSlashDateFormat(data.expenseDate ?? "")),
-                const SizedBox(height: 8),
+                SizedBox(height: Constant.SIZE_08),
                 const DividerWidget(),
                 _buildInfoRow(
                   context,
                   label: "Created By",
                   value: data.createdBy ?? "",
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: Constant.SIZE_08),
                 const DividerWidget(),
-                const SizedBox(height: 8),
+                SizedBox(height: Constant.SIZE_08),
                 _buildDescriptionSection(context, data.description ?? ""),
                 if (data.billImage != null && data.billImage!.isNotEmpty) ...[
                   const DividerWidget(),
-                  const SizedBox(height: 24),
+                  SizedBox(height: Constant.CONTAINER_SIZE_24),
                   _buildImagePreview(context, data),
                 ],
-                const SizedBox(height: 32),
+                SizedBox(height: Constant.CONTAINER_SIZE_32),
                 if (widget.status != "Approved" || userRole == "ADMIN")
                   _buildEditButton(context, data),
                 if (widget.status != "Approved" || userRole == "ADMIN")
-                  const SizedBox(height: 20),
+                  SizedBox(height: Constant.CONTAINER_SIZE_20),
               ],
             ),
             if (_isLoading)
-              SizedBox(height: 320, child: Center(child: ColorLoader3())),
+              Positioned.fill(
+                  child: Container(
+                      color: Constant.transparent,
+                      child: const Center(child: ColorLoader3()))),
           ],
         ),
       ),
@@ -147,8 +151,8 @@ class _ViewOtherExpensesBottomSheetState
               child: SvgPicture.asset(
                 ImageAndSvgUtils.TRASH_BIN_SVG,
                 color: Constant.RED_PRIMARY,
-                width: 20,
-                height: 20,
+                width: Constant.CONTAINER_SIZE_20,
+                height: Constant.CONTAINER_SIZE_20,
               ),
             ),
           ),
@@ -186,11 +190,7 @@ class _ViewOtherExpensesBottomSheetState
                         height: Constant.CONTAINER_SIZE_12,
                       )
                     : Container(),
-                (showIcon)
-                    ? SizedBox(
-                        width: Constant.SIZE_04,
-                      )
-                    : Container(),
+                (showIcon) ? SizedBox(width: Constant.SIZE_04) : Container(),
                 Text(
                   value.toString(),
                   style: AppStyles.customTextStyle(
@@ -213,12 +213,12 @@ class _ViewOtherExpensesBottomSheetState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text("Description",
-            style: AppStyles.customTextStyle(
-                context, Constant.BLACK_SECONDARY, FontWeight.w400, 14)),
-        const SizedBox(height: 10),
+            style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY,
+                FontWeight.w400, Constant.CONTAINER_SIZE_14)),
+        SizedBox(height: Constant.SIZE_10),
         Text(description,
-            style: AppStyles.customTextStyle(
-                context, const Color(0xFF000000), FontWeight.w500, 16)),
+            style: AppStyles.customTextStyle(context, const Color(0xFF000000),
+                FontWeight.w500, Constant.CONTAINER_SIZE_16)),
       ],
     );
   }
@@ -232,15 +232,16 @@ class _ViewOtherExpensesBottomSheetState
         ImagePreviewPage(imageUrls: [data.billImage]),
       ),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: EdgeInsets.symmetric(
+            horizontal: Constant.CONTAINER_SIZE_12, vertical: Constant.SIZE_10),
         decoration: BoxDecoration(
           color: Constant.WHITE_SECONDARY,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
         ),
         child: Row(
           children: [
             SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
-            const SizedBox(width: 10),
+            SizedBox(width: Constant.SIZE_10),
             Expanded(
               child: Text(
                 data.billImage ?? "",
@@ -295,7 +296,7 @@ class _ViewOtherExpensesBottomSheetState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.GREEN_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),
@@ -308,9 +309,8 @@ class _ViewOtherExpensesBottomSheetState
   Future<void> _handleDelete(BuildContext context, int expenseId) async {
     Utils.showCustomDialogueBox(
       context: context,
-      title: "Confirm Deletion?",
-      message:
-          "Are you sure you want to delete this? This action cannot be undone.",
+      title: StringsUtil.CONFIRM_DELETION_HEADER,
+      message: StringsUtil.CONFIRM_DELETION_MESSAGE,
       onConfirm: () async {
         setState(() => _isLoading = true);
 
@@ -345,7 +345,6 @@ class _ViewOtherExpensesBottomSheetState
         style: AppStyles.customTextStyle(
           context,
           Constant.BLACK_PRIMARY,
-          // FontWeight.w500,
           Constant.FONT_WEIGHT_500,
           Constant.CONTAINER_SIZE_16,
         ),

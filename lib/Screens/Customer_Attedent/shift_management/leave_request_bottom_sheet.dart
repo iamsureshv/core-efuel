@@ -34,7 +34,15 @@ class LeaveRequestBottomSheetState
   @override
   void initState() {
     super.initState();
-    selectedLeaveType = widget.selectedLeaveType;
+    if (widget.selectedLeaveType == "Full day") {
+      selectedLeaveType = widget.selectedLeaveType;
+    } else if (widget.selectedLeaveType == "First Half") {
+      selectedLeaveType = StringsUtil.HALF_A_DAY;
+      selectedHalfDay = StringsUtil.FIRST_HALF;
+    } else if (widget.selectedLeaveType == "Second Half") {
+      selectedLeaveType = StringsUtil.HALF_A_DAY;
+      selectedHalfDay = StringsUtil.SECOND_HALF;
+    }
     _initializeUserDetails();
 
     if (widget.isEdit && widget.leaveData != null) {
@@ -297,7 +305,6 @@ class LeaveRequestBottomSheetState
           }
         } catch (e) {
           setState(() => _isLoading = false);
-          Utils.printLog("Submit/Update error: $e");
         }
       },
     );
@@ -427,11 +434,18 @@ class LeaveRequestBottomSheetState
   Map<String, dynamic> getLeaveJsonData() {
     final isHalfDay = selectedHalfDay == StringsUtil.FIRST_HALF ||
         selectedHalfDay == StringsUtil.SECOND_HALF;
+    var selectedHalfDayValue = '';
+    if (selectedHalfDay == StringsUtil.FIRST_HALF) {
+      selectedHalfDayValue = 'FIRST_HALF';
+    } else if (selectedHalfDay == StringsUtil.SECOND_HALF) {
+      selectedHalfDayValue = 'SECOND_HALF';
+    }
+
     return {
       "petrolPumpId": petrolPumpId,
-      "leaveType": isHalfDay ? 'HALF_DAY' : 'FULL_DAY',
+      "leaveType": isHalfDay ? selectedHalfDayValue : 'FULL_DAY',
       "startTime": _fromDateController.text,
-      if (!isHalfDay) "endTime": _toDateController.text,
+      "endTime": isHalfDay ? _fromDateController.text : _toDateController.text,
       "purpose": _purposeController.text,
       "userId": loginUserId,
     };

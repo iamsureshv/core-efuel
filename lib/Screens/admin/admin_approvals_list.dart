@@ -1,9 +1,3 @@
-import 'package:efuelsoft/Screens/admin/approval_screens/advance_salary_approvals/view_advance_salary_approval_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/approval_screens/credit_and_payment_approvals/credit_payment_approval_screen.dart';
-import 'package:efuelsoft/Screens/admin/approval_screens/credit_request_approvals/credit_approval_screen.dart';
-import 'package:efuelsoft/Screens/admin/approval_screens/expanses_approvals/expanses_approval_list.dart';
-import 'package:efuelsoft/Screens/admin/approval_screens/other_approvals/other_approval_screen.dart';
-import 'package:efuelsoft/Screens/admin/approval_screens/sales_calculation_approvals/sales_calculation_approvals.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 enum ApprovalTab {
@@ -222,7 +216,7 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
       case ApprovalTab.creditPayment:
         return const CreditPaymentApprovalList();
       case ApprovalTab.salesCalculation:
-        return const SalesCalculationApprovalList();
+        return SalesCalculationApprovalList(petrolPumpId: petrolPumpId);
       case ApprovalTab.expense:
         return const ExpansesApprovalList();
       case ApprovalTab.advanceSalary:

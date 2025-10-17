@@ -1,5 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
 
 class AddAuditReportBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -35,18 +34,13 @@ class _AddAuditReportBottomSheetState
     if (widget.isEdit && widget.data != null) _populateInitialData();
   }
 
-  int loginUserId = 0;
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
-    final userId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
-      loginUserId = userId;
       petrolPumpId = pumpId;
     });
   }
@@ -145,9 +139,11 @@ class _AddAuditReportBottomSheetState
         });
       }
     } catch (_) {
+      if (!mounted) {
+        return;
+      }
       Utils.showToasts(
         StringsUtil.SOMETHING_WENT_WRONG,
-        // ignore: use_build_context_synchronously
         context,
         ToastGravity.CENTER,
       );
@@ -214,7 +210,7 @@ class _AddAuditReportBottomSheetState
         if (_isLoading)
           SizedBox(
               height: Constant.CONTAINER_SIZE_320,
-              child: Center(child: ColorLoader3())),
+              child: const Center(child: ColorLoader3())),
       ],
     );
   }
@@ -235,7 +231,6 @@ class _AddAuditReportBottomSheetState
           child: Row(
             children: [
               SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
-              // const Icon(Icons.image, color: Constant.BLACK_PRIMARY),
               SizedBox(width: Constant.SIZE_10),
               Expanded(
                 child: Text(
@@ -298,7 +293,7 @@ class _AddAuditReportBottomSheetState
     return DottedBoxCaptureButton(
       onPressed: _captureReceipt,
       title: 'Please upload the report (PDF/JPG format, max 5 MB)',
-      buttonText: 'Upload',
+      buttonText: StringsUtil.UPLOAD_TEXT,
     );
   }
 
@@ -312,7 +307,7 @@ class _AddAuditReportBottomSheetState
               style: AppStyles.outlineButtonStyle(),
               onPressed: () => NavUtil.onBackPressed(context),
               child: Text(
-                'Cancel',
+                StringsUtil.CANCEL_TEXT,
                 style: AppStyles.customTextStyle(
                     context,
                     Constant.GREEN_PRIMARY,
@@ -330,7 +325,9 @@ class _AddAuditReportBottomSheetState
               style: AppStyles.alertBoxButtonStyle(),
               onPressed: _handleSubmit,
               child: Text(
-                widget.isEdit ? 'Update' : 'Submit',
+                widget.isEdit
+                    ? StringsUtil.UPDATE_TEXT
+                    : StringsUtil.SUBMIT_TEXT,
                 style: AppStyles.customTextStyle(
                     context,
                     Constant.WHITE_PRIMARY,

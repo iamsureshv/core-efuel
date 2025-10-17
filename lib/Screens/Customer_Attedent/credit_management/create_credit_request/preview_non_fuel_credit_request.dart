@@ -43,28 +43,21 @@ class PreviewNonFuelCreditState
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
-        NavUtil.onBackPressed(context);
-        return false;
-      },
-      child: Scaffold(
-        backgroundColor: Constant.WHITE_SECONDARY,
-        resizeToAvoidBottomInset: false,
-        appBar: _buildAppBar(),
-        body: Stack(
-          children: [
-            _buildBody(),
-            if (_isLoading)
-              Center(
-                child: ColorLoader3(),
-              ),
-          ],
-        ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        // floatingActionButton: _buildBottomBar(),
-        bottomNavigationBar: _buildBottomBar(),
+    return Scaffold(
+      backgroundColor: Constant.WHITE_SECONDARY,
+      resizeToAvoidBottomInset: false,
+      appBar: _buildAppBar(),
+      body: Stack(
+        children: [
+          _buildBody(),
+          if (_isLoading)
+            const Center(
+              child: ColorLoader3(),
+            ),
+        ],
       ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: _buildBottomBar(),
     );
   }
 
@@ -90,7 +83,9 @@ class PreviewNonFuelCreditState
 
   Widget _buildBody() {
     final driverName = widget.vehicleDetails.driverFullName;
-    final vehicleNumber = (widget.vehicleDetails.vehicleNumber.isNotEmpty)?widget.vehicleDetails.vehicleNumber:"-";
+    final vehicleNumber = (widget.vehicleDetails.vehicleNumber.isNotEmpty)
+        ? widget.vehicleDetails.vehicleNumber
+        : "-";
 
     return SingleChildScrollView(
       child: Column(
@@ -98,7 +93,7 @@ class PreviewNonFuelCreditState
         children: [
           _buildTitle(widget.userName),
           _buildVehicleCard(driverName, vehicleNumber),
-          const SizedBox(height: 16),
+          SizedBox(height: Constant.CONTAINER_SIZE_16),
           ListView.builder(
             itemCount: widget.lubricants.length,
             shrinkWrap: true,
@@ -120,7 +115,7 @@ class PreviewNonFuelCreditState
 
   Widget _buildTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
       child: Text(
         title,
         style: AppStyles.customTextStyle(
@@ -135,14 +130,14 @@ class PreviewNonFuelCreditState
 
   Widget _buildVehicleCard(String driverName, String vehicleNumber) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
+      margin: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
       decoration: AppStyles.cardContainerDecoration(context),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
         child: Column(
           children: [
             _buildCardTitle('Vehicle Details'),
-            const SizedBox(height: 10),
+            SizedBox(height: Constant.CONTAINER_SIZE_10),
             _buildDetailRow('Driver Full Name', driverName),
             const Divider(color: Color(0xFFC6C6C6), thickness: 0.5),
             _buildDetailRow('Vehicle Number', vehicleNumber),
@@ -207,10 +202,11 @@ class PreviewNonFuelCreditState
   Widget _buildLubricantCard(
       String category, String name, String type, String qty) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: EdgeInsets.symmetric(
+          horizontal: Constant.CONTAINER_SIZE_16, vertical: 8),
       decoration: AppStyles.cardContainerDecoration(context),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
         child: Row(
           children: [
             Expanded(
@@ -267,17 +263,17 @@ class PreviewNonFuelCreditState
       height: 60,
       child: Container(
         // color: Constant.WHITE_SECONDARY,
-         decoration: BoxDecoration(
-      color: Constant.WHITE_SECONDARY,
-      borderRadius: BorderRadius.circular(0),
-      boxShadow: [
-        BoxShadow(
-          color: Constant.BLACK_PRIMARY.withOpacity(0.1),
-          spreadRadius: 3,
-          blurRadius: 8,
-          offset: Offset(0, -4),
-        ),
-      ],
+        decoration: BoxDecoration(
+          color: Constant.WHITE_SECONDARY,
+          borderRadius: BorderRadius.circular(0),
+          boxShadow: [
+            BoxShadow(
+              color: Constant.BLACK_PRIMARY.withOpacity(0.1),
+              spreadRadius: 3,
+              blurRadius: 8,
+              offset: Offset(0, -4),
+            ),
+          ],
         ),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
@@ -324,9 +320,6 @@ class PreviewNonFuelCreditState
       title: 'Credit Request',
       message:
           "Are you sure you want to send ${widget.userName} credit request?",
-
-      // title: 'Credit Card Request',
-      // message: 'Are you sure want to sent request to ${widget.userName}?',
       onConfirm: () async {
         final isConnected =
             await ref.read(networkProvider.notifier).isNetworkAvailable();

@@ -1,11 +1,6 @@
-import 'package:efuelsoft/Screens/CommonScreens/splash_screen.dart';
-import 'package:efuelsoft/Screens/admin/admin_approvals_list.dart';
-import 'package:efuelsoft/Screens/admin/admin_notification.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/firebase_options.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
 
-// 🔑 Navigator key used globally for navigation
+// Navigator key used globally for navigation
 final GlobalKey<NavigatorState> navigatorKey =
     GlobalKey(debugLabel: "Main Navigator");
 
@@ -76,7 +71,7 @@ Future<void> backgroundMessageHandler(RemoteMessage message) async {
   );
 
   await flutterLocalNotificationsPlugin.show(
-    DateTime.now().millisecondsSinceEpoch.remainder(100000), // random ID
+    DateTime.now().millisecondsSinceEpoch.remainder(100000),
     title,
     body,
     details,
@@ -202,6 +197,10 @@ Future<void> handleNotification(String action) async {
       );
       break;
 
+    case 'EXPENSE_APPROVED':
+    case 'EXPENSE_REJECTED':
+      navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
     case 'payment':
       navigatorKey.currentState?.pushNamed(
         '/adminapprovals',
@@ -316,9 +315,7 @@ Future<void> main() async {
   FlutterNativeSplash.remove();
 
   runApp(
-    const ProviderScope(
-      child: MyApp(),
-    ),
+    const ProviderScope(child: MyApp()),
   );
 }
 

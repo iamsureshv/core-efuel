@@ -1,7 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/model/fuel_price_details_model.dart';
-import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_notifier.dart';
-import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
 
 class FuelPriceBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -61,7 +58,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
       'petrolPumpId': petrolPumpId,
       'partUrl': NetworkUrl.fuelPriceDetailsUrl,
     });
-
+    Utils.printLog("Role Naem $roleName");
     final fuelPrice = ref.watch(getFuelPriceDetailsProvider(params));
 
     return Stack(
@@ -77,7 +74,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
             loading: () => SizedBox(
                 height: Constant.CONTAINER_SIZE_250,
                 width: double.infinity,
-                child: Center(child: ColorLoader3())),
+                child: const Center(child: ColorLoader3())),
             error: (err, stack) => _buildErrorState(context, err),
           ),
         ),
@@ -130,15 +127,18 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              widget.header,
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                Constant.FONT_WEIGHT_600,
-                Constant.CONTAINER_SIZE_20,
+            Expanded(
+              child: Text(
+                widget.header,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_600,
+                  Constant.CONTAINER_SIZE_20,
+                ),
               ),
             ),
+            // if (roleName == StringsUtil.ROLE_ADMIN)
             GestureDetector(
               onTap: () => setState(() {
                 isShowEdit = true;
@@ -233,21 +233,25 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
         width: double.infinity,
         height: Constant.CONTAINER_SIZE_48,
         child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Constant.GREEN_PRIMARY,
-            foregroundColor: Constant.WHITE_PRIMARY,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(Constant.SIZE_10),
+          style: AppStyles.alertBoxButtonStyle(),
+          onPressed: () => _handleSubmit(context, data),
+          child: Text(
+            'Update',
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.WHITE_PRIMARY,
+              Constant.FONT_WEIGHT_500,
+              Constant.CONTAINER_SIZE_16,
             ),
           ),
-          onPressed: () => _handleSubmit(context, data),
-          child: const Text('Update'),
         ),
       );
 
-  Widget _buildLoader() => SizedBox(
-        height: Constant.CONTAINER_SIZE_320,
-        child: Center(child: ColorLoader3()),
+  Widget _buildLoader() => Positioned.fill(
+        child: Container(
+          color: Constant.transparent,
+          child: const ColorLoader3(),
+        ),
       );
 
   Widget _buildEmptyState(BuildContext context) => SizedBox(
@@ -274,7 +278,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
         child: Padding(
           padding: EdgeInsets.all(Constant.CONTAINER_SIZE_20),
           child: Text(
-            "Error: $error",
+            "$error",
             style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY,
                 FontWeight.w500, Constant.CONTAINER_SIZE_16),
           ),
@@ -338,7 +342,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
 
           final params = {
             'jsonData': fuelList,
-            'url': NetworkUrl.updateFuelPriceUrl,
+            'url': "${NetworkUrl.updateFuelPriceUrl}?action=create",
           };
 
           final response = await ref.read(updatePutApiProvider(params).future);

@@ -17,19 +17,7 @@ class ViewRejectedSalesCalculationBottomSheetState
   @override
   void initState() {
     super.initState();
-    fetchLoginUserDetails();
-
-    Utils.printLog(" Remakfkv ${widget.expenseList.rejectionReason}");
-  }
-
-  int loginUserId = 0;
-  fetchLoginUserDetails() async {
-    final userId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-
-    setState(() {
-      loginUserId = userId;
-    });
+    Utils.printLog("${widget.expenseList.rejectionReason}");
   }
 
   @override
@@ -38,10 +26,11 @@ class ViewRejectedSalesCalculationBottomSheetState
       clipBehavior: Clip.none,
       children: [
         Container(
-          padding: const EdgeInsets.all(20),
-          decoration: const BoxDecoration(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-            color: Colors.white,
+          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_20),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.vertical(
+                top: Radius.circular(Constant.CONTAINER_SIZE_20)),
+            color: Constant.WHITE_PRIMARY,
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -50,26 +39,28 @@ class ViewRejectedSalesCalculationBottomSheetState
               children: [
                 Center(
                   child: Container(
-                    width: 50,
-                    height: 5,
+                    width: Constant.CONTAINER_SIZE_50,
+                    height: Constant.SIZE_05,
                     decoration: BoxDecoration(
                       color: Colors.grey,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(Constant.SIZE_10),
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
-                _buildRow("Date", widget.expenseList.createdDate ?? "-"),
+                SizedBox(height: Constant.CONTAINER_SIZE_20),
+                _buildRow(
+                    StringsUtil.DATE, widget.expenseList.createdDate ?? "-"),
                 const DividerWidget(),
-                _buildRow("Created By", widget.expenseList.createdBy ?? "-"),
+                _buildRow(StringsUtil.CREATED_BY_LABEL,
+                    widget.expenseList.createdBy ?? "-"),
                 const DividerWidget(),
-                Text("Remarks",
+                Text(StringsUtil.REMARKS_TEXT,
                     style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_SECONDARY,
-                        FontWeight.w400,
+                        Constant.FONT_WEIGHT_400,
                         Constant.CONTAINER_SIZE_14)),
-                const SizedBox(height: 10),
+                SizedBox(height: Constant.SIZE_10),
                 Text(widget.expenseList.rejectionReason ?? "",
                     style: AppStyles.customTextStyle(
                         context,
@@ -82,29 +73,28 @@ class ViewRejectedSalesCalculationBottomSheetState
           ),
         ),
         Positioned(
-          top: -50,
-          right: 12,
+          top: -Constant.CONTAINER_SIZE_50,
+          right: Constant.CONTAINER_SIZE_12,
           child: GestureDetector(
             onTap: () {
-              Utils.printLog("Bottom close button clicked");
               Navigator.of(context, rootNavigator: true).pop();
             },
             child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              padding: EdgeInsets.all(Constant.SIZE_08),
+              decoration: BoxDecoration(
+                color: Constant.WHITE_PRIMARY,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black26,
-                    blurRadius: 5,
+                    blurRadius: Constant.SIZE_05,
                   ),
                 ],
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.close,
-                size: 24,
-                color: Colors.black,
+                size: Constant.CONTAINER_SIZE_24,
+                color: Constant.BLACK_PRIMARY,
               ),
             ),
           ),
@@ -115,7 +105,7 @@ class ViewRejectedSalesCalculationBottomSheetState
 
   Widget _buildRow(String label, dynamic value, {bool showIcon = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4, ),
+      padding: EdgeInsets.symmetric(vertical: Constant.SIZE_04),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -124,7 +114,7 @@ class ViewRejectedSalesCalculationBottomSheetState
                 style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_SECONDARY,
-                    FontWeight.w400,
+                    Constant.FONT_WEIGHT_400,
                     Constant.CONTAINER_SIZE_14)),
           ),
           const Text(":"),
@@ -141,16 +131,12 @@ class ViewRejectedSalesCalculationBottomSheetState
                           height: Constant.CONTAINER_SIZE_12,
                         )
                       : Container(),
-                  (showIcon)
-                      ? SizedBox(
-                          width: Constant.SIZE_04,
-                        )
-                      : Container(),
+                  (showIcon) ? SizedBox(width: Constant.SIZE_04) : Container(),
                   Text(value.toString(),
                       style: AppStyles.customTextStyle(
                           context,
                           Constant.BLACK_PRIMARY,
-                          FontWeight.w500,
+                          Constant.FONT_WEIGHT_500,
                           Constant.CONTAINER_SIZE_16)),
                 ],
               ),
@@ -159,10 +145,5 @@ class ViewRejectedSalesCalculationBottomSheetState
         ],
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
   }
 }

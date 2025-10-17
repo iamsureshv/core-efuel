@@ -1,5 +1,4 @@
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:flutter/material.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class AddEmployeeState extends ChangeNotifier {
   String _fullName = '';

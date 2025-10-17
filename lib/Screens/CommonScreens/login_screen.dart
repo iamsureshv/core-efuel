@@ -1,4 +1,3 @@
-import 'package:efuelsoft/Screens/CommonScreens/first_time_user_create_password.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'dart:async';
 
@@ -652,9 +651,14 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
     await SharedPreferenceUtils.saveDataInSF(
         StringsUtil.USERROLE, response.role);
     await SharedPreferenceUtils.saveDataInSF(
+        StringsUtil.SUBSCRIPTIONENDDATE, response.subscriptionEndDate);
+
+    await SharedPreferenceUtils.saveDataInSF(
         StringsUtil.USERROLEID, response.roleId);
-    await SharedPreferenceUtils.saveDataInSF( StringsUtil.ISSUBCRIBED, response.isSubscribed);
-    await SharedPreferenceUtils.saveDataInSF( StringsUtil.ISINITIALSETUP, response.isInitialSetupComplete);
+    await SharedPreferenceUtils.saveDataInSF(
+        StringsUtil.ISSUBCRIBED, response.isSubscribed);
+    await SharedPreferenceUtils.saveDataInSF(
+        StringsUtil.ISINITIALSETUP, response.isInitialSetupComplete);
     await SharedPreferenceUtils.saveDataInSF(
         StringsUtil.ISFIRSTTIME, response.isFirstTimeLogin);
     await SharedPreferenceUtils.saveDataInSF(

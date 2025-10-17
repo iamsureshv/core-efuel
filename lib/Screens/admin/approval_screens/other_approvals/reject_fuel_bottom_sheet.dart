@@ -58,9 +58,11 @@ class _RejectFuelBottomSheetState extends ConsumerState<RejectFuelBottomSheet> {
           ),
         ),
         if (_isLoading)
-          SizedBox(
-            height: Constant.CONTAINER_SIZE_230,
-            child: Center(child: ColorLoader3()),
+          Positioned.fill(
+            child: Container(
+              color: Constant.transparent,
+              child: const Center(child: ColorLoader3()),
+            ),
           )
       ],
     );

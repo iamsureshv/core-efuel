@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
-import 'package:dotted_border/dotted_border.dart';
+
 import 'package:efuelsoft/common/app_imports.dart';
 
 final totalPaymentAmountProvider = StateProvider<double>((ref) => 0.0);
@@ -97,7 +95,7 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
     }
 
     await _storeSalesPaymentData();
-    if (mounted) setState(() => _isLoading = false);
+    setState(() => _isLoading = false);
   }
 
   void _onFieldChanged() {

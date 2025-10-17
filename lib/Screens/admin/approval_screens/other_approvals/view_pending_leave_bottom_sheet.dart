@@ -1,4 +1,3 @@
-import 'package:efuelsoft/Screens/admin/approval_screens/other_approvals/rejected_leave_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class ViewPendingApprovalBottomSheet extends ConsumerStatefulWidget {
@@ -25,7 +24,6 @@ class _ViewPendingApprovalBottomSheetState
   Future<void> _fetchLoginUserDetails() async {
     final userId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    Utils.printLog("Login User ID $userId");
     setState(() => loginUserId = userId);
   }
 
@@ -93,7 +91,7 @@ class _ViewPendingApprovalBottomSheetState
       style: AppStyles.customTextStyle(
         context,
         Constant.BLACK_PRIMARY,
-        FontWeight.w600,
+        Constant.FONT_WEIGHT_600,
         Constant.CONTAINER_SIZE_20,
       ),
     );
@@ -101,7 +99,7 @@ class _ViewPendingApprovalBottomSheetState
 
   Widget _buildInfoRow(BuildContext context, String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5.0),
+      padding: EdgeInsets.symmetric(vertical: Constant.SIZE_05),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -111,7 +109,7 @@ class _ViewPendingApprovalBottomSheetState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_SECONDARY,
-                FontWeight.w400,
+                Constant.FONT_WEIGHT_400,
                 Constant.CONTAINER_SIZE_14,
               ),
             ),
@@ -124,7 +122,7 @@ class _ViewPendingApprovalBottomSheetState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),
@@ -148,7 +146,11 @@ class _ViewPendingApprovalBottomSheetState
             child: Text(
               StringsUtil.REJECT,
               style: AppStyles.customTextStyle(
-                  context, Constant.RED_PRIMARY, FontWeight.w500, 16),
+                context,
+                Constant.RED_PRIMARY,
+                Constant.FONT_WEIGHT_500,
+                Constant.CONTAINER_SIZE_16,
+              ),
             ),
           ),
         ),
@@ -163,7 +165,7 @@ class _ViewPendingApprovalBottomSheetState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.WHITE_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),

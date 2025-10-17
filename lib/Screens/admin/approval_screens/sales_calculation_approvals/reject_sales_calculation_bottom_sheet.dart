@@ -39,7 +39,6 @@ class _RejectSalesCalculationBottomSheetState
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
@@ -48,28 +47,29 @@ class _RejectSalesCalculationBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    // final validationState = ref.watch(addExpensesProvider);
     final validationState = ref.watch(commonFormFieldsValidationProvider);
 
     return Stack(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding: EdgeInsets.symmetric(
+              horizontal: Constant.CONTAINER_SIZE_16,
+              vertical: Constant.SIZE_10),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const DragIndicatorWidget(),
-                const SizedBox(height: 16),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
                 _buildHeader(context),
-                const SizedBox(height: 8),
+                SizedBox(height: Constant.SIZE_08),
                 _buildDescription(context),
-                const SizedBox(height: 16),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
                 _buildRemarksField(validationState),
-                const SizedBox(height: 16),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
                 _buildActionButtons(),
-                const SizedBox(height: 16),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
               ],
             ),
           ),
@@ -78,7 +78,7 @@ class _RejectSalesCalculationBottomSheetState
           Positioned.fill(
               child: Container(
             color: Constant.transparent,
-            child: ColorLoader3(),
+            child: const ColorLoader3(),
           )),
       ],
     );
@@ -90,7 +90,7 @@ class _RejectSalesCalculationBottomSheetState
       style: AppStyles.customTextStyle(
         context,
         Constant.BLACK_PRIMARY,
-        FontWeight.w600,
+        Constant.FONT_WEIGHT_600,
         Constant.CONTAINER_SIZE_20,
       ),
     );
@@ -102,7 +102,7 @@ class _RejectSalesCalculationBottomSheetState
       style: AppStyles.customTextStyle(
         context,
         Constant.BLACK_SECONDARY,
-        FontWeight.w400,
+        Constant.FONT_WEIGHT_400,
         Constant.CONTAINER_SIZE_16,
       ),
     );
@@ -137,13 +137,13 @@ class _RejectSalesCalculationBottomSheetState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.GREEN_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),
           ),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: Constant.SIZE_10),
         Expanded(
           child: ElevatedButton(
             onPressed: _isLoading
@@ -174,7 +174,7 @@ class _RejectSalesCalculationBottomSheetState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.WHITE_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),
@@ -235,46 +235,4 @@ class _RejectSalesCalculationBottomSheetState
       setState(() => _isLoading = false);
     }
   }
-
-  // Future<void> _handleReject() async {
-  //   FocusScope.of(context).requestFocus(FocusNode());
-
-  //   final isValid = ref
-  //       .read(addExpensesProvider.notifier)
-  //       .validateCertificates(context, _remarksController.text);
-
-  //   if (!isValid) {
-  //     Utils.showToasts("Please enter remarks", context, ToastGravity.CENTER);
-  //     return;
-  //   }
-
-  //   final isConnected =
-  //       await ref.read(networkProvider.notifier).isNetworkAvailable();
-  //   if (!isConnected) {
-  //     Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
-  //     return;
-  //   }
-
-  //   setState(() => _isLoading = true);
-
-  //   final params = {
-  //     "partUrl":
-  //         "${NetworkUrl.approveOrRejectSalesCalculationUrl}?salesCalculationId=$salesId&isApproved=false&petrolPumpId=$petrolPumpId&approvedById=$loginUserId&remarks=${_remarksController.text}",
-  //   };
-
-  //   try {
-  //     final response = await ref.read(postApiThroughUrlProvider(params).future);
-  //     if (response != null) {
-  //       // ignore: use_build_context_synchronously
-  //       Utils.showToasts(response.message!, context, ToastGravity.CENTER);
-  //       ref.invalidate(getSalesCalculationApprovalProvider);
-  //       // ignore: use_build_context_synchronously
-  //       NavUtil.onBackPressed(context);
-  //     }
-  //   } catch (e) {
-  //     Utils.printLog("Error during rejection: $e");
-  //   } finally {
-  //     setState(() => _isLoading = false);
-  //   }
-  // }
 }

@@ -24,13 +24,10 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
-
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
 
-     
       productList.add(NonFuleSaleModel(
           id: uuid.v4(),
           productCategory: "",
@@ -91,7 +88,6 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
           product.productType!.isEmpty ||
           product.paymentType!.isEmpty ||
           product.total == 0.0) {
-       
         Utils.showToasts(
             StringsUtil.MANDATORY_FIELDS_TEXT, context, ToastGravity.CENTER);
 
@@ -295,7 +291,7 @@ class _NonFuelSaleScreenState extends ConsumerState<NonFuelSaleScreen> {
                     padding: EdgeInsets.only(
                       bottom: MediaQuery.of(context).viewInsets.bottom,
                     ),
-                    child:const SizedBox(child: Center(child: ColorLoader3())),
+                    child: const SizedBox(child: Center(child: ColorLoader3())),
                   ),
               ],
             ),
@@ -392,55 +388,17 @@ class _ProductFormState extends ConsumerState<ProductForm> {
     });
   }
 
-  // void updateProduct() {
-  //   String formattedDate = "";
-  //   try {
-  //     // Parse the input string (dd/MM/yyyy)
-  //     DateTime parsedDate =
-  //         DateFormat("dd/MM/yyyy").parse(widget.saleDate ?? "");
-
-  //     // Set default time to midnight (00:00), or keep it as-is
-  //     DateTime withTime = DateTime(
-  //       parsedDate.year,
-  //       parsedDate.month,
-  //       parsedDate.day,
-  //       0, // hour
-  //       0, // minute
-  //     );
-
-  //     // Format it to dd-MM-yyyy HH:mm
-  //     formattedDate = DateFormat("dd-MM-yyyy HH:mm").format(withTime);
-  //     Utils.printLog(" formattedDate  ::::: $formattedDate");
-  //   } catch (e) {
-  //     Utils.printLog("❌ Failed to parse date: ${widget.saleDate}, error: $e");
-  //     formattedDate = ""; // fallback
-  //   }
-  //   widget.onUpdate(
-  //     NonFuleSaleModel(
-  //         id: uuid.v4(),
-  //         userId: loginUserId,
-  //         productCategory: productCategory ?? "",
-  //         productName: productName ?? "",
-  //         productType: productType ?? "",
-  //         paymentType: paymentType,
-  //         petrolPumpId: petrolPumpId,
-  //         uomQty: double.tryParse(uomController.text) ?? 0.0,
-  //         total: double.tryParse(amountController.text),
-  //         soldDate: formattedDate),
-  //   );
-  // }
-
   void updateProduct() {
     String formattedDate = "";
     try {
-      // ✅ Always take current date & time
+      //  Always take current date & time
       DateTime now = DateTime.now();
 
       // Format it to dd-MM-yyyy HH:mm
       formattedDate = DateFormat("dd-MM-yyyy HH:mm").format(now);
       Utils.printLog(" formattedDate  ::::: $formattedDate");
     } catch (e) {
-      Utils.printLog("❌ Failed to format current date, error: $e");
+      Utils.printLog(" Failed to format current date, error: $e");
       formattedDate = ""; // fallback
     }
 
@@ -463,7 +421,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
   @override
   void dispose() {
     uomController.dispose();
-    amountController.dispose(); // 🔧 Add this line
+    amountController.dispose();
     super.dispose();
   }
 
@@ -564,7 +522,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                             context,
                             label: "Payment Type*",
                             selectedValue: paymentType ?? "",
-                            selecedType: "creditUpiPayment",
+                            selecedType: "creditPaymentType",
                             onSelected: (val) {
                               setState(() => paymentType = val);
                               updateProduct();
@@ -666,7 +624,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                     style: AppStyles.customTextStyle(
                       context,
                       isDisabled ? Colors.grey : Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
+                      Constant.FONT_WEIGHT_500,
                       Constant.CONTAINER_SIZE_14,
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -677,7 +635,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                   height: Constant.SIZE_10,
                   width: Constant.SIZE_10,
                   child: SvgPicture.asset(
-                    color: isDisabled ? Colors.grey : Colors.black,
+                    color: isDisabled ? Colors.grey : Constant.BLACK_PRIMARY,
                     ImageAndSvgUtils.ARROW_DOWN_SVG,
                   ),
                 ),

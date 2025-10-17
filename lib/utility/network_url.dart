@@ -7,11 +7,9 @@ class NetworkUrl {
 
   // Base URLs
 
-  static const String BASE_URL = 'http://34.205.228.234:9091/'; // AWS
+  // static const String BASE_URL = 'http://34.205.228.234:9091/'; // AWS
 
-
-  // static const String BASE_URL = 'http://192.168.1.13:9091/'; // Local
-
+  static const String BASE_URL = 'http://192.168.1.8:9091/'; // Local
 
   // -------------------Auth -------------------
   static const String loginUrl = "efuel/auth/login";
@@ -136,6 +134,9 @@ class NetworkUrl {
 
   static const String deleteSalesCalculationUrl =
       "efuel/salesCalculation/deleteSalesCalculation";
+
+  static const String salesCalculationApprovalListUrl =
+      "efuel/salesCalculation/listofsalescalculation";
 
   // ------------------- Profit & Loss -------------------
   static const String getProfitLossUrl =
@@ -310,9 +311,4 @@ class NetworkUrl {
       "efuel/user/getAllTankAndFuelTypes?petrolPumpId=";
   static const String getTankAndFuelType =
       "efuel/salesCalculation/getTankAndFuelType?petrolPumpId=";
-
-  // static const String booleanApprovedRequestUrl =
-  //     "efuel/user/booleanapprovedrequest";
-  // static const String densitylistUrl =
-  //     "efuel/densityDetails/getAllDatesForSubmittedOrnot?petrolPumpId=";
 }

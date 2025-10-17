@@ -5,9 +5,13 @@ class StringsUtil {
   static const OK_BUTTON_TEXT = "OK";
   static const SUBMIT_TEXT = 'Submit';
   static const UPDATE_TEXT = 'Update';
+  static const UPLOAD_TEXT = "Upload";
+
   static const CANCEL_TEXT = 'Cancel';
   static const NO_CHANGES_DETECTED = 'No changes detected';
   static const CONFIRM_SUBMISSION = 'Confirm Submission?';
+  static const CONFIRM_SUBMIT = 'Confirm Submit?';
+
   static const UPDATE_SUBMISSION = 'Update Submission?';
   static const CONFIRM_UPDATION = 'Confirm Updation';
   static const INSTRACTION = 'Instructions';
@@ -21,10 +25,13 @@ class StringsUtil {
   static const SUBMIT_LEAVE_REQUEST_SUB_TEXT =
       "Are you sure you want to submit the leave request?";
 
+  static const SUBMIT_ANNOUNCEMENT_TEXT =
+      "Are you sure you want to submit the announcement? This action cannot be undone?";
+
   static const CONFIRM_SUBMISSION_MSG =
       'Do you want to submit this data? Make sure all fields are filled accurately before proceeding.';
   static const CONFIRM_SUBMISSION_IMG_MSG =
-      '"You have uploaded the image. Do you want to submit it now?"';
+      'You have uploaded the image. Do you want to submit it now?';
   static const UPDATE_SUBMISSION_MSG =
       'Do you want to update this data? Make sure all fields are filled accurately before proceeding.';
 
@@ -56,6 +63,8 @@ class StringsUtil {
       'Please complete current tab before moving ahead';
   static const USERNAME = 'USERNAME';
   static const USERROLE = 'USERROLE';
+  static const SUBSCRIPTIONENDDATE = 'SUBSCRIPTIONENDDATE';
+
   static const USERROLEID = 'USERROLEID';
   static const ISSUBCRIBED = 'ISSUBCRIBED';
   static const ISINITIALSETUP = 'ISINITIALSETUP';
@@ -236,6 +245,8 @@ class StringsUtil {
   static const CAPTURE = "Capture";
   static const CAPTURE_UPLOAD_IMAGE =
       "Capture and upload physical density register report";
+  static const NO_SALES_DATA_AVAILABLE =
+      "No pending sales calculation requests available";
 
   static const NO_DATA_AVAILABLE = "No Data Available";
   static const APPROVED_REQUEST_TEXT = "Approved Request";
@@ -360,7 +371,7 @@ class StringsUtil {
   static const NO_PHOTO_AVAILABLE_LABEL = "No photos available";
 
   static const UPLOAD_EXCEL_LABEL = "Upload Excel";
-
+  static const EXCEL_FILE_WARNING_LABEL = "Please upload excel file";
 // Purchase
 
   static const UPLOAD_INVOICE_LABEL = "Upload Invoice";
@@ -393,6 +404,30 @@ class StringsUtil {
   static const PENDING_CREDIT_DETAILS_LABEL = "Credit Pending Details";
   static const APPROVED_CREDIT_DETAILS_LABEL = "Approved Credit Details";
 
+  static const MANAGER_NAME_LABEL = "Manager Name";
+  static const BEFORE_FUEL_PRICE_LABEL = "Before Fuel Price";
+  static const CHANGED_FUEL_PRICE_LABEL = "Changed Fuel Price";
+  static const FUEL_PRICE_CHANGE_LABEL = "Fuel Price Change";
+  static const NEW_FUEL_PRICE_LABEL = "New Fuel Price*";
+  static const DESCREPTION_LABEL = "Description";
+  static const CHANGE_BUTTON_LABEL = "Change";
+
+  // Confirm Approval
+  static const CONFIRM_APPROVAL_HEADER = "Confirm Approval?";
+  static const CONFIRM_APPROVAL_MESSAGE =
+      "Are you sure you want to approve this request?";
+  static const CONFIRM_FUEL_PRICE_CHANGE_HEADER = "Confirm Fuel Price Change?";
+  static const CONFIRM_FUEL_PRICE_CHANGE_MESSAGE =
+      "Are you sure you want to change the fuel price?";
+
+  static const ENTER_UPDATED_FUEL_PRICE =
+      "Please enter the updated fuel price.";
+
+  static const DESCRIPTION_CANNOT_BE_EMPTY = "Description cannot be empty";
+
+  static const DESCRIPTION_FAILED_WARNING =
+      "Failed to submit announcement. Please try again.";
+
   // Status
 
   static const PENDING_LABEL = "Pending";
@@ -400,6 +435,8 @@ class StringsUtil {
   static const APPROVE_LABEL = "Approve";
   static const PRESENT_LABEL = "Present";
   static const COMPLETED_LABEL = "Completed";
+
+  static const CREATED_BY_LABEL = "Created By";
 }
 
 //309

@@ -1,6 +1,3 @@
-import 'package:efuelsoft/Screens/admin/expense/expense_tabs_list.dart';
-import 'package:efuelsoft/Screens/admin/expense/view_other_expenses_bottom_sheet.dart';
-import 'package:efuelsoft/Screens/admin/sales/sales_calculation/view_selected_sales_calculation/rejected_sales_calculation_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class OthersTabListsScreen extends ConsumerStatefulWidget {
@@ -39,7 +36,7 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
       return Center(child: ColorLoader3());
     }
     final selectedMonth = ref.watch(selectedFilterProvider);
-    final selectedStatus = ref.watch(selectedStatusProvider);
+    final selectedStatus = ref.watch(selectedExpensesStatusProvider);
 
     final params = jsonEncode({
       'id': loginUserId,
@@ -238,7 +235,7 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
               Row(
                 children: [
                   Text(
-                    expense.createdBy??"",
+                    expense.createdBy ?? "",
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_SECONDARY,
@@ -247,7 +244,7 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
                     ),
                   ),
                   Text(
-                   " | ",
+                    " | ",
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_SECONDARY,

@@ -75,6 +75,8 @@ class _CommonDropdownBottomSheetState
   Widget build(BuildContext context) {
     final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
     final dropdownData = ref.watch(dropdownProvider);
+    Utils.printLog(
+        "Dropdown Data in Common Dropdown : ${dropdownData.toString()}");
     final dropdownItems =
         Utils.getDropdownItems(widget.selectedType, dropdownData);
 

@@ -14,6 +14,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
   String userType = "";
   String userEmail = "";
   String userProfile = "";
+  String subscriptionEndDate = "";
   List<DrawerOption> options = [];
   late String profileImage = "";
 
@@ -51,6 +52,9 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
     final profile =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
 
+    final endDate = await SharedPreferenceUtils.getStringValuesSF(
+        StringsUtil.SUBSCRIPTIONENDDATE);
+
     final baseImageIssueApi = BaseApiImage.baseImageUrl(profile);
 
     if (mounted) {
@@ -59,6 +63,8 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
         userName = name ?? "";
         userEmail = email ?? "";
         profileImage = baseImageIssueApi;
+
+        subscriptionEndDate = endDate;
 
         options = _buildDrawerOptions();
       });
@@ -205,7 +211,6 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                                 ),
                               ),
                             ),
-                           
                             SizedBox(width: Constant.CONTAINER_SIZE_16),
                             Expanded(
                               child: Column(
@@ -224,7 +229,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                                   Align(
                                     alignment: Alignment.centerLeft,
                                     child: Text(
-                                      "Valid until: 10/10/2025",
+                                      "Valid until: ${Utils.toSlashDateFormat(subscriptionEndDate)}",
                                       style: AppStyles.customTextStyle(
                                           context,
                                           Constant.BLACK_SECONDARY,
@@ -247,9 +252,7 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                       ),
                     ),
                   ),
-                  SizedBox(
-                    height: Constant.SIZE_10
-                  ),
+                  SizedBox(height: Constant.SIZE_10),
                   Expanded(
                     child: ListView.builder(
                       physics: const AlwaysScrollableScrollPhysics(),
@@ -307,13 +310,15 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                                 ref.invalidate(getAdvanceSalaryListProvider);
                               }
 
+                              if (options[index].label == 'Expense') {
+                                ref.invalidate(getExpansesListProvider);
+                              }
                               if (options[index].label == "Announcement") {
                                 Utils.showAnimatedBottomDialog(
                                   context: context,
                                   header: "Announcement",
                                   child: const AnnounceMentBottomSheet(
                                     header: "Announcement",
-                                    isEdit: false,
                                   ),
                                 );
                               } else if (options[index].label == "GST Report") {

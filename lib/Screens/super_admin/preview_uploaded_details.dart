@@ -1,4 +1,3 @@
-import 'package:excel/excel.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class PreviewUploadedDetails extends ConsumerStatefulWidget {
@@ -94,7 +93,7 @@ class _PreviewUploadedDetailsState
               Expanded(child: _buildUserList(filteredData)),
             ],
           ),
-          if (_isLoading) Center(child: ColorLoader3()),
+          if (_isLoading) const Center(child: ColorLoader3()),
         ],
       ),
       bottomNavigationBar: _buildContinueButton(),
@@ -113,9 +112,9 @@ class _PreviewUploadedDetailsState
   Widget _buildUserList(List<SubscriptionCustomer> users) {
     if (users.isEmpty) {
       return Center(
-          child: Text("No data found",
+          child: Text(StringsUtil.NO_DATA_AVAILABLE,
               style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_16)));
+                  Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)));
     }
 
     return ListView.builder(
@@ -156,13 +155,7 @@ class _PreviewUploadedDetailsState
         padding: EdgeInsets.all(Constant.SIZE_08),
         child: ElevatedButton(
           onPressed: _isLoading ? null : _uploadFileToServer,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Constant.GREEN_PRIMARY,
-            padding: EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(Constant.SIZE_08),
-            ),
-          ),
+          style: AppStyles.alertBoxButtonStyle(),
           child: Text(StringsUtil.CONTINUE_LABEL,
               style: AppStyles.customTextStyle(
                 context,

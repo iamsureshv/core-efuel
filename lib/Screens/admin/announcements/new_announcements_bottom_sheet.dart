@@ -2,12 +2,10 @@ import 'package:efuelsoft/common/app_imports.dart';
 
 class AnnounceMentBottomSheet extends ConsumerStatefulWidget {
   final String header;
-  final bool isEdit;
 
   const AnnounceMentBottomSheet({
     super.key,
     required this.header,
-    required this.isEdit,
   });
 
   @override
@@ -47,7 +45,7 @@ class _AnnounceMentBottomSheetState
           Positioned.fill(
             child: Container(
               color: Constant.transparent,
-              child: Center(child: ColorLoader3()),
+              child: const Center(child: ColorLoader3()),
             ),
           ),
       ],
@@ -88,7 +86,7 @@ class _AnnounceMentBottomSheetState
       style: AppStyles.customTextStyle(
         context,
         Constant.BLACK_PRIMARY,
-        FontWeight.w600,
+        Constant.FONT_WEIGHT_600,
         Constant.CONTAINER_SIZE_20,
       ),
     );
@@ -97,7 +95,7 @@ class _AnnounceMentBottomSheetState
   Widget _buildDescriptionField(
       BuildContext context, CommonFieldsValidationNotifier validationState) {
     return CommonTextFieldWidget(
-      header: "Description",
+      header: StringsUtil.DESCREPTION_LABEL,
       placeholder: StringsUtil.ENTER_TEXT,
       errorText: validationState.firstFieldError,
       controller: descriptionController,
@@ -105,8 +103,8 @@ class _AnnounceMentBottomSheetState
           .read(commonFormFieldsValidationProvider.notifier)
           .setfirstField(value),
       isLastField: true,
-      maxLines: 5,
-      maxLength: 500,
+      maxLines: Constant.MAX_LINE_5,
+      maxLength: Constant.MAX_LENGTH_500,
     );
   }
 
@@ -115,21 +113,14 @@ class _AnnounceMentBottomSheetState
       height: Constant.CONTAINER_SIZE_48,
       width: double.infinity,
       child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Constant.GREEN_PRIMARY,
-          foregroundColor: Constant.WHITE_PRIMARY,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Constant.SIZE_10),
-          ),
-          padding: EdgeInsets.symmetric(vertical: Constant.CONTAINER_SIZE_12),
-        ),
+        style: AppStyles.alertBoxButtonStyle(),
         onPressed: () => _onSubmitPressed(),
         child: Text(
-          'Submit',
+          StringsUtil.SUBMIT_TEXT,
           style: AppStyles.customTextStyle(
             context,
             Constant.WHITE_PRIMARY,
-            FontWeight.w500,
+            Constant.FONT_WEIGHT_500,
             Constant.CONTAINER_SIZE_16,
           ),
         ),
@@ -147,16 +138,15 @@ class _AnnounceMentBottomSheetState
         .validateSingleFiels(context, descriptionController.text);
 
     if (!isValid) {
-      Utils.showToasts(
-          "Description cannot be empty", context, ToastGravity.CENTER);
+      Utils.showToasts(StringsUtil.DESCRIPTION_CANNOT_BE_EMPTY, context,
+          ToastGravity.CENTER);
       return;
     }
 
     Utils.showCustomDialogueBox(
       context: context,
-      title: "Confirm Submit?",
-      message:
-          "Are you sure you want to submit the announcement? This action cannot be undone?",
+      title: StringsUtil.CONFIRM_SUBMIT,
+      message: StringsUtil.SUBMIT_ANNOUNCEMENT_TEXT,
       onConfirm: _submitAnnouncementSafely,
     );
   }
@@ -195,7 +185,7 @@ class _AnnounceMentBottomSheetState
       setState(() => _isLoading = false);
 
       Utils.showToasts(
-        "Failed to submit announcement. Please try again.",
+        StringsUtil.DESCRIPTION_FAILED_WARNING,
         context,
         ToastGravity.CENTER,
       );
@@ -204,7 +194,7 @@ class _AnnounceMentBottomSheetState
 
   Map<String, dynamic> _getAnnouncementJsonData() {
     return {
-      "description": descriptionController.text,
+      "description": descriptionController.text.trim(),
       "petrolPumpId": petrolPumpId,
       "userId": loginUserId
     };

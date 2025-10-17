@@ -2,7 +2,6 @@ import 'package:efuelsoft/Screens/CommonScreens/first_time_user_create_password.
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_screen.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employee_attendance_list.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/utility/base_image_api.dart';
 
 class ViewEmployeeScreen extends ConsumerStatefulWidget {
   const ViewEmployeeScreen({super.key, required this.employeeDetail});
@@ -500,6 +499,9 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
     final name = employee.date ?? '';
     final designation = employee.startDate ?? '';
     final shiftStatus = employee.status ?? '';
+    final date = employee.date ?? '';
+    final startDate = employee.startDate ?? '';
+    final endDate = employee.endDate ?? '';
 
     return Container(
       decoration: AppStyles.listCardContainerDecoration(context),
@@ -539,6 +541,18 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
             Constant.CONTAINER_SIZE_14,
           ),
         ),
+        onTap: () {
+          Utils.showAnimatedBottomDialog(
+            context: context,
+            header: "",
+            child: Viewemployeebottomsheet(
+              id: employeeId,
+              startDate: date,
+              starttime: startDate,
+              endDate: endDate,
+            ),
+          );
+        },
       ),
     );
   }

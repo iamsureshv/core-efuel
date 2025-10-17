@@ -132,7 +132,7 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
             SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
             SizedBox(width: Constant.SIZE_05),
             Text(
-              "Edit",
+              StringsUtil.EDIT_KEY,
               style: AppStyles.customTextStyle(
                 context,
                 Constant.GREEN_PRIMARY,
@@ -224,7 +224,7 @@ class CreditPendingApprovalState extends ConsumerState<CreditPendingApproval> {
   Widget _buildLubricantList(
       BuildContext context, List<ProductDetails> products) {
     if (products.isEmpty) {
-      return const Center(child: Text("No products found"));
+      return Utils.buildErrorMessage(context, StringsUtil.NO_DATA_AVAILABLE);
     }
 
     return ListView.builder(

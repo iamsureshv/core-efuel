@@ -1,16 +1,17 @@
 import 'package:efuelsoft/common/app_imports.dart';
 
-class FuelTypes extends ConsumerStatefulWidget {
+class InitialFuelTypes extends ConsumerStatefulWidget {
   final GlobalKey<FormState>? formKey;
   final int? index;
 
-  const FuelTypes({this.formKey, this.index, Key? key}) : super(key: key);
+  const InitialFuelTypes({this.formKey, this.index, Key? key})
+      : super(key: key);
 
   @override
-  _FuelTypesState createState() => _FuelTypesState();
+  _InitialFuelTypesState createState() => _InitialFuelTypesState();
 }
 
-class _FuelTypesState extends ConsumerState<FuelTypes> {
+class _InitialFuelTypesState extends ConsumerState<InitialFuelTypes> {
   final ScrollController scrollController = ScrollController();
   final GlobalKey _othersFieldKey = GlobalKey();
   final GlobalKey<FormFieldState> fuelTypeFieldKey =

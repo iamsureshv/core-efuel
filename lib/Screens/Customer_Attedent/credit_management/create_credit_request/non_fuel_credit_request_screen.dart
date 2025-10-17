@@ -85,8 +85,7 @@ class _NonFuelCreditRequestScreenState
           vehicleController.text.trim().isNotEmpty;
 
       if (hasUserEnteredData || checkVehicleAndDriver) {
-        print(product
-            .toJson()); // You can also use product.toString() if you add one
+        print(product.toJson());
         return true;
       }
     }
@@ -485,7 +484,7 @@ class _NonFuelCreditRequestScreenState
       );
 
   Widget _buildBottomBar() => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: const BoxDecoration(
           color: Constant.WHITE_SECONDARY,
           boxShadow: [
@@ -508,19 +507,17 @@ class _NonFuelCreditRequestScreenState
                       Constant.CONTAINER_SIZE_16,
                     ),
                   ),
-                   Text(
+                  Text(
                     '  :  ',
                     style: AppStyles.customTextStyle(
-                      context, 
+                      context,
                       Constant.BLACK_PRIMARY,
                       Constant.FONT_WEIGHT_500,
                       Constant.CONTAINER_SIZE_16,
                     ),
                   ),
                   SvgPicture.asset(
-                   
                     ImageAndSvgUtils.RUPEE_ICON_SVG,
-                    
                   ),
                   const SizedBox(width: 4),
                   Text(
@@ -758,7 +755,9 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                   );
                 },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            padding: EdgeInsets.symmetric(
+                horizontal: Constant.CONTAINER_SIZE_12,
+                vertical: Constant.CONTAINER_SIZE_14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
