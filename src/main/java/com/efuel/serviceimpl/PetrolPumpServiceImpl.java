@@ -345,6 +345,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
             log.setClosingStock(stock.getCurrentStock());
             log.setCurrentStock(stock.getCurrentStock());
             log.setReceipt(stock.getCurrentStock());
+            log.setDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10));
             return log;
         }).toList();
 

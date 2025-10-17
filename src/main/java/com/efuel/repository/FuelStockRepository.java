@@ -24,16 +24,42 @@ public interface FuelStockRepository extends JpaRepository<FuelStock, Integer> {
     //         "where f.petrolPumpId = :petrolPumpId and Lower(f.status) = 'active'")
     // List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPumpId);
 
-    @Query("SELECT new com.efuel.response.FuelStockResponse(" +
-           "f.id, f.fuelType, f.tankCapacity/1000, fl.currentStock/1000, fl.openingStock/1000, fl.closingStock/1000, " +
-           "f.petrolPumpId, f.tankNumber, 'KL') " +
-       "FROM FuelStock f " +
-       "LEFT JOIN FuelStockLog fl ON fl.id = (" +
-           "SELECT MAX(fl2.id) FROM FuelStockLog fl2 WHERE fl2.fuelStockId = f.id" +
-       ") " +
-       "WHERE f.petrolPumpId = :petrolPumpId AND LOWER(f.status) = 'active' " +
-            "ORDER BY  f.tankNumber ASC")
-List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPumpId);
+//    @Query("SELECT new com.efuel.response.FuelStockResponse(" +
+//           "f.id, f.fuelType, f.tankCapacity/1000, fl.currentStock/1000, fl.openingStock/1000, fl.closingStock/1000, " +
+//           "f.petrolPumpId, f.tankNumber, 'KL') " +
+//       "FROM FuelStock f " +
+//       "LEFT JOIN FuelStockLog fl ON fl.id = (" +
+//           "SELECT MAX(fl2.id) FROM FuelStockLog fl2 WHERE fl2.fuelStockId = f.id" +
+//       ") " +
+//       "WHERE f.petrolPumpId = :petrolPumpId AND LOWER(f.status) = 'active' " +
+//            "ORDER BY  f.tankNumber ASC")
+//    List<FuelStockResponse> getAllFuelStock(@Param("petrolPumpId") Integer petrolPumpId);
+
+
+    @Query(value = """
+    SELECT 
+        f.id AS id,
+        f.fuel_type AS fuelType,
+        f.tank_capacity / 1000 AS tankCapacity,
+        fl.current_stock / 1000 AS currentStock,
+        fl.opening_stock / 1000 AS openingStock,
+        fl.closing_stock / 1000 AS closingStock,
+        f.petrol_pump_id AS petrolPumpId,
+        COALESCE(fl.tank_number, 0) AS tankNumber,
+        'KL' AS unit
+    FROM fuel_stock f
+    LEFT JOIN LATERAL (
+        SELECT fl2.current_stock, fl2.opening_stock, fl2.closing_stock, fl2.tank_number
+        FROM fuel_stock_log fl2
+        WHERE fl2.fuel_stock_id = f.id
+        ORDER BY TO_TIMESTAMP(fl2.date, 'DD-MM-YYYY HH24:MI:SS') DESC
+        LIMIT 1
+    ) fl ON TRUE
+    WHERE f.petrol_pump_id = :petrolPumpId
+      AND LOWER(f.status) = 'active'
+    ORDER BY tankNumber ASC
+    """, nativeQuery = true)
+    List<Object[]> getAllFuelStock(@Param("petrolPumpId") Integer petrolPumpId);
 
 
     @Query("""

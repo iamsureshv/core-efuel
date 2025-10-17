@@ -63,22 +63,68 @@ public class StockServiceImpl implements StockService {
     private String uploadPath;
 
 
+//    @Override
+//    public Map<String, Object> getFuelStock(Integer petrolPumpId) {
+//        try {
+//            if (petrolPumpId == null){
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//            List<FuelStockResponse> responses = fuelStockRepository.getAllFuelStock(petrolPumpId);
+//            if (CollectionUtils.isNotEmpty(responses)){
+//                return Map.of(EfuelConstants.MESSAGE, "All fuel stock list", "Fuel_stock_list", responses);
+//            }
+//            throw new RuntimeException("Fuel stock data not available");
+//        }catch (Exception e){
+//            log.error("Error on fetching data for fuel stock {} :",e.getMessage());
+//            throw e;
+//        }
+//    }
+
     @Override
     public Map<String, Object> getFuelStock(Integer petrolPumpId) {
         try {
-            if (petrolPumpId == null){
+            if (petrolPumpId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            List<FuelStockResponse> responses = fuelStockRepository.getAllFuelStock(petrolPumpId);
-            if (CollectionUtils.isNotEmpty(responses)){
-                return Map.of(EfuelConstants.MESSAGE, "All fuel stock list", "Fuel_stock_list", responses);
+
+            List<Object[]> results = fuelStockRepository.getAllFuelStock(petrolPumpId);
+
+            System.err.println("Petrol Pump ID: " + petrolPumpId + ", Results Count: " + (results != null ? results.size() : "null"));
+
+            if (CollectionUtils.isEmpty(results)) {
+                throw new RuntimeException("Fuel stock data not available for petrolPumpId: " + petrolPumpId);
             }
-            throw new RuntimeException("Fuel stock data not available");
-        }catch (Exception e){
-            log.error("Error on fetching data for fuel stock {} :",e.getMessage());
-            throw e;
+
+            List<FuelStockResponse> responses = results.stream().map(row -> FuelStockResponse.builder()
+                    .id(((Number) row[0]).intValue())
+                    .fuelType((String) row[1])
+                    .tankCapacity(((Number) row[2]).doubleValue())
+                    .currentStock(row[3] != null ? ((Number) row[3]).doubleValue() : 0.0)
+                    .openingStock(row[4] != null ? ((Number) row[4]).doubleValue() : 0.0)
+                    .closingStock(row[5] != null ? ((Number) row[5]).doubleValue() : 0.0)
+                    .petrolPumpId(((Number) row[6]).intValue())
+                    .tank(((Number) row[7]).intValue())
+                    .uom((String) row[8])
+                    .build()
+            ).toList();
+
+            log.info("Fetched {} fuel stock records for petrolPumpId {}", responses.size(), petrolPumpId);
+            return Map.of(
+                    EfuelConstants.MESSAGE, "All fuel stock list retrieved successfully",
+                    "Fuel_stock_list", responses,
+                    EfuelConstants.STATUS, "success"
+            );
+
+        } catch (Exception e) {
+            log.error("Error fetching fuel stock for petrolPumpId {}: {}", petrolPumpId, e.getMessage(), e);
+            return Map.of(
+                    EfuelConstants.MESSAGE, "Failed to fetch fuel stock data: " + e.getMessage(),
+                    EfuelConstants.STATUS, "error"
+            );
         }
+
     }
+
 
     @Override
     public Map<String, Object> getAllNonFuelStock(Integer petrolPumpId) {
