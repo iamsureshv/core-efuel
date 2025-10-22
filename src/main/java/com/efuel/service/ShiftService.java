@@ -29,7 +29,7 @@ public interface ShiftService {
 
     List<ShiftResponse> getShiftDetailsByDate(Integer userId, String startDate);
 
-    List<LeaveResponse> getLeaves(Integer userId, LocalDate startDate, LocalDate endDate, String status);
+    List<LeaveResponse> getLeaves(Integer attendanceId);
 
     void approveLeave(Integer id, Integer adminId, boolean approve, String remarks);
 

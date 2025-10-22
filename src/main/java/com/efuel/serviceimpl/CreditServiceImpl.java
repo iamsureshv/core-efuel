@@ -1160,6 +1160,7 @@ public class CreditServiceImpl implements CreditService {
 
                         customerRepository.save(customer);
                     }
+
                 }
 
                 else {
@@ -1196,6 +1197,11 @@ public class CreditServiceImpl implements CreditService {
                     sendCreditNotification(saveCreditDetails.getUser().getId(), saveCreditDetails.getPetrolPumpId(), saveCreditDetails.getCreditRequestType(), List.of(saveCreditDetails.getId()));
 
                 }
+
+                if(isCompleted){
+                    //send pushnotification for completed credit requests
+                    sendCreditCompleteNotification(saveCreditDetails.getUser().getId(),creditDetails.getPetrolPumpId(), creditDetails.getCreditRequestType(), List.of(creditDetails.getId()));
+                }
             }
             StringBuilder statusMessage = new StringBuilder();
 
@@ -1217,8 +1223,78 @@ public class CreditServiceImpl implements CreditService {
             return statusMessage.toString();
         }
 
+    private void sendCreditCompleteNotification(Integer senderUserId, Integer petrolPumpId, CreditRequestType creditRequestType,List<Integer> creditIds) {
+        List<Integer> targetRoleIds = List.of(1,3);
 
-        private String saveMultipartFile(MultipartFile file, String fileType, Integer customerId) throws IOException {
+        List<User> receipients = userRepository.findByRoleIdsAndPetrolPumpId(
+                        targetRoleIds,
+                        petrolPumpId)
+                .stream()
+                .toList();
+
+        if (receipients == null || receipients.isEmpty()) {
+            log.warn("No users found with roles {} at petrol pump ID: {}", targetRoleIds, petrolPumpId);
+        }
+
+        List<Customer> customer = customerRepository.findAllByCreditDetailsIdsIn(creditIds);
+        if (CollectionUtils.isNotEmpty(customer)){
+
+                String requestType = null;
+                if (creditRequestType.toString().equalsIgnoreCase(EfuelConstants.FUEL)){
+                    requestType = "Fuel ";
+                } else if (creditRequestType.toString().equalsIgnoreCase(EfuelConstants.NON_FUEL_CREDIT)){
+                    requestType = "NonFuel ";
+                }
+
+                String body = requestType + "credit request completed  successfully for customer "+ customer.get(0).getName();
+                String title = "Credit Request Completed";
+                NotificationDetails notificationDetails = new NotificationDetails();
+                notificationDetails.setTitle(title);
+                notificationDetails.setSubject(body);
+                notificationDetails.setNotificationType("Credit Request");
+                notificationDetails.setStatus("Pending");
+                notificationDetails.setPetrolPumpId(petrolPumpId);
+                notificationDetails = notificationDetailsRepository.save(notificationDetails);
+
+            log.info("Sending credit notification for approval to roles: {}", targetRoleIds);
+
+            List<UserNoticeMapping> mappings = new ArrayList<>();
+            for (User recipient : receipients) {
+                UserNoticeMapping mapping = new UserNoticeMapping();
+                mapping.setSenderId(senderUserId);
+                mapping.setReceiverId(recipient.getId());
+                mapping.setNotificationId(notificationDetails.getId());
+                mapping.setIsRead(false);
+                mappings.add(mapping);
+            }
+            userNoticeMappingRepository.saveAll(mappings);
+
+            List<String> deviceTokens = receipients.stream()
+                    .map(User::getDeviceId)
+                    .filter(Objects::nonNull)
+                    .filter(token -> !token.isEmpty())
+                    .toList();
+
+            if (deviceTokens.isEmpty()) {
+                log.warn("No device tokens found for roles {} at petrol pump ID: {}", targetRoleIds, petrolPumpId);
+                return;
+            }
+
+            NotificationRequestNew request = new NotificationRequestNew();
+            request.setTitle(title);
+            request.setBody(body);
+            request.setDeviceTokens(deviceTokens);
+            request.setData(Map.of("action", "Credit Completed"));
+
+            log.info("Sending push notification to devices: {}", deviceTokens);
+            String result = PushNotificationService.sendNotificationToMultipleDevices(request);
+            log.info("Push notification result: {}", result);
+
+        }
+    }
+
+
+    private String saveMultipartFile(MultipartFile file, String fileType, Integer customerId) throws IOException {
             String fileName = fileType + "_" + customerId + "_" + System.currentTimeMillis() ;
             Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
             Path filePath = directoryPath.resolve(fileName).normalize();

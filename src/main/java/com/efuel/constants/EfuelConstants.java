@@ -13,6 +13,7 @@ public class EfuelConstants {
 	public static final String HALF_DAY = "HALF_DAY";
 	public static final String FULL_DAY = "FULL_DAY" ;
 	public static final String PENDING = "Pending";
+    public static final String NON_FUEL_CREDIT="Non_fuel";
 	public static final String FUEL="Fuel";
 	public static final String NON_FUEL="Non-fuel";
 	public static final String APPROVED ="Approved" ;
@@ -271,8 +272,6 @@ public class EfuelConstants {
 	public static String MESSAGE = "message";
 	public static String STATUS = "status";
 	public static String ERROR = "error";
-	public static String VALUE = "value";
-	public static String VALUES = "values";
 	
 	public static String STATUS_ACTIVE = "ACTIVE";
 	public static String STATUS_INACTIVE = "INACTIVE";

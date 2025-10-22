@@ -27,6 +27,14 @@ public interface LeaveRepository extends JpaRepository<Leaves, Integer> {
 
     @Query("""
             SELECT l FROM Leaves l
+            JOIN AttendanceDetails a ON a.leave.id = l.id
+            WHERE a.id = :attendanceId
+            """)
+    List<Leaves> findByAttendanceId(Integer attendanceId);
+
+
+    @Query("""
+            SELECT l FROM Leaves l
             WHERE l.status = :status
             AND l.petrolPumpId = :petrolPumpId
             AND l.active = true

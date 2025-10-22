@@ -153,15 +153,9 @@ public class ShiftController {
     Fetch the leave details by userId,startDate,endDate and status
     */
     @GetMapping("leavesbystatus")
-    public ResponseEntity<List<LeaveResponse>> getLeavesByStatuses(
-            @RequestParam Integer userId,
-            @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate startDate,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate endDate,
-            @RequestParam String status) {
+    public ResponseEntity<List<LeaveResponse>> getLeavesByStatuses(@RequestParam Integer attendanceId) {
 
-        log.info("Fetching leaves with parameters: userId={}, startDate={}, endDate={}, status={}", userId, startDate, endDate, status);
-
-        List<LeaveResponse> leaves = shiftService.getLeaves(userId, startDate, endDate, status);
+        List<LeaveResponse> leaves = shiftService.getLeaves(attendanceId);
 
         if (leaves.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)

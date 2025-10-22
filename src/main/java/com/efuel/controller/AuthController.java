@@ -854,9 +854,9 @@ public class AuthController {
 	}
 
 	@PostMapping("/uploadexpensesexcel")
-	public ResponseEntity<String> uploadExpenseExcel(@RequestPart("file") MultipartFile file) {
+	public ResponseEntity<String> uploadExpenseExcel(@RequestPart("file") MultipartFile file, @RequestParam Integer petrolPumpId) {
 		try {
-			String result = expenseService.excelUploadExpense(file);
+			String result = expenseService.excelUploadExpense(file,petrolPumpId);
 			return ResponseEntity.ok(result);
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Upload failed: " + e.getMessage());

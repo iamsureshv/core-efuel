@@ -807,7 +807,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         userNoticeMappingRepository.save(mapping);
     }
 
-    public String excelUploadExpense(MultipartFile file) {
+    public String excelUploadExpense(MultipartFile file, Integer petrolPumpId) {
         try (Workbook workbook = WorkbookFactory.create(file.getInputStream())) {
 
             // --- Helper to safely extract string from any cell ---
@@ -834,11 +834,12 @@ public class ExpenseServiceImpl implements ExpenseService {
                 Row row = dgFuelSheet.getRow(i);
                 if (row == null) continue;
 
-                Double volume = (row.getCell(0) != null) ? row.getCell(0).getNumericCellValue() : null;
-                Double totalAmount = (row.getCell(1) != null) ? row.getCell(1).getNumericCellValue() : null;
-                String expenseDate = getCellString.apply(row.getCell(2));
-                String pumpIdStr = getCellString.apply(row.getCell(3));
-                Integer petrolPumpId = (pumpIdStr != null && !pumpIdStr.isEmpty()) ? Integer.parseInt(pumpIdStr) : null;
+                String expenseDate = getCellString.apply(row.getCell(0));
+                Double volume = (row.getCell(1) != null) ? row.getCell(1).getNumericCellValue() : null;
+                Double totalAmount = (row.getCell(2) != null) ? row.getCell(2).getNumericCellValue() : null;
+
+//                String pumpIdStr = getCellString.apply(row.getCell(3));
+//                Integer petrolPumpId = (pumpIdStr != null && !pumpIdStr.isEmpty()) ? Integer.parseInt(pumpIdStr) : null;
 
                 ExpenseDetails expense = ExpenseDetails.builder()
                         .expenseType(EfuelConstants.DG_FUEL)
@@ -861,12 +862,12 @@ public class ExpenseServiceImpl implements ExpenseService {
                 Row row = otherExpenseSheet.getRow(i);
                 if (row == null) continue;
 
-                String title = getCellString.apply(row.getCell(0));
-                Double totalAmount = (row.getCell(1) != null) ? row.getCell(1).getNumericCellValue() : null;
-                String expenseDate = getCellString.apply(row.getCell(2));
+                String expenseDate = getCellString.apply(row.getCell(0));
+                String title = getCellString.apply(row.getCell(1));
+                Double totalAmount = (row.getCell(2) != null) ? row.getCell(2).getNumericCellValue() : null;
                 String description = getCellString.apply(row.getCell(3));
-                String pumpIdStr = getCellString.apply(row.getCell(4));
-                Integer petrolPumpId = (pumpIdStr != null && !pumpIdStr.isEmpty()) ? Integer.parseInt(pumpIdStr) : null;
+//                String pumpIdStr = getCellString.apply(row.getCell(4));
+//                Integer petrolPumpId = (pumpIdStr != null && !pumpIdStr.isEmpty()) ? Integer.parseInt(pumpIdStr) : null;
 
                 ExpenseDetails expense = ExpenseDetails.builder()
                         .expenseType(EfuelConstants.OTHER_EXPENSE)

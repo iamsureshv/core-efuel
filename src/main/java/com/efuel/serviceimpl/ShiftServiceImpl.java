@@ -750,24 +750,12 @@ public class ShiftServiceImpl implements ShiftService {
         }
     }
 
-    public List<LeaveResponse> getLeaves(Integer userId, LocalDate startDate, LocalDate endDate, String status) {
-        log.info("Fetching leaves with parameters: userId={}, startDate={}, endDate={}, status={}", userId, startDate, endDate, status);
+    @Override
+    public List<LeaveResponse> getLeaves(Integer attendanceId) {
 
-        if (endDate == null) {
-            endDate = startDate;
-        }
-        LocalDateTime startDateTime = startDate.atStartOfDay();
-        LocalDateTime endDateTime = endDate.plusDays(1).atStartOfDay();
+        List<Leaves> leaves = leaveRepository.findByAttendanceId(attendanceId);
 
-        log.info("Converted date range: startDateTime={}, endDateTime={}", startDateTime, endDateTime);
-
-        log.info("Executing query with parameters: userId={}, startDateTime={}, endDateTime={}, status={}", userId, startDateTime, endDateTime, status);
-
-        List<Leaves> leaves = leaveRepository.findLeavesByFilters(userId, startDateTime, endDateTime, status);
-
-        log.info("Leaves fetched: {}", leaves);
-
-        if (leaves.isEmpty()) {
+        if (CollectionUtils.isEmpty(leaves)) {
             log.info("No leaves found for the given parameters.");
         }
 

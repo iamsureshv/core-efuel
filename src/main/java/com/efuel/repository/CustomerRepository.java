@@ -35,4 +35,10 @@ public interface CustomerRepository extends JpaRepository<Customer,Integer> {
             """)
     Optional<Customer> findByPhoneNumberANDPetrolPumpId(String phoneNumber, Integer petrolPumpId);
 
+    @Query("""
+    SELECT DISTINCT c FROM Customer c
+    JOIN c.creditDetails cd
+    WHERE cd.id IN :creditIds
+    """)
+    List<Customer> findAllByCreditDetailsIdsIn(List<Integer> creditIds);
 }
