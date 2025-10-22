@@ -2,7 +2,6 @@ package com.efuel.repository;
 
 import com.efuel.model.NozzleReading;
 import com.efuel.response.FuelResponseForProfitLoss;
-import com.google.api.gax.rpc.ServerStream;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,7 +12,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 @Repository
 public interface NozzleReadingRepository extends JpaRepository<NozzleReading, Integer> {

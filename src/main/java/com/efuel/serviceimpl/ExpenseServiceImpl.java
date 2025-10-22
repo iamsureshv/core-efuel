@@ -23,9 +23,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -59,6 +57,8 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Value("${shift.upload.path}")
     private String uploadPath;
+
+
 
     @Override
     public void saveDGFuelling(DGFuelingInput dgFuellingInput, MultipartFile receiptImage) {
@@ -807,7 +807,90 @@ public class ExpenseServiceImpl implements ExpenseService {
         userNoticeMappingRepository.save(mapping);
     }
 
+    public String excelUploadExpense(MultipartFile file) {
+        try (Workbook workbook = WorkbookFactory.create(file.getInputStream())) {
 
+            // --- Helper to safely extract string from any cell ---
+            java.util.function.Function<Cell, String> getCellString = cell -> {
+                if (cell == null) return null;
+                switch (cell.getCellType()) {
+                    case STRING: return cell.getStringCellValue().trim();
+                    case NUMERIC:
+                        if (DateUtil.isCellDateFormatted(cell)) {
+                            return new java.text.SimpleDateFormat("dd-MM-yyyy")
+                                    .format(cell.getDateCellValue());
+                        } else {
+                            return String.valueOf((long) cell.getNumericCellValue());
+                        }
+                    case BOOLEAN: return String.valueOf(cell.getBooleanCellValue());
+                    case FORMULA: return cell.getCellFormula();
+                    default: return null;
+                }
+            };
+
+            // --- 1. DG Fuel Expenses ---
+            Sheet dgFuelSheet = workbook.getSheetAt(0);
+            for (int i = 1; i <= dgFuelSheet.getLastRowNum(); i++) {
+                Row row = dgFuelSheet.getRow(i);
+                if (row == null) continue;
+
+                Double volume = (row.getCell(0) != null) ? row.getCell(0).getNumericCellValue() : null;
+                Double totalAmount = (row.getCell(1) != null) ? row.getCell(1).getNumericCellValue() : null;
+                String expenseDate = getCellString.apply(row.getCell(2));
+                String pumpIdStr = getCellString.apply(row.getCell(3));
+                Integer petrolPumpId = (pumpIdStr != null && !pumpIdStr.isEmpty()) ? Integer.parseInt(pumpIdStr) : null;
+
+                ExpenseDetails expense = ExpenseDetails.builder()
+                        .expenseType(EfuelConstants.DG_FUEL)
+                        .volume(volume)
+                        .totalAmount(totalAmount)
+                        .petrolPumpId(petrolPumpId)
+                        .expenseDate(expenseDate)
+                        .status(EfuelConstants.APPROVED)
+                        .isActive(EfuelConstants.STATUS_ACTIVE)
+                        .createdTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST())
+                        .updatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST())
+                        .build();
+
+                expenseRepository.save(expense);
+            }
+
+            // --- 2. Other Expenses ---
+            Sheet otherExpenseSheet = workbook.getSheetAt(1);
+            for (int i = 1; i <= otherExpenseSheet.getLastRowNum(); i++) {
+                Row row = otherExpenseSheet.getRow(i);
+                if (row == null) continue;
+
+                String title = getCellString.apply(row.getCell(0));
+                Double totalAmount = (row.getCell(1) != null) ? row.getCell(1).getNumericCellValue() : null;
+                String expenseDate = getCellString.apply(row.getCell(2));
+                String description = getCellString.apply(row.getCell(3));
+                String pumpIdStr = getCellString.apply(row.getCell(4));
+                Integer petrolPumpId = (pumpIdStr != null && !pumpIdStr.isEmpty()) ? Integer.parseInt(pumpIdStr) : null;
+
+                ExpenseDetails expense = ExpenseDetails.builder()
+                        .expenseType(EfuelConstants.OTHER_EXPENSE)
+                        .title(title)
+                        .totalAmount(totalAmount)
+                        .petrolPumpId(petrolPumpId)
+                        .expenseDate(expenseDate)
+                        .description(description)
+                        .status(EfuelConstants.APPROVED)
+                        .isActive(EfuelConstants.STATUS_ACTIVE)
+                        .createdTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST())
+                        .updatedTime(EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST())
+                        .build();
+
+                expenseRepository.save(expense);
+            }
+
+            return "Expense data uploaded successfully";
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "Error while processing Excel: " + e.getMessage();
+        }
+    }
 
 
 }
