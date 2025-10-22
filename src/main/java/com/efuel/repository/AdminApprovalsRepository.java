@@ -3,7 +3,6 @@ package com.efuel.repository;
 import com.efuel.model.AdminApprovals;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
