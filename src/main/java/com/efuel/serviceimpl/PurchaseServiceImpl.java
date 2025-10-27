@@ -802,7 +802,7 @@ public class PurchaseServiceImpl implements PurchaseService {
 
 
     @Override
-    public String excelUploadPurchase(MultipartFile file) throws IOException {
+    public String excelUploadPurchase(MultipartFile file, Integer petrolPumpId) throws IOException {
         Workbook workbook = WorkbookFactory.create(file.getInputStream());
         Map<String, PurchaseDetails> purchaseMap = new HashMap<>(); // Key: invoiceNo
 
@@ -834,9 +834,9 @@ public class PurchaseServiceImpl implements PurchaseService {
             String invoiceNo = getCellAsString.apply(row.getCell(2));
             if (invoiceNo.isEmpty()) continue;
 
-            Integer pumpId = (int) row.getCell(6).getNumericCellValue();
-            PetrolPump petrolPump = petrolPumpRepository.findById(pumpId)
-                    .orElseThrow(() -> new RuntimeException("Invalid Petrol Pump ID: " + pumpId));
+//            Integer pumpId = (int) row.getCell(6).getNumericCellValue();
+            PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId)
+                    .orElseThrow(() -> new RuntimeException("Invalid Petrol Pump ID: " + petrolPumpId));
 
             PurchaseDetails purchase = purchaseMap.get(invoiceNo);
             if (purchase == null) {
@@ -854,12 +854,12 @@ public class PurchaseServiceImpl implements PurchaseService {
             }
 
             PurchaseFuelType fuel = new PurchaseFuelType();
-            fuel.setFuelType(getCellAsString.apply(row.getCell(7)));
-            fuel.setLitres(getNumeric(row.getCell(8)));
-            fuel.setBaseValue(getNumeric(row.getCell(9)));
-            fuel.setVat(getNumeric(row.getCell(10)));
-            fuel.setTcs(getNumeric(row.getCell(11)));
-            fuel.setAmount(getNumeric(row.getCell(12)));
+            fuel.setFuelType(getCellAsString.apply(row.getCell(6)));
+            fuel.setLitres(getNumeric(row.getCell(7)));
+            fuel.setBaseValue(getNumeric(row.getCell(8)));
+            fuel.setVat(getNumeric(row.getCell(9)));
+            fuel.setTcs(getNumeric(row.getCell(10)));
+            fuel.setAmount(getNumeric(row.getCell(11)));
             fuel.setPurchaseDetails(purchase);
 
             purchase.getFuelDetails().add(fuel);
@@ -873,9 +873,9 @@ public class PurchaseServiceImpl implements PurchaseService {
 
             String invoiceNo = getCellAsString.apply(row.getCell(2));
             if (invoiceNo.isEmpty()) continue;
-            Integer pumpId = (int) row.getCell(7).getNumericCellValue();
-            PetrolPump petrolPump = petrolPumpRepository.findById(pumpId)
-                    .orElseThrow(() -> new RuntimeException("Invalid Petrol Pump ID: " + pumpId));
+//            Integer pumpId = (int) row.getCell(7).getNumericCellValue();
+            PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId)
+                    .orElseThrow(() -> new RuntimeException("Invalid Petrol Pump ID: " + petrolPumpId));
 
 
             PurchaseDetails purchase = purchaseMap.get(invoiceNo);
@@ -889,22 +889,22 @@ public class PurchaseServiceImpl implements PurchaseService {
                 purchase.setSchemaDiscount(getNumeric(row.getCell(5)));
                 purchase.setTaxableAmount(getNumeric(row.getCell(6)));
                 purchase.setPetrolPump(petrolPump);
-                purchase.setCgst(getNumeric(row.getCell(8)));
-                purchase.setSgst(getNumeric(row.getCell(9)));
-                purchase.setNetTotal(getNumeric(row.getCell(10)));
-                purchase.setRoundOff(getNumeric(row.getCell(11)));
+                purchase.setCgst(getNumeric(row.getCell(7)));
+                purchase.setSgst(getNumeric(row.getCell(8)));
+                purchase.setNetTotal(getNumeric(row.getCell(9)));
+                purchase.setRoundOff(getNumeric(row.getCell(10)));
                 purchase.setPurchaseRequestType(EfuelConstants.NON_FUEL);
-                purchase.setInvoiceAmount(getNumeric(row.getCell(12)));
+                purchase.setInvoiceAmount(getNumeric(row.getCell(11)));
                 purchase.setProductDetails(new HashSet<>());
                 purchaseMap.put(invoiceNo, purchase);
             }
 
             PurchaseProduct product = new PurchaseProduct();
-            product.setProductCategory(getCellAsString.apply(row.getCell(13)));
-            product.setProductType(getCellAsString.apply(row.getCell(14)));
-            product.setProductName(getCellAsString.apply(row.getCell(15)));
-            product.setUomQuantity(getNumeric(row.getCell(16)));
-            product.setPrice(getNumeric(row.getCell(17)));
+            product.setProductCategory(getCellAsString.apply(row.getCell(12)));
+            product.setProductType(getCellAsString.apply(row.getCell(13)));
+            product.setProductName(getCellAsString.apply(row.getCell(14)));
+            product.setUomQuantity(getNumeric(row.getCell(15)));
+            product.setPrice(getNumeric(row.getCell(16)));
             product.setPurchaseDetails(purchase);
 
             purchase.getProductDetails().add(product);

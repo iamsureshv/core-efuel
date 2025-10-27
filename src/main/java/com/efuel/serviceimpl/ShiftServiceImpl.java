@@ -1013,6 +1013,7 @@ public class ShiftServiceImpl implements ShiftService {
         if (key == null || key.trim().isEmpty()) {
             // Fetch all global keys
             List<Dropdown> globalDropdowns = dropDownRepository.findAll();
+            System.err.println("Global Dropdowns: " + globalDropdowns);
 
             for (Dropdown global : globalDropdowns) {
                 Set<String> combinedValues = new LinkedHashSet<>();

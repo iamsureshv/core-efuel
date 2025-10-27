@@ -30,7 +30,7 @@ public interface PurchaseService {
 
     List<PurchaseDetails> getPurchasesBetweenDatesAndPump(LocalDate startDate, LocalDate endDate, Integer petrolPumpId);
 
-    String excelUploadPurchase(MultipartFile file) throws IOException;
+    String excelUploadPurchase(MultipartFile file, Integer petrolPumpId) throws IOException;
 
 //    ResponseEntity<byte[]> fetchFile(String fileName);
 

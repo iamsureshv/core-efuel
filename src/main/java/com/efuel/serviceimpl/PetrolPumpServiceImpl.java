@@ -2254,29 +2254,37 @@ private void sendNotificationOfFuelPrice(Integer userId, Integer petrolPumpId, S
 		return list;
 	}
 
-	private String getCellValueAsString(Cell cell) {
-		if (cell == null) return "";
-		switch (cell.getCellType()) {
-			case STRING:
-				return cell.getStringCellValue().trim();
-			case NUMERIC:
-				if (DateUtil.isCellDateFormatted(cell)) {
-					return cell.getDateCellValue().toString();
-				}
-				double numValue = cell.getNumericCellValue();
-				if (numValue == (long) numValue) {
-					return String.valueOf((long) numValue);
-				} else {
-					return String.valueOf(numValue);
-				}
-			case BOOLEAN:
-				return String.valueOf(cell.getBooleanCellValue());
-			case FORMULA:
-				return cell.getCellFormula();
-			default:
-				return "";
-		}
-	}
+    private String getCellValueAsString(Cell cell) {
+        if (cell == null) return "";
+
+        switch (cell.getCellType()) {
+            case STRING:
+                return cell.getStringCellValue().trim();
+            case NUMERIC:
+                if (DateUtil.isCellDateFormatted(cell)) {
+                    // Format properly to dd-MM-yyyy
+                    Date date = cell.getDateCellValue();
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+                    return date.toInstant()
+                            .atZone(ZoneId.systemDefault())
+                            .toLocalDate()
+                            .format(formatter);
+                }
+                double numValue = cell.getNumericCellValue();
+                if (numValue == (long) numValue) {
+                    return String.valueOf((long) numValue);
+                } else {
+                    return String.valueOf(numValue);
+                }
+            case BOOLEAN:
+                return String.valueOf(cell.getBooleanCellValue());
+            case FORMULA:
+                return cell.getCellFormula();
+            default:
+                return "";
+        }
+    }
+
 
 
 }
