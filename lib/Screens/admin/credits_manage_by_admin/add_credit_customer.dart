@@ -15,26 +15,24 @@ class AddCreditCustomerScreen extends ConsumerStatefulWidget {
 class _AddCreditCustomerScreenState
     extends ConsumerState<AddCreditCustomerScreen> {
   final List<VehicleList> vehicleList = [VehicleList()];
-
   final _customerNameController = TextEditingController();
   final _companyNameController = TextEditingController();
   final _phoneNumberController = TextEditingController();
   final _addressController = TextEditingController();
   final _dueAmountController = TextEditingController();
-
   final _creditLimitController = TextEditingController();
   final _startDateController = TextEditingController();
   final _endDateController = TextEditingController();
   final _interestRateController = TextEditingController();
   String? selectedRepaymentType;
   bool _isLoading = false;
-
   File? aadharImage;
   File? bankPassbookImage;
-
   String? identityFile;
   String? chequeFile;
   int customerID = 0;
+  int loginUserId = 0;
+  int petrolPumpId = 0;
 
   @override
   void initState() {
@@ -57,26 +55,7 @@ class _AddCreditCustomerScreenState
         _addressController.text = profileData.address ?? "";
 
         identityFile = profileData.identityProof ?? "";
-        if (identityFile != null && identityFile!.isNotEmpty) {
-          // _base64ToFile(
-          //         identityFile!, profileData.identityProof ?? "identity.png")
-          //     .then((file) {
-          //   setState(() {
-          //     aadharImage = file;
-          //   });
-          // });
-        }
-
         chequeFile = profileData.bankCheque ?? "";
-        if (chequeFile != null && chequeFile!.isNotEmpty) {
-          // _base64ToFile(
-          //         chequeFile!, profileData.identityProof ?? "blank_cheque.png")
-          //     .then((file) {
-          //   setState(() {
-          //     bankPassbookImage = file;
-          //   });
-          // });
-        }
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
           setState(() {
@@ -103,36 +82,25 @@ class _AddCreditCustomerScreenState
     }
   }
 
-  int loginUserId = 0;
-  int petrolPumpId = 0;
-
   fetchLoginUserDetails() async {
     final userId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
     });
   }
 
-  Future<File> _base64ToFile(String base64Str, String fileName) async {
-    final bytes = base64Decode(base64Str);
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/$fileName');
-    return await file.writeAsBytes(bytes);
-  }
-
-  void addNozzleInput() {
+  void addVehicleInput() {
     setState(() {
       vehicleList.add(VehicleList());
     });
   }
 
-  void removeNozzleInput(int index) {
+  void removeVehicleInput(int index) {
     setState(() {
       vehicleList.removeAt(index);
     });
@@ -503,7 +471,7 @@ class _AddCreditCustomerScreenState
                                     top: -10,
                                     right: -10,
                                     child: IconButton(
-                                      onPressed: () => removeNozzleInput(i),
+                                      onPressed: () => removeVehicleInput(i),
                                       icon: SvgPicture.asset(
                                           ImageAndSvgUtils.CLOSE_SVG,
                                           color: Constant.BLACK_PRIMARY),
@@ -618,10 +586,7 @@ class _AddCreditCustomerScreenState
                 ],
               ),
             ),
-            if (_isLoading)
-              Center(
-                child: ColorLoader3(),
-              )
+            if (_isLoading) const Center(child: ColorLoader3())
           ],
         ),
       ),
@@ -639,24 +604,8 @@ class _AddCreditCustomerScreenState
                 onPressed: () async {
                   final formNotifier =
                       ref.read(addCreditCustomerFormProvider.notifier);
-
-                  // final vehicleNumberController = vehicleList
-                  //     .map((input) => input.vehicleNumber)
-                  //     .toList();
-
-                  // final vehicleType = vehicleList
-                  //     .map((input) => input.vehicleType)
-                  //     .toList();
-
-                  // final tankCapacityController = vehicleList
-                  //     .map((input) => input.tankCapacity)
-                  //     .toList();
-                  // final fuelTypes =
-                  //     vehicleList.map((input) => input.fuelType).toList();
-
                   final isFormValid = formNotifier.validateForm(
                     customerNameNumber: _customerNameController.text,
-                    // companyName: _companyNameController.text,
                     phoneNumber: _phoneNumberController.text,
                     address: _addressController.text,
                     dueAmount: _dueAmountController.text,
@@ -664,10 +613,6 @@ class _AddCreditCustomerScreenState
                     startDate: _startDateController.text,
                     endDate: _endDateController.text,
                     repaymentType: selectedRepaymentType ?? "",
-                    // vehicleType: vehicleType,
-                    // vehicleControllers: vehicleNumberController,
-                    // tankCapacityControllers: tankCapacityController,
-                    // fuelTypes: fuelTypes,
                   );
 
                   if (!isFormValid) {
@@ -715,8 +660,8 @@ class _AddCreditCustomerScreenState
                               .read(addCreditCustomerProvider(params).future);
                         }
 
-                        final message =
-                            response.message ?? StringsUtil.SOMETHING_WENT_WRONG;
+                        final message = response.message ??
+                            StringsUtil.SOMETHING_WENT_WRONG;
                         final statusCode = response.statusCode ?? 500;
 
                         if (!mounted) return;
@@ -1229,4 +1174,4 @@ class VehicleList {
     };
   }
 }
-//989
+//1177

@@ -9,13 +9,13 @@ class SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(Constant.CONTAINER_SIZE_14),
       decoration: AppStyles.cardContainerDecoration(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title,
             style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                FontWeight.w500, Constant.CONTAINER_SIZE_18)),
-        const SizedBox(height: 16),
+                Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_18)),
+        SizedBox(height: Constant.CONTAINER_SIZE_16),
         ...children,
       ]),
     );

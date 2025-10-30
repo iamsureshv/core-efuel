@@ -79,7 +79,7 @@ class _AddProductTypeAndNameBottomSheetState
           Positioned.fill(
             child: Container(
               color: Constant.transparent,
-              child: Center(child: ColorLoader3()),
+              child: const Center(child: ColorLoader3()),
             ),
           ),
       ],

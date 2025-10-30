@@ -29,10 +29,10 @@ class _SplashScreenState extends State<SplashScreen> {
     final role =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
 
-    // debugPrint("🔎 [SplashScreen] lastLoginStr: $lastLoginStr");
-    // debugPrint("🔎 [SplashScreen] isSubScribed: $isSubScribed");
-    // debugPrint("🔎 [SplashScreen] isFirstTime: $isFirstTime");
-    // debugPrint("🔎 [SplashScreen] role: $role");
+    // debugPrint(" [SplashScreen] lastLoginStr: $lastLoginStr");
+    // debugPrint(" [SplashScreen] isSubScribed: $isSubScribed");
+    // debugPrint(" [SplashScreen] isFirstTime: $isFirstTime");
+    // debugPrint(" [SplashScreen] role: $role");
 
     String route = '/login';
 
@@ -42,43 +42,43 @@ class _SplashScreenState extends State<SplashScreen> {
         final now = DateTime.now();
         final difference = now.difference(lastLogin).inDays;
         debugPrint(
-            "📅 [SplashScreen] Last login: $lastLogin | Days since: $difference");
+            " [SplashScreen] Last login: $lastLogin | Days since: $difference");
 
         if (difference < 6) {
           if (role == "CUSTOMER_ATTENDANT") {
             route = '/customer';
-            debugPrint("✅ Navigating to CUSTOMER dashboard");
+            debugPrint(" Navigating to CUSTOMER dashboard");
           } else if (role == "SUPER_ADMIN") {
             route = '/super';
-            debugPrint("✅ Navigating to SUPER ADMIN dashboard");
+            debugPrint(" Navigating to SUPER ADMIN dashboard");
           } else {
             if (isIntialSetup != true && role == StringsUtil.ROLE_ADMIN) {
               route = '/initial';
               debugPrint(
-                  "⚠️ User not subscribed → Navigating to Initial screen");
+                  " User not subscribed → Navigating to Initial screen");
             } else if (isFirstTime == true) {
               route = '/login';
-              debugPrint("🆕 First-time login detected → Navigating to Login");
+              debugPrint(" First-time login detected → Navigating to Login");
             } else {
               route = '/admin';
-              debugPrint("✅ Navigating to ADMIN dashboard");
+              debugPrint(" Navigating to ADMIN dashboard");
             }
           }
         } else {
           route = '/login';
-          debugPrint("⌛ Last login was 6+ days ago → Redirecting to Login");
+          debugPrint(" Last login was 6+ days ago → Redirecting to Login");
         }
       } else {
         route = '/login';
         debugPrint(
-            "❌ Date parsing failed for lastLoginStr: $lastLoginStr → Redirecting to Login");
+            " Date parsing failed for lastLoginStr: $lastLoginStr → Redirecting to Login");
       }
     } else {
       route = '/login';
-      debugPrint("ℹ️ No last login found in storage → Redirecting to Login");
+      debugPrint("ℹ No last login found in storage → Redirecting to Login");
     }
 
-    debugPrint("➡️ Final Route: $route");
+    debugPrint(" Final Route: $route");
 
     // ignore: use_build_context_synchronously
     Navigator.of(context).pushReplacementNamed(route);
@@ -89,7 +89,7 @@ class _SplashScreenState extends State<SplashScreen> {
     return Scaffold(
       body: Center(
         child: SvgPicture.asset(
-          ImageAndSvgUtils.LOO,
+          ImageAndSvgUtils.SPLASH_LOGO_ICON,
           height: Constant.CONTAINER_SIZE_200,
         ),
       ),

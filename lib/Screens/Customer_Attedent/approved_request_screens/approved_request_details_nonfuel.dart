@@ -1018,22 +1018,16 @@ class ApprovedRequestDetailsState
                     ),
                   );
                 },
-                loading: () => Center(
-                  child: ColorLoader3(),
-                ),
-                error: (err, stack) => Center(
-                  child: Text("$err"),
-                ),
+                loading: () => const Center(child: ColorLoader3()),
+                error: (err, stack) => Center(child: Text("$err")),
               ),
               if (_isLoading)
                 Padding(
                   padding: EdgeInsets.only(
                     bottom: MediaQuery.of(context).viewInsets.bottom,
                   ),
-                  child: SizedBox(
-                    child: Center(
-                      child: ColorLoader3(),
-                    ),
+                  child: const SizedBox(
+                    child: Center(child: ColorLoader3()),
                   ),
                 ),
             ],

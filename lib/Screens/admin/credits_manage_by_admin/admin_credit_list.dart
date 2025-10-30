@@ -1,5 +1,5 @@
-import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_approved_non_fuel_credit.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/Screens/Customer_Attedent/credit_management/view_credit_request_status/view_approved_non_fuel_credit.dart';
 import 'package:efuelsoft/widgets/filter_bottom_sheet.dart';
 
 class AdminCreditListScreen extends ConsumerStatefulWidget {
@@ -788,7 +788,7 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(
-            color: Constant.GREEN_PRIMARY, // Green Border when focused
+            color: Constant.GREEN_PRIMARY,
             width: 1.5,
           ),
         ),

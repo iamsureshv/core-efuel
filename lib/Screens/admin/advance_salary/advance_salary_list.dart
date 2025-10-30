@@ -42,7 +42,7 @@ class _AdvanceSalaryListScreenState
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
 
     return WillPopScope(
@@ -148,7 +148,7 @@ class _AdvanceSalaryListScreenState
             },
             child: Container(
               margin: EdgeInsets.symmetric(
-                  vertical: Constant.SIZE_08, horizontal: 10),
+                  vertical: Constant.SIZE_08, horizontal: Constant.SIZE_10),
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
@@ -218,7 +218,8 @@ class _AdvanceSalaryListScreenState
             .toList();
 
         if (employees.isEmpty) {
-          return _noDataWidget("No Employees Data Available");
+          return Utils.buildErrorMessage(
+              context, "No Employees Data Available");
         }
 
         return Padding(
@@ -230,7 +231,7 @@ class _AdvanceSalaryListScreenState
           ),
         );
       },
-      loading: () => Center(child: ColorLoader3()),
+      loading: () => const Center(child: ColorLoader3()),
       error: (err, _) => Center(child: Text(err.toString())),
     );
   }
@@ -325,12 +326,13 @@ class _AdvanceSalaryListScreenState
     return salaryData.when(
       data: (salary) {
         final data = salary.advanceSalaryList ?? [];
-        if (data.isEmpty) return _noDataWidget("No Data Available");
+        if (data.isEmpty) Utils.buildErrorMessage(context, "No Data Available");
 
         final filtered = _filterAdvanceSalaryByMonth(data);
 
         if (filtered.isEmpty) {
-          return _noDataWidget("No data found for $selectedMonth");
+          return Utils.buildErrorMessage(
+              context, "No data found for $selectedMonth");
         }
 
         final grouped = _groupByMonthYear(filtered);
@@ -348,7 +350,7 @@ class _AdvanceSalaryListScreenState
           }).toList(),
         );
       },
-      loading: () => Center(child: ColorLoader3()),
+      loading: () => const Center(child: ColorLoader3()),
       error: (err, _) => Center(child: Text(err.toString())),
     );
   }
@@ -461,7 +463,7 @@ class _AdvanceSalaryListScreenState
                 children: [
                   SvgPicture.asset(
                     ImageAndSvgUtils.RUPEE_SVG,
-                    color: item.status == "Rejected"
+                    color: item.status == StringsUtil.REJECTED_LABEL
                         ? Constant.RED_PRIMARY
                         : Constant.GREEN_PRIMARY,
                     width: Constant.CONTAINER_SIZE_16,
@@ -472,7 +474,7 @@ class _AdvanceSalaryListScreenState
                     item.requestedAmount.toString(),
                     style: AppStyles.customTextStyle(
                       context,
-                      item.status == "Rejected"
+                      item.status == StringsUtil.REJECTED_LABEL
                           ? Constant.RED_PRIMARY
                           : Constant.GREEN_PRIMARY,
                       Constant.FONT_WEIGHT_500,
@@ -486,20 +488,6 @@ class _AdvanceSalaryListScreenState
                 size: Constant.CONTAINER_SIZE_16,
                 color: Constant.BLACK_SECONDARY),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _noDataWidget(String message) {
-    return Center(
-      child: Text(
-        message,
-        style: AppStyles.customTextStyle(
-          context,
-          Constant.BLACK_PRIMARY,
-          Constant.FONT_WEIGHT_500,
-          Constant.CONTAINER_SIZE_16,
         ),
       ),
     );

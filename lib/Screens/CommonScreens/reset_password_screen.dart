@@ -39,7 +39,7 @@ class ForgetPasswordResetScreenState
                 ),
               ),
             ),
-            if (_isLoading) Positioned.fill(child: ColorLoader3()),
+            if (_isLoading) const Positioned.fill(child: ColorLoader3()),
           ],
         ),
       ),
@@ -201,7 +201,8 @@ class ForgetPasswordResetScreenState
       }
     } catch (e) {
       // ignore: use_build_context_synchronously
-      Utils.showToasts(StringsUtil.SOMETHING_WENT_WRONG, context, ToastGravity.CENTER);
+      Utils.showToasts(
+          StringsUtil.SOMETHING_WENT_WRONG, context, ToastGravity.CENTER);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

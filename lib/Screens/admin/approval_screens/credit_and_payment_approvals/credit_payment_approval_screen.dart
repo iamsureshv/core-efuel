@@ -33,7 +33,7 @@ class CreditPaymentApprovalListState
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
@@ -45,32 +45,32 @@ class CreditPaymentApprovalListState
     return Container(
       color: Constant.WHITE_SECONDARY,
       child: creditListAsync.when(
-        loading: () => Center(child: ColorLoader3()),
+        loading: () => const Center(child: ColorLoader3()),
         error: (err, stack) => _buildErrorMessage(context, err.toString()),
         data: (creditList) {
-  var items = creditList.pendingCreditPaymentList;
+          var items = creditList.pendingCreditPaymentList;
 
-  if (items == null || items.isEmpty) {
-    return _buildNoDataMessage(context);
-  }
+          if (items == null || items.isEmpty) {
+            return _buildNoDataMessage(context);
+          }
 
-  // 🔑 Sort items by date (latest first)
-  items.sort((a, b) {
-    final dateA = DateTime.tryParse(a.date ?? '') ?? DateTime(1900);
-    final dateB = DateTime.tryParse(b.date ?? '') ?? DateTime(1900);
-    return dateB.compareTo(dateA); // descending
-  });
+          // 🔑 Sort items by date (latest first)
+          items.sort((a, b) {
+            final dateA = DateTime.tryParse(a.date ?? '') ?? DateTime(1900);
+            final dateB = DateTime.tryParse(b.date ?? '') ?? DateTime(1900);
+            return dateB.compareTo(dateA); // descending
+          });
 
-  return ListView.separated(
-    padding: EdgeInsets.all(Constant.SIZE_06),
-    itemCount: items.length,
-    separatorBuilder: (_, __) => SizedBox(height: Constant.SIZE_08),
-    itemBuilder: (context, index) {
-      final item = items[index];
-      return _buildCreditPaymentTile(context, item);
-    },
-  );
-},
+          return ListView.separated(
+            padding: EdgeInsets.all(Constant.SIZE_06),
+            itemCount: items.length,
+            separatorBuilder: (_, __) => SizedBox(height: Constant.SIZE_08),
+            itemBuilder: (context, index) {
+              final item = items[index];
+              return _buildCreditPaymentTile(context, item);
+            },
+          );
+        },
 
         // data: (creditList) {
         //   final items = creditList.pendingCreditPaymentList;

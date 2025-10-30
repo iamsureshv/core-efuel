@@ -31,7 +31,7 @@ class ViewSelectedUserSalaryScreen extends ConsumerWidget {
           future: _fetchLoginUserDetails(employee),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return Center(child: ColorLoader3());
+              return const Center(child: ColorLoader3());
             }
             if (snapshot.hasError) {
               return Center(
@@ -87,17 +87,8 @@ class ViewSelectedUserSalaryScreen extends ConsumerWidget {
                           <ApprovedAdvanceSalaryList>[];
 
                       if (data.isEmpty) {
-                        return Center(
-                          child: Text(
-                            "No Data Available",
-                            style: AppStyles.customTextStyle(
-                              context,
-                              Constant.BLACK_PRIMARY,
-                              Constant.FONT_WEIGHT_600,
-                              Constant.CONTAINER_SIZE_20,
-                            ),
-                          ),
-                        );
+                        return Utils.buildErrorMessage(
+                            context, StringsUtil.NO_DATA_AVAILABLE);
                       }
 
                       return ListView.builder(
@@ -109,7 +100,7 @@ class ViewSelectedUserSalaryScreen extends ConsumerWidget {
                         },
                       );
                     },
-                    loading: () => Center(child: ColorLoader3()),
+                    loading: () => const Center(child: ColorLoader3()),
                     error: (err, _) => Center(
                       child: Text(
                         err.toString(),
@@ -144,12 +135,12 @@ class ViewSelectedUserSalaryScreen extends ConsumerWidget {
   }
 }
 
-class _SalaryCard extends StatelessWidget {
+class _SalaryCard extends ConsumerWidget {
   const _SalaryCard({required this.item});
   final ApprovedAdvanceSalaryList item;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return GestureDetector(
       onTap: () {
         Utils.showAnimatedBottomDialog(
@@ -207,7 +198,7 @@ class _SalaryCard extends StatelessWidget {
                 children: [
                   SvgPicture.asset(
                     ImageAndSvgUtils.RUPEE_SVG,
-                    color: item.status == "Rejected"
+                    color: item.status == StringsUtil.REJECTED_LABEL
                         ? Constant.RED_PRIMARY
                         : Constant.GREEN_PRIMARY,
                     width: Constant.CONTAINER_SIZE_16,
@@ -218,7 +209,7 @@ class _SalaryCard extends StatelessWidget {
                     item.requestedAmount.toString(),
                     style: AppStyles.customTextStyle(
                       context,
-                      item.status == "Rejected"
+                      item.status == StringsUtil.REJECTED_LABEL
                           ? Constant.RED_PRIMARY
                           : Constant.GREEN_PRIMARY,
                       Constant.FONT_WEIGHT_500,

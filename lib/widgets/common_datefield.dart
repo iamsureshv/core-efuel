@@ -7,6 +7,8 @@ class CommonDateFieldWidget extends ConsumerWidget {
   final String? header;
   final bool isTransparent;
   final bool isEditable;
+  final bool showHeader;
+  final String? plaseHolderFormat;
 
   const CommonDateFieldWidget({
     super.key,
@@ -15,7 +17,9 @@ class CommonDateFieldWidget extends ConsumerWidget {
     required this.onTaped,
     this.header,
     this.isTransparent = false,
+    this.plaseHolderFormat = "HH mmmm ss",
     this.isEditable = false,
+    this.showHeader = true,
   });
 
   @override
@@ -23,7 +27,7 @@ class CommonDateFieldWidget extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (header != null && header!.isNotEmpty)
+        if (header != null && header!.isNotEmpty && showHeader)
           Padding(
             padding: EdgeInsets.only(bottom: Constant.SIZE_05),
             child: Text(

@@ -42,7 +42,7 @@ class _AdminNotificationScreenState
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     final params = jsonEncode({
       "petrolPumpId": petrolPumpId,
@@ -81,7 +81,7 @@ class _AdminNotificationScreenState
           children: [
             notificationListAsync.when(
               data: (data) => _buildNotificationList(context, data),
-              loading: () => Center(child: ColorLoader3()),
+              loading: () => const Center(child: ColorLoader3()),
               error: (err, _) => Center(
                 child: Text(
                   "$err",
@@ -94,7 +94,7 @@ class _AdminNotificationScreenState
                 ),
               ),
             ),
-            if (_isLoading) Center(child: ColorLoader3())
+            if (_isLoading) const Center(child: ColorLoader3())
           ],
         ),
       ),

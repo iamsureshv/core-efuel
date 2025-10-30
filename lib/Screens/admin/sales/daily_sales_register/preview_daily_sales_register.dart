@@ -19,10 +19,10 @@ class PreviewDailySalesScreen extends ConsumerStatefulWidget {
 class PreviewDailySalesScreenState
     extends ConsumerState<PreviewDailySalesScreen> {
   int selectedIndex = 0;
-  bool _isLoading = false;
-
   int loginUserId = 0;
   int petrolPumpId = 0;
+  bool _isLoading = false;
+
   @override
   void initState() {
     super.initState();
@@ -66,7 +66,7 @@ class PreviewDailySalesScreenState
               children: [
                 // Custom Tab Bar
                 SizedBox(
-                  height: 50,
+                  height: Constant.CONTAINER_SIZE_50,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     itemCount: salesDataList.length,
@@ -80,10 +80,12 @@ class PreviewDailySalesScreenState
                         },
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 300),
-                          margin: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 8),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
+                          margin: EdgeInsets.symmetric(
+                              horizontal: Constant.SIZE_08,
+                              vertical: Constant.SIZE_08),
+                          padding: EdgeInsets.symmetric(
+                              horizontal: Constant.CONTAINER_SIZE_16,
+                              vertical: Constant.SIZE_08),
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? Constant.BLACK_PRIMARY
@@ -103,7 +105,7 @@ class PreviewDailySalesScreenState
                                   isSelected
                                       ? Constant.WHITE_PRIMARY
                                       : Constant.BLACK_PRIMARY,
-                                  FontWeight.w400,
+                                  Constant.FONT_WEIGHT_400,
                                   Constant.CONTAINER_SIZE_14),
                             ),
                           ),
@@ -117,16 +119,14 @@ class PreviewDailySalesScreenState
                 // Content
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.all(8.0),
+                    padding: EdgeInsets.all(Constant.SIZE_08),
                     child: ListView(
                       children: [
                         Container(
                           decoration:
                               AppStyles.cardContainerDecoration(context),
-                          padding: const EdgeInsets.all(10),
-                          margin: const EdgeInsets.all(
-                            8.0,
-                          ),
+                          padding: EdgeInsets.all(Constant.SIZE_10),
+                          margin: EdgeInsets.all(Constant.SIZE_08),
                           child: Column(
                             children: [
                               _buildSectionTitle("Invoice PDF"),
@@ -141,17 +141,18 @@ class PreviewDailySalesScreenState
                                   },
                                   child: Container(
                                     padding: EdgeInsets.symmetric(
-                                        vertical: 10,
+                                        vertical: Constant.SIZE_10,
                                         horizontal: Constant.CONTAINER_SIZE_12),
                                     decoration: BoxDecoration(
                                       color: Constant.WHITE_SECONDARY,
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(
+                                          Constant.CONTAINER_SIZE_12),
                                     ),
                                     child: Row(
                                       children: [
                                         SvgPicture.asset(ImageAndSvgUtils
                                             .IMAGE_PLACEHOLDER_SVG),
-                                        const SizedBox(width: 10),
+                                        SizedBox(width: Constant.SIZE_10),
                                         Expanded(
                                           child: Text(
                                             selectedImage.path.split('/').last,
@@ -170,10 +171,10 @@ class PreviewDailySalesScreenState
                             ],
                           ),
                         ),
-                        const SizedBox(height: 5),
+                        SizedBox(height: Constant.SIZE_05),
                         Container(
-                          margin: const EdgeInsets.symmetric(
-                            horizontal: 8.0,
+                          margin: EdgeInsets.symmetric(
+                            horizontal: Constant.SIZE_08,
                           ),
                           decoration:
                               AppStyles.cardContainerDecoration(context),
@@ -182,13 +183,13 @@ class PreviewDailySalesScreenState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
-                                padding: const EdgeInsets.all(8.0),
+                                padding: EdgeInsets.all(Constant.SIZE_08),
                                 child: Text(
                                   'Dip Details:',
                                   style: AppStyles.customTextStyle(
                                       context,
                                       Constant.BLACK_PRIMARY,
-                                      FontWeight.w600,
+                                      Constant.FONT_WEIGHT_600,
                                       Constant.CONTAINER_SIZE_20),
                                 ),
                               ),
@@ -210,11 +211,10 @@ class PreviewDailySalesScreenState
                             ],
                           ),
                         ),
-                        const SizedBox(height: 10),
+                        SizedBox(height: Constant.SIZE_10),
                         Container(
-                          margin: const EdgeInsets.symmetric(
-                            horizontal: 8.0,
-                          ),
+                          margin: EdgeInsets.symmetric(
+                              horizontal: Constant.SIZE_08),
                           decoration:
                               AppStyles.cardContainerDecoration(context),
                           child: Column(
@@ -222,13 +222,13 @@ class PreviewDailySalesScreenState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
-                                padding: const EdgeInsets.all(8.0),
+                                padding: EdgeInsets.all(Constant.SIZE_08),
                                 child: Text(
                                   'Stock Details:',
                                   style: AppStyles.customTextStyle(
                                       context,
                                       Constant.BLACK_PRIMARY,
-                                      FontWeight.w600,
+                                      Constant.FONT_WEIGHT_600,
                                       Constant.CONTAINER_SIZE_20),
                                 ),
                               ),
@@ -249,11 +249,10 @@ class PreviewDailySalesScreenState
                             ],
                           ),
                         ),
-                        const SizedBox(height: 10),
+                        SizedBox(height: Constant.SIZE_10),
                         Container(
-                          margin: const EdgeInsets.symmetric(
-                            horizontal: 8.0,
-                          ),
+                          margin: EdgeInsets.symmetric(
+                              horizontal: Constant.SIZE_08),
                           decoration:
                               AppStyles.cardContainerDecoration(context),
                           child: Column(
@@ -261,13 +260,13 @@ class PreviewDailySalesScreenState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
-                                padding: const EdgeInsets.all(8.0),
+                                padding: EdgeInsets.all(Constant.SIZE_08),
                                 child: Text(
                                   'Sales Details:',
                                   style: AppStyles.customTextStyle(
                                       context,
                                       Constant.BLACK_PRIMARY,
-                                      FontWeight.w600,
+                                      Constant.FONT_WEIGHT_600,
                                       Constant.CONTAINER_SIZE_20),
                                 ),
                               ),
@@ -298,14 +297,10 @@ class PreviewDailySalesScreenState
                 ),
               ],
             ),
-            if (_isLoading)
-              Center(
-                child: ColorLoader3(),
-              ),
+            if (_isLoading) const Center(child: ColorLoader3()),
           ],
         ),
       ),
-      // bottomNavigationBar: _buildBottomBar(context),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: SizedBox(
         width: double.infinity,
@@ -330,7 +325,6 @@ class PreviewDailySalesScreenState
                     Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
                     return;
                   } else {
-                    Utils.printLog("Submitting fuel Purchase $salesDataList");
                     if (mounted) {
                       setState(() {
                         _isLoading = true;
@@ -339,7 +333,6 @@ class PreviewDailySalesScreenState
                     final List<Map<String, dynamic>> salesDataJsonList =
                         salesDataList.map((e) => e.toJson()).toList();
 
-                    Utils.printLog("Final Data $salesDataJsonList");
                     try {
                       final params = {
                         'petrolPumpID': petrolPumpId,
@@ -350,49 +343,7 @@ class PreviewDailySalesScreenState
                             ? "${NetworkUrl.updateDsrUrl}?date=$createdDate&petrolPumpId=$petrolPumpId"
                             : "${NetworkUrl.addDsrUrl}?userId=$loginUserId&petrolPumpId=$petrolPumpId",
                       };
-                      Utils.printLog("Json Params $params");
 
-                      // Download Started
-//                       final hasPermission =
-//                           await Utils.requestStoragePermission();
-
-//                       if (!hasPermission) {
-//                         Utils.printLog("Storage permission denied");
-//                         return;
-//                       }
-
-//                       final Directory downloadsDir =
-//                           Directory('/storage/emulated/0/Download');
-
-//                       if (!downloadsDir.existsSync()) {
-//                         downloadsDir.createSync(recursive: true);
-//                       }
-
-//                       String filePath = '${downloadsDir.path}/sales.txt';
-
-// // Avoid overwriting, add (1), (2)...
-//                       int count = 1;
-//                       while (File(filePath).existsSync()) {
-//                         filePath = '${downloadsDir.path}/sales($count).txt';
-//                         count++;
-//                       }
-
-//                       final file = File(filePath);
-
-// // ✅ Write params as JSON
-//                       final jsonString = jsonEncode(params);
-//                       await file.writeAsString(jsonString);
-
-//                       Utils.printLog("Android file saved at: $filePath");
-//                       Utils.showToasts(
-//                         "File downloaded successfully",
-//                         // ignore: use_build_context_synchronously
-//                         context,
-//                         ToastGravity.CENTER,
-//                       );
-
-//                       await OpenFile.open(filePath);
-// Download Ended
                       final SuccessErrorMessageModel responseData;
                       if (widget.isEdit) {
                         responseData =
@@ -407,8 +358,6 @@ class PreviewDailySalesScreenState
                             responseData.message?.isNotEmpty == true
                                 ? responseData.message
                                 : responseData.error;
-
-                        Utils.printLog("Final Message: $message");
 
                         if (message != null && message.isNotEmpty) {
                           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -440,9 +389,9 @@ class PreviewDailySalesScreenState
             },
             style: AppStyles.alertBoxButtonStyle(),
             child: Text(
-              widget.isEdit ? 'Update' : 'Submit',
+              widget.isEdit ? StringsUtil.UPDATE_TEXT : StringsUtil.SUBMIT_TEXT,
               style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_16),
+                  Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
             ),
           ),
         ),
@@ -467,7 +416,8 @@ class PreviewDailySalesScreenState
 
   Widget _buildRow(String label, dynamic value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
+      padding: EdgeInsets.symmetric(
+          vertical: Constant.SIZE_04, horizontal: Constant.CONTAINER_SIZE_16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

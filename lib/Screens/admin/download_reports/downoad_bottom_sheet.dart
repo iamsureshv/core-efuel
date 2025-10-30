@@ -18,9 +18,7 @@ class DateRangeBottomSheet extends ConsumerStatefulWidget {
 class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
   final TextEditingController invoiceDateController = TextEditingController();
   final TextEditingController delivaryDateController = TextEditingController();
-
   bool _isLoading = false;
-
   int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
@@ -42,9 +40,10 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
       child: Stack(
         children: [
           Container(
-            padding:  EdgeInsets.all(Constant.CONTAINER_SIZE_20),
-            decoration:  BoxDecoration(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(Constant.CONTAINER_SIZE_24)),
+            padding: EdgeInsets.all(Constant.CONTAINER_SIZE_20),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(Constant.CONTAINER_SIZE_24)),
               color: Constant.WHITE_PRIMARY,
             ),
             child: Column(
@@ -56,32 +55,38 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                   widget.header != null
                       ? widget.header ?? ""
                       : 'Select date range for report download',
-                  style: AppStyles.customTextStyle(context,
-                      Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_600, 20),
+                  style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_600,
+                      Constant.CONTAINER_SIZE_20),
                 ),
                 if (widget.header != null) ...[
-                  const SizedBox(height: 10),
+                  SizedBox(height: Constant.SIZE_10),
                   Text(
                     'Select date range for report download',
-                    style: AppStyles.customTextStyle(context,
-                        Constant.BLACK_SECONDARY, Constant.FONT_WEIGHT_500, 18),
+                    style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_18),
                   ),
                 ],
-                const SizedBox(height: 15),
+                SizedBox(height: Constant.CONTAINER_SIZE_15),
                 Row(
                   children: [
                     Expanded(
                       child:
                           _buildDateField("Start Date", invoiceDateController),
                     ),
-                    const SizedBox(width: 16),
+                    SizedBox(width: Constant.CONTAINER_SIZE_16),
                     Expanded(
                       child:
                           _buildDateField("End Date", delivaryDateController),
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: Constant.CONTAINER_SIZE_24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -97,11 +102,11 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                               context,
                               const Color(0xFF268F5D),
                               Constant.FONT_WEIGHT_500,
-                              16),
+                              Constant.CONTAINER_SIZE_16),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 15.0),
+                    SizedBox(width: Constant.CONTAINER_SIZE_15),
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () async {
@@ -228,7 +233,7 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                               context,
                               Constant.WHITE_PRIMARY,
                               Constant.FONT_WEIGHT_500,
-                              16),
+                              Constant.CONTAINER_SIZE_16),
                         ),
                       ),
                     ),
@@ -240,7 +245,7 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
           if (_isLoading)
             SizedBox(
               height: Constant.CONTAINER_SIZE_200,
-              child: Center(child: ColorLoader3()),
+              child: const Center(child: ColorLoader3()),
             ),
         ],
       ),
@@ -301,7 +306,6 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
         String filePath =
             '${downloadsDir.path}/$baseFileName-$formattedDate.$fileExtension';
 
-// Ensure uniqueness (optional fallback if file exists)
         int count = 1;
         while (File(filePath).existsSync()) {
           filePath =
@@ -348,7 +352,7 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
             Constant.CONTAINER_SIZE_14,
           ),
         ),
-        const SizedBox(height: 5),
+        SizedBox(height: Constant.SIZE_05),
         TextFormField(
           readOnly: true,
           controller: selectedController,
@@ -365,12 +369,12 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
                 ImageAndSvgUtils.CALENDAR_SVG,
                 color: Constant.BLACK_SECONDARY,
                 height: 18.8,
-                width: 15,
+                width: Constant.CONTAINER_SIZE_15,
               ),
               onPressed: () => _selectDate(label),
             ),
-            contentPadding:
-                const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+            contentPadding: EdgeInsets.symmetric(
+                vertical: Constant.SIZE_10, horizontal: Constant.SIZE_10),
             hintText: "DD/MM/YYYY",
             hintStyle: AppStyles.customTextStyle(
               context,
@@ -380,18 +384,17 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
             ),
             filled: true,
             fillColor: Colors.white,
-            // Default Border
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(Constant.SIZE_10),
               borderSide: const BorderSide(
                 color: Color(0xFF666666),
-                width: 0.3, // Reduce border width here
+                width: 0.3,
               ),
             ),
 
             // Focused Border (When clicked)
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(Constant.SIZE_10),
               borderSide: const BorderSide(
                 color: Constant.GREEN_PRIMARY,
                 width: 1.5,
@@ -399,18 +402,18 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
             ),
 
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(Constant.SIZE_10),
               borderSide: const BorderSide(
                 color: Color(0xFF666666),
-                width: 0.2, // Reduced width
+                width: 0.2,
               ),
             ),
 
             // Error Border
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(Constant.SIZE_10),
               borderSide: const BorderSide(
-                color: Colors.red, // Error color
+                color: Colors.red,
                 width: 1.5,
               ),
             ),
@@ -432,7 +435,7 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
     bool isMonthlyExpenseProofScreen =
         widget.screenFrom == "Monthly Proof of Expense";
 
-    // ✅ Screens where future dates are not allowed
+    //  Screens where future dates are not allowed
     bool restrictFutureDate = isDensityScreen ||
         isSalesScreen ||
         isGstReportScreen ||
@@ -441,8 +444,8 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
 
     picker.DatePicker.showDatePicker(
       context,
-      theme: const picker.DatePickerTheme(
-        containerHeight: 210.0,
+      theme: picker.DatePickerTheme(
+        containerHeight: Constant.CONTAINER_SIZE_210,
       ),
       minTime: minSelectableDate,
       maxTime: restrictFutureDate ? DateTime.now() : DateTime(2100, 12, 31),
@@ -451,7 +454,7 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
         String formattedDate = isDensityScreen
             ? DateFormat('dd/MM/yyyy').format(date)
             : isSalesScreen
-                ? DateFormat('dd-MM-yyyy').format(date) // sales format
+                ? DateFormat('dd-MM-yyyy').format(date)
                 : isProfitScreen
                     ? DateFormat('MMMM-yyyy').format(date)
                     : DateFormat('dd-MM-yyyy').format(date);
@@ -508,171 +511,4 @@ class _DateRangeBottomSheetState extends ConsumerState<DateRangeBottomSheet> {
       locale: picker.LocaleType.en,
     );
   }
-
-  // Future<void> _selectDate(String label) async {
-  //   DateTime now = DateTime.now();
-  //   DateTime minSelectableDate = now.subtract(const Duration(days: 30 * 7));
-
-  //   bool isDensityScreen = widget.screenFrom == "density";
-  //   bool isSalesScreen = widget.screenFrom == "sales";
-  //   bool isProfitScreen = widget.screenFrom == "profitAndLoss";
-
-  //   bool isGstReportScreen = widget.screenFrom == "gstReport";
-  //   bool isMonthlyExpenseScreen = widget.screenFrom == "Monthly Expense";
-  //   bool isMonthlyExpenseProofScreen =
-  //       widget.screenFrom == "Monthly Proof of Expense";
-
-  //   picker.DatePicker.showDatePicker(
-  //     context,
-  //     theme: const picker.DatePickerTheme(
-  //       containerHeight: 210.0,
-  //     ),
-  //     minTime: minSelectableDate,
-  //     maxTime: (isDensityScreen || isSalesScreen)
-  //         ? DateTime.now() // ✅ restrict to today for both density & sales
-  //         : widget.screenFrom == "gstReport"
-  //             ? DateTime.now()
-  //             : DateTime(2100, 12, 31), // fallback for others
-
-  //     showTitleActions: true,
-  //     onConfirm: (date) {
-  //       String formattedDate = isDensityScreen
-  //           ? DateFormat('dd/MM/yyyy').format(date)
-  //           : isSalesScreen
-  //               ? DateFormat('dd-MM-yyyy').format(date) // ✅ sales own format
-  //               : isProfitScreen
-  //                   ? DateFormat('MMMM-yyyy').format(date)
-  //                   : DateFormat('dd-MM-yyyy').format(date);
-
-  //       setState(() {
-  //         if (label == "Start Date") {
-  //           if (delivaryDateController.text.isNotEmpty) {
-  //             DateTime endDate = DateFormat(
-  //               isDensityScreen
-  //                   ? 'dd/MM/yyyy'
-  //                   : isSalesScreen
-  //                       ? 'dd-MM-yyyy'
-  //                       : isProfitScreen
-  //                           ? 'MMMM-yyyy'
-  //                           : 'dd-MM-yyyy',
-  //             ).parse(delivaryDateController.text);
-
-  //             if (date.isAfter(endDate)) {
-  //               Utils.showToasts(
-  //                 "Start date should be before end date",
-  //                 context,
-  //                 ToastGravity.CENTER,
-  //               );
-  //               return;
-  //             }
-  //           }
-  //           invoiceDateController.text = formattedDate;
-  //         } else {
-  //           if (invoiceDateController.text.isNotEmpty) {
-  //             DateTime startDate = DateFormat(
-  //               isDensityScreen
-  //                   ? 'dd/MM/yyyy'
-  //                   : isSalesScreen
-  //                       ? 'dd-MM-yyyy'
-  //                       : isProfitScreen
-  //                           ? 'MMMM-yyyy'
-  //                           : 'dd-MM-yyyy',
-  //             ).parse(invoiceDateController.text);
-
-  //             if (date.isBefore(startDate)) {
-  //               Utils.showToasts(
-  //                 "End date should be after start date",
-  //                 context,
-  //                 ToastGravity.CENTER,
-  //               );
-  //               return;
-  //             }
-  //           }
-  //           delivaryDateController.text = formattedDate;
-  //         }
-  //       });
-  //     },
-  //     currentTime: now,
-  //     locale: picker.LocaleType.en,
-  //   );
-  // }
-
-  // Future<void> _selectDate(String label) async {
-  //   DateTime now = DateTime.now();
-  //   DateTime minSelectableDate = now.subtract(const Duration(days: 30 * 7));
-
-  //   // ✅ Check if the screen is density
-  //   bool isDensityScreen = widget.screenFrom == "density";
-  //   bool sales = widget.screenFrom == "sales";
-
-  //   bool isProfitScreen = widget.screenFrom == "profitAndLoss";
-
-  //   picker.DatePicker.showDatePicker(
-  //     context,
-  //     theme: const picker.DatePickerTheme(
-  //       containerHeight: 210.0,
-  //     ),
-  //     minTime: minSelectableDate,
-  //     maxTime: isDensityScreen
-  //         ? DateTime.now() // ✅ restrict to today for density
-  //         : widget.screenFrom == "gstReport"
-  //             ? DateTime.now() // keep existing logic
-  //             : DateTime(2100, 12, 31), // fallback for others
-
-  //     showTitleActions: true,
-  //     onConfirm: (date) {
-  //       String formattedDate = isDensityScreen
-  //           ? DateFormat('dd/MM/yyyy').format(date)
-  //           : isProfitScreen
-  //               ? DateFormat('MMMM-yyyy').format(date)
-  //               : DateFormat('dd-MM-yyyy').format(date);
-
-  //       setState(() {
-  //         if (label == "Start Date") {
-  //           if (delivaryDateController.text.isNotEmpty) {
-  //             DateTime endDate = DateFormat(
-  //               isDensityScreen
-  //                   ? 'dd/MM/yyyy'
-  //                   : isProfitScreen
-  //                       ? 'MMMM-yyyy'
-  //                       : 'dd-MM-yyyy',
-  //             ).parse(delivaryDateController.text);
-
-  //             if (date.isAfter(endDate)) {
-  //               Utils.showToasts(
-  //                 "Start date should be before end date",
-  //                 context,
-  //                 ToastGravity.CENTER,
-  //               );
-  //               return;
-  //             }
-  //           }
-  //           invoiceDateController.text = formattedDate;
-  //         } else {
-  //           if (invoiceDateController.text.isNotEmpty) {
-  //             DateTime startDate = DateFormat(
-  //               isDensityScreen
-  //                   ? 'dd/MM/yyyy'
-  //                   : isProfitScreen
-  //                       ? 'MMMM-yyyy'
-  //                       : 'dd-MM-yyyy',
-  //             ).parse(invoiceDateController.text);
-
-  //             if (date.isBefore(startDate)) {
-  //               Utils.showToasts(
-  //                 "End date should be after start date",
-  //                 context,
-  //                 ToastGravity.CENTER,
-  //               );
-  //               return;
-  //             }
-  //           }
-  //           delivaryDateController.text = formattedDate;
-  //         }
-  //       });
-  //     },
-  //     currentTime: now,
-  //     locale: picker.LocaleType.en,
-  //   );
-  // }
 }

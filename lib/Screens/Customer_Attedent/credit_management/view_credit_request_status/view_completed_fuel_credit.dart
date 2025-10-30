@@ -168,7 +168,7 @@ class ViewCompletedCreditFuelState
             if (widget.status == StringsUtil.COMPLETED_LABEL)
               _buildRow(context,
                   label: StringsUtil.GIVEN_LITRES_LABEL,
-                  value: item.approvedLitres?.toString() ?? "-"),
+                  value: item.givenLitres?.toString() ?? "-"),
             SizedBox(height: Constant.SIZE_08),
             GestureDetector(
               onTap: () {

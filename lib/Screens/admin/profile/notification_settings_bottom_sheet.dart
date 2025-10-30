@@ -30,7 +30,6 @@ class _NotificationSettingsBottomSheetState
     'Once in 7 days',
   ];
 
-  int loginUserId = 0;
   int petrolPumpId = 0;
   @override
   void initState() {
@@ -42,14 +41,10 @@ class _NotificationSettingsBottomSheetState
   }
 
   fetchLoginUserDetails() async {
-    final userId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
-      loginUserId = userId;
       petrolPumpId = pumpId;
     });
   }
@@ -57,19 +52,19 @@ class _NotificationSettingsBottomSheetState
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 16, right: 16, top: 10),
+      padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
       child: Stack(
         children: [
           SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHandle(),
-                const SizedBox(height: 16),
+                const DragIndicatorWidget(),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
                 _buildHeader(context),
-                const SizedBox(height: 8),
+                SizedBox(height: Constant.SIZE_08),
                 _buildSubHeader(context),
-                const SizedBox(height: 8),
+                SizedBox(height: Constant.SIZE_08),
                 ..._notificationOptions.map((option) {
                   return Column(
                     children: [
@@ -80,8 +75,8 @@ class _NotificationSettingsBottomSheetState
                           });
                         },
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 8), // Less vertical space
+                          padding:
+                              EdgeInsets.symmetric(vertical: Constant.SIZE_08),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -90,7 +85,7 @@ class _NotificationSettingsBottomSheetState
                                 style: AppStyles.customTextStyle(
                                   context,
                                   Constant.BLACK_PRIMARY,
-                                  FontWeight.w500,
+                                  Constant.FONT_WEIGHT_500,
                                   Constant.CONTAINER_SIZE_18,
                                 ),
                               ),
@@ -135,12 +130,12 @@ class _NotificationSettingsBottomSheetState
                                                   updateParams)
                                               .future);
 
-                                      final message =
-                                          responseData.message?.isNotEmpty ==
-                                                  true
-                                              ? responseData.message
-                                              : responseData.error ??
-                                                  StringsUtil.SOMETHING_WENT_WRONG;
+                                      final message = responseData
+                                                  .message?.isNotEmpty ==
+                                              true
+                                          ? responseData.message
+                                          : responseData.error ??
+                                              StringsUtil.SOMETHING_WENT_WRONG;
 
                                       ref.invalidate(getProfileDetailsProvider);
 
@@ -176,32 +171,17 @@ class _NotificationSettingsBottomSheetState
                         ),
                       ),
                       if (option != _notificationOptions.last)
-                        Divider(height: 1, color: Colors.grey.shade300),
+                        const DividerWidget()
                     ],
                   );
                 }).toList(),
-                const SizedBox(height: 20),
+                SizedBox(height: Constant.CONTAINER_SIZE_20),
               ],
             ),
           ),
           if (_isLoading)
-            Positioned.fill(
-              child: Center(child: ColorLoader3()),
-            ),
+            const Positioned.fill(child: Center(child: ColorLoader3())),
         ],
-      ),
-    );
-  }
-
-  Widget _buildHandle() {
-    return Center(
-      child: Container(
-        width: 40,
-        height: 4,
-        decoration: BoxDecoration(
-          color: Colors.grey[400],
-          borderRadius: BorderRadius.circular(2),
-        ),
       ),
     );
   }
@@ -212,7 +192,7 @@ class _NotificationSettingsBottomSheetState
       style: AppStyles.customTextStyle(
         context,
         Constant.BLACK_PRIMARY,
-        FontWeight.w600,
+        Constant.FONT_WEIGHT_600,
         Constant.CONTAINER_SIZE_20,
       ),
     );
@@ -224,7 +204,7 @@ class _NotificationSettingsBottomSheetState
       style: AppStyles.customTextStyle(
         context,
         Constant.BLACK_PRIMARY,
-        FontWeight.w500,
+        Constant.FONT_WEIGHT_500,
         Constant.CONTAINER_SIZE_18,
       ),
     );

@@ -1,6 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';
-import 'package:efuelsoft/utility/base_image_api.dart';
 
 class UpdateProfileBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -119,7 +118,7 @@ class _UpdateProfileBottomSheetState
                 ],
               ),
               if (_isLoading)
-                Positioned.fill(child: Center(child: ColorLoader3())),
+                const Positioned.fill(child: Center(child: ColorLoader3())),
             ],
           ),
         ),

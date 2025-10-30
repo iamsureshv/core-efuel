@@ -1,4 +1,3 @@
-import 'package:efuelsoft/Screens/admin/approval_screens/advance_salary_approvals/advances_salary_rejection_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class ViewAdvanceSalaryApprovalBottomSheet extends ConsumerStatefulWidget {
@@ -13,12 +12,12 @@ class ViewAdvanceSalaryApprovalBottomSheet extends ConsumerStatefulWidget {
 
 class ViewAdvanceSalaryApprovalBottomSheetState
     extends ConsumerState<ViewAdvanceSalaryApprovalBottomSheet> {
-  final TextEditingController _remarksController = TextEditingController();
+  final TextEditingController _approveAmountController =
+      TextEditingController();
   bool _isLoading = false;
 
   int loginUserId = 0;
   bool isLoading = false;
-  bool isModified = true;
 
   @override
   void initState() {
@@ -44,7 +43,7 @@ class ViewAdvanceSalaryApprovalBottomSheetState
           if (_isLoading)
             SizedBox(
                 height: Constant.CONTAINER_SIZE_350,
-                child: Center(child: ColorLoader3())),
+                child: const Center(child: ColorLoader3())),
           _buildCloseButton(context),
         ],
       ),
@@ -83,7 +82,8 @@ class ViewAdvanceSalaryApprovalBottomSheetState
             const DividerWidget(),
             _buildApprovalAmountField(context),
             SizedBox(height: Constant.CONTAINER_SIZE_16),
-            _buildActionButtons(context),
+            _buildActionButtons(
+                context, widget.requestData.requestedAmount ?? 0.0),
             SizedBox(height: Constant.CONTAINER_SIZE_16),
           ],
         ),
@@ -100,7 +100,7 @@ class ViewAdvanceSalaryApprovalBottomSheetState
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            FontWeight.w600,
+            Constant.FONT_WEIGHT_600,
             Constant.CONTAINER_SIZE_24,
           ),
         ),
@@ -115,7 +115,7 @@ class ViewAdvanceSalaryApprovalBottomSheetState
         Text(
           label,
           style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-              FontWeight.w400, Constant.CONTAINER_SIZE_14),
+              Constant.FONT_WEIGHT_400, Constant.CONTAINER_SIZE_14),
         ),
         SizedBox(height: Constant.SIZE_05),
         Row(
@@ -152,7 +152,7 @@ class ViewAdvanceSalaryApprovalBottomSheetState
       header: "Approve Amount*",
       placeholder: StringsUtil.ENTER_NUMBER,
       errorText: validationState.firstFieldError,
-      controller: _remarksController,
+      controller: _approveAmountController,
       onChanged: (value) {
         ref
             .read(commonFormFieldsValidationProvider.notifier)
@@ -163,7 +163,7 @@ class ViewAdvanceSalaryApprovalBottomSheetState
     );
   }
 
-  Widget _buildActionButtons(BuildContext context) {
+  Widget _buildActionButtons(BuildContext context, double requestedAmount) {
     return Row(
       children: [
         Expanded(
@@ -176,7 +176,7 @@ class ViewAdvanceSalaryApprovalBottomSheetState
             child: Text(
               StringsUtil.REJECT,
               style: AppStyles.customTextStyle(context, Constant.RED_PRIMARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_16),
+                  Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
             ),
           ),
         ),
@@ -187,15 +187,29 @@ class ViewAdvanceSalaryApprovalBottomSheetState
             onPressed: _isLoading
                 ? null
                 : () {
+                    double inputAmount =
+                        double.tryParse(_approveAmountController.text) ?? 0;
+
                     final isValid = ref
                         .read(commonFormFieldsValidationProvider.notifier)
-                        .validateSingleFiels(context, _remarksController.text);
+                        .validateSingleFiels(
+                            context, _approveAmountController.text);
 
                     if (!isValid) {
                       Utils.showToasts("Please enter approve amount", context,
                           ToastGravity.CENTER);
                       return;
                     }
+
+                    if (requestedAmount < inputAmount) {
+                      Utils.showToasts(
+                        "Approve amount should be less than or equal to requested amount",
+                        context,
+                        ToastGravity.CENTER,
+                      );
+                      return;
+                    }
+
                     Utils.showCustomDialogueBox(
                       context: context,
                       title: "Confirm Approval",
@@ -207,7 +221,7 @@ class ViewAdvanceSalaryApprovalBottomSheetState
             child: Text(
               StringsUtil.APPROVE_TEXT,
               style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_16),
+                  Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16),
             ),
           ),
         ),
@@ -220,7 +234,7 @@ class ViewAdvanceSalaryApprovalBottomSheetState
       top: -Constant.CONTAINER_SIZE_50,
       right: Constant.CONTAINER_SIZE_12,
       child: GestureDetector(
-        onTap: () => Navigator.pop(context),
+        onTap: () => NavUtil.onBackPressed(context),
         child: Container(
           padding: EdgeInsets.all(Constant.SIZE_08),
           decoration: BoxDecoration(
@@ -254,7 +268,7 @@ class ViewAdvanceSalaryApprovalBottomSheetState
   }
 
   Future<void> _handleApproval(context) async {
-    final remarks = _remarksController.text.trim();
+    final remarks = _approveAmountController.text.trim();
 
     if (remarks.isEmpty) {
       Utils.showToasts(
@@ -304,8 +318,7 @@ class ViewAdvanceSalaryApprovalBottomSheetState
 
       if (statusCode == 200) {
         ref.invalidate(getCreditAndSalaryApprovalListProvider);
-        // ref.invalidate(getAdvanceSalaryListProvider);
-        NavUtil.onBackPressed(context);
+         NavUtil.onBackPressed(context);
       }
     } catch (e) {
       setState(() => _isLoading = false);

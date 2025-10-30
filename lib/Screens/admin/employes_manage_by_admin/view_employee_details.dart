@@ -1,6 +1,3 @@
-import 'package:efuelsoft/Screens/CommonScreens/first_time_user_create_password.dart';
-import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_screen.dart';
-import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/employee_attendance_list.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class ViewEmployeeScreen extends ConsumerStatefulWidget {
@@ -24,7 +21,6 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
   void initState() {
     super.initState();
     employeeId = widget.employeeDetail.id ?? 0;
-    Utils.printLog("Employee Details ${widget.employeeDetail.toString()}");
     fetchLoginUserDetails();
   }
 
@@ -77,7 +73,7 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
         ),
         surfaceTintColor: Constant.transparent,
         backgroundColor: Constant.GREEN_PRIMARY,
-        elevation: 0,
+        elevation: Constant.SIZE_00,
         automaticallyImplyLeading: false,
         title: Text(
           "Employees Details",
@@ -91,7 +87,7 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
         actions: [
           if (userType == "ADMIN")
             Padding(
-              padding: const EdgeInsets.only(right: 6.0),
+              padding: EdgeInsets.only(right: Constant.SIZE_06),
               child: employeeList.whenOrNull(
                 data: (data) {
                   return Utils.buildPopupMenus(
@@ -195,10 +191,11 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _buildHeader(context),
-                  const SizedBox(height: 8),
+                  SizedBox(height: Constant.SIZE_08),
                   Expanded(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.only(bottom: 16),
+                      padding:
+                          EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -217,8 +214,9 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                                   _viewSection(
                                     title: "Personal Information",
                                     content: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 12),
+                                      padding: EdgeInsets.symmetric(
+                                          horizontal:
+                                              Constant.CONTAINER_SIZE_12),
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
@@ -265,10 +263,10 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                                 ],
                               );
                             },
-                            loading: () => Center(child: ColorLoader3()),
+                            loading: () => const Center(child: ColorLoader3()),
                             error: (err, _) => Center(child: Text("$err")),
                           ),
-                          const SizedBox(height: 16),
+                          SizedBox(height: Constant.CONTAINER_SIZE_16),
                           employeeAttendanceList.when(
                             data: (data) {
                               final docList = data.attendanceList;
@@ -280,7 +278,7 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                                     style: AppStyles.customTextStyle(
                                       context,
                                       Constant.BLACK_PRIMARY,
-                                      FontWeight.w500,
+                                      Constant.FONT_WEIGHT_500,
                                       Constant.CONTAINER_SIZE_16,
                                     ),
                                   ),
@@ -290,8 +288,9 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                               return Column(
                                 children: [
                                   Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 16, vertical: 8),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: Constant.CONTAINER_SIZE_16,
+                                        vertical: Constant.SIZE_08),
                                     child: Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
@@ -306,16 +305,17 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                                           ),
                                         ),
                                         Padding(
-                                          padding: const EdgeInsets.only(
-                                              right: 14.0),
+                                          padding: EdgeInsets.only(
+                                              right:
+                                                  Constant.CONTAINER_SIZE_14),
                                           child: GestureDetector(
                                             onTap: () {
                                               NavUtil.navigateToPushScreen(
                                                 context,
                                                 EmployeeAttendanceListScreen(
-                                                  employeeDetail:
-                                                      widget.employeeDetail,
-                                                ),
+                                                    employeeDetail:
+                                                        widget.employeeDetail,
+                                                    loginUserId: loginUserId),
                                               );
                                             },
                                             child: Text(
@@ -344,7 +344,7 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                                 ],
                               );
                             },
-                            loading: () => Center(child: ColorLoader3()),
+                            loading: () => const Center(child: ColorLoader3()),
                             error: (err, _) => Center(child: Text("$err")),
                           ),
                         ],
@@ -354,7 +354,7 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
                 ],
               ),
             ),
-            if (_isLoading) Center(child: ColorLoader3()),
+            if (_isLoading) const Center(child: ColorLoader3()),
           ],
         ),
       ),
@@ -437,9 +437,9 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
               foregroundColor: Constant.GREEN_SECONDARY,
               minimumSize: const Size(48, 34),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(Constant.SIZE_10),
               ),
-              elevation: 2,
+              elevation: Constant.SIZE_02,
             ),
             child: Text(
               widget.employeeDetail.shiftStatus ?? "",
@@ -496,17 +496,18 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
 
   /// ---------- ATTENDANCE CARD ----------
   Widget _buildEmployeeCard(AttendanceList employee) {
+    final attandanceId = employee.id ?? 0;
     final name = employee.date ?? '';
     final designation = employee.startDate ?? '';
     final shiftStatus = employee.status ?? '';
     final date = employee.date ?? '';
     final startDate = employee.startDate ?? '';
-    final endDate = employee.endDate ?? '';
 
     return Container(
       decoration: AppStyles.listCardContainerDecoration(context),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
+      margin: EdgeInsets.symmetric(
+          horizontal: Constant.CONTAINER_SIZE_16, vertical: Constant.SIZE_08),
       child: ListTile(
         dense: true,
         contentPadding: EdgeInsets.zero,
@@ -542,16 +543,28 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
           ),
         ),
         onTap: () {
-          Utils.showAnimatedBottomDialog(
-            context: context,
-            header: "",
-            child: Viewemployeebottomsheet(
-              id: employeeId,
-              startDate: date,
-              starttime: startDate,
-              endDate: endDate,
-            ),
-          );
+          if (shiftStatus == "InShift" || shiftStatus == "Present") {
+            Utils.showAnimatedBottomDialog(
+              context: context,
+              header: "",
+              child: Viewemployeebottomsheet(
+                id: employeeId,
+                startDate: date,
+                starttime: startDate,
+              ),
+            );
+          } else {
+            Utils.showAnimatedBottomDialog(
+              context: context,
+              header: "Leave Request",
+              child: ViewLeavePendingBottomSheet(
+                id: attandanceId,
+                userId: loginUserId,
+                startDate: startDate,
+                status: shiftStatus,
+              ),
+            );
+          }
         },
       ),
     );
@@ -560,7 +573,8 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
   /// ---------- INFO ROW ----------
   Widget _viewTextRow(String label, dynamic value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+      padding: EdgeInsets.symmetric(
+          vertical: Constant.SIZE_04, horizontal: Constant.SIZE_06),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -594,7 +608,7 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
     bool initiallyExpanded = false,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: Constant.SIZE_08),
       child: ExpansionTile(
         title: Text(
           title,
@@ -608,7 +622,7 @@ class ViewEmployeeScreenState extends ConsumerState<ViewEmployeeScreen> {
         tilePadding: const EdgeInsets.symmetric(horizontal: 12),
         initiallyExpanded: initiallyExpanded,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(Constant.SIZE_08),
           side: const BorderSide(color: Constant.transparent),
         ),
         children: [content],

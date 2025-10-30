@@ -154,7 +154,7 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
       Utils.printLog("   ➡️ Image present: ${image != null}");
 
       // ✅ Always store CASH (image optional)
-      if (type == "Cash Hand Over to the Owner") {
+      if (type == "Cash Hand Over To The Owner") {
         payments.add(SalePaymentInputs(
           paymentType: type,
           amount: amount,
@@ -356,7 +356,7 @@ class PaymentCard extends ConsumerWidget {
               ],
             ),
           const SizedBox(height: 16),
-          if (title != "Cash Hand Over to the Owner")
+          if (title != "Cash Hand Over To The Owner")
             DottedBoxCaptureButton(
               initialFile: imageFile,
               onImageSelected: onImageSelected,

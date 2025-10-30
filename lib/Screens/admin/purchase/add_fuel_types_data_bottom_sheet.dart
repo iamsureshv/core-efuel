@@ -28,7 +28,7 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
     final existingEntry =
         ref.read(fuelListProvider.notifier).getByFuelType(widget.fuelType);
 
-    Utils.printLog("Existing Entery $existingEntry");
+    Utils.printLog("Existing Entry $existingEntry");
     if (existingEntry != null) {
       litresController.text = existingEntry.litres.toString();
       baseValueController.text = existingEntry.baseValue.toString();
@@ -140,9 +140,6 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                           fuel == "XP95" ||
                           fuel == "HSD" ||
                           fuel == "XG",
-
-                      // isReadOnly: widget.fuelType.toUpperCase() == "MS" ||
-                      //     widget.fuelType.toUpperCase() == "HSD",
                     ),
                   ),
                   SizedBox(height: Constant.SIZE_10),
@@ -178,16 +175,6 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                 height: Constant.CONTAINER_SIZE_48,
                 child: ElevatedButton(
                   style: AppStyles.alertBoxButtonStyle(),
-                  //  ElevatedButton.styleFrom(
-                  //   backgroundColor: Constant.GREEN_PRIMARY,
-                  //   foregroundColor: Constant.WHITE_PRIMARY,
-                  //   shape: RoundedRectangleBorder(
-                  //     borderRadius: BorderRadius.circular(Constant.SIZE_10),
-                  //   ),
-                  //   padding: EdgeInsets.symmetric(
-                  //     vertical: Constant.CONTAINER_SIZE_12,
-                  //   ),
-                  // ),
                   onPressed: () {
                     final notifier = ref.read(addPurchaseProvider.notifier);
                     notifier.setLitres(litresController.text);
@@ -220,11 +207,10 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                   child: Text(
                     StringsUtil.SUBMIT_TEXT,
                     style: AppStyles.customTextStyle(
-                      context,
-                      Constant.WHITE_PRIMARY,
-                      Constant.FONT_WEIGHT_500,
-                      Constant.CONTAINER_SIZE_16,
-                    ),
+                        context,
+                        Constant.WHITE_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_16),
                   ),
                 ),
               ),

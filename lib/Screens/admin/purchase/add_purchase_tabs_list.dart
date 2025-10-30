@@ -3,7 +3,6 @@ import 'package:efuelsoft/Screens/admin/purchase/add_non_fuel_purchase.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/view_non_fuel_purchase_model.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/add_non_fuel_purchase_invoice_provider.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/invoice_provider.dart';
 import 'package:flutter/foundation.dart';
 
@@ -30,7 +29,7 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
   PurchaseStockTab selectedTab = PurchaseStockTab.fuel;
   ViewNonFuelPurchaseModel? nonFuelEditData;
 
-  Map<String, dynamic>? initialInvoiceData; // store initial state
+  Map<String, dynamic>? initialInvoiceData;
 
   @override
   void initState() {

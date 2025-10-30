@@ -196,7 +196,7 @@ class _AddNewAuditReportBottomSheetState
 
     Utils.showCustomDialogueBox(
       context: context,
-      title: "Confirm Submission",
+      title:  StringsUtil.CONFIRM_SUBMISSION,
       message: "Are you sure you want to add this custom report name?",
       onConfirm: () async => await _submitAuditReport(),
     );

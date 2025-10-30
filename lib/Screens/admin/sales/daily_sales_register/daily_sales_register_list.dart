@@ -1,9 +1,6 @@
-import 'package:efuelsoft/Screens/admin/sales/daily_sales_register/create_daily_sales_register/create_daily_sales_register.dart';
-import 'package:efuelsoft/Screens/admin/sales/sales_calculation/view_selected_sales_calculation/rejected_sales_calculation_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/sales/daily_sales_register/view_registered_sales_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/daily_sales_register_list_model.dart';
-import 'package:efuelsoft/provider/selectImageProvider.dart';
 
 class DailySalesRegisterScreen extends ConsumerStatefulWidget {
   const DailySalesRegisterScreen({super.key});
@@ -42,13 +39,12 @@ class _DailySalesRegisterScreenState
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     var params = jsonEncode(
         {'id': petrolPumpId, 'partUrl': NetworkUrl.getAllDsrListUrl});
 
     final selectedMonth = ref.watch(selectedMonthProvider);
-
     final sales = ref.watch(getDailySalesRegisterProvider(params));
 
     return Scaffold(
@@ -83,15 +79,16 @@ class _DailySalesRegisterScreenState
                           },
                           child: Container(
                             height: Constant.CONTAINER_SIZE_40,
-                            margin: const EdgeInsets.symmetric(
-                                vertical: 8, horizontal: 10),
+                            margin: EdgeInsets.symmetric(
+                                vertical: Constant.SIZE_08,
+                                horizontal: Constant.SIZE_10),
                             decoration: BoxDecoration(
                               border: Border(
                                 bottom: BorderSide(
                                   color: isAllSelected || isSelected
                                       ? Constant.GREEN_PRIMARY
                                       : Constant.transparent,
-                                  width: 1,
+                                  width: Constant.SIZE_01,
                                 ),
                               ),
                             ),
@@ -121,7 +118,7 @@ class _DailySalesRegisterScreenState
             Expanded(
               child: sales.when(
                 data: (data) => _buildSaleList(context, data, selectedMonth),
-                loading: () => Center(child: ColorLoader3()),
+                loading: () => const Center(child: ColorLoader3()),
                 error: (_, __) => _buildErrorWidget(context),
               ),
             ),
@@ -131,11 +128,8 @@ class _DailySalesRegisterScreenState
     );
   }
 
-  Widget _buildSaleList(
-    BuildContext context,
-    DailySalesRegisterListModel data,
-    String? selectedMonth,
-  ) {
+  Widget _buildSaleList(BuildContext context, DailySalesRegisterListModel data,
+      String? selectedMonth) {
     final fullList = <String, List<Map<String, dynamic>>>{};
 
     data.dataByMonth.forEach((month, entries) {
@@ -250,7 +244,7 @@ class _DailySalesRegisterScreenState
         child: Container(
           decoration: AppStyles.listCardContainerDecoration(context),
           child: Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: EdgeInsets.all(Constant.SIZE_08),
             child: ListTile(
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -363,92 +357,8 @@ class _DailySalesRegisterScreenState
         style: AppStyles.customTextStyle(
           context,
           Constant.BLACK_PRIMARY,
-          FontWeight.w500,
+          Constant.FONT_WEIGHT_500,
           Constant.CONTAINER_SIZE_16,
-        ),
-      ),
-    );
-  }
-}
-
-// Data Model
-class StockEntry {
-  final String date;
-  final List<double> values;
-  StockEntry({required this.date, required this.values});
-}
-
-// Month Section Widget
-class _MonthSection extends StatelessWidget {
-  final String month;
-  final List<StockEntry> entries;
-
-  const _MonthSection({
-    required this.month,
-    required this.entries,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
-          child: Text(month,
-              style:
-                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-        ),
-        ...entries.map((entry) => _StockItem(entry: entry)).toList(),
-      ],
-    );
-  }
-}
-
-// Individual List Tile
-class _StockItem extends StatelessWidget {
-  final StockEntry entry;
-
-  const _StockItem({required this.entry});
-
-  @override
-  Widget build(BuildContext context) {
-    final valueStyles = [
-      const TextStyle(color: Colors.green, fontWeight: FontWeight.w600),
-      const TextStyle(color: Colors.purple, fontWeight: FontWeight.w600),
-      const TextStyle(color: Colors.pink, fontWeight: FontWeight.w600),
-      const TextStyle(color: Colors.blue, fontWeight: FontWeight.w600),
-    ];
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [BoxShadow(color: Colors.grey.shade200, blurRadius: 4)],
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                entry.date,
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-              ),
-            ),
-            ...entry.values.asMap().entries.map((e) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  e.value.toStringAsFixed(2),
-                  style: valueStyles[e.key],
-                ),
-              );
-            }).toList(),
-            const Icon(Icons.chevron_right, color: Colors.grey),
-          ],
         ),
       ),
     );

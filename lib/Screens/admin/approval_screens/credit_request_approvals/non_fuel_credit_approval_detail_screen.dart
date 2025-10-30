@@ -556,7 +556,7 @@ class NonFuelApprovedRequestFuelDetailsState
                   ),
                 );
               },
-              loading: () => Center(child: ColorLoader3()),
+              loading: () => const Center(child: ColorLoader3()),
               error: (err, stack) => Center(
                 child: Padding(
                   padding: EdgeInsets.all(Constant.SIZE_10),
@@ -574,7 +574,7 @@ class NonFuelApprovedRequestFuelDetailsState
               ),
             ),
           ),
-          if (_isLoading) SizedBox(child: Center(child: ColorLoader3())),
+          if (_isLoading) const SizedBox(child: Center(child: ColorLoader3())),
         ],
       ),
       bottomNavigationBar: Container(

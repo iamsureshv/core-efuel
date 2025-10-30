@@ -19,7 +19,6 @@ class AdvanceSalaryRejectionBottomSheetState
   bool _isLoading = false;
   int loginUserId = 0;
   bool isLoading = false;
-  bool isModified = true;
 
   @override
   void initState() {
@@ -48,7 +47,7 @@ class AdvanceSalaryRejectionBottomSheetState
             Positioned.fill(
                 child: Container(
               color: Constant.transparent,
-              child: ColorLoader3(),
+              child: const ColorLoader3(),
             )),
         ],
       ),
@@ -89,7 +88,7 @@ class AdvanceSalaryRejectionBottomSheetState
       style: AppStyles.customTextStyle(
         context,
         Constant.BLACK_PRIMARY,
-        FontWeight.w600,
+        Constant.FONT_WEIGHT_600,
         Constant.CONTAINER_SIZE_20,
       ),
     );
@@ -101,7 +100,7 @@ class AdvanceSalaryRejectionBottomSheetState
       style: AppStyles.customTextStyle(
         context,
         Constant.BLACK_SECONDARY,
-        FontWeight.w400,
+        Constant.FONT_WEIGHT_400,
         Constant.CONTAINER_SIZE_16,
       ),
     );
@@ -137,7 +136,7 @@ class AdvanceSalaryRejectionBottomSheetState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.GREEN_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),
@@ -174,7 +173,7 @@ class AdvanceSalaryRejectionBottomSheetState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.WHITE_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),
@@ -231,7 +230,7 @@ class AdvanceSalaryRejectionBottomSheetState
       if (statusCode == 200) {
         ref.invalidate(getCreditAndSalaryApprovalListProvider);
 
-         NavUtil.onBackPressed(context);
+        NavUtil.onBackPressed(context);
       }
     } catch (e) {
       Utils.printLog('Error rejecting approval: $e');

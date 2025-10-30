@@ -305,7 +305,7 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
             [];
 
         double totalCreditReceived =
-            groupedCreditReceived['Cash Hand Over to the Owner']?.fold<double>(
+            groupedCreditReceived['Cash Hand Over To The Owner']?.fold<double>(
                   0.0,
                   (sum, e) => sum + ((e['amount'] as num?)?.toDouble() ?? 0.0),
                 ) ??

@@ -22,8 +22,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    Utils.printLog("INIT CHANGED CALED");
-
     _initUserData();
   }
 
@@ -57,13 +55,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   Future<void> _loadProfileImage() async {
-    Utils.printLog("Loading");
     final profile =
         await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERPROFILE);
     final baseImageIssueApi = BaseApiImage.baseImageUrl(profile);
-
-    Utils.printLog("Profile Image $baseImageIssueApi");
-
     setState(() {
       if (profile != null && profile.isNotEmpty) {
         profileImage = baseImageIssueApi;
@@ -74,7 +68,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     return WillPopScope(
       onWillPop: () async {

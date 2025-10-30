@@ -117,7 +117,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                           aspectRatio: _videoController.value.aspectRatio,
                           child: VideoPlayer(_videoController),
                         )
-                      : Center(child: ColorLoader3()),
+                      :const Center(child: ColorLoader3()),
                 ),
               ),
               Align(

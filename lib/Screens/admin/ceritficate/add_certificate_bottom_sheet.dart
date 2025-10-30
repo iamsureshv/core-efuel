@@ -1,5 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/ExpenseProvider/add_expenses_provider.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
 import 'package:path/path.dart' as p;
@@ -64,28 +63,16 @@ class _AddCertificateBottomSheetState
   Future<void> _decodeBase64Images(List<ImageDetails> details) async {
     for (var detail in details) {
       if (detail.imageName != null && detail.imageName!.isNotEmpty) {
-        // final file = await _base64ToFile(
-        //   detail.certificateImages!,
-        //   detail.imageName ?? 'file.png',
-        // );
         images.add(File(detail.imageName ?? ""));
       }
     }
 
     if (mounted) {
       setState(() {
-        // _receiptImages.addAll(images);
         _initialValues["image"] = images.map((f) => f.path).toList();
       });
     }
   }
-
-  // Future<File> _base64ToFile(String base64Str, String fileName) async {
-  //   final bytes = base64Decode(base64Str);
-  //   final dir = await getTemporaryDirectory();
-  //   final file = File('${dir.path}/$fileName');
-  //   return await file.writeAsBytes(bytes);
-  // }
 
   Future<void> _captureReceipt(String certificate) async {
     final picker = ImagePicker();
@@ -295,7 +282,8 @@ class _AddCertificateBottomSheetState
             if (_isLoading)
               Center(
                 child: SizedBox(
-                    height: Constant.CONTAINER_SIZE_320, child: ColorLoader3()),
+                    height: Constant.CONTAINER_SIZE_320,
+                    child: const ColorLoader3()),
               ),
           ],
         ),
@@ -315,7 +303,7 @@ class _AddCertificateBottomSheetState
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
-              FontWeight.w600,
+              Constant.FONT_WEIGHT_600,
               Constant.CONTAINER_SIZE_20,
             ),
           ),
@@ -328,7 +316,7 @@ class _AddCertificateBottomSheetState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_18,
               ),
             ),
@@ -399,7 +387,7 @@ class _AddCertificateBottomSheetState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.GREEN_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),
@@ -415,7 +403,7 @@ class _AddCertificateBottomSheetState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.WHITE_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),

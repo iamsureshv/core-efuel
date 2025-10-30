@@ -40,8 +40,9 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
             onPressed: () {
               showModalBottomSheet(
                 context: context,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(Constant.CONTAINER_SIZE_24)),
                 ),
                 isScrollControlled: true,
                 builder: (context) =>
@@ -57,16 +58,19 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
           child: Column(
             children: [
               Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16),
+                margin: EdgeInsets.symmetric(
+                    horizontal: Constant.CONTAINER_SIZE_16),
                 decoration: BoxDecoration(
                   color: Constant.TAB_COLOR,
-                  borderRadius: BorderRadius.circular(25),
+                  borderRadius:
+                      BorderRadius.circular(Constant.CONTAINER_SIZE_25),
                 ),
                 child: Row(
                   children: [
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: Constant.SIZE_04),
                         child: TextButton(
                           onPressed: () {
                             setState(() => selectedTab = StockTab.currentStock);
@@ -77,7 +81,8 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
                                     ? Constant.GREEN_PRIMARY
                                     : Colors.transparent,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(25),
+                              borderRadius: BorderRadius.circular(
+                                  Constant.CONTAINER_SIZE_25),
                             ),
                           ),
                           child: Text(
@@ -87,7 +92,7 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
                               selectedTab == StockTab.currentStock
                                   ? Constant.WHITE_PRIMARY
                                   : Constant.BLACK_PRIMARY,
-                              FontWeight.w500,
+                              Constant.FONT_WEIGHT_500,
                               Constant.CONTAINER_SIZE_16,
                             ),
                           ),
@@ -98,8 +103,6 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
                       child: TextButton(
                         onPressed: () {
                           setState(() => selectedTab = StockTab.stockVariation);
-                          Utils.printLog(
-                              " StockTab.stockVariation : $selectedTab");
                         },
                         style: TextButton.styleFrom(
                           backgroundColor:
@@ -107,7 +110,8 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
                                   ? Constant.GREEN_PRIMARY
                                   : Colors.transparent,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(25),
+                            borderRadius: BorderRadius.circular(
+                                Constant.CONTAINER_SIZE_25),
                           ),
                         ),
                         child: Text(
@@ -117,7 +121,7 @@ class _SalesListTabScreenState extends ConsumerState<SalesListTabScreen> {
                             selectedTab == StockTab.stockVariation
                                 ? Constant.WHITE_PRIMARY
                                 : Constant.BLACK_PRIMARY,
-                            FontWeight.w500,
+                            Constant.FONT_WEIGHT_500,
                             Constant.CONTAINER_SIZE_16,
                           ),
                         ),

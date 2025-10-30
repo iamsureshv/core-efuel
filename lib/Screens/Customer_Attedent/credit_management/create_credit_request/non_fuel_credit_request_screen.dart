@@ -368,7 +368,7 @@ class _NonFuelCreditRequestScreenState
               ),
             );
           },
-          loading: () => Center(child: ColorLoader3()),
+          loading: () => const Center(child: ColorLoader3()),
           error: (_, __) => _buildErrorWidget(context),
         );
   }

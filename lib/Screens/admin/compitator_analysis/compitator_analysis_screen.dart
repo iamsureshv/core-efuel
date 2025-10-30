@@ -2,7 +2,6 @@ import 'package:efuelsoft/Screens/admin/compitator_analysis/add_compitator_analy
 import 'package:efuelsoft/Screens/admin/compitator_analysis/delete_compitator_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/compitator_analysis/update_compitator_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/widgets/side_drawer.dart';
 
 class CompetitorAnalysisScreen extends ConsumerStatefulWidget {
   const CompetitorAnalysisScreen({super.key});
@@ -47,7 +46,7 @@ class _CompetitorAnalysisScreenState
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     final primaryCompetitorParams = jsonEncode({
       'petrolPumpId': petrolPumpId,
@@ -163,14 +162,14 @@ class _CompetitorAnalysisScreenState
                     ),
                   );
                 },
-                loading: () => Center(child: ColorLoader3()),
+                loading: () => const Center(child: ColorLoader3()),
                 error: (e, s) => Center(
                     child: Text(
                   "No competitor names available",
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_SECONDARY,
-                    FontWeight.w500,
+                    Constant.FONT_WEIGHT_500,
                     Constant.CONTAINER_SIZE_20,
                   ),
                 )),
@@ -181,7 +180,7 @@ class _CompetitorAnalysisScreenState
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,
-                  FontWeight.w600,
+                  Constant.FONT_WEIGHT_600,
                   Constant.CONTAINER_SIZE_24,
                 ),
               ),
@@ -360,7 +359,7 @@ class _CompetitorAnalysisScreenState
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_SECONDARY,
-            FontWeight.w500,
+            Constant.FONT_WEIGHT_500,
             Constant.CONTAINER_SIZE_20,
           ),
           textAlign: TextAlign.center,
@@ -394,7 +393,7 @@ class _CompetitorAnalysisScreenState
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_SECONDARY,
-              FontWeight.w500,
+              Constant.FONT_WEIGHT_500,
               Constant.CONTAINER_SIZE_20,
             ),
           ));
@@ -402,11 +401,11 @@ class _CompetitorAnalysisScreenState
 
         return GridView.builder(
           itemCount: _filteredList.length,
-          gridDelegate:  SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
             mainAxisSpacing: 16,
             crossAxisSpacing: 16,
-            childAspectRatio: (Platform.isIOS)?1.2:1.4,
+            childAspectRatio: (Platform.isIOS) ? 1.2 : 1.4,
           ),
           itemBuilder: (context, index) {
             final item = _filteredList[index];
@@ -424,7 +423,6 @@ class _CompetitorAnalysisScreenState
                 ],
               ),
               child: Column(
-             
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -433,7 +431,7 @@ class _CompetitorAnalysisScreenState
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
+                      Constant.FONT_WEIGHT_500,
                       Constant.CONTAINER_SIZE_18,
                     ),
                   ),
@@ -451,16 +449,14 @@ class _CompetitorAnalysisScreenState
                         style: AppStyles.customTextStyle(
                           context,
                           Constant.GREEN_PRIMARY,
-                          FontWeight.w600,
+                          Constant.FONT_WEIGHT_600,
                           Constant.CONTAINER_SIZE_20,
                         ),
                       ),
                     ],
                   ),
                   const DividerWidget(),
-                  // const SizedBox(height: 4),
                   Row(
-        
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -472,7 +468,7 @@ class _CompetitorAnalysisScreenState
                         style: AppStyles.customTextStyle(
                           context,
                           Constant.BLACK_SECONDARY,
-                          FontWeight.w600,
+                          Constant.FONT_WEIGHT_600,
                           Constant.CONTAINER_SIZE_20,
                         ),
                       ),
@@ -484,14 +480,14 @@ class _CompetitorAnalysisScreenState
           },
         );
       },
-      loading: () => Center(child: ColorLoader3()),
+      loading: () => const Center(child: ColorLoader3()),
       error: (e, s) => Center(
         child: Text(
           "Error loading performance",
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_SECONDARY,
-            FontWeight.w500,
+            Constant.FONT_WEIGHT_500,
             Constant.CONTAINER_SIZE_20,
           ),
         ),

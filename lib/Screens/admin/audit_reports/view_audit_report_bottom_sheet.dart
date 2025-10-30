@@ -1,6 +1,5 @@
 import 'package:efuelsoft/Screens/admin/audit_reports/add_audit_report_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 
 class ViewAuditReportBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -109,7 +108,6 @@ class _ViewAuditReportBottomSheetState
                       Container(
                         width: double.infinity,
                         height: Constant.CONATAINER_SIZE_400,
-                        // color: Constant.transparent,
                         decoration: AppStyles.cardContainerDecoration(context),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -171,7 +169,7 @@ class _ViewAuditReportBottomSheetState
                           Text("Remarks",
                               style: AppStyles.customTextStyle(
                                   context,
-                                  const Color(0xFF000000),
+                                  Constant.BLACK_PRIMARY,
                                   Constant.FONT_WEIGHT_500,
                                   Constant.CONTAINER_SIZE_16)),
                           SizedBox(height: Constant.SIZE_10),
@@ -218,7 +216,7 @@ class _ViewAuditReportBottomSheetState
           },
           loading: () => SizedBox(
             height: Constant.CONTAINER_SIZE_220,
-            child: Center(child: ColorLoader3()),
+            child: const Center(child: ColorLoader3()),
           ),
           error: (error, stack) => Center(
             child: Text(
@@ -237,13 +235,13 @@ class _ViewAuditReportBottomSheetState
   }
 
   Widget _buildImageOrPdfViewer(BuildContext context, String fileName) {
-    Utils.printLog("fileName :: ${fileName}");
+    Utils.printLog("fileName :: $fileName");
     String fileUrl = "${NetworkUrl.BASE_URL}efuel/auth/pictures/$fileName";
-    Utils.printLog("fileUrl :: ${fileUrl}");
+    Utils.printLog("fileUrl :: $fileUrl");
     try {
       final uri = Uri.parse(fileUrl);
       final isPdf = uri.path.toLowerCase().endsWith(".pdf");
-      Utils.printLog("ispdf is ? :${isPdf}");
+      Utils.printLog("ispdf is ? :$isPdf");
 
       if (isPdf) {
         Utils.printLog('came to if block');
@@ -259,7 +257,7 @@ class _ViewAuditReportBottomSheetState
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_SECONDARY,
-                  FontWeight.w500,
+                  Constant.FONT_WEIGHT_500,
                   Constant.CONTAINER_SIZE_20,
                 ),
               ),
@@ -274,7 +272,7 @@ class _ViewAuditReportBottomSheetState
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_SECONDARY,
-            FontWeight.w500,
+            Constant.FONT_WEIGHT_500,
             Constant.CONTAINER_SIZE_20,
           ),
         ),

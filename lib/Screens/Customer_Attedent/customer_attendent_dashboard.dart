@@ -105,7 +105,7 @@ class _CustomerAttendentDashboardScreenState
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     final params = jsonEncode({
       'petrolPumpId': petrolPumpId,
@@ -290,7 +290,8 @@ class _CustomerAttendentDashboardScreenState
 
                                 return _buildCalendar();
                               },
-                              loading: () => Center(child: ColorLoader3()),
+                              loading: () =>
+                                  const Center(child: ColorLoader3()),
                               error: (err, stack) => Text('Error: $err'),
                             )
                           ],
@@ -391,7 +392,8 @@ class _CustomerAttendentDashboardScreenState
                                     ),
                                   );
                                 },
-                                loading: () => Center(child: ColorLoader3()),
+                                loading: () =>
+                                    const Center(child: ColorLoader3()),
                                 error: (_, __) => _buildErrorWidget(context),
                               ),
                             ),

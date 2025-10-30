@@ -62,6 +62,7 @@ class Utils {
   }
 
   static String formattedText(String type) {
+    Utils.printLog("Value $type");
     return {
           "HALF_DAY": "Half Day",
           "FULL_DAY": "Full Day",

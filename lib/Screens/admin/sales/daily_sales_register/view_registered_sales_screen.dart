@@ -1,4 +1,3 @@
-import 'package:efuelsoft/Screens/admin/sales/daily_sales_register/create_daily_sales_register/create_daily_sales_register.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class ViewDailySalesRegister extends ConsumerStatefulWidget {
@@ -13,6 +12,10 @@ class ViewDailySalesRegister extends ConsumerStatefulWidget {
 
 class _ViewDailySalesRegisterState
     extends ConsumerState<ViewDailySalesRegister> {
+  int selectedTabIndex = 0;
+  int loginUserId = 0;
+  int petrolPumpId = 0;
+
   String _formatDate(String date) {
     try {
       final DateTime parsedDate = DateFormat("dd/MM/yyyy").parse(date);
@@ -22,26 +25,11 @@ class _ViewDailySalesRegisterState
     }
   }
 
-  String formatDateOnly(String dateTimeString) {
-    try {
-      final parts = dateTimeString.split(' ');
-      if (parts.isNotEmpty) {
-        return parts[0];
-      }
-      return dateTimeString;
-    } catch (e) {
-      return dateTimeString;
-    }
-  }
-
   @override
   void initState() {
     super.initState();
     fetchLoginUserDetails();
   }
-
-  int loginUserId = 0;
-  int petrolPumpId = 0;
 
   fetchLoginUserDetails() async {
     final userId =
@@ -54,8 +42,6 @@ class _ViewDailySalesRegisterState
       petrolPumpId = pumpId;
     });
   }
-
-  int selectedTabIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -96,17 +82,14 @@ class _ViewDailySalesRegisterState
         color: Constant.WHITE_SECONDARY,
         child: nonFuelSaleDetailsAsync.when(
           data: (data) => _buildSalesRegisterContent(context, data),
-          loading: () => Center(child: ColorLoader3()),
-          error: (e, _) => Center(child: Text("Error: $e")),
+          loading: () => const Center(child: ColorLoader3()),
+          error: (e, _) => Center(child: Text("$e")),
         ),
       ),
     );
   }
 
-  Widget _buildSalesRegisterContent(
-    BuildContext context,
-    List<dynamic> data,
-  ) {
+  Widget _buildSalesRegisterContent(BuildContext context, List<dynamic> data) {
     final grouped = <String, List<Map<String, dynamic>>>{};
 
     for (var report in data) {
@@ -129,7 +112,7 @@ class _ViewDailySalesRegisterState
         _buildTabs(groupKeys),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
             children: grouped[groupKeys[selectedTabIndex]]!
                 .map((item) => _buildTabContent(item, context))
                 .toList(),
@@ -142,7 +125,7 @@ class _ViewDailySalesRegisterState
   Widget _buildHeader(List<Map<String, dynamic>> items, BuildContext context) {
     final item = items.first;
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,7 +185,7 @@ class _ViewDailySalesRegisterState
 
   Widget _buildTabs(List<String> groupKeys) {
     return SizedBox(
-      height: 50,
+      height: Constant.CONTAINER_SIZE_50,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: groupKeys.length,
@@ -211,8 +194,11 @@ class _ViewDailySalesRegisterState
           return GestureDetector(
             onTap: () => setState(() => selectedTabIndex = index),
             child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+              margin: EdgeInsets.symmetric(
+                  horizontal: Constant.SIZE_05, vertical: Constant.SIZE_06),
+              padding: EdgeInsets.symmetric(
+                  horizontal: Constant.CONTAINER_SIZE_13,
+                  vertical: Constant.SIZE_08),
               decoration: BoxDecoration(
                 color:
                     isSelected ? Constant.BLACK_PRIMARY : Constant.transparent,
@@ -230,7 +216,7 @@ class _ViewDailySalesRegisterState
                       isSelected
                           ? Constant.WHITE_PRIMARY
                           : Constant.BLACK_PRIMARY,
-                      FontWeight.w400,
+                      Constant.FONT_WEIGHT_400,
                       Constant.CONTAINER_SIZE_14),
                 ),
               ),
@@ -246,16 +232,16 @@ class _ViewDailySalesRegisterState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (item['dipLists'] != null) _buildDipList(item['dipLists'], context),
-        const SizedBox(height: 8),
+        SizedBox(height: Constant.SIZE_08),
         if (item['stockList'] != null)
           _buildStockList(item['stockList'], context),
-        const SizedBox(height: 8),
+        SizedBox(height: Constant.SIZE_08),
         if (item['meterList'] != null)
           _buildMeterList(item['meterList'], context),
-        const SizedBox(height: 8),
+        SizedBox(height: Constant.SIZE_08),
         if (item['salesList'] != null)
           _buildSalesList(item['salesList'], context),
-        const SizedBox(height: 8),
+        SizedBox(height: Constant.SIZE_08),
       ],
     );
   }
@@ -328,7 +314,7 @@ class _ViewDailySalesRegisterState
                 final saleAmount = nozzle['saleAmount']?.toString() ?? 'N/A';
 
                 return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4.0),
+                  padding: EdgeInsets.symmetric(vertical: Constant.SIZE_04),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -354,7 +340,7 @@ class _ViewDailySalesRegisterState
                 );
               },
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: Constant.CONTAINER_SIZE_16),
           ],
         );
       }).toList(),
@@ -394,7 +380,7 @@ class _ViewDailySalesRegisterState
     return Container(
       width: double.infinity,
       decoration: AppStyles.cardContainerDecoration(context),
-      padding: const EdgeInsets.all(8),
+      padding: EdgeInsets.all(Constant.SIZE_08),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -407,7 +393,7 @@ class _ViewDailySalesRegisterState
               Constant.CONTAINER_SIZE_20,
             ),
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: Constant.SIZE_10),
           ...children,
         ],
       ),
@@ -424,7 +410,7 @@ class _ViewDailySalesRegisterState
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_SECONDARY,
-              isHighlight ? FontWeight.w600 : FontWeight.w400,
+              isHighlight ? Constant.FONT_WEIGHT_600 : Constant.FONT_WEIGHT_400,
               isHighlight
                   ? Constant.CONTAINER_SIZE_18
                   : Constant.CONTAINER_SIZE_14,
@@ -440,7 +426,7 @@ class _ViewDailySalesRegisterState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
-                FontWeight.w500,
+                Constant.FONT_WEIGHT_500,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),

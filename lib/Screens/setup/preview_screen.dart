@@ -375,7 +375,7 @@ class InitialSetupPreviewState
               ],
             ),
           ),
-          if (_isLoading) Center(child: ColorLoader3())
+          if (_isLoading) const Center(child: ColorLoader3())
         ],
       ),
       bottomNavigationBar: Padding(

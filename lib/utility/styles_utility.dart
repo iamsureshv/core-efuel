@@ -27,16 +27,6 @@ class AppStyles {
     );
   }
 
-  // static TextStyle customUnderLinedTextStyle(BuildContext context, Color color,
-  //     FontWeight fontWeight, double fontSize) {
-  //   return GoogleFonts.outfit(
-  //     color: color,
-  //     fontWeight: fontWeight,
-  //     fontSize: (Platform.isIOS) ? fontSize : fontSize - 2,
-  //     decoration: TextDecoration.underline,
-  //   );
-  // }
-
   static TextStyle customTextStyle(BuildContext context, Color color,
       FontWeight fontWeight, double fontSize) {
     if (Platform.isIOS) {

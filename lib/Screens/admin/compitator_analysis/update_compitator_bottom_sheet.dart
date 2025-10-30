@@ -309,7 +309,7 @@ class _UpdateCompetitorAnalysisBottomSheetState
                   (i) => _buildNozzleRow(context, formState, i)),
             );
           },
-          loading: () => Center(child: ColorLoader3()),
+          loading: () => const Center(child: ColorLoader3()),
           error: (_, __) =>
               _buildInfoText(context, "Failed to load competitors"),
         );

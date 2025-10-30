@@ -28,7 +28,7 @@ class FuelStockGroupedView extends ConsumerWidget {
 
         return _fuelGrid(context, ref, stocks);
       },
-      loading: () => Center(child: ColorLoader3()),
+      loading: () => const Center(child: ColorLoader3()),
       error: (err, _) => Center(child: Text("Error: $err")),
     );
   }
@@ -76,8 +76,7 @@ class FuelStockGroupedView extends ConsumerWidget {
           final tankNo = "Tank ${stock.tank ?? "-"}";
 
           final capacity = "Tank ${stock.tankCapacity ?? "-"}";
-          final value =
-              "${(stock.currentStock ?? 0)} ${stock.uom ?? ""}";
+          final value = "${(stock.currentStock ?? 0)} ${stock.uom ?? ""}";
           final quantity =
               "${(stock.tankCapacity ?? 0).toStringAsFixed(1)} ${stock.uom ?? ""}";
 

@@ -1,5 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/widgets/side_drawer.dart';
 
 class CertificateList extends ConsumerStatefulWidget {
   const CertificateList({super.key});
@@ -30,7 +29,7 @@ class _CertificateListState extends ConsumerState<CertificateList> {
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     final requestParams = jsonEncode({
       'petrolPumpId': pumpId,
@@ -59,7 +58,7 @@ class _CertificateListState extends ConsumerState<CertificateList> {
         floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
         floatingActionButton: _buildFAB(context, certificateAsync),
         body: certificateAsync.when(
-          loading: () => Center(child: ColorLoader3()),
+          loading: () => const Center(child: ColorLoader3()),
           error: (_, __) => _buildErrorState(context),
           data: (data) {
             final certificates = data.certificateData;
@@ -104,12 +103,12 @@ class _CertificateListState extends ConsumerState<CertificateList> {
             SvgPicture.asset(ImageAndSvgUtils.CRETIFICATE_SVG),
             SizedBox(height: Constant.CONTAINER_SIZE_30),
             Text(
-             StringsUtil. NO_CERTIFICATES_UPLOADED_YET,
+              StringsUtil.NO_CERTIFICATES_UPLOADED_YET,
               textAlign: TextAlign.center,
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_SECONDARY,
-                FontWeight.w400,
+                Constant.FONT_WEIGHT_400,
                 Constant.CONTAINER_SIZE_16,
               ),
             ),
@@ -119,11 +118,11 @@ class _CertificateListState extends ConsumerState<CertificateList> {
               style: AppStyles.alertBoxButtonStyle(),
               icon: const Icon(Icons.add, color: Constant.WHITE_PRIMARY),
               label: Text(
-              StringsUtil.ADD_NEW_CERTIFICATE,
+                StringsUtil.ADD_NEW_CERTIFICATE,
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.WHITE_PRIMARY,
-                  FontWeight.w500,
+                  Constant.FONT_WEIGHT_500,
                   Constant.CONTAINER_SIZE_16,
                 ),
               ),
@@ -193,7 +192,7 @@ class _CertificateListState extends ConsumerState<CertificateList> {
   Widget _buildErrorState(BuildContext context) {
     return Center(
       child: Text(
-       StringsUtil.ERROR_LOADING_DATA,
+        StringsUtil.ERROR_LOADING_DATA,
         style: AppStyles.customTextStyle(
           context,
           Constant.BLACK_SECONDARY,

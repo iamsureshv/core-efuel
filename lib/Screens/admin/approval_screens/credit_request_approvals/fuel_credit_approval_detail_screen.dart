@@ -43,7 +43,7 @@ class _FuelCreditApprovalDetailScreenState
       appBar: _buildAppBar(context),
       body: Stack(children: [
         _buildBody(context, width, creditDetailsAsync),
-        if (_isLoading) Center(child: ColorLoader3())
+        if (_isLoading) const Center(child: ColorLoader3())
       ]),
       bottomNavigationBar: _buildBottomBar(context, creditDetailsAsync),
     );
@@ -69,7 +69,7 @@ class _FuelCreditApprovalDetailScreenState
         data: (data) => data == null
             ? const Center(child: Text("No Data Available"))
             : _buildDetailsContent(context, data),
-        loading: () => Center(child: ColorLoader3()),
+        loading: () => const Center(child: ColorLoader3()),
         error: (err, _) => Center(
             child: Padding(
           padding: EdgeInsets.all(Constant.SIZE_10),
@@ -360,8 +360,8 @@ class _FuelCreditApprovalDetailScreenState
         borderRadius: BorderRadius.vertical(
             top: Radius.circular(Constant.CONTAINER_SIZE_16)),
       ),
-      builder: (_) =>
-          RejectedApprovalBottomSheet(id: id, requestData: requestData, remarks: _remarkController.text),
+      builder: (_) => RejectedApprovalBottomSheet(
+          id: id, requestData: requestData, remarks: _remarkController.text),
     );
   }
 }

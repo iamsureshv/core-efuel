@@ -53,7 +53,7 @@ class _AttendanceSectionState extends State<AttendanceSection> {
             data: (attendanceData) {
               return _buildCalendar();
             },
-            loading: () => Center(child: ColorLoader3()),
+            loading: () => const Center(child: ColorLoader3()),
             error: (err, _) => Text("Error: $err"),
           ),
         )

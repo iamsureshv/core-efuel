@@ -57,7 +57,7 @@ class _PreviewNonFuelPurchaseScreenState
       body: Stack(
         children: [
           _buildBody(selectedImage),
-          if (_isLoading) Center(child: ColorLoader3()),
+          if (_isLoading) const Center(child: ColorLoader3()),
         ],
       ),
       bottomNavigationBar: _buildSubmitButton(),

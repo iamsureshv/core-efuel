@@ -66,7 +66,7 @@ class SalesCalculationSection extends ConsumerWidget {
             Expanded(
                 child: CommonTextFieldWidget(
                     header: 'Testing Quantity',
-                    placeholder: 'Enter Number',
+                    placeholder: StringsUtil.ENTER_NUMBER,
                     errorText: null,
                     controller: testingCtrl,
                     isDecimalEnable: true,
@@ -87,7 +87,7 @@ class SalesCalculationSection extends ConsumerWidget {
             Expanded(
                 child: CommonTextFieldWidget(
                     header: 'Yesterday Sale',
-                    placeholder: 'Enter Number',
+                    placeholder: StringsUtil.ENTER_NUMBER,
                     errorText: null,
                     controller: yesterdayCtrl,
                     onChanged: (_) {},
@@ -99,7 +99,7 @@ class SalesCalculationSection extends ConsumerWidget {
             Expanded(
                 child: CommonTextFieldWidget(
                     header: 'Today Sale',
-                    placeholder: 'Enter Number',
+                    placeholder: StringsUtil.ENTER_NUMBER,
                     errorText: null,
                     controller: todayCtrl,
                     onChanged: (_) {},
@@ -109,7 +109,7 @@ class SalesCalculationSection extends ConsumerWidget {
             Expanded(
                 child: CommonTextFieldWidget(
                     header: 'Cumulative Sales',
-                    placeholder: 'Enter Number',
+                    placeholder: StringsUtil.ENTER_NUMBER,
                     errorText: null,
                     controller: cumulativeCtrl,
                     isDecimalEnable: true,

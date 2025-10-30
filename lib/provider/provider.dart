@@ -10,7 +10,6 @@ import 'package:efuelsoft/model/get_all_givien_credit_model.dart';
 import 'package:efuelsoft/model/get_audit_report_by_date_model.dart';
 import 'package:efuelsoft/model/non_fuel_sale_chart_model.dart';
 import 'package:efuelsoft/model/non_fuel_sale_list_model.dart';
-import 'package:efuelsoft/model/non_fuel_stock_level_model.dart';
 import 'package:efuelsoft/model/payment_recived_model.dart';
 import 'package:efuelsoft/model/profit_and_loss_by_month_model.dart';
 import 'package:efuelsoft/model/sales_calculation_model/get_daily_sales_register_model.dart';
@@ -32,8 +31,8 @@ import 'package:efuelsoft/model/view_stock_variation_model.dart';
  *       the data returns as data like login model class,storing in login model class
  * */
 
-final getAllTransactionListProvider =
-    FutureProvider.family<AllTransactionTypeModel, String>((ref, params) async {
+final getAllTransactionListProvider = FutureProvider.autoDispose
+    .family<AllTransactionTypeModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (NetworkUrl.STUB_DATA) {
     return Utils.loadJsonDataobject<AllTransactionTypeModel>('stubdata.json',
@@ -57,9 +56,8 @@ final getAllTransactionListProvider =
   }
 });
 
-final getAllDgFuelAndExpenseProvider =
-    FutureProvider.family<AllDgFuelAndExpenseModel, String>(
-        (ref, params) async {
+final getAllDgFuelAndExpenseProvider = FutureProvider.autoDispose
+    .family<AllDgFuelAndExpenseModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (NetworkUrl.STUB_DATA) {
     return Utils.loadJsonDataobject<AllDgFuelAndExpenseModel>('stubdata.json',
@@ -83,8 +81,8 @@ final getAllDgFuelAndExpenseProvider =
   }
 });
 
-final updateTransactionProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateTransactionProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -102,8 +100,8 @@ final updateTransactionProvider =
   }
 });
 
-final getProfileDetailsProvider =
-    FutureProvider.family<UserProfileModel, String>((ref, params) async {
+final getProfileDetailsProvider = FutureProvider.autoDispose
+    .family<UserProfileModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -131,8 +129,8 @@ final getProfileDetailsProvider =
   }
 });
 
-final getPurchaseListProvider =
-    FutureProvider.family<List<PurchaseListModel>, String>((ref, params) async {
+final getPurchaseListProvider = FutureProvider.autoDispose
+    .family<List<PurchaseListModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
@@ -159,9 +157,8 @@ final getPurchaseListProvider =
   }
 });
 
-final getFuelPurchaseListProvider =
-    FutureProvider.family<List<ViewNonFuelPurchase>, String>(
-        (ref, params) async {
+final getFuelPurchaseListProvider = FutureProvider.autoDispose
+    .family<List<ViewNonFuelPurchase>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
@@ -181,9 +178,8 @@ final getFuelPurchaseListProvider =
   }
 });
 
-final viewNonFuelPurchaseProvider =
-    FutureProvider.family<List<ViewNonFuelPurchaseModel>, String>(
-        (ref, params) async {
+final viewNonFuelPurchaseProvider = FutureProvider.autoDispose
+    .family<List<ViewNonFuelPurchaseModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
@@ -205,8 +201,8 @@ final viewNonFuelPurchaseProvider =
     throw (StringsUtil.NO_CONNECTION_TEXT);
   }
 });
-final downloadPurchaseListProvider =
-    FutureProvider.family<Uint8List, Map<String, dynamic>>((ref, params) async {
+final downloadPurchaseListProvider = FutureProvider.autoDispose
+    .family<Uint8List, Map<String, dynamic>>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   if (!networkConnected) {
@@ -224,8 +220,8 @@ final downloadPurchaseListProvider =
   }
 });
 
-final getShiftLitProvider =
-    FutureProvider.family<List<AttendancesModel>, String>((ref, params) async {
+final getShiftLitProvider = FutureProvider.autoDispose
+    .family<List<AttendancesModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
@@ -253,34 +249,8 @@ final getShiftLitProvider =
   }
 });
 
-// final getCreditListProvider =
-//     FutureProvider.family<List<GetCreditListModel>, String>(
-//         (ref, params) async {
-//   final networkConnected = ref.watch(networkProvider);
-//   if (NetworkUrl.STUB_DATA) {
-//     return Utils.loadJsonData<GetCreditListModel>('credit_list.json',
-//         'credit_list', (json) => GetCreditListModel.fromJson(json));
-//   } else if (networkConnected) {
-//     try {
-//       Map<String, dynamic> decodedParams = jsonDecode(params);
-
-//       int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
-//       var loginService = ref.read(loginApiProvider);
-//       String url =
-//           '${NetworkUrl.BASE_URL}efuel/credit/getcreditlist?petrolPumpId=$petrolPumpId';
-
-//       return await loginService.getCreditListServices(url);
-//     } catch (e) {
-//       throw ('Failed to load customer list');
-//     }
-//   } else {
-//     throw (StringsUtil.NO_CONNECTION_TEXT);
-//   }
-// });
-
-final getCreditListProvider =
-    FutureProvider.family<List<GetCreditListModel>, String>(
-        (ref, params) async {
+final getCreditListProvider = FutureProvider.autoDispose
+    .family<List<GetCreditListModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   if (NetworkUrl.STUB_DATA) {
@@ -309,8 +279,8 @@ final getCreditListProvider =
   }
 });
 
-final getApprovedAdvanceSalaryListProvider =
-    FutureProvider.family<ApprovedAdvanceSalary, String>((ref, params) async {
+final getApprovedAdvanceSalaryListProvider = FutureProvider.autoDispose
+    .family<ApprovedAdvanceSalary, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
 
@@ -339,8 +309,8 @@ final getApprovedAdvanceSalaryListProvider =
   }
 });
 
-final getAdvanceSalaryListProvider =
-    FutureProvider.family<AdvanceSalaryListModel, String>((ref, params) async {
+final getAdvanceSalaryListProvider = FutureProvider.autoDispose
+    .family<AdvanceSalaryListModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
 
@@ -367,8 +337,8 @@ final getAdvanceSalaryListProvider =
   }
 });
 
-final getProductPriceListProvider =
-    FutureProvider.family<List<PriceDetailsModel>, String>((ref, params) async {
+final getProductPriceListProvider = FutureProvider.autoDispose
+    .family<List<PriceDetailsModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (NetworkUrl.STUB_DATA) {
     return Utils.loadJsonData<PriceDetailsModel>('advance_salary_list.json',
@@ -391,8 +361,8 @@ final getProductPriceListProvider =
   }
 });
 
-final getProductTypeListProvider =
-    FutureProvider.family<List<PriceDetailsModel>, String>((ref, params) async {
+final getProductTypeListProvider = FutureProvider.autoDispose
+    .family<List<PriceDetailsModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (NetworkUrl.STUB_DATA) {
     return Utils.loadJsonData<PriceDetailsModel>('advance_salary_list.json',
@@ -413,9 +383,8 @@ final getProductTypeListProvider =
   }
 });
 
-final getCreditCustomerListProvider =
-    FutureProvider.family<List<CreditApprovalListModel>, String>(
-        (ref, params) async {
+final getCreditCustomerListProvider = FutureProvider.autoDispose
+    .family<List<CreditApprovalListModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (NetworkUrl.STUB_DATA) {
     return Utils.loadJsonData<CreditApprovalListModel>(
@@ -439,9 +408,8 @@ final getCreditCustomerListProvider =
   }
 });
 
-final getCustomerAttendantListProvider =
-    FutureProvider.family<List<CustomerAttendantListModel>, String>(
-        (ref, params) async {
+final getCustomerAttendantListProvider = FutureProvider.autoDispose
+    .family<List<CustomerAttendantListModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (NetworkUrl.STUB_DATA) {
     return Utils.loadJsonData<CustomerAttendantListModel>(
@@ -465,9 +433,8 @@ final getCustomerAttendantListProvider =
   }
 });
 
-final getCreditCustomerDetailsProvider =
-    FutureProvider.family<ViewCreditCustomerProfileModel, String>(
-        (ref, params) async {
+final getCreditCustomerDetailsProvider = FutureProvider.autoDispose
+    .family<ViewCreditCustomerProfileModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (NetworkUrl.STUB_DATA) {
     return Utils.loadJsonDataobject<ViewCreditCustomerProfileModel>(
@@ -496,9 +463,8 @@ final getCreditCustomerDetailsProvider =
   }
 });
 
-final getApprovedRequestProvider =
-    FutureProvider.family<List<ApprovedRequestListModel>, String>(
-        (ref, params) async {
+final getApprovedRequestProvider = FutureProvider.autoDispose
+    .family<List<ApprovedRequestListModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
@@ -517,7 +483,6 @@ final getApprovedRequestProvider =
       } else {
         return await loginService.getApprovedrequestlistServices(url);
       }
-      //  responseData;
     } catch (e) {
       throw ('No Data Found');
     }
@@ -526,9 +491,8 @@ final getApprovedRequestProvider =
   }
 });
 
-final getApprovalListProvider =
-    FutureProvider.family<PendingApprovalListModel, String>(
-        (ref, params) async {
+final getApprovalListProvider = FutureProvider.autoDispose
+    .family<PendingApprovalListModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
@@ -555,9 +519,8 @@ final getApprovalListProvider =
   }
 });
 
-final getCreditAndSalaryApprovalListProvider =
-    FutureProvider.family<List<AdvanceAndCreditListModel>, String>(
-        (ref, params) async {
+final getCreditAndSalaryApprovalListProvider = FutureProvider.autoDispose
+    .family<List<AdvanceAndCreditListModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
@@ -584,8 +547,8 @@ final getCreditAndSalaryApprovalListProvider =
   }
 });
 
-final getCreditPaymentApprovalListProvider =
-    FutureProvider.family<CreditPaymentModel, String>((ref, params) async {
+final getCreditPaymentApprovalListProvider = FutureProvider.autoDispose
+    .family<CreditPaymentModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
@@ -612,9 +575,8 @@ final getCreditPaymentApprovalListProvider =
   }
 });
 
-final getExpansesApprovalListProvider =
-    FutureProvider.family<PendingApprovalExpansesModel, String>(
-        (ref, params) async {
+final getExpansesApprovalListProvider = FutureProvider.autoDispose
+    .family<PendingApprovalExpansesModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
@@ -641,9 +603,8 @@ final getExpansesApprovalListProvider =
   }
 });
 
-final getSalesCalculationApprovalProvider =
-    FutureProvider.family<List<SalesCalculationApprovalModel>, String>(
-        (ref, params) async {
+final getSalesCalculationApprovalProvider = FutureProvider.autoDispose
+    .family<List<SalesCalculationApprovalModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
@@ -669,9 +630,8 @@ final getSalesCalculationApprovalProvider =
   }
 });
 
-final viewShiftListProvider =
-    FutureProvider.family<List<ViewShiftDataModel>, String>(
-        (ref, params) async {
+final viewShiftListProvider = FutureProvider.autoDispose
+    .family<List<ViewShiftDataModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -703,19 +663,14 @@ final viewShiftListProvider =
   }
 });
 
-final viewEmployeeAttedanceDetails =
-    FutureProvider.family<List<ViewShiftDataModel>, String>(
-        (ref, params) async {
+final viewEmployeeAttedanceDetails = FutureProvider.autoDispose
+    .family<List<ViewShiftDataModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
-
-  // int userId = decodedParams['userId'] ?? 0;
-
   String semiurl = decodedParams['semiurl'] ?? '';
-  // String rawEndDate = decodedParams['endDate'] ?? '';
 
-  String url = '${NetworkUrl.BASE_URL}${semiurl}';
+  String url = '${NetworkUrl.BASE_URL}$semiurl';
   Utils.printLog("Url attedance details :$url");
   if (NetworkUrl.STUB_DATA) {
     return Utils.loadJsonData<ViewShiftDataModel>('stubdata.json',
@@ -737,10 +692,9 @@ final viewEmployeeAttedanceDetails =
   }
 });
 
-final getApprovedFuelCreditDetailsProvider =
-    FutureProvider.family<List<ViewFuelCreditApprovedModel>, String>(
-        (ref, params) async {
-  print("📦 Provider received params: $params");
+final getApprovedFuelCreditDetailsProvider = FutureProvider.autoDispose
+    .family<List<ViewFuelCreditApprovedModel>, String>((ref, params) async {
+  print(" Provider received params: $params");
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -773,8 +727,8 @@ final getApprovedFuelCreditDetailsProvider =
   }
 });
 
-final getApprovalFuelCreditDetailsProvider =
-    FutureProvider.family<List<ViewFuelCreditPendingApprovalModel>, String>(
+final getApprovalFuelCreditDetailsProvider = FutureProvider.autoDispose
+    .family<List<ViewFuelCreditPendingApprovalModel>, String>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
@@ -783,8 +737,6 @@ final getApprovalFuelCreditDetailsProvider =
   String date = decodedParams['createdDate'] ?? '';
   String partUrl = decodedParams['partUrl'] ?? '';
   String id = decodedParams['id'] ?? '';
-
-  // String url = '';
 
   String url =
       '${NetworkUrl.BASE_URL}${partUrl}customerId=$id&creditReqType=$requestType&createdDate=$date';
@@ -805,8 +757,8 @@ final getApprovalFuelCreditDetailsProvider =
   }
 });
 
-final getFuelCreditDetailsProvider =
-    FutureProvider.family<List<ViewFuelCreditPendingApprovalModel>, String>(
+final getFuelCreditDetailsProvider = FutureProvider.autoDispose
+    .family<List<ViewFuelCreditPendingApprovalModel>, String>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
@@ -843,8 +795,8 @@ final getFuelCreditDetailsProvider =
   }
 });
 
-final getNonFuelSaleListProvider =
-    FutureProvider.family<NonFuleSaleListModel, String>((ref, params) async {
+final getNonFuelSaleListProvider = FutureProvider.autoDispose
+    .family<NonFuleSaleListModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -873,8 +825,8 @@ final getNonFuelSaleListProvider =
   }
 });
 
-final getAllComplainesProvider =
-    FutureProvider.family<AllComplainesList, String>((ref, params) async {
+final getAllComplainesProvider = FutureProvider.autoDispose
+    .family<AllComplainesList, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -904,9 +856,8 @@ final getAllComplainesProvider =
   }
 });
 
-final getCSOReportsProvider =
-    FutureProvider.family<List<CSOReportsListModel>, String>(
-        (ref, params) async {
+final getCSOReportsProvider = FutureProvider.autoDispose
+    .family<List<CSOReportsListModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -926,8 +877,8 @@ final getCSOReportsProvider =
   }
 });
 
-final getAllCertificateProvider =
-    FutureProvider.family<CertificateListModel, String>((ref, params) async {
+final getAllCertificateProvider = FutureProvider.autoDispose
+    .family<CertificateListModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -947,8 +898,8 @@ final getAllCertificateProvider =
   }
 });
 
-final addCertificateAPiProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final addCertificateAPiProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
@@ -989,8 +940,8 @@ final addCertificateAPiProvider =
   }
 });
 
-final updateCertificateProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateCertificateProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   // final networkConnected = ref.watch(networkProvider);
   // if (networkConnected) {
@@ -1033,8 +984,8 @@ final updateCertificateProvider =
   // }
 });
 
-final updateAdminProfileProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateAdminProfileProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   // final networkConnected = ref.watch(networkProvider);
   // if (networkConnected) {
@@ -1076,8 +1027,8 @@ final updateAdminProfileProvider =
   // }
 });
 
-final getCSOReportsViewProvider =
-    FutureProvider.family<GetCsoReportsViewModel, String>((ref, params) async {
+final getCSOReportsViewProvider = FutureProvider.autoDispose
+    .family<GetCsoReportsViewModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -1100,8 +1051,8 @@ final getCSOReportsViewProvider =
   }
 });
 
-final viewCSOReportsProvider =
-    FutureProvider.family<ViewCsoListModel, String>((ref, params) async {
+final viewCSOReportsProvider = FutureProvider.autoDispose
+    .family<ViewCsoListModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -1122,9 +1073,8 @@ final viewCSOReportsProvider =
   }
 });
 
-final getDailySalesRegisterProvider =
-    FutureProvider.family<DailySalesRegisterListModel, String>(
-        (ref, params) async {
+final getDailySalesRegisterProvider = FutureProvider.autoDispose
+    .family<DailySalesRegisterListModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -1149,8 +1099,8 @@ final getDailySalesRegisterProvider =
   }
 });
 
-final getMeterReadingProvider =
-    FutureProvider.family<MeeterReadingModel, String>((ref, params) async {
+final getMeterReadingProvider = FutureProvider.autoDispose
+    .family<MeeterReadingModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -1179,8 +1129,8 @@ final getMeterReadingProvider =
   }
 });
 
-final getAllAuditReportProvider =
-    FutureProvider.family<GetAllAuditReportModel, String>((ref, params) async {
+final getAllAuditReportProvider = FutureProvider.autoDispose
+    .family<GetAllAuditReportModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -1199,8 +1149,8 @@ final getAllAuditReportProvider =
   }
 });
 
-final getTotalRevenueProvider =
-    FutureProvider.family<DashboardRevenueModel, String>((ref, params) async {
+final getTotalRevenueProvider = FutureProvider.autoDispose
+    .family<DashboardRevenueModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -1218,8 +1168,8 @@ final getTotalRevenueProvider =
   }
 });
 
-final getFuelTypeListProvider =
-    FutureProvider.family<FuelTypeListModel, String>((ref, params) async {
+final getFuelTypeListProvider = FutureProvider.autoDispose
+    .family<FuelTypeListModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -1245,8 +1195,8 @@ final getFuelTypeListProvider =
   }
 });
 
-final getFuelPriceDetailsProvider =
-    FutureProvider.family<List<FuelPriceDetails>, String>((ref, params) async {
+final getFuelPriceDetailsProvider = FutureProvider.autoDispose
+    .family<List<FuelPriceDetails>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -1272,9 +1222,8 @@ final getFuelPriceDetailsProvider =
   }
 });
 
-final getClosingVolumeProvider =
-    FutureProvider.family<List<ClosingVolumeFuelTypeModel>, String>(
-        (ref, params) async {
+final getClosingVolumeProvider = FutureProvider.autoDispose
+    .family<List<ClosingVolumeFuelTypeModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -1293,8 +1242,8 @@ final getClosingVolumeProvider =
   }
 });
 
-final deleteAuditReportProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final deleteAuditReportProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -1313,9 +1262,8 @@ final deleteAuditReportProvider =
   }
 });
 
-final getAuditByDateReportProvider =
-    FutureProvider.family<GetAuditByDateReportModel, String>(
-        (ref, params) async {
+final getAuditByDateReportProvider = FutureProvider.autoDispose
+    .family<GetAuditByDateReportModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -1337,8 +1285,8 @@ final getAuditByDateReportProvider =
   }
 });
 
-final viewAuditReportDetailsProvider =
-    FutureProvider.family<GetAuditDetailsModel, String>((ref, params) async {
+final viewAuditReportDetailsProvider = FutureProvider.autoDispose
+    .family<GetAuditDetailsModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -1361,8 +1309,8 @@ final viewAuditReportDetailsProvider =
   }
 });
 
-final addAuditReportAPiProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final addAuditReportAPiProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
@@ -1370,7 +1318,6 @@ final addAuditReportAPiProvider =
   try {
     var loginService = ref.read(loginApiProvider);
 
-    // int petrolPumpID = params['petrolPumpID'] ?? 0;
     String partUrl = params['url'] as String? ?? "";
     String jsonKey1 = params['jsonKey1'] as String? ?? "";
 
@@ -1402,8 +1349,8 @@ final addAuditReportAPiProvider =
   }
 });
 
-final createPostApiProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final createPostApiProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -1437,8 +1384,8 @@ final createPostApiProvider =
   }
 });
 
-final updateListPutApiProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateListPutApiProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -1471,8 +1418,8 @@ final updateListPutApiProvider =
   }
 });
 
-final updatePutApiProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updatePutApiProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
   (ref, params) async {
     final networkConnected = ref.watch(networkProvider);
 
@@ -1511,8 +1458,8 @@ final updatePutApiProvider =
   },
 );
 
-final getTankAndStockProvider =
-    FutureProvider.family<DipAndStockModel, String>((ref, params) async {
+final getTankAndStockProvider = FutureProvider.autoDispose
+    .family<DipAndStockModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -1540,9 +1487,8 @@ final getTankAndStockProvider =
   }
 });
 
-final getDailySalesProvider =
-    FutureProvider.family<YesterdaySalesCalculationModel, String>(
-        (ref, params) async {
+final getDailySalesProvider = FutureProvider.autoDispose
+    .family<YesterdaySalesCalculationModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -1570,15 +1516,13 @@ final getDailySalesProvider =
   }
 });
 
-final getAllDailySalesRegisterProvider =
-    FutureProvider.family<GetDailySalesRegisterModel, String>(
-        (ref, params) async {
+final getAllDailySalesRegisterProvider = FutureProvider.autoDispose
+    .family<GetDailySalesRegisterModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
   int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
-  String fuelType = decodedParams['fuelType'] ?? '';
   String yesterDayDate = decodedParams['yesterDayDate'] ?? '';
 
   String url =
@@ -1600,8 +1544,8 @@ final getAllDailySalesRegisterProvider =
   }
 });
 
-final getExpansesListProvider =
-    FutureProvider.family<List<ExpansesList>, String>((ref, params) async {
+final getExpansesListProvider = FutureProvider.autoDispose
+    .family<List<ExpansesList>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -1624,8 +1568,8 @@ final getExpansesListProvider =
   }
 });
 
-final viewExpansesListProvider =
-    FutureProvider.family<ViewExpensesModel, String>((ref, params) async {
+final viewExpansesListProvider = FutureProvider.autoDispose
+    .family<ViewExpensesModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -1651,8 +1595,8 @@ final viewExpansesListProvider =
   }
 });
 
-final viewOtherExpansesListProvider =
-    FutureProvider.family<ViewOtherExpanseModel, String>((ref, params) async {
+final viewOtherExpansesListProvider = FutureProvider.autoDispose
+    .family<ViewOtherExpanseModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -1677,8 +1621,8 @@ final viewOtherExpansesListProvider =
   }
 });
 
-final deleteExpansesProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final deleteExpansesProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -1706,8 +1650,8 @@ final deleteExpansesProvider =
   }
 });
 
-final deletePaymentProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final deletePaymentProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -1733,8 +1677,8 @@ final deletePaymentProvider =
   }
 });
 
-final deleteCertificateProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final deleteCertificateProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -1753,9 +1697,8 @@ final deleteCertificateProvider =
     throw (StringsUtil.NO_CONNECTION_TEXT);
   }
 });
-final getSalesCalculationProvider =
-    FutureProvider.family<SaleCalculationListModel, String>(
-        (ref, params) async {
+final getSalesCalculationProvider = FutureProvider.autoDispose
+    .family<SaleCalculationListModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -1797,7 +1740,7 @@ final getSalesCalculationProvider =
 });
 
 final getDensityListProvider =
-    FutureProvider.family.autoDispose<DensityList, String>((ref, params) async {
+    FutureProvider.autoDispose.family<DensityList, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -1819,8 +1762,8 @@ final getDensityListProvider =
   }
 });
 
-final getcreateNonFueldetails = FutureProvider.family
-    .autoDispose<GetCreateNonFuelDetails, String>((ref, params) async {
+final getcreateNonFueldetails = FutureProvider.autoDispose
+    .family<GetCreateNonFuelDetails, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -1844,10 +1787,8 @@ final getcreateNonFueldetails = FutureProvider.family
   }
 });
 
-final getdispensingUnitList = FutureProvider.family
-    .autoDispose<DispensingUnitList, String>((ref, params) async {
-  // ref.keepAlive(); // <--- ensures provider value stays in memory
-
+final getdispensingUnitList = FutureProvider.autoDispose
+    .family<DispensingUnitList, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -1869,8 +1810,8 @@ final getdispensingUnitList = FutureProvider.family
   }
 });
 
-final getExpensesSaleCalculation = FutureProvider.family
-    .autoDispose<ExpenseSaleCalCulation, String>((ref, params) async {
+final getExpensesSaleCalculation = FutureProvider.autoDispose
+    .family<ExpenseSaleCalCulation, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -1894,9 +1835,8 @@ final getExpensesSaleCalculation = FutureProvider.family
   }
 });
 
-final getSaleCalculationPaymentDetail = FutureProvider.family
-    .autoDispose<List<PayMentDetailSaleCalculation>, String>(
-        (ref, params) async {
+final getSaleCalculationPaymentDetail = FutureProvider.autoDispose
+    .family<List<PayMentDetailSaleCalculation>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -1919,8 +1859,8 @@ final getSaleCalculationPaymentDetail = FutureProvider.family
     throw Exception(StringsUtil.NO_CONNECTION_TEXT);
   }
 });
-final getCreditSaleCalCulation = FutureProvider.family
-    .autoDispose<CreditSaleCalculation, String>((ref, params) async {
+final getCreditSaleCalCulation = FutureProvider.autoDispose
+    .family<CreditSaleCalculation, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -1944,8 +1884,8 @@ final getCreditSaleCalCulation = FutureProvider.family
   }
 });
 
-final getdispensingUnitDetail = FutureProvider.family
-    .autoDispose<DispensingUnitDetails, String>((ref, params) async {
+final getdispensingUnitDetail = FutureProvider.autoDispose
+    .family<DispensingUnitDetails, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   // ref.keepAlive(); // <--- ensures provider value stays in memory
 
@@ -1967,8 +1907,8 @@ final getdispensingUnitDetail = FutureProvider.family
   }
 });
 
-final getFuelSaleDetailsProvider = FutureProvider.family
-    .autoDispose<ViewSalesCalculationModel, String>((ref, params) async {
+final getFuelSaleDetailsProvider = FutureProvider.autoDispose
+    .family<ViewSalesCalculationModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -1988,8 +1928,8 @@ final getFuelSaleDetailsProvider = FutureProvider.family
   }
 });
 
-final getSummaryReportProvider = FutureProvider.family
-    .autoDispose<ReportSummaryModel, String>((ref, params) async {
+final getSummaryReportProvider = FutureProvider.autoDispose
+    .family<ReportSummaryModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -2013,9 +1953,8 @@ final getSummaryReportProvider = FutureProvider.family
   }
 });
 
-final viewDailyRegisterProvider =
-    FutureProvider.family<List<ViewDailySalesRegisterModel>, String>(
-        (ref, params) async {
+final viewDailyRegisterProvider = FutureProvider.autoDispose
+    .family<List<ViewDailySalesRegisterModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -2041,8 +1980,8 @@ final viewDailyRegisterProvider =
   }
 });
 
-final viewStockVariationProvider =
-    FutureProvider.family<ViewStockVariationModel, String>((ref, params) async {
+final viewStockVariationProvider = FutureProvider.autoDispose
+    .family<ViewStockVariationModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -2068,9 +2007,8 @@ final viewStockVariationProvider =
   }
 });
 
-final getNonFuelSaleProvider =
-    FutureProvider.family<List<ViewNonFuleSaleModel>, String>(
-        (ref, params) async {
+final getNonFuelSaleProvider = FutureProvider.autoDispose
+    .family<List<ViewNonFuleSaleModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -2096,8 +2034,8 @@ final getNonFuelSaleProvider =
   }
 });
 
-final getNonFuelApprovedCreditDetailsProvider =
-    FutureProvider.family<List<ViewNonFuelCreditPendingApprovalModel>, String>(
+final getNonFuelApprovedCreditDetailsProvider = FutureProvider.autoDispose
+    .family<List<ViewNonFuelCreditPendingApprovalModel>, String>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
@@ -2127,8 +2065,8 @@ final getNonFuelApprovedCreditDetailsProvider =
   }
 });
 
-final getNonFuelApprovalCreditDetails =
-    FutureProvider.family<List<ViewNonFuelCreditPendingApprovalModel>, String>(
+final getNonFuelApprovalCreditDetails = FutureProvider.autoDispose
+    .family<List<ViewNonFuelCreditPendingApprovalModel>, String>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
@@ -2161,8 +2099,8 @@ final getNonFuelApprovalCreditDetails =
   }
 });
 
-final getNonFuelCreditDetailsProvider =
-    FutureProvider.family<List<ViewNonFuelCreditPendingApprovalModel>, String>(
+final getNonFuelCreditDetailsProvider = FutureProvider.autoDispose
+    .family<List<ViewNonFuelCreditPendingApprovalModel>, String>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
@@ -2218,9 +2156,8 @@ final getNonFuelCreditDetailsProvider =
   }
 });
 
-final viewRejectedCredittProvider =
-    FutureProvider.family<SuccessErrorMessageModel, String>(
-        (ref, params) async {
+final viewRejectedCredittProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
@@ -2255,8 +2192,8 @@ final viewRejectedCredittProvider =
   }
 });
 
-final getFuelStockLevelsProvider =
-    FutureProvider.family<FuelStockLevels, String>((ref, params) async {
+final getFuelStockLevelsProvider = FutureProvider.autoDispose
+    .family<FuelStockLevels, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
@@ -2278,8 +2215,8 @@ final getFuelStockLevelsProvider =
   }
 });
 
-final getStockLevelsVariationProvider =
-    FutureProvider.family<FuelStockLogResponse, String>((ref, params) async {
+final getStockLevelsVariationProvider = FutureProvider.autoDispose
+    .family<FuelStockLogResponse, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
@@ -2302,10 +2239,9 @@ final getStockLevelsVariationProvider =
     throw (StringsUtil.NO_CONNECTION_TEXT);
   }
 });
-
-final getNonFuelStockLevelsProvider =
-    FutureProvider.family<ViewNonFuleStockLevelModel, String>(
-        (ref, params) async {
+//TODO
+final getNonFuelStockLevelsProvider = FutureProvider.autoDispose
+    .family<ViewNonFuleStockLevelModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
@@ -2327,45 +2263,17 @@ final getNonFuelStockLevelsProvider =
   }
 });
 
-final viewLeaveAndPendingListProvider =
-    FutureProvider.family<List<ViewLeaveAndPendingModel>, String>(
-        (ref, params) async {
+final viewLeaveAndPendingListProvider = FutureProvider.autoDispose
+    .family<List<ViewLeaveAndPendingModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
       var loginService = ref.read(loginApiProvider);
-
-      // Decode the string back to a map
       Map<String, dynamic> decodedParams = jsonDecode(params);
-
-      int userId = decodedParams['id'] ?? 0;
-      String rawStartDate = decodedParams['startDate'] ?? '';
-      String rawEndDate = decodedParams['endDate'] ?? '';
-      String status = decodedParams['status'] ?? '';
-      if (rawStartDate.isEmpty || rawEndDate.isEmpty) {
-        throw ("Invalid parameters received");
-      }
-
-      // Parse the input date
-      DateTime startDateTime = DateFormat("dd-MM-yyyy").parse(rawStartDate);
-
-      DateTime endDateTime = DateFormat("dd-MM-yyyy").parse(rawEndDate);
-
-      // Format the date to "dd-MM-yyyy HH:mm"
-      String formattedStartDate =
-          DateFormat("dd-MM-yyyy").format(startDateTime);
-      String formattedEndDate = DateFormat("dd-MM-yyyy").format(endDateTime);
-
-      Utils.printLog("Formatted StartDate: $formattedStartDate");
-      Utils.printLog("Formatted EndDate: $formattedEndDate");
+      int attendanceId = decodedParams['id'] ?? 0;
 
       String url =
-          '${NetworkUrl.BASE_URL}efuel/shift/leavesbystatus?startDate=$formattedStartDate&userId=$userId&status=$status';
-
-      // Append endDate only if status is FULL_DAY
-      if (formattedStartDate != formattedEndDate) {
-        url += "&endDate=$formattedEndDate";
-      }
+          '${NetworkUrl.BASE_URL}efuel/shift/leavesbystatus?attendanceId=$attendanceId';
 
       if (NetworkUrl.STUB_DATA) {
         return Utils.loadJsonData<ViewLeaveAndPendingModel>('stubdata.json',
@@ -2383,8 +2291,8 @@ final viewLeaveAndPendingListProvider =
   }
 });
 
-final leaveShiftRequestProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final leaveShiftRequestProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2454,8 +2362,8 @@ Future<void> addLeaveRequest(Map<String, dynamic> newLeave) async {
   await file.writeAsString(updatedJson);
 }
 
-final createSalesCalculationProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final createSalesCalculationProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2480,8 +2388,8 @@ final createSalesCalculationProvider =
   }
 });
 
-final updateSalesCalculationProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateSalesCalculationProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2506,8 +2414,8 @@ final updateSalesCalculationProvider =
   }
 });
 
-final creditNonFuelCustomerRequestProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final creditNonFuelCustomerRequestProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2532,8 +2440,8 @@ final creditNonFuelCustomerRequestProvider =
   }
 });
 
-final initialSetupRequestProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final initialSetupRequestProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2559,8 +2467,8 @@ final initialSetupRequestProvider =
   }
 });
 
-final updateCreditCustomerRequestProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateCreditCustomerRequestProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2588,8 +2496,8 @@ final updateCreditCustomerRequestProvider =
   }
 });
 
-final editnonfuelsalecreate =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final editnonfuelsalecreate = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2615,8 +2523,8 @@ final editnonfuelsalecreate =
   }
 });
 
-final editnonfuelsale =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final editnonfuelsale = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2644,8 +2552,8 @@ final editnonfuelsale =
   }
 });
 
-final creditCustomerRequestProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final creditCustomerRequestProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2671,8 +2579,8 @@ final creditCustomerRequestProvider =
   }
 });
 
-final updateLeaveRequestProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateLeaveRequestProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2697,8 +2605,8 @@ final updateLeaveRequestProvider =
   }
 });
 
-final updateAdvanceSalaryProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateAdvanceSalaryProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2726,8 +2634,8 @@ final updateAdvanceSalaryProvider =
   }
 });
 
-final createAdvanceSalaryProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final createAdvanceSalaryProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2761,8 +2669,8 @@ final createAdvanceSalaryProvider =
   }
 });
 
-final approveCreditRequestProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final approveCreditRequestProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2790,8 +2698,8 @@ final approveCreditRequestProvider =
   }
 });
 
-final deleteShiftProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final deleteShiftProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2813,8 +2721,8 @@ final deleteShiftProvider =
   }
 });
 
-final deleteAdvanceSalaryProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final deleteAdvanceSalaryProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2836,8 +2744,8 @@ final deleteAdvanceSalaryProvider =
   }
 });
 
-final deletePendingApprovalProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final deletePendingApprovalProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2861,8 +2769,8 @@ final deletePendingApprovalProvider =
   }
 });
 
-final deleteApiProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final deleteApiProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2883,8 +2791,8 @@ final deleteApiProvider =
   }
 });
 
-final updateApiByIdsProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateApiByIdsProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
   (ref, params) async {
     final networkConnected = ref.watch(networkProvider);
     if (!networkConnected) {
@@ -2914,8 +2822,8 @@ final updateApiByIdsProvider =
   },
 );
 
-final deleteDespensingUnitProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final deleteDespensingUnitProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2935,8 +2843,8 @@ final deleteDespensingUnitProvider =
   }
 });
 
-final approveAdvanceSalaryProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final approveAdvanceSalaryProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2968,8 +2876,8 @@ final approveAdvanceSalaryProvider =
   }
 });
 
-final postApiThroughUrlProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final postApiThroughUrlProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -2989,8 +2897,8 @@ final postApiThroughUrlProvider =
   }
 });
 
-final approveAndLeaveProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final approveAndLeaveProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -3021,8 +2929,8 @@ final approveAndLeaveProvider =
   }
 });
 
-final rejectApprovalProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final rejectApprovalProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -3053,8 +2961,8 @@ final rejectApprovalProvider =
   }
 });
 
-final createCsoReportRequestProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final createCsoReportRequestProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -3080,8 +2988,8 @@ final createCsoReportRequestProvider =
   }
 });
 
-final updateCsoReportRequestProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateCsoReportRequestProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -3107,8 +3015,8 @@ final updateCsoReportRequestProvider =
   }
 });
 
-final updatePendingCreditProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updatePendingCreditProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
@@ -3145,8 +3053,8 @@ final updatePendingCreditProvider =
   }
 });
 
-final updatePendingFuelCreditProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<dynamic, dynamic>>(
+final updatePendingFuelCreditProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<dynamic, dynamic>>(
   (ref, params) async {
     final networkConnected = ref.watch(networkProvider);
     if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
@@ -3195,8 +3103,8 @@ final updatePendingFuelCreditProvider =
   },
 );
 
-final addDsrProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final addDsrProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
@@ -3236,8 +3144,8 @@ final addDsrProvider =
   }
 });
 
-final updateDsrProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateDsrProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
@@ -3280,9 +3188,8 @@ final updateDsrProvider =
   }
 });
 
-final getAllAdminNotificationListProvider =
-    FutureProvider.family<List<NotificationListModel>, String>(
-        (ref, params) async {
+final getAllAdminNotificationListProvider = FutureProvider.autoDispose
+    .family<List<NotificationListModel>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
     try {
@@ -3311,8 +3218,8 @@ final getAllAdminNotificationListProvider =
   }
 });
 
-final purchaseFuelProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final purchaseFuelProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
@@ -3361,8 +3268,8 @@ final purchaseFuelProvider =
   }
 });
 
-final updatePurchaseFuelProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updatePurchaseFuelProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
@@ -3411,8 +3318,8 @@ final updatePurchaseFuelProvider =
   }
 });
 
-final addAndCloseShiftProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final addAndCloseShiftProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -3439,8 +3346,8 @@ final addAndCloseShiftProvider =
   }
 });
 
-final getDespensingUnitListProvider =
-    FutureProvider.family<DespensingUnitListModel, String>((ref, params) async {
+final getDespensingUnitListProvider = FutureProvider.autoDispose
+    .family<DespensingUnitListModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (NetworkUrl.STUB_DATA) {
     return Utils.loadJsonDataobject<DespensingUnitListModel>('credit_list.json',
@@ -3463,8 +3370,8 @@ final getDespensingUnitListProvider =
   }
 });
 
-final addDespensingUnitProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final addDespensingUnitProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -3491,8 +3398,8 @@ final addDespensingUnitProvider =
   }
 });
 
-final addExpensesToAPiProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final addExpensesToAPiProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
@@ -3535,8 +3442,8 @@ final addExpensesToAPiProvider =
   }
 });
 
-final updateDgFuelProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateDgFuelProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -3578,8 +3485,8 @@ final updateDgFuelProvider =
   }
 });
 
-final updateOtherExpensesProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateOtherExpensesProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -3609,8 +3516,8 @@ final updateOtherExpensesProvider =
   }
 });
 
-final addOtherExpensesToAPiProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final addOtherExpensesToAPiProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
@@ -3649,8 +3556,8 @@ final addOtherExpensesToAPiProvider =
   }
 });
 
-final addComplainesToAPiProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final addComplainesToAPiProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
@@ -3689,8 +3596,8 @@ final addComplainesToAPiProvider =
   }
 });
 
-final updateComplainesProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateComplainesProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -3720,8 +3627,8 @@ final updateComplainesProvider =
   }
 });
 
-final viewComplainesProvider =
-    FutureProvider.family<ViewComplainesModel, String>((ref, params) async {
+final viewComplainesProvider = FutureProvider.autoDispose
+    .family<ViewComplainesModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -3747,8 +3654,8 @@ final viewComplainesProvider =
   }
 });
 
-final updateDespensingUnitProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateDespensingUnitProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -3775,8 +3682,8 @@ final updateDespensingUnitProvider =
   }
 });
 
-final getDensityDetails =
-    FutureProvider.family<DensityRegisterDetail, String>((ref, params) async {
+final getDensityDetails = FutureProvider.autoDispose
+    .family<DensityRegisterDetail, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -3800,9 +3707,8 @@ final getDensityDetails =
   }
 });
 
-final getTankAndFuleDensityDetails =
-    FutureProvider.family<GetAllTankAndFuelTypeModel, String>(
-        (ref, params) async {
+final getTankAndFuleDensityDetails = FutureProvider.autoDispose
+    .family<GetAllTankAndFuelTypeModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -3826,8 +3732,8 @@ final getTankAndFuleDensityDetails =
   }
 });
 
-final createDensityRegister =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final createDensityRegister = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -3868,8 +3774,8 @@ final createDensityRegister =
   }
 });
 
-final updateDensityRegister =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateDensityRegister = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -3911,8 +3817,8 @@ final updateDensityRegister =
   }
 });
 
-final getProfitAndLossProvider =
-    FutureProvider.family<GetProfitListModel, String>((ref, params) async {
+final getProfitAndLossProvider = FutureProvider.autoDispose
+    .family<GetProfitListModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -3932,7 +3838,7 @@ final getProfitAndLossProvider =
 });
 
 final getTankDetailsProvider =
-    FutureProvider.family<TankDetails, String>((ref, params) async {
+    FutureProvider.autoDispose.family<TankDetails, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -3951,9 +3857,8 @@ final getTankDetailsProvider =
   }
 });
 
-final getProfitAndLossByMonthProvider =
-    FutureProvider.family<ProfitAndLossByMonthModel, String>(
-        (ref, params) async {
+final getProfitAndLossByMonthProvider = FutureProvider.autoDispose
+    .family<ProfitAndLossByMonthModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -3975,8 +3880,8 @@ final getProfitAndLossByMonthProvider =
   }
 });
 
-final viewProfitAndLossProvider =
-    FutureProvider.family<ViewProfitAndLossModel, String>((ref, params) async {
+final viewProfitAndLossProvider = FutureProvider.autoDispose
+    .family<ViewProfitAndLossModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -3997,8 +3902,8 @@ final viewProfitAndLossProvider =
   }
 });
 
-final getprimaryCompitatorProvider =
-    FutureProvider.family<CompetitorListModel, String>((ref, params) async {
+final getprimaryCompitatorProvider = FutureProvider.autoDispose
+    .family<CompetitorListModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -4017,9 +3922,8 @@ final getprimaryCompitatorProvider =
   }
 });
 
-final getEditCompitatorProvider =
-    FutureProvider.family<GetEditableCompetatiorModel, String>(
-        (ref, params) async {
+final getEditCompitatorProvider = FutureProvider.autoDispose
+    .family<GetEditableCompetatiorModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -4042,9 +3946,8 @@ final getEditCompitatorProvider =
   }
 });
 
-final getCompitatorPerformaceProvider =
-    FutureProvider.family<CompetitorPerformanceListModel, String>(
-        (ref, params) async {
+final getCompitatorPerformaceProvider = FutureProvider.autoDispose
+    .family<CompetitorPerformanceListModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -4066,8 +3969,8 @@ final getCompitatorPerformaceProvider =
   }
 });
 
-final deleteCompitatorProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final deleteCompitatorProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -4089,8 +3992,8 @@ final deleteCompitatorProvider =
   }
 });
 
-final updateCompetatorProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateCompetatorProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -4115,8 +4018,8 @@ final updateCompetatorProvider =
   }
 });
 
-final getEmployeeListProvider =
-    FutureProvider.family<EmployeeListModel, String>((ref, params) async {
+final getEmployeeListProvider = FutureProvider.autoDispose
+    .family<EmployeeListModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (NetworkUrl.STUB_DATA) {
     return Utils.loadJsonDataobject<EmployeeListModel>('stubdata.json',
@@ -4140,8 +4043,8 @@ final getEmployeeListProvider =
   }
 });
 
-final getEmployeeAttendanceProvider =
-    FutureProvider.family<EmployeeAttendanceModel, String>((ref, params) async {
+final getEmployeeAttendanceProvider = FutureProvider.autoDispose
+    .family<EmployeeAttendanceModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -4165,8 +4068,8 @@ final getEmployeeAttendanceProvider =
   }
 });
 
-final addCreditCustomerProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final addCreditCustomerProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
@@ -4214,8 +4117,8 @@ final addCreditCustomerProvider =
   }
 });
 
-final updateCreditCustomerProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateCreditCustomerProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
@@ -4257,9 +4160,8 @@ final updateCreditCustomerProvider =
   }
 });
 
-final getAllTransactionProvider =
-    FutureProvider.family<AllCreditCustomerTransactionModel, String>(
-        (ref, params) async {
+final getAllTransactionProvider = FutureProvider.autoDispose
+    .family<AllCreditCustomerTransactionModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -4287,8 +4189,8 @@ final getAllTransactionProvider =
   }
 });
 
-final givienCreditProvider =
-    FutureProvider.family<GetAllGivenCreditModel, String>((ref, params) async {
+final givienCreditProvider = FutureProvider.autoDispose
+    .family<GetAllGivenCreditModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -4312,8 +4214,8 @@ final givienCreditProvider =
   }
 });
 
-final paymentRecivedProvider =
-    FutureProvider.family<PaymentReceivedModel, String>((ref, params) async {
+final paymentRecivedProvider = FutureProvider.autoDispose
+    .family<PaymentReceivedModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -4339,8 +4241,8 @@ final paymentRecivedProvider =
   }
 });
 
-final deleteEmployeeProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final deleteEmployeeProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -4360,8 +4262,8 @@ final deleteEmployeeProvider =
   }
 });
 
-final deleteCreditCustomerProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final deleteCreditCustomerProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (networkConnected) {
@@ -4381,9 +4283,8 @@ final deleteCreditCustomerProvider =
   }
 });
 
-final getEmployeeDetailsProvider =
-    FutureProvider.family<ViewEmployeeDetailsModel, String>(
-        (ref, params) async {
+final getEmployeeDetailsProvider = FutureProvider.autoDispose
+    .family<ViewEmployeeDetailsModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
 
   Map<String, dynamic> decodedParams = jsonDecode(params);
@@ -4409,8 +4310,8 @@ final getEmployeeDetailsProvider =
   }
 });
 
-final addEmployeeDetailsProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final addEmployeeDetailsProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   Utils.printLog("entered provider ");
   final networkConnected = ref.watch(networkProvider);
@@ -4466,8 +4367,8 @@ final addEmployeeDetailsProvider =
   }
 });
 
-final updateEmployeeDetailsProvider =
-    FutureProvider.family<SuccessErrorMessageModel, Map<String, dynamic>>(
+final updateEmployeeDetailsProvider = FutureProvider.autoDispose
+    .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   if (!networkConnected) throw StringsUtil.NO_CONNECTION_TEXT;
@@ -4521,9 +4422,8 @@ final updateEmployeeDetailsProvider =
   }
 });
 
-final dashboardSalesAndPurchaseFuelProvider =
-    FutureProvider.family<SalesAndPurchaseFuelModel, String>(
-        (ref, params) async {
+final dashboardSalesAndPurchaseFuelProvider = FutureProvider.autoDispose
+    .family<SalesAndPurchaseFuelModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -4551,9 +4451,8 @@ final dashboardSalesAndPurchaseFuelProvider =
   }
 });
 
-final dashboardSalesAndPurchaseNonFuelProvider =
-    FutureProvider.family<SalesAndPurchaseNonFuelModel, String>(
-        (ref, params) async {
+final dashboardSalesAndPurchaseNonFuelProvider = FutureProvider.autoDispose
+    .family<SalesAndPurchaseNonFuelModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -4577,9 +4476,8 @@ final dashboardSalesAndPurchaseNonFuelProvider =
   }
 });
 
-final dashboardProfitAndLossProvider =
-    FutureProvider.family<DashboardProfitAndLossModel, String>(
-        (ref, params) async {
+final dashboardProfitAndLossProvider = FutureProvider.autoDispose
+    .family<DashboardProfitAndLossModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -4601,8 +4499,8 @@ final dashboardProfitAndLossProvider =
   }
 });
 
-final dashboardNonFuelSaleProvider =
-    FutureProvider.family<NonFuelSaleChartModel, String>((ref, params) async {
+final dashboardNonFuelSaleProvider = FutureProvider.autoDispose
+    .family<NonFuelSaleChartModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -4621,8 +4519,8 @@ final dashboardNonFuelSaleProvider =
   }
 });
 
-final booleanApprovedRequestProvider =
-    FutureProvider.family<NonFuelSaleChartModel, String>((ref, params) async {
+final booleanApprovedRequestProvider = FutureProvider.autoDispose
+    .family<NonFuelSaleChartModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -4641,8 +4539,8 @@ final booleanApprovedRequestProvider =
   }
 });
 
-final dashboardAttendanceProvider =
-    FutureProvider.family<AttendanceReportModel, String>((ref, params) async {
+final dashboardAttendanceProvider = FutureProvider.autoDispose
+    .family<AttendanceReportModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
 
@@ -4665,9 +4563,8 @@ final dashboardAttendanceProvider =
   }
 });
 
-final dashboardCreditAndPaymentProvider =
-    FutureProvider.family<DashboardCreditAndPaymentModel, String>(
-        (ref, params) async {
+final dashboardCreditAndPaymentProvider = FutureProvider.autoDispose
+    .family<DashboardCreditAndPaymentModel, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
@@ -4776,8 +4673,6 @@ class ApiException implements Exception {
 }
 
 final itpscarryForward = StateProvider<String>((ref) => "");
-// providers/nozzle_ids_provider.dart
 final nozzleIdMapProvider = StateProvider<Map<String, List<int>>>((ref) => {});
-
 final nozzleIdsProvider = StateProvider<List<int>>((ref) => []);
 final dispensingUnitsProvider = StateProvider<List<String>>((ref) => []);

@@ -26,7 +26,7 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
           children: [
             _buildHeader(context, screenHeight),
             _buildFormCard(context, validationState),
-            if (_isLoading) Positioned.fill(child: ColorLoader3()),
+            if (_isLoading) const Positioned.fill(child: ColorLoader3()),
           ],
         ),
       ),

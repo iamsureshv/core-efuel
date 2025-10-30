@@ -1,5 +1,4 @@
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/utility/base_image_api.dart';
 
 class CertificateDetailsScreen extends ConsumerStatefulWidget {
   final int id;
@@ -36,7 +35,7 @@ class _CertificateDetailsScreenState
         child: Stack(
           children: [
             SafeArea(child: _buildContent(context)),
-            if (_isLoading) Center(child: ColorLoader3()),
+            if (_isLoading) const Center(child: ColorLoader3()),
           ],
         ),
       ),
@@ -83,7 +82,7 @@ class _CertificateDetailsScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            certificate.certificateName ??StringsUtil.UNNAMED_CERTIFICATE,
+            certificate.certificateName ?? StringsUtil.UNNAMED_CERTIFICATE,
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
@@ -110,7 +109,8 @@ class _CertificateDetailsScreenState
                         SizedBox(height: Constant.SIZE_08),
                     itemBuilder: (_, index) => _buildImageTile(images[index]),
                   )
-                :  Center(child: Text("${StringsUtil.NO_CERTIFICATE_IMAGES_FOUND}")),
+                : const Center(
+                    child: Text(StringsUtil.NO_CERTIFICATE_IMAGES_FOUND)),
           ),
         ],
       ),
@@ -133,7 +133,7 @@ class _CertificateDetailsScreenState
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-             SnackBar(content: Text(StringsUtil.IMAGE_NOT_AVAILABLE)),
+            const SnackBar(content: Text(StringsUtil.IMAGE_NOT_AVAILABLE)),
           );
         }
       },

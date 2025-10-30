@@ -174,7 +174,7 @@ class RevenueCard extends ConsumerWidget {
           ),
         );
       },
-      loading: () => Center(child: ColorLoader3()),
+      loading: () =>const Center(child: ColorLoader3()),
       error: (err, stack) => Center(child: Text("$err")),
     );
   }

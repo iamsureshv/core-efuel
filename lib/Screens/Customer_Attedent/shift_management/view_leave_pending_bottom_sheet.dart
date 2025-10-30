@@ -5,16 +5,14 @@ class ViewLeavePendingBottomSheet extends ConsumerStatefulWidget {
     super.key,
     required this.id,
     required this.startDate,
-    required this.endDate,
+    required this.userId,
     required this.status,
-    required this.shiftList,
   });
 
   final int id;
   final String startDate;
-  final String endDate;
+  final int userId;
   final String status;
-  final AttendancesModel shiftList;
 
   @override
   ConsumerState<ViewLeavePendingBottomSheet> createState() =>
@@ -23,36 +21,25 @@ class ViewLeavePendingBottomSheet extends ConsumerStatefulWidget {
 
 class _ViewLeavePendingBottomSheetState
     extends ConsumerState<ViewLeavePendingBottomSheet> {
-  int loginUserId = 0;
   bool _isLoading = false;
-  bool _isInitialized = false;
+  String loginUserRole = "";
 
   @override
   void initState() {
     super.initState();
-    _fetchLoginUserDetails();
+    _initializeUserDetails();
   }
 
-  Future<void> _fetchLoginUserDetails() async {
-    loginUserId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    _isInitialized = true;
-
-    if (mounted) {
-      setState(() {});
-    }
+  Future<void> _initializeUserDetails() async {
+    loginUserRole =
+        await SharedPreferenceUtils.getStringValuesSF(StringsUtil.USERROLE);
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!_isInitialized) {
-      return Center(child: ColorLoader3());
-    }
     final params = jsonEncode({
-      'id': loginUserId,
-      'startDate': widget.startDate,
-      'endDate': widget.endDate,
-      'status': widget.status,
+      'id': widget.id,
     });
 
     Utils.printLog("Params : $params");
@@ -65,13 +52,14 @@ class _ViewLeavePendingBottomSheetState
           data: (shiftList) => _buildContent(context, shiftList),
           loading: () => SizedBox(
               height: Constant.CONTAINER_SIZE_350,
-              child: Center(child: ColorLoader3())),
+              child: const Center(child: ColorLoader3())),
           error: (error, _) => SizedBox(
             height: Constant.CONTAINER_SIZE_350,
             child: Center(child: Text("Error: $error")),
           ),
         ),
-        if (_isLoading) Positioned.fill(child: Center(child: ColorLoader3())),
+        if (_isLoading)
+          const Positioned.fill(child: Center(child: ColorLoader3())),
       ],
     );
   }
@@ -152,7 +140,8 @@ class _ViewLeavePendingBottomSheetState
                           Constant.CONTAINER_SIZE_16)),
                 ],
                 SizedBox(height: Constant.CONTAINER_SIZE_20),
-                if (widget.status == StringsUtil.PENDING_LABEL)
+                if (widget.status == StringsUtil.PENDING_LABEL &&
+                    loginUserRole == StringsUtil.ROLE_CUSTOMER_ATTENDANT)
                   _buildEditButton(context, shift),
               ],
             ),
@@ -177,7 +166,8 @@ class _ViewLeavePendingBottomSheetState
               style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
                   Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20)),
         ),
-        if (widget.status == StringsUtil.PENDING_LABEL)
+        if (widget.status == StringsUtil.PENDING_LABEL &&
+            loginUserRole == StringsUtil.ROLE_CUSTOMER_ATTENDANT)
           GestureDetector(
             onTap: () => _confirmDelete(context, shift),
             child: SvgPicture.asset(
@@ -291,7 +281,7 @@ class _ViewLeavePendingBottomSheetState
 
           final params = {
             'selectedId': shift.leaveId.toString(),
-            'userId': loginUserId,
+            'userId': widget.userId,
           };
 
           final response = await ref.read(deleteShiftProvider(params).future);

@@ -24,7 +24,7 @@ class AdminApprovalsScreenState extends ConsumerState<AdminApprovalsScreen> {
             'UPI Payments',
             'Online Payment',
             'Bank deposit/CDMS',
-            'Cash Hand Over to the Owner'
+            'Cash Hand Over To The Owner'
           ];
 
     // Map label to selected state

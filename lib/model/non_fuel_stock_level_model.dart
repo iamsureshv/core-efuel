@@ -53,16 +53,16 @@ class NonFuelStockList {
 
 class NonProductType {
   String? productType;
-  List<Product>? product;
+  List<NonFuelProducts>? product;
 
   NonProductType({this.productType, this.product});
 
   NonProductType.fromJson(Map<String, dynamic> json) {
     productType = json['productType'];
     if (json['product'] != null) {
-      product = <Product>[];
+      product = <NonFuelProducts>[];
       json['product'].forEach((v) {
-        product!.add(new Product.fromJson(v));
+        product!.add(new NonFuelProducts.fromJson(v));
       });
     }
   }
@@ -77,7 +77,7 @@ class NonProductType {
   }
 }
 
-class Product {
+class NonFuelProducts {
   int? id;
   String? productName;
   String? productCategory;
@@ -86,7 +86,7 @@ class Product {
   String? expiryDay;
   double? price;
 
-  Product(
+  NonFuelProducts(
       {this.id,
       this.productName,
       this.productCategory,
@@ -95,7 +95,7 @@ class Product {
       this.expiryDay,
       this.price});
 
-  Product.fromJson(Map<String, dynamic> json) {
+  NonFuelProducts.fromJson(Map<String, dynamic> json) {
     id = json['id'] ?? 0;
     productName = json['productName'] ?? "";
     productCategory = json['productCategory'] ?? "";

@@ -20,7 +20,7 @@ class NonFuelStockSection extends ConsumerWidget {
       'partUrl': NetworkUrl.allNonFuelStockUrl,
     });
     final screenHeight = constraints.maxHeight;
-    final screenWidth = constraints.maxWidth; 
+    final screenWidth = constraints.maxWidth;
 
     // Responsive measurements
     final horizontalPadding = screenWidth * 0.04;
@@ -104,7 +104,7 @@ class NonFuelStockSection extends ConsumerWidget {
                 ],
               );
             },
-            loading: () => Center(child: ColorLoader3()),
+            loading: () => const Center(child: ColorLoader3()),
             error: (err, stack) => Padding(
               padding: EdgeInsets.symmetric(vertical: verticalPadding * 2.0),
               child:

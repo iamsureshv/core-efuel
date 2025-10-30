@@ -137,10 +137,13 @@ Future<void> handleNotification(String action) async {
     case 'leave request submitted':
       navigatorKey.currentState?.pushNamed('/notifictions');
       break;
-    case 'approved': // leave approved
+    case 'approved':
       navigatorKey.currentState?.pushNamed('/notifictions');
       break;
     case 'rejected':
+      navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
+    case 'Credit Completed':
       navigatorKey.currentState?.pushNamed('/notifictions');
       break;
 
@@ -285,7 +288,7 @@ Future<void> main() async {
 
   // Tap when app is in background
   FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) async {
-    debugPrint('🔔 Notification tapped (background)');
+    debugPrint(' Notification tapped (background)');
     if (message.data.isNotEmpty) {
       // PushNotificationDetails.handleNotification(message);
       if (message.data['action'] == 'logout') {
@@ -299,7 +302,7 @@ Future<void> main() async {
 
   // Foreground message
   FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
-    debugPrint('📩 Foreground message received');
+    debugPrint(' Foreground message received');
     if (message.data.isNotEmpty) {
       debugPrint('Title: ${message.notification?.title}');
       debugPrint('Body: ${message.notification?.body}');

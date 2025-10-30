@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/Screens/admin/stock_level/view_stock_variation_details.dart';
 
 class StockVariationScreen extends ConsumerStatefulWidget {
   const StockVariationScreen({super.key});
@@ -33,7 +32,7 @@ class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     final params = jsonEncode({
       'petrolPumpId': petrolPumpId,
@@ -117,9 +116,9 @@ class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
                   ),
                 );
               },
-              loading: () => Expanded(child: Center(child: ColorLoader3())),
-              error: (err, _) =>
-                  Expanded(child: Center(child: Text("Error: $err"))),
+              loading: () =>
+                  const Expanded(child: Center(child: ColorLoader3())),
+              error: (err, _) => Expanded(child: Center(child: Text("$err"))),
             ),
           ],
         ),

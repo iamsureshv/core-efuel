@@ -1,8 +1,6 @@
 import 'package:efuelsoft/Screens/admin/purchase/add_fuel_types_data_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/purchase/preview_fuel_purchase_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/model/add_purchase_model.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/invoice_provider.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;

@@ -31,7 +31,7 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_isInitialized) return Center(child: ColorLoader3());
+    if (!_isInitialized) return const Center(child: ColorLoader3());
 
     final params = jsonEncode({
       'id': loginUserId,
@@ -126,7 +126,7 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
   Widget _buildSaleListBody(AsyncValue<NonFuleSaleListModel> asyncValue) {
     return asyncValue.when(
       data: (data) => _buildSaleList(data),
-      loading: () => Center(child: ColorLoader3()),
+      loading: () => const Center(child: ColorLoader3()),
       error: (err, _) => Center(
         child: Text(
           err.toString(),

@@ -1,6 +1,5 @@
 import 'package:efuelsoft/Screens/admin/purchase/purchase_list_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
 import 'package:efuelsoft/provider/PurchaseProvider/invoice_provider.dart';
 
 class PreviewFuelPurchaseScreen extends ConsumerStatefulWidget {

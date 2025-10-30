@@ -72,7 +72,7 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
       body: Stack(
         children: [
           _buildMainContent(context, height, shiftListAsync),
-          if (isLoading) Center(child: ColorLoader3()),
+          if (isLoading) const Center(child: ColorLoader3()),
         ],
       ),
       floatingActionButton: _buildFAB(shiftListAsync, width),
@@ -223,7 +223,7 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
               },
             );
           },
-          loading: () => Center(child: ColorLoader3()),
+          loading: () => const Center(child: ColorLoader3()),
           error: (e, _) => Center(
             child: Text(
               "$e",
@@ -540,10 +540,11 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
           context: context,
           header: "Leave Request",
           child: ViewLeavePendingBottomSheet(
-            shiftList: shift,
+            // shiftList: shift,
             id: shift.id!,
+            userId: loginUserId,
             startDate: shift.startDate!,
-            endDate: shift.endDate!,
+            // endDate: shift.endDate!,
             status: shift.status!,
           ),
         );

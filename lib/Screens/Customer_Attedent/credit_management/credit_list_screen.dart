@@ -393,9 +393,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
               ),
             );
           },
-          loading: () => Center(
-            child: ColorLoader3(),
-          ),
+          loading: () => const Center(child: ColorLoader3()),
           error: (err, stack) => Center(
             child: Text(
               "$err",
@@ -771,7 +769,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
               }).toList(),
             );
           },
-          loading: () => Center(child: ColorLoader3()),
+          loading: () => const Center(child: ColorLoader3()),
           error: (err, stack) => Center(
               child: Text(
             err.toString().replaceAll("Exception:", "").trim(),
@@ -854,7 +852,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
           }).toList(),
         );
       },
-      loading: () => Center(child: ColorLoader3()),
+      loading: () => const Center(child: ColorLoader3()),
       error: (err, _) => _buildNoDataWidget("$err"),
     );
   }

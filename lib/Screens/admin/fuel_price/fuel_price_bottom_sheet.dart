@@ -51,7 +51,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
   Widget build(BuildContext context) {
     final validationState = ref.watch(addExpensesProvider);
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
 
     final params = jsonEncode({

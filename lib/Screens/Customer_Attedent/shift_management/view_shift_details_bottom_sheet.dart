@@ -39,7 +39,7 @@ class _ViewShiftBottomSheetState extends ConsumerState<ViewShiftBottomSheet> {
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     final params = jsonEncode({
       'userId': loginUserId,
@@ -65,7 +65,7 @@ class _ViewShiftBottomSheetState extends ConsumerState<ViewShiftBottomSheet> {
       },
       loading: () => SizedBox(
         height: Constant.CONTAINER_SIZE_350,
-        child: Center(child: ColorLoader3()),
+        child: const Center(child: ColorLoader3()),
       ),
       error: (error, _) => SizedBox(
         height: Constant.CONTAINER_SIZE_350,

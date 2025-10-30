@@ -89,7 +89,7 @@ class DipDetailsSection extends ConsumerWidget {
             padding: EdgeInsets.only(top: Constant.SIZE_08),
             child: CommonTextFieldWidget(
                 header: 'Total Stock',
-                placeholder: 'Enter Number',
+                placeholder: StringsUtil.ENTER_NUMBER,
                 errorText: null,
                 controller: totalCtrl,
                 onChanged: (_) {},

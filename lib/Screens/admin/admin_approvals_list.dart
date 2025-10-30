@@ -111,7 +111,7 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
                   alignment: Alignment.topLeft,
                   child: _buildTabButtons(),
                 ),
-                const SizedBox(height: 15),
+                SizedBox(height: Constant.CONTAINER_SIZE_15),
                 Expanded(child: _buildTabContent()),
               ],
             ),
@@ -164,7 +164,7 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
         }
       },
       child: Container(
-        margin: const EdgeInsets.only(left: 4),
+        margin: EdgeInsets.only(left: Constant.SIZE_04),
         padding: EdgeInsets.symmetric(
             horizontal: Constant.CONTAINER_SIZE_13, vertical: Constant.SIZE_08),
         decoration: BoxDecoration(
@@ -172,7 +172,7 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
           borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_10),
           border: Border.all(
             color: Constant.GREYISH_BLUE,
-            width: 0.5,
+            width: Constant.SIZE_005,
           ),
         ),
         child: Text(
@@ -180,7 +180,7 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
           style: AppStyles.customTextStyle(
             context,
             isSelected ? Constant.WHITE_PRIMARY : Constant.BLACK_PRIMARY,
-            FontWeight.w400,
+            Constant.FONT_WEIGHT_400,
             Constant.CONTAINER_SIZE_14,
           ),
         ),
@@ -228,7 +228,7 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
 
   Widget _buildAdvanceSalaryContent() {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
@@ -243,7 +243,7 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
           Expanded(
             child: getCreditListAsync.when(
               data: (creditList) {
-                // ✅ Filter only Advance Salary items
+                //  Filter only Advance Salary items
                 final advanceSalaryList = creditList
                     .where((item) => item.requestedAmount != null)
                     .toList();
@@ -255,7 +255,7 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
                       style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_PRIMARY,
-                        FontWeight.w500,
+                        Constant.FONT_WEIGHT_500,
                         Constant.CONTAINER_SIZE_16,
                       ),
                     ),
@@ -361,7 +361,7 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
                   },
                 );
               },
-              loading: () => Center(child: ColorLoader3()),
+              loading: () => const Center(child: ColorLoader3()),
               error: (err, stack) => Center(
                 child: Padding(
                   padding: EdgeInsets.all(Constant.CONTAINER_SIZE_10),
@@ -370,7 +370,7 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
+                      Constant.FONT_WEIGHT_500,
                       Constant.CONTAINER_SIZE_16,
                     ),
                     textAlign: TextAlign.center,

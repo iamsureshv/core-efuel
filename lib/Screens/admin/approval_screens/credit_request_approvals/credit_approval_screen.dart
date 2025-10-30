@@ -37,7 +37,7 @@ class CreditApprovalListState extends ConsumerState<CreditApprovalList> {
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
@@ -203,6 +203,6 @@ class CreditApprovalListState extends ConsumerState<CreditApprovalList> {
           context,
           FuelCreditApprovalDetailScreen(
               id: id, date: date, loginUserId: loginUserId));
-    } 
+    }
   }
 }

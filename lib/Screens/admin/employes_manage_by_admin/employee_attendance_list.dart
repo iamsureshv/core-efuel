@@ -1,8 +1,10 @@
 import 'package:efuelsoft/common/app_imports.dart';
 
 class EmployeeAttendanceListScreen extends ConsumerStatefulWidget {
-  const EmployeeAttendanceListScreen({super.key, required this.employeeDetail});
+  const EmployeeAttendanceListScreen(
+      {super.key, required this.loginUserId, required this.employeeDetail});
   final EmployeeList employeeDetail;
+  final int loginUserId;
   @override
   EmployeeAttendanceListState createState() => EmployeeAttendanceListState();
 }
@@ -390,16 +392,29 @@ class EmployeeAttendanceListState
             ),
           ),
           onTap: () {
-            Utils.showAnimatedBottomDialog(
-              context: context,
-              header: "",
-              child: Viewemployeebottomsheet(
-                id: employeeId,
-                startDate: selectedDate,
-                starttime: startDate,
-                endDate: endDate,
-              ),
-            );
+            if (shiftStatus == "InShift" || shiftStatus == "Present") {
+              Utils.showAnimatedBottomDialog(
+                context: context,
+                header: "",
+                child: Viewemployeebottomsheet(
+                  id: employeeId,
+                  startDate: selectedDate,
+                  starttime: startDate,
+                ),
+              );
+            } else {
+              Utils.showAnimatedBottomDialog(
+                context: context,
+                header: "Leave Request",
+                child: ViewLeavePendingBottomSheet(
+                  id: id,
+                  userId: widget.loginUserId,
+                  startDate: startDate,
+                  // endDate: endDate,
+                  status: shiftStatus,
+                ),
+              );
+            }
           },
           trailing: Row(
             mainAxisSize: MainAxisSize.min,

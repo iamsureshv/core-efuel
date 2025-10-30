@@ -1,17 +1,4 @@
-import 'dart:convert';
-
-import 'package:efuelsoft/model/certificate_list_model.dart';
-import 'package:efuelsoft/provider/provider.dart';
-import 'package:efuelsoft/utility/constant.dart';
-import 'package:efuelsoft/utility/network_url.dart';
-import 'package:efuelsoft/utility/sharedPreferenceUtil.dart';
-import 'package:efuelsoft/utility/strings_utility.dart';
-import 'package:efuelsoft/utility/styles_utility.dart';
-import 'package:efuelsoft/utility/utils.dart';
-import 'package:efuelsoft/widgets/fuel_loader_widget.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class TransactionBottomSheet extends ConsumerStatefulWidget {
   final String header;
@@ -44,10 +31,11 @@ class _TransactionBottomSheetState
   }
 
   fetchLoginUserDetails() async {
-    final userId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId = await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
+    final userId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
+    final pumpId =
+        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
 
-    Utils.printLog("Login User ID $userId");
     setState(() {
       loginUserId = userId;
       petrolPumpId = pumpId;
@@ -64,24 +52,24 @@ class _TransactionBottomSheetState
     final transactionList = ref.watch(getAllTransactionListProvider(params));
 
     return Padding(
-      padding: const EdgeInsets.only(left: 16, right: 16, top: 10),
+      padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
       child: Stack(
         children: [
           SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHandle(),
-                const SizedBox(height: 16),
+                const DragIndicatorWidget(),
+                SizedBox(height: Constant.CONTAINER_SIZE_16),
                 _buildHeader(context),
-                // const SizedBox(height: 16),
+                SizedBox(height: Constant.SIZE_08),
                 transactionList.when(
                   data: (data) {
                     final list = data.transactionTypeList ?? [];
 
                     if (toggleStates.isEmpty) {
                       for (var item in list) {
-                        final key = item.transactionType ?? 'Unknown';
+                        final key = item.transactionType ?? '';
                         toggleStates[key] = item.isActive ?? false;
                       }
                     }
@@ -104,7 +92,7 @@ class _TransactionBottomSheetState
                               style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_PRIMARY,
-                                FontWeight.w500,
+                                Constant.FONT_WEIGHT_500,
                                 Constant.CONTAINER_SIZE_18,
                               ),
                             ),
@@ -185,74 +173,6 @@ class _TransactionBottomSheetState
                                 }
                               },
 
-                              // onChanged: (value) async {
-                              //   setState(() {
-                              //     toggleStates[title] = value;
-                              //   });
-
-                              //   final networkConnected = await ref
-                              //       .read(networkProvider.notifier)
-                              //       .isNetworkAvailable();
-
-                              //   if (!networkConnected) {
-                              //     Utils.printLog(
-                              //         StringsUtil.NO_CONNECTION_TEXT);
-                              //     return;
-                              //   } else {
-                              //     setState(() {
-                              //       _isLoading = true;
-                              //     });
-
-                              //     final params = {
-                              //       'url':
-                              //           "${NetworkUrl.updateTransactionUrl}?id=29&isActive=false"
-                              //     };
-                              //     Utils.printLog("Json Params $params");
-
-                              //     final SuccessErrorMessageModel responseData;
-
-                              //     if (widget.isEdit) {
-                              //       responseData = await ref.read(
-                              //           updateCreditCustomerRequestProvider(
-                              //                   params)
-                              //               .future);
-
-                              //       if (responseData != null) {
-                              //         String? message =
-                              //             responseData.message?.isNotEmpty ==
-                              //                     true
-                              //                 ? responseData.message
-                              //                 : responseData.error;
-
-                              //         Utils.printLog("Final Message: $message");
-
-                              //         if (message != null &&
-                              //             message.isNotEmpty) {
-                              //           Utils.showToasts(
-                              //               message,
-                              //               // ignore: use_build_context_synchronously
-                              //               context,
-                              //               ToastGravity.CENTER);
-                              //           setState(() {
-                              //             _isLoading = false;
-                              //           });
-
-                              //           NavUtil.onBackPressed(
-                              //             // ignore: use_build_context_synchronously
-                              //             context,
-                              //           );
-                              //         } else {
-                              //           if (mounted) {
-                              //             setState(() {
-                              //               _isLoading = false;
-                              //             });
-                              //           }
-                              //         }
-                              //       }
-                              //     }
-                              //   }
-                              // },
-
                               splashRadius: 20,
                               materialTapTargetSize:
                                   MaterialTapTargetSize.shrinkWrap,
@@ -286,7 +206,7 @@ class _TransactionBottomSheetState
                       },
                     );
                   },
-                  loading: () => SizedBox(
+                  loading: () => const SizedBox(
                     height: 320,
                     child: Center(child: ColorLoader3()),
                   ),
@@ -300,28 +220,13 @@ class _TransactionBottomSheetState
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: Constant.CONTAINER_SIZE_20),
               ],
             ),
           ),
           if (_isLoading)
-            Positioned.fill(
-              child: Center(child: ColorLoader3()),
-            ),
+            const Positioned.fill(child: Center(child: ColorLoader3())),
         ],
-      ),
-    );
-  }
-
-  Widget _buildHandle() {
-    return Center(
-      child: Container(
-        width: 40,
-        height: 4,
-        decoration: BoxDecoration(
-          color: Colors.grey[400],
-          borderRadius: BorderRadius.circular(2),
-        ),
       ),
     );
   }
@@ -332,7 +237,7 @@ class _TransactionBottomSheetState
       style: AppStyles.customTextStyle(
         context,
         Constant.BLACK_PRIMARY,
-        FontWeight.w600,
+        Constant.FONT_WEIGHT_600,
         Constant.CONTAINER_SIZE_20,
       ),
     );

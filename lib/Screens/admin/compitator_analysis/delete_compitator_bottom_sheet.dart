@@ -45,7 +45,7 @@ class _DeleteCompetitorBottomSheetState
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     final primaryCompetitorParams = jsonEncode({
       'petrolPumpId': petrolPumpId,
@@ -59,15 +59,16 @@ class _DeleteCompetitorBottomSheetState
       children: [
         competitorList.when(
           data: (data) => _buildContent(data.competitorList ?? []),
-          loading: () => Center(child: ColorLoader3()),
+          loading: () => const Center(child: ColorLoader3()),
           error: (e, _) => SizedBox(
-            height: 320,
+            height: Constant.CONTAINER_SIZE_320,
             child: Center(
               child: Text(e.toString()),
             ),
           ),
         ),
-        if (_isLoading) Positioned.fill(child: Center(child: ColorLoader3())),
+        if (_isLoading)
+          const Positioned.fill(child: Center(child: ColorLoader3())),
       ],
     );
   }
@@ -112,7 +113,7 @@ class _DeleteCompetitorBottomSheetState
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
-              FontWeight.w600,
+              Constant.FONT_WEIGHT_600,
               Constant.CONTAINER_SIZE_20,
             ),
           ),
@@ -142,7 +143,7 @@ class _DeleteCompetitorBottomSheetState
           style: AppStyles.customTextStyle(
             context,
             Constant.WHITE_PRIMARY,
-            FontWeight.w500,
+            Constant.FONT_WEIGHT_500,
             Constant.CONTAINER_SIZE_16,
           ),
         ),
@@ -207,8 +208,9 @@ class _DeleteCompetitorBottomSheetState
     required Function(List<String>) onItemsSelected,
   }) {
     final scrollController = ScrollController();
-    double contentHeight = (items.length * 50) + 10;
-    double maxHeight = 400;
+    double contentHeight = (items.length * Constant.CONTAINER_SIZE_50) +
+        Constant.CONTAINER_SIZE_10;
+    double maxHeight = Constant.CONATAINER_SIZE_400;
 
     return Container(
       height: contentHeight > maxHeight ? maxHeight : contentHeight,
@@ -223,7 +225,10 @@ class _DeleteCompetitorBottomSheetState
         radius: Radius.circular(Constant.SIZE_08),
         child: ListView.builder(
           controller: scrollController,
-          padding: const EdgeInsets.only(top: 0, bottom: 0),
+          padding: EdgeInsets.only(
+            top: Constant.SIZE_00,
+            bottom: Constant.SIZE_00,
+          ),
           itemCount: items.length,
           itemBuilder: (context, index) {
             final item = items[index];
@@ -241,39 +246,39 @@ class _DeleteCompetitorBottomSheetState
                 onItemsSelected(selectedValues);
               },
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                padding: EdgeInsets.symmetric(
+                    horizontal: Constant.SIZE_06, vertical: Constant.SIZE_10),
                 child: Row(
                   children: [
                     Expanded(
                       child: Text(
                         item,
                         style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_PRIMARY,
-                          Constant.FONT_WEIGHT_400,
-                          Constant.CONTAINER_SIZE_16,
-                        ),
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_16),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: Constant.CONTAINER_SIZE_12),
                     Container(
-                      height: 22,
-                      width: 22,
+                      height: Constant.CONTAINER_SIZE_22,
+                      width: Constant.CONTAINER_SIZE_22,
                       decoration: BoxDecoration(
                         border: Border.all(
-                          color:
-                              isSelected ? Constant.GREEN_PRIMARY : Colors.grey,
-                          width: 1,
-                        ),
-                        borderRadius: BorderRadius.circular(5),
+                            color: isSelected
+                                ? Constant.GREEN_PRIMARY
+                                : Colors.grey,
+                            width: Constant.SIZE_01),
+                        borderRadius: BorderRadius.circular(Constant.SIZE_05),
                         color: isSelected
                             ? Constant.GREEN_PRIMARY
                             : Colors.transparent,
                       ),
                       child: isSelected
-                          ? const Icon(Icons.check,
-                              size: 16, color: Colors.white)
+                          ? Icon(Icons.check,
+                              size: Constant.CONTAINER_SIZE_16,
+                              color: Constant.WHITE_PRIMARY)
                           : null,
                     ),
                   ],

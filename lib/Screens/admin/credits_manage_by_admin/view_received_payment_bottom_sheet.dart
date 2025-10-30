@@ -49,7 +49,7 @@ class _ViewReceivedPaymentBottomSheetState
       children: [
         Padding(
           padding: const EdgeInsets.all(
-            16,
+            16
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -157,8 +157,8 @@ class _ViewReceivedPaymentBottomSheetState
           Positioned.fill(
             child: Container(
               color: Constant.transparent,
-              child: Center(
-                child: ColorLoader3(),
+              child:const Center(
+                child: ColorLoader3()
               ),
             ),
           )

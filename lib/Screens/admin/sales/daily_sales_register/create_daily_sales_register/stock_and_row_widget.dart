@@ -15,31 +15,29 @@ class StockRowWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const SizedBox(height: 5),
+      SizedBox(height: Constant.SIZE_05),
       Text(label,
           style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-              FontWeight.w500, Constant.CONTAINER_SIZE_16)),
-      const SizedBox(height: 5),
+              Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)),
+      SizedBox(height: Constant.SIZE_05),
       Row(children: [
         Expanded(
             child: CommonTextFieldWidget(
                 header: 'Opening Stock',
-                placeholder: 'Enter Number',
+                placeholder: StringsUtil.ENTER_NUMBER,
                 errorText: null,
                 controller: openingController,
                 onChanged: (_) {},
-                                isDecimalEnable: true,
-
+                isDecimalEnable: true,
                 isReadOnly: true)),
-        const SizedBox(width: 8),
+        SizedBox(width: Constant.SIZE_08),
         Expanded(
             child: CommonTextFieldWidget(
-          header: 'Receipt *',
-          placeholder: 'Enter Number',
+          header: 'Receipt*',
+          placeholder: StringsUtil.ENTER_NUMBER,
           errorText: null,
           controller: receiptController,
-                          isDecimalEnable: true,
-
+          isDecimalEnable: true,
           onChanged: (_) => onReceiptChanged(),
         )),
       ])

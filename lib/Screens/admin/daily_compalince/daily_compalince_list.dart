@@ -1,7 +1,6 @@
 import 'package:efuelsoft/Screens/admin/daily_compalince/add_complains_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/daily_compalince/view_complaines.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/widgets/side_drawer.dart';
 
 class DailyCompalianceList extends ConsumerStatefulWidget {
   const DailyCompalianceList({super.key});
@@ -38,7 +37,7 @@ class DailyCompalianceListState extends ConsumerState<DailyCompalianceList> {
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
@@ -258,7 +257,7 @@ class DailyCompalianceListState extends ConsumerState<DailyCompalianceList> {
                       },
                     );
                   },
-                  loading: () => Center(child: ColorLoader3()),
+                  loading: () => const Center(child: ColorLoader3()),
                   error: (error, stackTrace) => Center(
                     child: Text(
                       "Error loading data",

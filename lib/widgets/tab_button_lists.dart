@@ -25,10 +25,9 @@ class FuelTabButtons extends StatelessWidget {
               onTabSelected(index);
             } else {
               Utils.showToasts(
-                StringsUtil.PLEASE_COMPLETE_CURRENT_TAB_BEFORE_MOVING,
-                context,
-                ToastGravity.CENTER,
-              );
+                  StringsUtil.PLEASE_COMPLETE_CURRENT_TAB_BEFORE_MOVING,
+                  context,
+                  ToastGravity.CENTER);
             }
           },
           child: Container(
@@ -38,10 +37,13 @@ class FuelTabButtons extends StatelessWidget {
               vertical: Constant.SIZE_08,
             ),
             decoration: BoxDecoration(
-              color: isSelected ? Constant.BLACK_PRIMARY : Constant.transparent,
-              borderRadius: BorderRadius.circular(Constant.SIZE_10),
-              border: Border.all(color: Constant.GREYISH_BLUE, width: 0.5),
-            ),
+                color:
+                    isSelected ? Constant.BLACK_PRIMARY : Constant.transparent,
+                borderRadius: BorderRadius.circular(Constant.SIZE_10),
+                border: Border.all(
+                  color: Constant.GREYISH_BLUE,
+                  width: Constant.SIZE_005,
+                )),
             child: Text(
               fuelType,
               style: AppStyles.customTextStyle(

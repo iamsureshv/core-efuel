@@ -85,7 +85,7 @@ class LeaveRequestBottomSheetState
         if (_isLoading)
           Positioned.fill(
               child: Container(
-                  color: Constant.transparent, child: ColorLoader3())),
+                  color: Constant.transparent, child: const ColorLoader3())),
       ],
     );
   }
@@ -131,7 +131,7 @@ class LeaveRequestBottomSheetState
         style: AppStyles.customTextStyle(
           context,
           Constant.BLACK_PRIMARY,
-          FontWeight.w600,
+          Constant.FONT_WEIGHT_600,
           Constant.CONTAINER_SIZE_20,
         ),
       );
@@ -166,8 +166,8 @@ class LeaveRequestBottomSheetState
         ),
         SizedBox(height: Constant.CONTAINER_SIZE_10),
         CommonTextFieldWidget(
-          maxLength: 500,
-          maxLines: 5,
+          maxLength: Constant.MAX_LENGTH_500,
+          maxLines: Constant.MAX_LINE_5,
           header: "${StringsUtil.PURPOSE_OF_LEAVE}*",
           placeholder: StringsUtil.ENTER_TEXT,
           errorText: validationState.thirdFieldError,
@@ -197,8 +197,8 @@ class LeaveRequestBottomSheetState
         ),
         SizedBox(height: Constant.CONTAINER_SIZE_16),
         CommonTextFieldWidget(
-          maxLength: 500,
-          maxLines: 5,
+          maxLength: Constant.MAX_LENGTH_500,
+          maxLines: Constant.MAX_LINE_5,
           header: "${StringsUtil.PURPOSE_OF_LEAVE}*",
           placeholder: StringsUtil.ENTER_TEXT,
           errorText: validationState.thirdFieldError,
@@ -223,7 +223,7 @@ class LeaveRequestBottomSheetState
         style: AppStyles.customTextStyle(
           context,
           Constant.WHITE_PRIMARY,
-          FontWeight.w500,
+          Constant.FONT_WEIGHT_500,
           Constant.CONTAINER_SIZE_16,
         ),
       ),

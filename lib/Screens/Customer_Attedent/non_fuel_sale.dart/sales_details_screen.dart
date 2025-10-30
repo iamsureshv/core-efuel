@@ -29,7 +29,7 @@ class _SalesDetailsScreenState extends ConsumerState<SalesDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_isInitialized) return Center(child: ColorLoader3());
+    if (!_isInitialized) return const Center(child: ColorLoader3());
 
     final params = jsonEncode({
       'soldDate': widget.date,
@@ -45,7 +45,7 @@ class _SalesDetailsScreenState extends ConsumerState<SalesDetailsScreen> {
         color: Constant.WHITE_SECONDARY,
         child: nonFuelSaleDetails.when(
           data: (data) => _buildBody(context, data ?? []),
-          loading: () => Center(child: ColorLoader3()),
+          loading: () => const Center(child: ColorLoader3()),
           error: (err, _) =>
               Center(child: Text("$err", style: _errorTextStyle(context))),
         ),

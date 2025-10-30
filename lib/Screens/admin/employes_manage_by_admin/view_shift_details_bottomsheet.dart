@@ -6,12 +6,10 @@ class Viewemployeebottomsheet extends ConsumerStatefulWidget {
     required this.id,
     required this.startDate,
     required this.starttime,
-    required this.endDate,
   });
 
   final int id;
   final String? startDate;
-  final String? endDate;
   final String? starttime;
 
   @override
@@ -21,36 +19,10 @@ class Viewemployeebottomsheet extends ConsumerStatefulWidget {
 
 class _ViewShiftBottomSheetState
     extends ConsumerState<Viewemployeebottomsheet> {
-  int loginUserId = 0;
-  bool _isInitialized = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _fetchLoginUserDetails();
-  }
-
-  Future<void> _fetchLoginUserDetails() async {
-    loginUserId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    _isInitialized = true;
-    if (mounted) {
-      setState(() {});
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    if (!_isInitialized) {
-      return const Center(child: ColorLoader3());
-    }
     String time = "";
-    // // Parse the original date string
-    // DateTime parsedDate =
-    //     DateFormat("dd/MM/yyyy").parse(widget.startDate ?? "");
 
-    // // Format it into the desired output format
-    // String formattedDate = DateFormat("dd-MM-yyyy").format(parsedDate);
     if (widget.starttime != null) {
       time = widget.starttime!
           .toLowerCase()
@@ -62,15 +34,19 @@ class _ViewShiftBottomSheetState
       "semiurl":
           "efuel/shift/present?userId=${widget.id}&startDate=${widget.startDate ?? ""} $time"
     });
-    Utils.printLog("Params : $params");
 
     final shiftListAsync = ref.watch(viewEmployeeAttedanceDetails(params));
 
     return shiftListAsync.when(
       data: (shiftList) {
         if (shiftList.isEmpty) {
-          return const SizedBox(
-              height: 350, child: Center(child: Text("No data available")));
+          return SizedBox(
+            height: Constant.CONTAINER_SIZE_350,
+            child: Utils.buildErrorMessage(
+              context,
+              StringsUtil.NO_DATA_AVAILABLE,
+            ),
+          );
         }
 
         final shift = shiftList.first;
@@ -86,7 +62,7 @@ class _ViewShiftBottomSheetState
       ),
       error: (error, _) => SizedBox(
         height: Constant.CONTAINER_SIZE_350,
-        child: Center(child: Text("Error: $error")),
+        child: Center(child: Text("$error")),
       ),
     );
   }
@@ -137,7 +113,7 @@ class _ViewShiftBottomSheetState
                   context, ImagePreviewPage(imageUrls: [imageUrl]));
             },
             child: Text(
-              "View Photo",
+              StringsUtil.VIEW_PHOTO_LABEL,
               style: AppStyles.customTextStyle(
                 context,
                 Constant.GREEN_PRIMARY,

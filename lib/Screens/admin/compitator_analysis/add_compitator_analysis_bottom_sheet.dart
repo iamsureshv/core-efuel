@@ -99,14 +99,14 @@ class _AddCompitatorAnalysisBottomSheetState
 
     if (duplicates.isNotEmpty) {
       Utils.showToasts(
-        duplicates.join("\n"), // Show all duplicate messages
+        duplicates.join("\n"),
         context,
         ToastGravity.CENTER,
       );
       return;
     }
 
-    // 2️⃣ Regular form validation
+    // Regular form validation
     final isValid = formNotifier.validateForm(
       serialNumber: compitatorNameController.text,
       nozzleControllers:
@@ -120,7 +120,7 @@ class _AddCompitatorAnalysisBottomSheetState
       return;
     }
 
-    // 3️⃣ Confirmation + Submit
+    //  Confirmation + Submit
     Utils.showCustomDialogueBox(
       context: context,
       title: "Confirm Submission",
@@ -236,7 +236,7 @@ class _AddCompitatorAnalysisBottomSheetState
         if (_isLoading)
           SizedBox(
             height: Constant.CONTAINER_SIZE_320,
-            child: Center(child: ColorLoader3()),
+            child: const Center(child: ColorLoader3()),
           ),
         Positioned(
           top: Constant.CONTAINER_SIZE_16,

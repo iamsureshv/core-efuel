@@ -58,7 +58,7 @@ class _ShiftStartBottomSheetState extends ConsumerState<ShiftStartBottomSheet> {
           if (_isLoading)
             SizedBox(
               height: Constant.CONTAINER_SIZE_350,
-              child: Center(child: ColorLoader3()),
+              child: const Center(child: ColorLoader3()),
             ),
         ],
       ),

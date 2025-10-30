@@ -34,10 +34,10 @@ class ExpansesApprovalListListState
     if (dateStr == null || dateStr.isEmpty) return DateTime(1900);
 
     try {
-      return DateFormat("dd-MM-yyyy").parse(dateStr); // backend format
+      return DateFormat("dd-MM-yyyy").parse(dateStr);
     } catch (_) {
       try {
-        return DateFormat("dd/MM/yyyy").parse(dateStr); // fallback
+        return DateFormat("dd/MM/yyyy").parse(dateStr);
       } catch (_) {
         return DateTime(1900);
       }
@@ -47,7 +47,7 @@ class ExpansesApprovalListListState
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     var params = jsonEncode({
       'petrolPumpId': petrolPumpId,
@@ -58,7 +58,7 @@ class ExpansesApprovalListListState
     return Container(
       color: Constant.WHITE_SECONDARY,
       child: creditListAsync.when(
-        loading: () => Center(child: ColorLoader3()),
+        loading: () => const Center(child: ColorLoader3()),
         error: (err, stack) => _buildErrorMessage(context, err.toString()),
         data: (creditList) {
           final items = creditList.expenseData ?? [];
@@ -67,24 +67,10 @@ class ExpansesApprovalListListState
             return _buildNoDataMessage(context);
           }
 
-          // final formatter = DateFormat("dd/MM/yyyy");
-          final formatter = DateFormat("dd-MM-yyyy");
-
-          // 🔥 Sort by parsed date (latest first)
-          // items.sort((a, b) {
-          //   final dateA = (a.expenseDate != null && a.expenseDate!.isNotEmpty)
-          //       ? formatter.parse(a.expenseDate!)
-          //       : DateTime(1900);
-          //   final dateB = (b.expenseDate != null && b.expenseDate!.isNotEmpty)
-          //       ? formatter.parse(b.expenseDate!)
-          //       : DateTime(1900);
-          //   return dateB.compareTo(dateA); // descending order
-          // });
-
           items.sort((a, b) {
             final dateA = _parseDate(a.expenseDate);
             final dateB = _parseDate(b.expenseDate);
-            return dateB.compareTo(dateA); // latest first
+            return dateB.compareTo(dateA);
           });
           return ListView.separated(
             padding: EdgeInsets.all(Constant.SIZE_06),

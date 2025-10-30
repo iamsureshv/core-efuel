@@ -387,7 +387,7 @@ class _CreateDailySalesRegisterState
                   ),
                 );
               },
-              loading: () => Center(child: ColorLoader3()),
+              loading: () => const Center(child: ColorLoader3()),
               error: (err, stack) => Center(
                 child: Text(
                   '$err',
@@ -458,7 +458,7 @@ class _CreateDailySalesRegisterState
 
   Widget _buildBottomBar(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.all(0),
+      margin: EdgeInsets.all(Constant.SIZE_00),
       color: Constant.WHITE_PRIMARY,
       height: Constant.CONTAINER_SIZE_50,
       child: Padding(
@@ -475,7 +475,7 @@ class _CreateDailySalesRegisterState
           ),
           child: Text('Continue',
               style: AppStyles.customTextStyle(context, Constant.WHITE_PRIMARY,
-                  FontWeight.w500, Constant.CONTAINER_SIZE_16)),
+                  Constant.FONT_WEIGHT_500, Constant.CONTAINER_SIZE_16)),
         ),
       ),
     );

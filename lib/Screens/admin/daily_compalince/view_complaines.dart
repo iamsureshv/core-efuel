@@ -33,7 +33,7 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     final params = jsonEncode({
       'date': widget.date,
@@ -124,7 +124,9 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
                   if ((compliance.dailySalesReport?.isNotEmpty ?? false))
                     buildMultiSection(
                       'Daily Sales Report',
-                      compliance.dailySalesReport!,
+                      splitDensityFiles(compliance.dailySalesReport!),
+
+                      // compliance.dailySalesReport!,
                     ),
                   SizedBox(height: Constant.CONTAINER_SIZE_16),
 
@@ -147,7 +149,7 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
               ),
             );
           },
-          loading: () => Center(child: ColorLoader3()),
+          loading: () => const Center(child: ColorLoader3()),
           error: (error, stackTrace) => Center(
             child: Text(
               "Error loading data",
@@ -171,20 +173,20 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
     for (var file in densityList) {
       final fileName = file?.fileName;
       if (fileName != null && fileName.contains(",")) {
-        // Split into multiple file objects
         final parts = fileName.split(",").map((e) => e.trim()).toList();
         for (var part in parts) {
           result.add({
             "fileName": part,
-            "image": file?.image,
+            "image": file?.image ?? "",
           });
         }
       } else {
-        // Keep as it is (no split needed)
-        result.add(file);
+        result.add({
+          "fileName": file?.fileName ?? "",
+          "image": file?.image ?? "",
+        });
       }
     }
-
     return result;
   }
 
@@ -207,7 +209,9 @@ class _ViewComplianceScreenState extends ConsumerState<ViewComplianceScreen> {
           SizedBox(height: Constant.CONTAINER_SIZE_12),
           Column(
             children: files.map((file) {
-              final fileName = file?['fileName'] ?? "No file";
+              // final fileName = file?['fileName'] ?? "No file";
+              final fileName =
+                  file is Map ? file['fileName'] : file?.fileName ?? "No file";
 
               return GestureDetector(
                 onTap: () {

@@ -107,7 +107,6 @@ class MeterReadingSection extends ConsumerWidget {
         ));
       }
 
-      // ✅ Add divider only if not last unit
       if (unitIndex < data.length - 1) {
         sections.add(const DividerWidget());
       }

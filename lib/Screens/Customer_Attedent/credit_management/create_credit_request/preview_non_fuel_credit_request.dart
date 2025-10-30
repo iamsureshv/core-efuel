@@ -50,10 +50,7 @@ class PreviewNonFuelCreditState
       body: Stack(
         children: [
           _buildBody(),
-          if (_isLoading)
-            const Center(
-              child: ColorLoader3(),
-            ),
+          if (_isLoading) const Center(child: ColorLoader3()),
         ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,

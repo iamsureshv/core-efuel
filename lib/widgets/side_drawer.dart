@@ -1,9 +1,7 @@
 import 'package:efuelsoft/common/app_imports.dart';
 
 class DrawerScreen extends ConsumerStatefulWidget {
-  const DrawerScreen({
-    Key? key,
-  }) : super(key: key);
+  const DrawerScreen({super.key});
 
   @override
   ConsumerState<DrawerScreen> createState() => _DrawerScreenState();
@@ -54,6 +52,8 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
 
     final endDate = await SharedPreferenceUtils.getStringValuesSF(
         StringsUtil.SUBSCRIPTIONENDDATE);
+
+    Utils.printLog("Scbscription End Date $endDate");
 
     final baseImageIssueApi = BaseApiImage.baseImageUrl(profile);
 
@@ -269,7 +269,8 @@ class _DrawerScreenState extends ConsumerState<DrawerScreen> {
                                       MainAxisAlignment.spaceBetween,
                                   children: [
                                     Container(
-                                      margin: const EdgeInsets.only(left: 14),
+                                      margin: EdgeInsets.only(
+                                          left: Constant.CONTAINER_SIZE_14),
                                       child: SvgPicture.asset(
                                         options[index].svgPath,
                                       ),

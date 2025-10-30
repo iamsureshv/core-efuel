@@ -72,9 +72,7 @@ class ListUtil {
   ];
   static final List<String> repaymentTermsList = [
     "Weekly",
-    // "30 Days",
     "Fortnight",
-    // "Forthnight",
     "Monthly",
   ];
 
@@ -119,7 +117,6 @@ class ListUtil {
   ];
 
   static final List<String> shiftAttendanceStatus = [
-    // 'All',
     'Pending',
     'InShift',
     'OffShift',

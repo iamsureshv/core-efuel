@@ -2,7 +2,6 @@ import 'package:efuelsoft/common/app_imports.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key, required this.notificationType});
-
   final String notificationType;
 
   @override
@@ -30,7 +29,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       body: Container(
         color: Constant.WHITE_SECONDARY,
-        padding: const EdgeInsets.all(10),
+        padding: EdgeInsets.all(Constant.SIZE_10),
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
