@@ -126,284 +126,291 @@ class _CustomerAttendentDashboardScreenState
         ref.watch(dashboardAttendanceProvider(params2));
 
     return WillPopScope(
+      // child:ColorLoader3(),
       onWillPop: () async {
         Utils.showExitConfirmationDialog(context);
         return false;
       },
-      child: Scaffold(
-        appBar: AppBar(
-          surfaceTintColor: Constant.transparent,
-          backgroundColor: Constant.WHITE_SECONDARY,
-          elevation: Constant.SIZE_00,
-          automaticallyImplyLeading: false,
-          title: SvgPicture.asset(
-            ImageAndSvgUtils.LOGO_MAIN_GREEN,
-            height: Constant.CONTAINER_SIZE_30,
+      child: RefreshIndicator(
+        color: Constant.GREEN_PRIMARY,
+        onRefresh: () async{
+          ref.invalidate(dashboardAttendanceProvider);
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            surfaceTintColor: Constant.transparent,
+            backgroundColor: Constant.WHITE_SECONDARY,
+            elevation: Constant.SIZE_00,
+            automaticallyImplyLeading: false,
+            title: SvgPicture.asset(
+              ImageAndSvgUtils.LOGO_MAIN_GREEN,
+              height: Constant.CONTAINER_SIZE_30,
+            ),
+            centerTitle: true,
+            actions: [
+              GestureDetector(
+                onTap: () => {
+                  setState(() {
+                    selectedImage = null;
+                  }),
+                  _showProfileDialog(),
+                },
+                child: CircleAvatar(
+                  radius: Constant.CONTAINER_SIZE_16,
+                  backgroundImage:
+                      profileImage.isNotEmpty ? NetworkImage(profileImage) : null,
+                  child: profileImage.isEmpty
+                      ? Icon(Icons.person, size: Constant.CONTAINER_SIZE_16)
+                      : null,
+                ),
+              ),
+              SizedBox(width: Constant.CONTAINER_SIZE_12),
+              GestureDetector(
+                onTap: () {
+                  NavUtil.navigateToPushScreen(
+                      context, const AdminNotificationScreen());
+                },
+                child: SvgPicture.asset(
+                  ImageAndSvgUtils.NOTIFICATION_SVG,
+                  color: Colors.black,
+                ),
+              ),
+              SizedBox(width: Constant.CONTAINER_SIZE_12),
+            ],
           ),
-          centerTitle: true,
-          actions: [
-            GestureDetector(
-              onTap: () => {
-                setState(() {
-                  selectedImage = null;
-                }),
-                _showProfileDialog(),
-              },
-              child: CircleAvatar(
-                radius: Constant.CONTAINER_SIZE_16,
-                backgroundImage:
-                    profileImage.isNotEmpty ? NetworkImage(profileImage) : null,
-                child: profileImage.isEmpty
-                    ? Icon(Icons.person, size: Constant.CONTAINER_SIZE_16)
-                    : null,
-              ),
-            ),
-            SizedBox(width: Constant.CONTAINER_SIZE_12),
-            GestureDetector(
-              onTap: () {
-                NavUtil.navigateToPushScreen(
-                    context, const AdminNotificationScreen());
-              },
-              child: SvgPicture.asset(
-                ImageAndSvgUtils.NOTIFICATION_SVG,
-                color: Colors.black,
-              ),
-            ),
-            SizedBox(width: Constant.CONTAINER_SIZE_12),
-          ],
-        ),
-        body: SafeArea(
-          child: Container(
-            color: Constant.WHITE_SECONDARY,
-            height: double.infinity,
-            child: Stack(
-              children: [
-                SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: Constant.CONTAINER_SIZE_16,
-                            vertical: Constant.CONTAINER_SIZE_12),
-                        child: GridView.count(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          crossAxisCount: 2,
-                          crossAxisSpacing: Constant.CONTAINER_SIZE_16,
-                          mainAxisSpacing: Constant.CONTAINER_SIZE_16,
-                          childAspectRatio: 1.2,
-                          children: [
-                            _buildGridItem(
+          body: SafeArea(
+            child: Container(
+              color: Constant.WHITE_SECONDARY,
+              height: double.infinity,
+              child: Stack(
+                children: [
+                  SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: Constant.CONTAINER_SIZE_16,
+                              vertical: Constant.CONTAINER_SIZE_12),
+                          child: GridView.count(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            crossAxisCount: 2,
+                            crossAxisSpacing: Constant.CONTAINER_SIZE_16,
+                            mainAxisSpacing: Constant.CONTAINER_SIZE_16,
+                            childAspectRatio: 1.2,
+                            children: [
+                              _buildGridItem(
+                                  context,
+                                  "Shift",
+                                  ImageAndSvgUtils.PERSION_SHIFT_SVG,
+                                  const Color(0xFFCBDBFF),
+                                  const OnShiftScreen()),
+                              _buildGridItem(
+                                  context,
+                                  "Credit",
+                                  ImageAndSvgUtils.CREDIT_CARD_SVG,
+                                  const Color(0xFFFFF1CB),
+                                  const CreditScreen()),
+                              _buildGridItem(
                                 context,
-                                "Shift",
-                                ImageAndSvgUtils.PERSION_SHIFT_SVG,
-                                const Color(0xFFCBDBFF),
-                                const OnShiftScreen()),
-                            _buildGridItem(
-                                context,
-                                "Credit",
-                                ImageAndSvgUtils.CREDIT_CARD_SVG,
-                                const Color(0xFFFFF1CB),
-                                const CreditScreen()),
-                            _buildGridItem(
-                              context,
-                              "Approved Request",
-                              ImageAndSvgUtils.APPROVE1_SVG,
-                              const Color(0xFFCBEAFF),
-                              const ApprovedRequestList(),
-                              showBadge: true,
-                            ),
-                            _buildGridItem(
-                                context,
-                                "Non-fuel Sale",
-                                ImageAndSvgUtils.STORES_SVG,
-                                const Color(0xFFFFE1CB),
-                                const NonFuelSaleList()),
-                          ],
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.topLeft,
-                        child: Padding(
-                          padding:
-                              EdgeInsets.only(left: Constant.CONTAINER_SIZE_20),
-                          child: Text(
-                            "Attendance",
-                            style: AppStyles.customTextStyle(
-                                context,
-                                Constant.BLACK_PRIMARY,
-                                Constant.FONT_WEIGHT_600,
-                                Constant.CONTAINER_SIZE_24),
-                            textAlign: TextAlign.right,
+                                "Approved Request",
+                                ImageAndSvgUtils.APPROVE1_SVG,
+                                const Color(0xFFCBEAFF),
+                                const ApprovedRequestList(),
+                                showBadge: true,
+                              ),
+                              _buildGridItem(
+                                  context,
+                                  "Non-fuel Sale",
+                                  ImageAndSvgUtils.STORES_SVG,
+                                  const Color(0xFFFFE1CB),
+                                  const NonFuelSaleList()),
+                            ],
                           ),
                         ),
-                      ),
-                      Container(
-                        decoration: AppStyles.cardContainerDecoration(context),
-                        margin: EdgeInsets.symmetric(
-                            horizontal: Constant.CONTAINER_SIZE_16,
-                            vertical: Constant.SIZE_10),
-                        padding: EdgeInsets.symmetric(
-                            horizontal: Constant.CONTAINER_SIZE_16,
-                            vertical: Constant.SIZE_10),
-                        child: Column(
-                          children: [
-                            _buildLegend(context),
-                            SizedBox(height: Constant.SIZE_05),
-                            _buildCustomHeader(),
-                            SizedBox(height: Constant.SIZE_05),
-                            attendanceDetailsAsync.when(
-                              data: (attendanceData) {
-                                final data = attendanceData.data;
-
-                                presentDays.clear();
-                                leaveDays.clear();
-                                approvedLeaveDays.clear();
-
-                                for (var status in data!.statusList!) {
-                                  Utils.printLog(
-                                      "parsedDate:::: $status   status ::: ${status.status}");
-
-                                  final parsedDate =
-                                      DateTime.tryParse(status.date ?? '');
-                                  Utils.printLog(
-                                      "parsedDate:::: $parsedDate   status ::: ${status.status}");
-                                  if (parsedDate != null) {
-                                    if (status.status == "Present") {
-                                      presentDays.add(parsedDate);
-                                      Utils.printLog(
-                                          "presentDays ::: ${presentDays}");
-                                    } else if (status.status == "Leave") {
-                                      if (parsedDate.isAfter(DateTime.now())) {
+                        Align(
+                          alignment: Alignment.topLeft,
+                          child: Padding(
+                            padding:
+                                EdgeInsets.only(left: Constant.CONTAINER_SIZE_20),
+                            child: Text(
+                              "Attendance",
+                              style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  Constant.FONT_WEIGHT_600,
+                                  Constant.CONTAINER_SIZE_24),
+                              textAlign: TextAlign.right,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          decoration: AppStyles.cardContainerDecoration(context),
+                          margin: EdgeInsets.symmetric(
+                              horizontal: Constant.CONTAINER_SIZE_16,
+                              vertical: Constant.SIZE_10),
+                          padding: EdgeInsets.symmetric(
+                              horizontal: Constant.CONTAINER_SIZE_16,
+                              vertical: Constant.SIZE_10),
+                          child: Column(
+                            children: [
+                              _buildLegend(context),
+                              SizedBox(height: Constant.SIZE_05),
+                              _buildCustomHeader(),
+                              SizedBox(height: Constant.SIZE_05),
+                              attendanceDetailsAsync.when(
+                                data: (attendanceData) {
+                                  final data = attendanceData.data;
+        
+                                  presentDays.clear();
+                                  leaveDays.clear();
+                                  approvedLeaveDays.clear();
+        
+                                  for (var status in data!.statusList!) {
+                                    Utils.printLog(
+                                        "parsedDate:::: $status   status ::: ${status.status}");
+        
+                                    final parsedDate =
+                                        DateTime.tryParse(status.date ?? '');
+                                    Utils.printLog(
+                                        "parsedDate:::: $parsedDate   status ::: ${status.status}");
+                                    if (parsedDate != null) {
+                                      if (status.status == "Present") {
+                                        presentDays.add(parsedDate);
+                                        Utils.printLog(
+                                            "presentDays ::: ${presentDays}");
+                                      } else if (status.status == "Leave") {
+                                        if (parsedDate.isAfter(DateTime.now())) {
+                                          approvedLeaveDays.add(parsedDate);
+                                        }
+                                        if (parsedDate.isBefore(DateTime.now())) {
+                                          leaveDays.add(parsedDate);
+                                        }
+                                      } else if (status.status ==
+                                          "Approved Leave") {
                                         approvedLeaveDays.add(parsedDate);
                                       }
-                                      if (parsedDate.isBefore(DateTime.now())) {
-                                        leaveDays.add(parsedDate);
-                                      }
-                                    } else if (status.status ==
-                                        "Approved Leave") {
-                                      approvedLeaveDays.add(parsedDate);
                                     }
                                   }
-                                }
-
-                                return _buildCalendar();
-                              },
-                              loading: () =>
-                                  const Center(child: ColorLoader3()),
-                              error: (err, stack) => Text('Error: $err'),
-                            )
-                          ],
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.topLeft,
-                        child: Padding(
-                          padding:
-                              EdgeInsets.only(left: Constant.CONTAINER_SIZE_20),
-                          child: Text(
-                            "Non-fuel  Sales Overview",
-                            style: AppStyles.customTextStyle(
-                                context,
-                                Constant.BLACK_PRIMARY,
-                                Constant.FONT_WEIGHT_600,
-                                Constant.CONTAINER_SIZE_24),
-                            textAlign: TextAlign.right,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        decoration: AppStyles.cardContainerDecoration(context),
-                        margin: EdgeInsets.symmetric(
-                            horizontal: Constant.CONTAINER_SIZE_16,
-                            vertical: Constant.SIZE_10),
-                        child: Column(
-                          children: [
-                            SizedBox(height: Constant.CONTAINER_SIZE_16),
-                            _buildFilterRow(context),
-                            SizedBox(height: Constant.CONTAINER_SIZE_16),
-                            Container(
-                              child: profitAndLossAsyncValue.when(
-                                data: (model) {
-                                  final fullDataList =
-                                      (model.data ?? []).where((e) {
-                                    if (selectedMonth == null) {
-                                      return true; // Show all if no filter
-                                    }
-                                    return e.month == selectedMonth;
-                                  }).toList();
-                                  // final fullDataList = model.data ?? [];
-
-                                  final months = fullDataList
-                                      .map((e) => e.month)
-                                      .whereType<String>()
-                                      .toList();
-
-                                  final profitLossData = fullDataList
-                                      .map((monthData) => monthData.product!
-                                          .fold<double>(
-                                              0,
-                                              (sum, p) =>
-                                                  sum + (p.totalAmount ?? 0)))
-                                      .toList();
-
-                                  final rawMaxY = profitLossData
-                                      .reduce((a, b) => a > b ? a : b);
-                                  final maxY = getRoundedMaxY(rawMaxY);
-
-                                  return SingleChildScrollView(
-                                    child: Column(
-                                      children: [
-                                        Container(
-                                          decoration:
-                                              AppStyles.cardContainerDecoration(
-                                                  context),
-                                          margin: EdgeInsets.symmetric(
-                                            horizontal:
-                                                Constant.CONTAINER_SIZE_16,
-                                          ),
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal:
-                                                Constant.CONTAINER_SIZE_16,
-                                          ),
-                                          child: Column(
-                                            children: [
-                                              NonFuelSaleChart(
-                                                months: months,
-                                                profitLossData: profitLossData,
-                                                maxY: maxY,
-                                                selectedMonth:
-                                                    selectedMonth ?? "all",
-                                                selectedIndex:
-                                                    _selectedMonthIndex,
-                                                onMonthSelected: (index) {
-                                                  setState(() =>
-                                                      _selectedMonthIndex =
-                                                          index);
-                                                },
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        SizedBox(
-                                            height: Constant.CONTAINER_SIZE_16),
-                                      ],
-                                    ),
-                                  );
+        
+                                  return _buildCalendar();
                                 },
                                 loading: () =>
                                     const Center(child: ColorLoader3()),
-                                error: (_, __) => _buildErrorWidget(context),
-                              ),
-                            ),
-                          ],
+                                error: (err, stack) => Text('Error: $err'),
+                              )
+                            ],
+                          ),
                         ),
-                      )
-                    ],
+                        Align(
+                          alignment: Alignment.topLeft,
+                          child: Padding(
+                            padding:
+                                EdgeInsets.only(left: Constant.CONTAINER_SIZE_20),
+                            child: Text(
+                              "Non-fuel  Sales Overview",
+                              style: AppStyles.customTextStyle(
+                                  context,
+                                  Constant.BLACK_PRIMARY,
+                                  Constant.FONT_WEIGHT_600,
+                                  Constant.CONTAINER_SIZE_24),
+                              textAlign: TextAlign.right,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          decoration: AppStyles.cardContainerDecoration(context),
+                          margin: EdgeInsets.symmetric(
+                              horizontal: Constant.CONTAINER_SIZE_16,
+                              vertical: Constant.SIZE_10),
+                          child: Column(
+                            children: [
+                              SizedBox(height: Constant.CONTAINER_SIZE_16),
+                              _buildFilterRow(context),
+                              SizedBox(height: Constant.CONTAINER_SIZE_16),
+                              Container(
+                                child: profitAndLossAsyncValue.when(
+                                  data: (model) {
+                                    final fullDataList =
+                                        (model.data ?? []).where((e) {
+                                      if (selectedMonth == null) {
+                                        return true; // Show all if no filter
+                                      }
+                                      return e.month == selectedMonth;
+                                    }).toList();
+                                    // final fullDataList = model.data ?? [];
+        
+                                    final months = fullDataList
+                                        .map((e) => e.month)
+                                        .whereType<String>()
+                                        .toList();
+        
+                                    final profitLossData = fullDataList
+                                        .map((monthData) => monthData.product!
+                                            .fold<double>(
+                                                0,
+                                                (sum, p) =>
+                                                    sum + (p.totalAmount ?? 0)))
+                                        .toList();
+        
+                                    final rawMaxY = profitLossData
+                                        .reduce((a, b) => a > b ? a : b);
+                                    final maxY = getRoundedMaxY(rawMaxY);
+        
+                                    return SingleChildScrollView(
+                                      child: Column(
+                                        children: [
+                                          Container(
+                                            decoration:
+                                                AppStyles.cardContainerDecoration(
+                                                    context),
+                                            margin: EdgeInsets.symmetric(
+                                              horizontal:
+                                                  Constant.CONTAINER_SIZE_16,
+                                            ),
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal:
+                                                  Constant.CONTAINER_SIZE_16,
+                                            ),
+                                            child: Column(
+                                              children: [
+                                                NonFuelSaleChart(
+                                                  months: months,
+                                                  profitLossData: profitLossData,
+                                                  maxY: maxY,
+                                                  selectedMonth:
+                                                      selectedMonth ?? "all",
+                                                  selectedIndex:
+                                                      _selectedMonthIndex,
+                                                  onMonthSelected: (index) {
+                                                    setState(() =>
+                                                        _selectedMonthIndex =
+                                                            index);
+                                                  },
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          SizedBox(
+                                              height: Constant.CONTAINER_SIZE_16),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                  loading: () =>
+                                      const Center(child: ColorLoader3()),
+                                  error: (_, __) => _buildErrorWidget(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
