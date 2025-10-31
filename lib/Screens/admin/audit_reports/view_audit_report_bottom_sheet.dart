@@ -1,4 +1,3 @@
-import 'package:efuelsoft/Screens/admin/audit_reports/add_audit_report_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class ViewAuditReportBottomSheet extends ConsumerStatefulWidget {
@@ -20,6 +19,7 @@ class _ViewAuditReportBottomSheetState
     extends ConsumerState<ViewAuditReportBottomSheet> {
   bool _showImage = true;
   int petrolPumpId = 0;
+  bool _isLoading = false;
   @override
   void initState() {
     super.initState();
@@ -96,6 +96,45 @@ class _ViewAuditReportBottomSheetState
                             },
                             icon: SvgPicture.asset(
                               ImageAndSvgUtils.EDIT_SVG,
+                              color: Constant.GREEN_PRIMARY,
+                              width: Constant.CONTAINER_SIZE_20,
+                              height: Constant.CONTAINER_SIZE_20,
+                            ),
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.topRight,
+                          child: IconButton(
+                            onPressed: () async {
+                              setState(() => _isLoading = true);
+
+                              String baseUrl =
+                                  "efuel/audit/downloadAuditFile?auditId=${data.auditData?.id}";
+
+                              try {
+                                final params = {"url": baseUrl};
+                                final Uint8List fileBytes = await ref.read(
+                                    downloadPurchaseListProvider(params)
+                                        .future);
+
+                                if (fileBytes != null) {
+                                  await Utils.downloadPdf(
+                                      context, fileBytes, "AuditReport");
+                                } else {
+                                  Utils.showToasts("No data received", context,
+                                      ToastGravity.CENTER);
+                                }
+                              } catch (e) {
+                                setState(() => _isLoading = false);
+                                Utils.showToasts(
+                                    e.toString(),
+                                    // ignore: use_build_context_synchronously
+                                    context,
+                                    ToastGravity.CENTER);
+                              }
+                            },
+                            icon: SvgPicture.asset(
+                              ImageAndSvgUtils.DOWNLOAD_IOS,
                               color: Constant.GREEN_PRIMARY,
                               width: Constant.CONTAINER_SIZE_20,
                               height: Constant.CONTAINER_SIZE_20,
@@ -229,15 +268,19 @@ class _ViewAuditReportBottomSheetState
               ),
             ),
           ),
-        )
+        ),
+        if (_isLoading)
+          Positioned.fill(
+            child: Container(
+                color: Constant.transparent,
+                child: const Center(child: ColorLoader3())),
+          ),
       ],
     );
   }
 
   Widget _buildImageOrPdfViewer(BuildContext context, String fileName) {
-    Utils.printLog("fileName :: $fileName");
     String fileUrl = "${NetworkUrl.BASE_URL}efuel/auth/pictures/$fileName";
-    Utils.printLog("fileUrl :: $fileUrl");
     try {
       final uri = Uri.parse(fileUrl);
       final isPdf = uri.path.toLowerCase().endsWith(".pdf");

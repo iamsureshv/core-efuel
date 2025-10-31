@@ -50,26 +50,7 @@ class AdminApprovalsScreenState extends ConsumerState<AdminApprovalsScreen> {
           ),
           softWrap: true,
         ),
-        const SizedBox(height: 12),
-        // ...selectedItems.entries.map((entry) {
-        //   return CheckboxListTile(
-        //     title: Text(
-        //       entry.key,
-        //       style: AppStyles.customTextStyle(
-        //         context,
-        //         Constant.BLACK_PRIMARY,
-        //         Constant.FONT_WEIGHT_500,
-        //         Constant.CONTAINER_SIZE_16,
-        //       ),
-        //     ),
-        //     value: entry.value,
-        //     activeColor: Constant.GREEN_PRIMARY,
-
-        //     controlAffinity: ListTileControlAffinity.leading,
-        //     contentPadding: const EdgeInsets.symmetric(horizontal: 0),
-        //   );
-        // }).toList(),
-
+        SizedBox(height: Constant.CONTAINER_SIZE_12),
         ...selectedItems.entries.map((entry) {
           final isSelected = entry.value;
           return GestureDetector(
@@ -81,28 +62,30 @@ class AdminApprovalsScreenState extends ConsumerState<AdminApprovalsScreen> {
               });
             },
             child: Container(
-              margin: const EdgeInsets.symmetric(vertical: 6),
+              margin: EdgeInsets.symmetric(vertical: Constant.SIZE_06),
               child: Row(
                 children: [
                   Container(
-                    height: 24,
-                    width: 24,
+                    height: Constant.CONTAINER_SIZE_24,
+                    width: Constant.CONTAINER_SIZE_24,
                     decoration: BoxDecoration(
                       border: Border.all(
                         color:
                             isSelected ? Constant.GREEN_PRIMARY : Colors.grey,
-                        width: 1,
+                        width: Constant.SIZE_01,
                       ),
-                      borderRadius: BorderRadius.circular(5),
+                      borderRadius: BorderRadius.circular(Constant.SIZE_05),
                       color: isSelected
                           ? Constant.GREEN_PRIMARY
-                          : Colors.transparent,
+                          : Constant.transparent,
                     ),
                     child: isSelected
-                        ? const Icon(Icons.check, size: 16, color: Colors.white)
+                        ? Icon(Icons.check,
+                            size: Constant.CONTAINER_SIZE_16,
+                            color: Constant.WHITE_PRIMARY)
                         : null,
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: Constant.CONTAINER_SIZE_12),
                   Expanded(
                     child: Text(
                       entry.key,
