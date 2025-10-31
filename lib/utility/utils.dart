@@ -32,6 +32,7 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:location/location.dart';
+import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart' as ps;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -128,6 +129,95 @@ class Utils {
 
   static void printLog(String message) {
     print(message);
+  }
+
+  /**
+ * this methos used to store file in local storage
+ */
+
+  static Future<void> downloadPdf(
+      context, Uint8List byteArray, String screenFrom) async {
+    var now = DateTime.now();
+    var formatter = DateFormat('yyyy-MM-dd_hh-mm-ss');
+    String formattedDate = formatter.format(now);
+
+    final String fileExtension =
+        screenFrom == "Monthly Proof of Expense" || screenFrom == "AuditReport"
+            ? "pdf"
+            : "xlsx";
+    final String baseFileName = screenFrom;
+
+    try {
+      if (Utils.isiOSDevice) {
+        // iOS: Save in app document directory
+        final directory = await getApplicationDocumentsDirectory();
+        final savePath =
+            '${directory.path}/$baseFileName-$formattedDate.$fileExtension';
+
+        final file = File(savePath);
+        await file.writeAsBytes(byteArray);
+
+        Utils.printLog("iOS file saved at: $savePath");
+
+        Utils.showToasts(
+          "File downloaded successfully",
+          // ignore: use_build_context_synchronously
+          context,
+          ToastGravity.CENTER,
+        );
+
+        await OpenFile.open(savePath);
+        // ignore: use_build_context_synchronously
+        NavUtil.onBackPressed(context);
+      } else {
+        // Android: Save in public Downloads directory
+        final hasPermission = await Utils.requestStoragePermission();
+
+        if (!hasPermission) {
+          Utils.printLog("Storage permission denied");
+          return;
+        }
+
+        final Directory downloadsDir =
+            Directory('/storage/emulated/0/Download');
+
+        if (!downloadsDir.existsSync()) {
+          downloadsDir.createSync(recursive: true);
+        }
+
+        String filePath =
+            '${downloadsDir.path}/$baseFileName-$formattedDate.$fileExtension';
+
+        int count = 1;
+        while (File(filePath).existsSync()) {
+          filePath =
+              '${downloadsDir.path}/$baseFileName-$formattedDate($count).$fileExtension';
+          count++;
+        }
+
+        final file = File(filePath);
+        await file.writeAsBytes(byteArray);
+
+        Utils.printLog("Android file saved at: $filePath");
+        Utils.showToasts(
+          "File downloaded successfully",
+          // ignore: use_build_context_synchronously
+          context,
+          ToastGravity.CENTER,
+        );
+
+        await OpenFile.open(filePath);
+
+        // ignore: use_build_context_synchronously
+        NavUtil.onBackPressed(context);
+
+        // Optional delay to avoid race condition before opening
+        await Future.delayed(const Duration(milliseconds: 300));
+      }
+    } catch (e) {
+      Utils.printLog("Error saving file: $e");
+      Utils.showToasts("Failed to download file", context, ToastGravity.CENTER);
+    }
   }
 
   static String handleStatusCode(int statusCode) {
