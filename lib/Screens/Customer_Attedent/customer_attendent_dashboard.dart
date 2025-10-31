@@ -747,6 +747,7 @@ class _CustomerAttendentDashboardScreenState
             fontSize: Constant.SIZE_10),
       ),
       calendarStyle: CalendarStyle(
+        isTodayHighlighted: false,
         cellMargin: EdgeInsets.zero,
         cellPadding: EdgeInsets.zero,
         // No selected decoration because no selection
