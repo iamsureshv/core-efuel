@@ -4,7 +4,9 @@ import com.efuel.constants.EfuelConstants;
 import com.efuel.input.AuditInput;
 import com.efuel.service.AuditService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -137,6 +139,43 @@ public class AuditController {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(EfuelConstants.MESSAGE, e.getMessage()));
             }
         }
+    }
+
+    @GetMapping("/downloadAuditFile")
+    public ResponseEntity<?> downloadAuditFile(@RequestParam Integer auditId) {
+        Map<String, Object> response = auditService.downloadAuditReportFile(auditId);
+
+        String status = response.get(EfuelConstants.STATUS).toString();
+        String message = (String) response.get(EfuelConstants.MESSAGE);
+
+        // Handle failure or missing audit
+        if (status != EfuelConstants.STATUS_SUCCESS) {
+            return ResponseEntity.ok(Map.of(
+                    EfuelConstants.STATUS, status,
+                    EfuelConstants.MESSAGE, message
+            ));
+        }
+
+        // Extract file data and file name
+        byte[] fileData = (byte[]) response.get("file_data");
+        String fileName = (String) response.get("file_name");
+        System.err.println("Downloading file: " + fileName +" fileData length: " + (fileData != null ? fileData.length : "null"));
+
+        if (fileData == null || fileData.length == 0) {
+            return ResponseEntity.ok(Map.of(
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS,
+                    EfuelConstants.MESSAGE, "File not found or empty."
+            ));
+        }
+
+        // Always force download — use octet-stream
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
+                .header(HttpHeaders.CACHE_CONTROL, "no-cache, no-store, must-revalidate")
+                .header("Pragma", "no-cache")
+                .header("Expires", "0")
+                .body(fileData);
     }
 
 }

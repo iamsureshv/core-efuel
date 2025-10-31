@@ -109,7 +109,7 @@ public class AuthController {
 			);
 
 			// ✅ Check for device conflict (for all users including admin)
-			ResponseEntity<?> deviceConflictResponse = handleDeviceConflict(request.getDeviceId(), user);
+			ResponseEntity<?> deviceConflictResponse = handleDeviceConflict(request.getDeviceId(), user, userPumpResp);
 			if (deviceConflictResponse != null) {
 				return deviceConflictResponse;
 			}
@@ -146,7 +146,7 @@ public class AuthController {
 		return emailOrMobile;
 	}
 
-	private ResponseEntity<?> handleDeviceConflict(String requestDeviceId, User user) {
+	private ResponseEntity<?> handleDeviceConflict(String requestDeviceId, User user, UserPetrolPumpIdResponse userPumpResp) {
 		if (Boolean.TRUE.equals(user.getIsLogin()) &&
 				user.getDeviceId() != null &&
 				requestDeviceId != null &&
@@ -158,9 +158,10 @@ public class AuthController {
 			response.setMessage("User already logged in on another device.");
 			response.setEmail(user.getEmailId());
 			response.setName(user.getFullName());
-			response.setPetrolpumpId(null);
-			response.setProfilePicture(null);
-			response.setSubscriptionEndDate(null);
+            response.setPetrolpumpName(userPumpResp.getPetrolPumpName());
+			response.setPetrolpumpId(userPumpResp.getPetrolPumpId());
+			response.setProfilePicture(user.getProfilePicture());
+			response.setSubscriptionEndDate(userPumpResp.getSubscriptionEndDate());
 			response.setRole(user.getRole() != null ? user.getRole().getRoleName().name() : null);
 			response.setIsSubscribed(user.getIsSubscribed());
 			response.setIsFirstTimeLogin(user.getFirstTimeLogin());
@@ -186,6 +187,7 @@ public class AuthController {
 		response.setUserId(user.getId());
 		response.setRole(user.getRole().getRoleName().name());
         response.setRoleId(user.getRole().getId());
+        response.setPetrolpumpName(userPumpResp.getPetrolPumpName());
 		response.setPetrolpumpId(userPumpResp.getPetrolPumpId());
 		response.setIsFirstTimeLogin(user.getFirstTimeLogin());
         response.setIsInitialSetupComplete(user.getIsInitialSetUp());
@@ -864,5 +866,11 @@ public class AuthController {
 	}
 
 
+    // cron job for expiring certificate push notification to admin and manager every day at 9 AM
+    @Scheduled(cron = "0 0 9 * * *")
+    @GetMapping("/expiringCertificateNotification")
+    public void expiringCertificateNotification() {
+        userService.sendExpiringCertificateNotifications();
+    }
 
 }

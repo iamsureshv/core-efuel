@@ -25,4 +25,6 @@ public interface AuditService {
 
     Map<String, Object> deleteAuditReportType(Integer auditId);
 
+    Map<String, Object> downloadAuditReportFile(Integer auditId);
+
 }

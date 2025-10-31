@@ -28,6 +28,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 import static com.efuel.model.PetrolPumpEmployee.*;
@@ -311,6 +312,7 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
             if (isInValidCertificateInput(files, certificateInput)) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
+            Certificate oldCertificate = certificateRepository.findByCertificateNameAndPetrolPumpId(certificateInput.getCertificateName(), certificateInput.getPetrolPumpId());
             List<String> certificatePdfList = uploadImageHelper.uploadImages(files).getFileNames();
             StringBuilder file = new StringBuilder();
             for (int i = 0; i < certificatePdfList.size(); i++) {
@@ -320,11 +322,14 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                     file.append(",");
                 }
             }
-            Certificate oldCertificate = certificateRepository.findByCertificateNameAndPetrolPumpId(certificateInput.getCertificateName(), certificateInput.getPetrolPumpId());
             if (oldCertificate != null){
-                return Map.of(EfuelConstants.MESSAGE, "Certificate with this name already exists for this petrol pump.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-               }
-            System.err.println(file);
+                oldCertificate.setCertificateName(certificateInput.getCertificateName());
+                oldCertificate.setExpireDate(certificateInput.getExpireDate());
+                oldCertificate.setCertificatePdf(file.toString());
+                certificateRepository.save(oldCertificate);
+                return Map.of(EfuelConstants.MESSAGE, "Certificate updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+
             Certificate certificate = Certificate.builder()
                     .certificateName(certificateInput.getCertificateName())
                     .expireDate(certificateInput.getExpireDate())
@@ -1674,6 +1679,154 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                         .build())
                 .toList();
     }
+
+    @Override
+    public void sendExpiringCertificateNotifications() {
+        List<Certificate> certificates = certificateRepository.findAll();
+        DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        LocalDate today = LocalDate.now();
+
+        // Step 1: Filter certificates expiring in next 30 days
+        List<Certificate> expiringCertificates = certificates.stream()
+                .filter(cert -> {
+                    try {
+                        String expireDateStr = cert.getExpireDate();
+                        if (expireDateStr == null || expireDateStr.isBlank()) return false;
+
+                        LocalDate expireDate = LocalDate.parse(expireDateStr, FORMATTER);
+                        System.err.println("Checking certificate: " + cert.getCertificateName() + ", Expiry: " + expireDate);
+
+                        // ✅ Include both expired and soon-to-expire (within 30 days)
+                        long daysDiff = ChronoUnit.DAYS.between(today, expireDate);
+                        return daysDiff <= 30; // includes negatives (already expired) and up to +30
+                    } catch (Exception e) {
+                        return false;
+                    }
+                })
+                .toList();
+
+        if (expiringCertificates.isEmpty()) {
+            System.err.println("No expiring certificates found");
+            return;
+        }
+
+        // Step 2: Group by petrolPumpId
+        Map<Integer, List<Certificate>> certificateByPump = expiringCertificates.stream()
+                .collect(Collectors.groupingBy(Certificate::getPetrolPumpId));
+
+        // Step 3: Fetch users (admin/manager) for these pumps
+        Set<Integer> petrolPumpIds = certificateByPump.keySet();
+        List<User> adminManagers = userRepository.findAllAdminManagerByPetrolPumpIds(petrolPumpIds);
+
+        if (adminManagers.isEmpty()) {
+            System.err.println("No admin/manager users found for these petrol pumps");
+            return;
+        }
+
+        // Step 4: Map users to petrol pump IDs
+        List<PetrolPumpEmployee> employeeMappings = petrolPumpEmployeeRepository.findByEmployeeIdIn(
+                adminManagers.stream().map(User::getId).collect(Collectors.toSet())
+        );
+        Map<Integer, Integer> employeeToPumpMap = employeeMappings.stream()
+                .collect(Collectors.toMap(PetrolPumpEmployee::getEmployeeId, PetrolPumpEmployee::getPetrolPumpId));
+
+        // Step 5: Build notifications
+        List<NotificationDetails> notificationsToSave = new ArrayList<>();
+        Map<Integer, String> pumpIdToBodyMap = new HashMap<>();
+
+        for (Map.Entry<Integer, List<Certificate>> entry : certificateByPump.entrySet()) {
+            Integer pumpId = entry.getKey();
+            List<Certificate> certs = entry.getValue();
+
+            // Build notification body
+            StringBuilder body = new StringBuilder("Certificate Expiry Summary:\n");
+
+            for (Certificate cert : certs) {
+                try {
+                    LocalDate expireDate = LocalDate.parse(cert.getExpireDate(), FORMATTER);
+                    long daysLeft = ChronoUnit.DAYS.between(today, expireDate);
+
+                    body.append("- ").append(cert.getCertificateName()).append(" (");
+
+                    if (daysLeft == 0) {
+                        body.append("expires today");
+                    } else if (daysLeft > 0) {
+                        body.append("expires in ").append(daysLeft)
+                                .append(daysLeft == 1 ? " day" : " days");
+                    } else {
+                        body.append("expired ").append(Math.abs(daysLeft))
+                                .append(Math.abs(daysLeft) == 1 ? " day ago" : " days ago");
+                    }
+                    body.append(")\n");
+                } catch (Exception e) {
+                    body.append("- ").append(cert.getCertificateName())
+                            .append(" (invalid expiry date format: ").append(cert.getExpireDate()).append(")\n");
+                }
+            }
+
+            NotificationDetails notification = new NotificationDetails();
+            notification.setTitle("Certificate Expiry Alert");
+            notification.setSubject(body.toString().trim());
+            notification.setNotificationType("CertificateExpiry");
+            notification.setStatus("Active");
+            notification.setPetrolPumpId(pumpId);
+
+            notificationsToSave.add(notification);
+            pumpIdToBodyMap.put(pumpId, body.toString().trim());
+        }
+
+        // Step 6: Save all notifications
+        List<NotificationDetails> savedNotifications = notificationDetailsRepository.saveAll(notificationsToSave);
+
+        // Step 7: Map notifications by petrolPumpId
+        Map<Integer, NotificationDetails> pumpIdToNotificationMap = savedNotifications.stream()
+                .collect(Collectors.toMap(NotificationDetails::getPetrolPumpId, n -> n));
+
+        // Step 8: Build all UserNoticeMappings and send push notifications
+        List<UserNoticeMapping> userNoticeMappingList = new ArrayList<>();
+
+        for (Integer pumpId : certificateByPump.keySet()) {
+            NotificationDetails notification = pumpIdToNotificationMap.get(pumpId);
+
+            // Get users assigned to this petrol pump
+            List<User> usersForPump = adminManagers.stream()
+                    .filter(user -> pumpId.equals(employeeToPumpMap.get(user.getId())))
+                    .toList();
+
+            if (usersForPump.isEmpty()) continue;
+
+            // Create user-notice mappings
+            for (User user : usersForPump) {
+                UserNoticeMapping mapping = new UserNoticeMapping();
+                mapping.setReceiverId(user.getId());
+                mapping.setSenderId(null);
+                mapping.setIsRead(false);
+                mapping.setNotificationId(notification.getId());
+                userNoticeMappingList.add(mapping);
+            }
+
+            // Send push notification to all devices for this petrol pump
+            List<String> deviceTokens = usersForPump.stream()
+                    .map(User::getDeviceId)
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .toList();
+
+            if (!deviceTokens.isEmpty()) {
+                Map<String, String> data = Map.of(EfuelConstants.ACTION, EfuelConstants.CERTIFICATE_ALERT);
+                NotificationRequestNew pushNotification = new NotificationRequestNew();
+                pushNotification.setDeviceTokens(deviceTokens);
+                pushNotification.setTitle(notification.getTitle());
+                pushNotification.setBody(pumpIdToBodyMap.get(pumpId));
+                pushNotification.setData(data);
+
+                PushNotificationService.sendNotificationToMultipleDevices(pushNotification);
+            }
+        }
+        // Step 9: Save all user-notice mappings
+        userNoticeMappingRepository.saveAll(userNoticeMappingList);
+    }
+
 
 
 }

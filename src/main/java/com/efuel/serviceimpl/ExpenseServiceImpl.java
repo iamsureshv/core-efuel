@@ -13,11 +13,20 @@ import com.efuel.response.*;
 import com.efuel.service.ExpenseService;
 import com.efuel.service.UserService;
 import com.efuel.util.EfuelUtil;
+import com.itextpdf.io.font.constants.StandardFonts;
+import com.itextpdf.io.image.ImageData;
+import com.itextpdf.io.image.ImageDataFactory;
+import com.itextpdf.kernel.font.PdfFont;
+import com.itextpdf.kernel.font.PdfFontFactory;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.layout.Document;
+import com.itextpdf.layout.element.AreaBreak;
+import com.itextpdf.layout.element.Image;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
+import com.itextpdf.layout.properties.AreaBreakType;
+import com.itextpdf.layout.properties.TextAlignment;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +40,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -647,13 +658,69 @@ public class ExpenseServiceImpl implements ExpenseService {
 
 
 
+//    @Override
+//    public byte[] exportExpenseDetailsToPdf(Integer petrolPumpId, String startDate, String endDate) {
+//        String startWithTime = startDate + " 00:00";
+//        String endWithTime = endDate + " 23:59";
+//        List<ExpenseDetailsResponse> expenses = expenseRepository.findExpensesForExcelAndPdfExport(petrolPumpId, startWithTime, endWithTime);
+//
+//        if (CollectionUtils.isEmpty(expenses)){
+//            throw new RuntimeException(EfuelConstants.NO_EXPENSE_DATA_FOUND_FOR_THE_GIVEN_DATE_RANGE);
+//        }
+//
+//        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+//            PdfWriter writer = new PdfWriter(out);
+//            PdfDocument pdfDoc = new PdfDocument(writer);
+//            Document document = new Document(pdfDoc);
+//
+//            document.add(new Paragraph("Monthly Proof of Expense"));
+//            document.add(new Paragraph("From: " + startDate + " To: " + endDate));
+//            document.add(new Paragraph("\n"));
+//
+//            Table table = new Table(5);
+//            table.addHeaderCell("Title");
+//            table.addHeaderCell("Description");
+//            table.addHeaderCell("Amount");
+//            table.addHeaderCell("Date");
+//            table.addHeaderCell("Expense type");
+//
+//            for (ExpenseDetailsResponse expense : expenses) {
+//                // Use null-safe handling
+//                String title = expense.getTitle() != null ? expense.getTitle() : "N/A";
+//                String description = expense.getDescription() != null ? expense.getDescription() : "N/A";
+//                String amount = expense.getAmount() != null ? String.valueOf(expense.getAmount()) : "0.00";
+//                String date = expense.getExpenseDate() != null ? expense.getExpenseDate() : "";
+//                String expenseType = expense.getExpenseType() != null ? expense.getExpenseType() : "";
+//
+//                table.addCell(title);
+//                table.addCell(description);
+//                table.addCell(amount);
+//                table.addCell(date);
+//                table.addCell(expenseType);
+//            }
+//
+//            document.add(table);
+//            document.close();
+//
+//            return out.toByteArray();
+//        } catch (IOException e) {
+//            throw new RuntimeException("Failed to generate PDF", e);
+//        }
+//    }
+
+
     @Override
     public byte[] exportExpenseDetailsToPdf(Integer petrolPumpId, String startDate, String endDate) {
         String startWithTime = startDate + " 00:00";
         String endWithTime = endDate + " 23:59";
-        List<ExpenseDetailsResponse> expenses = expenseRepository.findExpensesForExcelAndPdfExport(petrolPumpId, startWithTime, endWithTime);
 
-        if (CollectionUtils.isEmpty(expenses)){
+        List<ExpenseDetailsResponse> expenses = expenseRepository
+                .findExpensesForPdfExport(petrolPumpId, startWithTime, endWithTime);
+
+        System.err.println("Total expenses found: " + expenses.size());
+        System.err.println(expenses);
+
+        if (CollectionUtils.isEmpty(expenses)) {
             throw new RuntimeException(EfuelConstants.NO_EXPENSE_DATA_FOUND_FOR_THE_GIVEN_DATE_RANGE);
         }
 
@@ -662,40 +729,78 @@ public class ExpenseServiceImpl implements ExpenseService {
             PdfDocument pdfDoc = new PdfDocument(writer);
             Document document = new Document(pdfDoc);
 
-            document.add(new Paragraph("Monthly Proof of Expense"));
-            document.add(new Paragraph("From: " + startDate + " To: " + endDate));
+            PdfFont boldFont = PdfFontFactory.createFont(StandardFonts.HELVETICA_BOLD);
+            // Header
+            document.add(new Paragraph("Monthly Expense Receipts")
+                    .setFont(boldFont)
+                    .setFontSize(16)
+                    .setTextAlignment(TextAlignment.CENTER));
+
+            document.add(new Paragraph("From: " + startDate + "  To: " + endDate)
+                    .setFontSize(12)
+                    .setTextAlignment(TextAlignment.CENTER));
+
             document.add(new Paragraph("\n"));
 
-            Table table = new Table(5);
-            table.addHeaderCell("Title");
-            table.addHeaderCell("Description");
-            table.addHeaderCell("Amount");
-            table.addHeaderCell("Date");
-            table.addHeaderCell("Expense type");
-
             for (ExpenseDetailsResponse expense : expenses) {
-                // Use null-safe handling
-                String title = expense.getTitle() != null ? expense.getTitle() : "N/A";
-                String description = expense.getDescription() != null ? expense.getDescription() : "N/A";
-                String amount = expense.getAmount() != null ? String.valueOf(expense.getAmount()) : "0.00";
-                String date = expense.getExpenseDate() != null ? expense.getExpenseDate() : "";
-                String expenseType = expense.getExpenseType() != null ? expense.getExpenseType() : "";
+                String imageName;
 
-                table.addCell(title);
-                table.addCell(description);
-                table.addCell(amount);
-                table.addCell(date);
-                table.addCell(expenseType);
+                // Choose correct image column
+                if ("Dg Fuel".equalsIgnoreCase(expense.getExpenseType())) {
+                    imageName = expense.getDgFuelReceipt();
+                } else {
+                    imageName = expense.getBillImage();
+                }
+
+                if (imageName == null || imageName.isEmpty()) {
+                    continue; // skip if no image
+                }
+
+                String imagePath = uploadPath + File.separator + imageName;
+                File imageFile = new File(imagePath);
+
+                if (!imageFile.exists()) {
+                    System.err.println("Image not found: " + imagePath);
+                    continue;
+                }
+
+                try {
+                    ImageData imageData = ImageDataFactory.create(Files.readAllBytes(imageFile.toPath()));
+                    Image img = new Image(imageData);
+                    img.setAutoScale(true);
+
+                    String title = expense.getTitle();
+                    String expenseType = expense.getExpenseType();
+                    String expenseDate = expense.getExpenseDate();
+
+                    String headingText = "Expense Title: "
+                            + (title != null && !title.isEmpty() ? title : expenseType)
+                            + "    Date: " + (expenseDate != null ? expenseDate : "");
+
+                    // Add expense type above image
+                    document.add(new Paragraph(headingText)
+                            .setFont(boldFont)
+                            .setFontSize(13)
+                            .setTextAlignment(TextAlignment.CENTER)
+                            .setMarginBottom(5));
+
+                    document.add(img);
+                    document.add(new AreaBreak(AreaBreakType.NEXT_PAGE)); // move to next page
+
+                } catch (IOException e) {
+                    System.err.println("Failed to load image: " + imageName + " - " + e.getMessage());
+                }
             }
 
-            document.add(table);
             document.close();
-
             return out.toByteArray();
-        } catch (IOException e) {
+
+        } catch (Exception e) {
+            e.printStackTrace();
             throw new RuntimeException("Failed to generate PDF", e);
         }
     }
+
 
     @Override
     public Map<String, Object> getAllPendingExpenseDetails(Integer petrolPumpId) {

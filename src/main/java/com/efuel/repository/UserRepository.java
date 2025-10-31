@@ -189,8 +189,9 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 	List<User> findUsersByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId, @Param("senderId") Integer senderId);
 
 
-	@Query("SELECT new com.efuel.response.UserPetrolPumpIdResponse(u, ppe.petrolPumpId, s.subscriptionEndDate) " +
+	@Query("SELECT new com.efuel.response.UserPetrolPumpIdResponse(u, p.petrolPumpName, ppe.petrolPumpId, s.subscriptionEndDate) " +
 			"FROM User u JOIN PetrolPumpEmployee ppe ON u.id = ppe.employeeId " +
+            "JOIN PetrolPump p On p.id = ppe.petrolPumpId " +
 			"JOIN SubscriptionDetails s ON s.petrolPumpId = ppe.petrolPumpId " +
 			"WHERE (LOWER(u.emailId) = LOWER(:input) OR u.mobile = :input) " +
 			"AND u.status = 'ACTIVE'")
@@ -295,6 +296,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     @Query("""
 SELECT new com.efuel.response.UserPetrolPumpIdResponse(
     u,
+    pp.petrolPumpName,
     pp.id,
     sd.subscriptionEndDate
 )

@@ -1363,6 +1363,7 @@ public class CreditServiceImpl implements CreditService {
                 // Add vehicle details
                 List<VehicleDetailResponse> vehicleDetailsList = new ArrayList<>();
                 VehicleDetails vehicleDetails = creditDetails.getVehicleDetails();
+                System.err.println("Vehicle Details: " + vehicleDetails);
                 if (vehicleDetails != null) {
                     VehicleDetailResponse vehicleDetail = createVehicleDetailResponse(creditDetails, vehicleDetails);
                     vehicleDetailsList.add(vehicleDetail);
@@ -1507,6 +1508,7 @@ public class CreditServiceImpl implements CreditService {
         vehicleDetail.setRequestedLitres(vehicleDetails.getRequestedLitres());
         vehicleDetail.setApprovedLitres(vehicleDetails.getApprovedLitres());
         vehicleDetail.setGivenLitres(vehicleDetails.getGivenLitres());
+        System.err.println("Given Litres: " + vehicleDetails.getGivenLitres());
         try {
             if (creditDetails.getDriverPhoto() != null) {
                 vehicleDetail.setDriverPhoto(creditDetails.getDriverPhoto());

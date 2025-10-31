@@ -1,6 +1,7 @@
 package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
+import com.efuel.helper.FileHelper;
 import com.efuel.helper.RetrieveImageHelper;
 import com.efuel.helper.UploadImageHelper;
 import com.efuel.input.AuditInput;
@@ -16,8 +17,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 import java.util.*;
 
 @Slf4j
@@ -32,6 +36,7 @@ public class AuditServiceImpl implements AuditService {
     private final RetrieveImageHelper retrieveImageHelper;
     private final AuditRepository auditRepository;
     private final CustomAuditTypeNameRepository customAuditTypeNameRepository;
+    private final FileHelper fileHelper;
 
     @Override
     public Map<String,Object> getAllAuditType(Integer petrolPumpId) {
@@ -238,6 +243,30 @@ public class AuditServiceImpl implements AuditService {
         } catch (Exception e) {
             log.error("Error on deleting audit report type : {}", e.getMessage());
             throw e;
+        }
+    }
+
+    @Override
+    public Map<String, Object> downloadAuditReportFile(Integer auditId) {
+        try {
+            if (auditId == null){
+                return Map.of(EfuelConstants.MESSAGE, "Please provide audit id", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+            Optional<Audit> audit = auditRepository.findById(auditId);
+            if (audit.isPresent()){
+                Audit auditData = audit.get();
+                byte[] fileData = null;
+                try {
+                    fileData = fileHelper.getFileAsBytes(auditData.getAuditDocName(), imagePath);
+                    return Map.of(EfuelConstants.MESSAGE, "File downloaded successfully", "file_data", fileData, "file_name", auditData.getAuditDocName(), EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+                } catch (IOException e) {
+                    return Map.of(EfuelConstants.MESSAGE, "File not found or is empty.", EfuelConstants.STATUS, EfuelConstants.ERROR);
+                }
+            }
+            return Map.of(EfuelConstants.MESSAGE, "Audit not found", EfuelConstants.STATUS, EfuelConstants.ERROR);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Map.of(EfuelConstants.MESSAGE, "Error on downloading audit file: " + e.getMessage(), EfuelConstants.STATUS, EfuelConstants.ERROR);
         }
     }
 
