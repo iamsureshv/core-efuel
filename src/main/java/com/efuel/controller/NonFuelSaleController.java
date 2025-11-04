@@ -25,9 +25,9 @@ public class NonFuelSaleController {
 
     @PostMapping("/uploadNonFuelSaleExcel")
     public ResponseEntity<String> uploadNonFuelSaleExcel(
-            @RequestPart("file") MultipartFile file) {
+            @RequestPart("file") MultipartFile file, @RequestParam Integer petrolPumpId) {
         try {
-            String message = nonFuelSaleService.uploadNonFuelSaleExcel(file);
+            String message = nonFuelSaleService.uploadNonFuelSaleExcel(file, petrolPumpId);
             return ResponseEntity.ok(message);
         } catch (Exception e) {
             e.printStackTrace();

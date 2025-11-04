@@ -264,7 +264,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         expenseDetails.setPetrolPumpId(otherExpensesInput.getPetrolPumpId());
         expenseDetails.setUserId(otherExpensesInput.getUserId());
         expenseDetails.setTitle(otherExpensesInput.getTitle());
-        expenseDetails.setExpenseType(EfuelConstants.OTHERS);
+        expenseDetails.setExpenseType(EfuelConstants.OTHER_EXPENSE);
         expenseDetails.setIsActive(EfuelConstants.STATUS_ACTIVE);
         expenseDetails.setTotalAmount(otherExpensesInput.getAmount());
         expenseDetails.setDescription(otherExpensesInput.getDescription());
@@ -367,7 +367,7 @@ public class ExpenseServiceImpl implements ExpenseService {
     @Override
     public List<MonthlyOtherExpenseResponse> getOtherExpenseList(Integer petrolPumpId) {
         List<OtherExpenseResponse> expenses =
-                expenseRepository.findOtherExpensesByPump(petrolPumpId, EfuelConstants.OTHERS);
+                expenseRepository.findOtherExpensesByPump(petrolPumpId, EfuelConstants.OTHER_EXPENSE);
 
         System.err.println(expenses.size());
 
@@ -553,7 +553,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                 existingExpense.setUserId(otherExpensesInput.getUserId());
                 existingExpense.setExpenseDate(otherExpensesInput.getExpenseDate());
                 existingExpense.setTitle(otherExpensesInput.getTitle());
-                existingExpense.setExpenseType(EfuelConstants.OTHERS);
+                existingExpense.setExpenseType(EfuelConstants.OTHER_EXPENSE);
                 existingExpense.setTotalAmount(otherExpensesInput.getAmount());
                 existingExpense.setStatus(EfuelConstants.PENDING);
                 existingExpense.setDescription(otherExpensesInput.getDescription());
@@ -572,7 +572,7 @@ public class ExpenseServiceImpl implements ExpenseService {
             existingExpense.setUserId(otherExpensesInput.getUserId());
             existingExpense.setExpenseDate(otherExpensesInput.getExpenseDate());
             existingExpense.setTitle(otherExpensesInput.getTitle());
-            existingExpense.setExpenseType(EfuelConstants.OTHERS);
+            existingExpense.setExpenseType(EfuelConstants.OTHER_EXPENSE);
             existingExpense.setTotalAmount(otherExpensesInput.getAmount());
             existingExpense.setStatus(EfuelConstants.APPROVED);
             existingExpense.setDescription(otherExpensesInput.getDescription());

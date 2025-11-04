@@ -12,7 +12,7 @@ import java.util.Map;
 @Service
 public interface NonFuelSaleService {
 
-    String uploadNonFuelSaleExcel(MultipartFile file) throws Exception;
+    String uploadNonFuelSaleExcel(MultipartFile file, Integer petrolPumpId) throws Exception;
 
     String createNonFuelSale(List<NonFuelSaleInput> noneFuelSaleInput);
 

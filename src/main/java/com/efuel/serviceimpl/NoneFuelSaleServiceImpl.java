@@ -15,8 +15,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.poi.ss.usermodel.DataFormatter;
-import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
@@ -46,7 +45,7 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
 
     @Override
     @Transactional
-    public String uploadNonFuelSaleExcel(MultipartFile file) throws Exception {
+    public String uploadNonFuelSaleExcel(MultipartFile file, Integer petrolPumpId) throws Exception {
         List<NonFuelSaleInput> saleInputs = new ArrayList<>();
         DataFormatter formatter = new DataFormatter();
         DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
@@ -63,15 +62,41 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
 
                 NonFuelSaleInput input = new NonFuelSaleInput();
 
-                // 🗓️ Column 0 → Sold Date (dd-MM-yyyy in Excel, store with current time)
-                String dateStr = formatter.formatCellValue(row.getCell(0));
-                if (dateStr != null && !dateStr.isEmpty()) {
-                    LocalDate localDate = LocalDate.parse(dateStr.trim(), inputFormatter);
-                    LocalDateTime fullDateTime = localDate.atTime(LocalTime.now());
-                    input.setSoldDate(fullDateTime.format(outputFormatter));
-                } else {
-                    input.setSoldDate(LocalDateTime.now().format(outputFormatter));
+                /// 🗓️ Column 0 → Sold Date (dd-MM-yyyy in Excel)
+                Cell dateCell = row.getCell(0);
+                LocalDate localDate = null;
+
+                if (dateCell != null) {
+                    if (dateCell.getCellType() == CellType.NUMERIC && DateUtil.isCellDateFormatted(dateCell)) {
+                        // ✅ Proper Excel date cell
+                        localDate = dateCell.getLocalDateTimeCellValue().toLocalDate();
+                    } else {
+                        // ✅ Text date like "04-01-2025" or "4/1/25"
+                        String dateStr = formatter.formatCellValue(dateCell);
+                        if (dateStr != null && !dateStr.isEmpty()) {
+                            dateStr = dateStr.trim().replace('/', '-');
+                            // Try multiple patterns to be safe
+                            DateTimeFormatter[] supportedFormats = new DateTimeFormatter[]{
+                                    DateTimeFormatter.ofPattern("dd-MM-yyyy"),
+                                    DateTimeFormatter.ofPattern("d-M-yyyy"),
+                                    DateTimeFormatter.ofPattern("d-M-yy")
+                            };
+                            for (DateTimeFormatter fmt : supportedFormats) {
+                                try {
+                                    localDate = LocalDate.parse(dateStr, fmt);
+                                    break;
+                                } catch (Exception ignored) {}
+                            }
+                        }
+                    }
                 }
+
+                if (localDate == null) {
+                    throw new RuntimeException("Invalid or missing date at row " + rowNum);
+                }
+
+                LocalDateTime fullDateTime = localDate.atTime(LocalTime.now());
+                input.setSoldDate(fullDateTime.format(outputFormatter));
 
                 // Column mappings (match Excel header order)
                 input.setProductCategory(formatter.formatCellValue(row.getCell(1)));
@@ -86,7 +111,7 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
                 }
                 User user = userRepository.findByEmailId(email).orElseThrow(() -> new RuntimeException("User not found for email: " + email + " at row " + rowNum));
                 input.setUserId(user.getId());
-                input.setPetrolPumpId(parseIntSafe(formatter.formatCellValue(row.getCell(8))));
+                input.setPetrolPumpId(petrolPumpId);
 
                 saleInputs.add(input);
             }

@@ -293,8 +293,9 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		SalesExpensesResponse response = new SalesExpensesResponse();
 
 		String formatedDate = date.replace('/', '-');
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-		LocalDate parsedDate = LocalDate.parse(formatedDate, formatter);
+//		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+//		LocalDate parsedDate = LocalDate.parse(formatedDate, formatter);
+        System.err.println("Formatted Date: " + formatedDate);
 		List<ExpenseDetails> expenses = expenseRepository.findByPetrolPumpIdAndExpenseDate(petrolPumpId, formatedDate);
 		List<DGFuelingResponse> dgFuelingList = expenses.stream()
 				.filter(e -> EfuelConstants.DG_FUEL.equalsIgnoreCase(e.getExpenseType()))
@@ -309,7 +310,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				}).collect(Collectors.toList());
 		response.setDgFuelingResponses(dgFuelingList);
 		List<OtherExpenseResponse> otherExpenses = expenses.stream()
-				.filter(e -> EfuelConstants.OTHERS.equalsIgnoreCase(e.getExpenseType()))
+				.filter(e -> EfuelConstants.OTHER_EXPENSE.equalsIgnoreCase(e.getExpenseType()))
 				.map(e -> {
 					OtherExpenseResponse dto = new OtherExpenseResponse();
 					dto.setTitle(e.getTitle());
@@ -1291,25 +1292,38 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		summaryReportResponse.setFuelSaleResponses(fuelSaleResponses);
 
 		// ---- Non-Fuel Sales ----
-		List<NonFuelSale> nonFuelSales = nonFuelSaleRepository.findByPetrolPumpIdAndSoldDate(petrolPumpId, date);
-		List<NonFuelSaleResponse> nonFuelSaleResponses = new ArrayList<>();
+        List<NonFuelSale> nonFuelSales = nonFuelSaleRepository.findByPetrolPumpIdAndSoldDate(petrolPumpId, date);
+        System.err.println("nonFuelSales: " + nonFuelSales);
 
-		if (nonFuelSales != null && !nonFuelSales.isEmpty()) {
-			Map<String, NonFuelSaleResponse> groupedMap = new LinkedHashMap<>();
-			for (NonFuelSale sale : nonFuelSales) {
-				String key = sale.getProductCategory() + "-" + sale.getPaymentType();
-				groupedMap.computeIfAbsent(key, k -> new NonFuelSaleResponse(
-						sale.getId(), sale.getProductCategory(), sale.getUomQty(),
-						sale.getPaymentType(), sale.getTotal()
-				));
+        List<NonFuelSaleResponse> nonFuelSaleResponses = new ArrayList<>();
 
-				NonFuelSaleResponse existing = groupedMap.get(key);
-				existing.setUomQty(roundToTwoDecimals(existing.getUomQty() + sale.getUomQty()));
-				existing.setTotal(existing.getTotal() + sale.getTotal());
-			}
-			nonFuelSaleResponses = new ArrayList<>(groupedMap.values());
-		}
-		summaryReportResponse.setNonFuelSaleResponses(nonFuelSaleResponses);
+        if (nonFuelSales != null && !nonFuelSales.isEmpty()) {
+            Map<String, NonFuelSaleResponse> groupedMap = new LinkedHashMap<>();
+
+            for (NonFuelSale sale : nonFuelSales) {
+                String key = sale.getProductCategory() + "-" + sale.getPaymentType();
+
+                if (!groupedMap.containsKey(key)) {
+                    // First time seeing this category+paymentType → create new entry
+                    groupedMap.put(key, new NonFuelSaleResponse(
+                            sale.getId(),
+                            sale.getProductCategory(),
+                            sale.getUomQty(),
+                            sale.getPaymentType(),
+                            sale.getTotal()
+                    ));
+                } else {
+                    // Already exists → aggregate quantities and totals
+                    NonFuelSaleResponse existing = groupedMap.get(key);
+                    existing.setUomQty(roundToTwoDecimals(existing.getUomQty() + sale.getUomQty()));
+                    existing.setTotal(roundToTwoDecimals(existing.getTotal() + sale.getTotal()));
+                }
+            }
+
+            nonFuelSaleResponses = new ArrayList<>(groupedMap.values());
+        }
+
+        summaryReportResponse.setNonFuelSaleResponses(nonFuelSaleResponses);
 
 		// ---- Credit Given ----
 		List<CreditGivenResponse> creditGivenResponses = creditRepository.findSaleCreditGivenByPumpAndDate(petrolPumpId, date);
