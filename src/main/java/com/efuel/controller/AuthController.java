@@ -17,10 +17,7 @@ import com.efuel.input.ResetPasswordInput;
 import com.efuel.model.*;
 import com.efuel.repository.*;
 import com.efuel.response.UserPetrolPumpIdResponse;
-import com.efuel.service.ExpenseService;
-import com.efuel.service.PetrolPumpService;
-import com.efuel.service.StockService;
-import com.efuel.service.UserService;
+import com.efuel.service.*;
 import com.efuel.serviceimpl.ExpenseServiceImpl;
 import com.efuel.serviceimpl.PurchaseServiceImpl;
 import com.efuel.util.EfuelUtil;
@@ -80,6 +77,7 @@ public class AuthController {
     private final DensityDetailsRepository densityDetailsRepository;
     private final FileHelper fileHelper;
 	private final PetrolPumpService petrolPumpService;
+    private final PaymentService paymentService;
 
 
 	@PostMapping("/login")
@@ -261,6 +259,7 @@ public class AuthController {
 			authResponse.setIsSubscribed(user.getIsSubscribed());
 			authResponse.setIsFirstTimeLogin(user.getFirstTimeLogin());
 			authResponse.setMobileNumber(user.getMobile());
+            authResponse.setPetrolpumpName(userPumpResp.getPetrolPumpName());
 			authResponse.setPetrolpumpId(userPumpResp.getPetrolPumpId());
 			authResponse.setAlreadyLoggedInDeviceId(null);
 			authResponse.setAnotherDeviceLoggedIn(null);
@@ -871,6 +870,17 @@ public class AuthController {
     @GetMapping("/expiringCertificateNotification")
     public void expiringCertificateNotification() {
         userService.sendExpiringCertificateNotifications();
+    }
+
+    @PostMapping("/confirmPaymentExcelUpload")
+    public ResponseEntity<?> confirmPaymentExcelUpload(
+            @RequestPart("file") MultipartFile file, @RequestParam Integer petrolPumpId) {
+        try {
+            Map<String, Object> result = paymentService.confirmPaymentExcelUpload(file, petrolPumpId);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Upload failed: " + e.getMessage());
+        }
     }
 
 }

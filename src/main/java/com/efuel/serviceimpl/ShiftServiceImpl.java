@@ -506,7 +506,7 @@ public class ShiftServiceImpl implements ShiftService {
         List<Leaves> existingLeaves = new ArrayList<>();
 
         if (EfuelConstants.FULL_DAY.equalsIgnoreCase(leaveInput.getLeaveType())){
-            existingLeaves = leaveRepository.findOverlappingLeaves(leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
+            existingLeaves = leaveRepository.findOverlappingLeaves(leaveInput.getUserId(), startDate.atStartOfDay(), endDate.atTime(LocalTime.of(23,59,59)));
         }
 
         if (EfuelConstants.FIRST_HALF.equalsIgnoreCase(leaveInput.getLeaveType())){

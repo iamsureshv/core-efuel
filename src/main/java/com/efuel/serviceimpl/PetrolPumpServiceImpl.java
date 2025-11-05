@@ -165,7 +165,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			mappings.add(mapping);
 		}
 
-		petrolPumpEmployeeRepository.saveAll(mappings);
+
+
+        petrolPumpEmployeeRepository.saveAll(mappings);
 		List<SubscriptionDetails> subscriptionDetailsList = new ArrayList<>();
 		for (int i = 0; i < savedPumps.size(); i++) {
 			PetrolPumpExcelDto dto = newEntries.get(i);

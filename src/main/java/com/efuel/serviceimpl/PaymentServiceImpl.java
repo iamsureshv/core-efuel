@@ -9,11 +9,15 @@ import com.efuel.repository.*;
 import com.efuel.response.CreditPaymentCustomerResponse;
 import com.efuel.response.PaymentReportResponse;
 import com.efuel.service.PaymentService;
+import com.efuel.util.EfuelUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -157,8 +161,8 @@ public class PaymentServiceImpl implements PaymentService {
             if (petrolPumpId == null || customerId == null) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
-            // Calculate 6 months ago
-            LocalDate sixMonthsAgo = LocalDate.now().minusMonths(6);
+            // Calculate 12 months ago
+            LocalDate sixMonthsAgo = LocalDate.now().minusMonths(12);
             String sixMonthsAgoStr = sixMonthsAgo.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
 
             // Call repository method
@@ -168,7 +172,7 @@ public class PaymentServiceImpl implements PaymentService {
                     sixMonthsAgoStr
             );
             if (CollectionUtils.isNotEmpty(responses)){
-                return Map.of(EfuelConstants.MESSAGE, "Last 6 month payment history", "payment_recive_list",responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+                return Map.of(EfuelConstants.MESSAGE, "Last 12 month payment history", "payment_recive_list",responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
             }
             return Map.of(EfuelConstants.MESSAGE, "payment history not available", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
         } catch (Exception e) {
@@ -352,6 +356,135 @@ public class PaymentServiceImpl implements PaymentService {
 
         return Map.of(EfuelConstants.MESSAGE, "Payment deleted successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
     }
+
+    @Transactional(rollbackOn = Exception.class)
+    @Override
+    public Map<String, Object> confirmPaymentExcelUpload(MultipartFile file, Integer petrolPumpId) {
+        try {
+            if (file == null || file.isEmpty() || petrolPumpId == null) {
+                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+            }
+
+            Workbook workbook = WorkbookFactory.create(file.getInputStream());
+            Sheet sheet = workbook.getSheetAt(0);
+            Iterator<Row> rows = sheet.iterator();
+
+            int successCount = 0;
+            int failureCount = 0;
+            List<String> failedRows = new ArrayList<>();
+
+            // --- Helper to safely extract string from any cell ---
+            java.util.function.Function<Cell, String> getCellString = cell -> {
+                if (cell == null) return null;
+                try {
+                    switch (cell.getCellType()) {
+                        case STRING:
+                            return cell.getStringCellValue().trim();
+
+                        case NUMERIC:
+                            if (DateUtil.isCellDateFormatted(cell)) {
+                                return new java.text.SimpleDateFormat("dd-MM-yyyy")
+                                        .format(cell.getDateCellValue());
+                            } else {
+                                double val = cell.getNumericCellValue();
+                                return (val % 1 == 0) ? String.valueOf((long) val) : String.valueOf(val);
+                            }
+
+                        case BOOLEAN:
+                            return String.valueOf(cell.getBooleanCellValue());
+
+                        case FORMULA:
+                            try {
+                                return cell.getStringCellValue().trim();
+                            } catch (Exception e) {
+                                return String.valueOf(cell.getNumericCellValue());
+                            }
+
+                        default:
+                            return null;
+                    }
+                } catch (Exception e) {
+                    return null;
+                }
+            };
+
+            // Skip header
+            if (rows.hasNext()) rows.next();
+
+            while (rows.hasNext()) {
+                Row row = rows.next();
+
+                try {
+                    String date = getCellString.apply(row.getCell(0));             // "dd-MM-yyyy"
+                    String customerMobile = getCellString.apply(row.getCell(1));   // Customer mobile
+                    String paymentType = getCellString.apply(row.getCell(2));      // Cash/Online
+                    String amountStr = getCellString.apply(row.getCell(3));        // Amount
+                    String transactionNo = getCellString.apply(row.getCell(4));    // Transaction no
+                    String adminEmail = getCellString.apply(row.getCell(5));       // Admin email
+
+                    if (customerMobile == null || adminEmail == null || amountStr == null) {
+                        failureCount++;
+                        failedRows.add("Missing required data in row " + row.getRowNum());
+                        continue;
+                    }
+
+                    Double amount = null;
+                    try {
+                        amount = Double.valueOf(amountStr);
+                    } catch (NumberFormatException nfe) {
+                        failureCount++;
+                        failedRows.add("Invalid amount format in row " + row.getRowNum() + ": " + amountStr);
+                        continue;
+                    }
+
+                    // Fetch linked IDs
+                    Customer customer = customerRepository.findByPhoneNumber(customerMobile).orElse(null);
+                    User user = userRepository.findByEmailId(adminEmail).orElse(null);
+
+                    if (customer == null || user == null) {
+                        failureCount++;
+                        failedRows.add("Invalid customer or user in row " + row.getRowNum());
+                        continue;
+                    }
+
+                    // Build Payment
+                    Payment payment = Payment.builder()
+                            .paymentType(paymentType)
+                            .amount(amount)
+                            .transactionNumber(transactionNo)
+                            .date(date)
+                            .status(EfuelConstants.APPROVED)
+                            .petrolPumpId(petrolPumpId)
+                            .userId(user.getId())
+                            .creditCustomerId(customer.getId())
+                            .build();
+
+                    paymentRepository.save(payment);
+                    successCount++;
+
+                } catch (Exception ex) {
+                    failureCount++;
+                    failedRows.add("Row " + row.getRowNum() + " error: " + ex.getMessage());
+                }
+            }
+
+            workbook.close();
+
+            return Map.of(
+                    EfuelConstants.MESSAGE, "Confirm Payment Excel upload processed",
+                    "successful_records", successCount,
+                    "failed_records", failureCount,
+                    "failed_rows_details", failedRows,
+                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+            );
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Failed to process Excel: " + e.getMessage(), e);
+        }
+    }
+
+
 
     private static boolean isAValidPaymentInput(PaymentInput paymentInput) {
         return paymentInput == null || paymentInput.getRoleId() == null || paymentInput.getPaymentType() == null || paymentInput.getAmount() == null

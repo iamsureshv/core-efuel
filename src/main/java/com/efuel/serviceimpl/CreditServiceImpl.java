@@ -2831,7 +2831,7 @@ public class CreditServiceImpl implements CreditService {
                     CreditEntryResponse creditEntryResponse = new CreditEntryResponse();
                     creditEntryResponse.setCreditReqType(credit.getCreditRequestType().name());
                     creditEntryResponse.setCreatedBy(credit.getCreatedBy());
-                    creditEntryResponse.setCreatedDate(credit.getCreatedDate());
+                    creditEntryResponse.setCreatedDate(credit.getCreatedDate().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
                     creditEntryResponse.setTotalAmount(credit.getCreditAmount());
 
                     if (EfuelConstants.FUEL.equalsIgnoreCase(creditEntryResponse.getCreditReqType()) && credit.getVehicleDetails() != null) {
