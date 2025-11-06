@@ -1,4 +1,3 @@
-import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class NonFuelPurchasePreviewScreen extends ConsumerWidget {
@@ -93,8 +92,10 @@ class NonFuelPurchasePreviewScreen extends ConsumerWidget {
                     title: 'Invoice PDF',
                     child: GestureDetector(
                       onTap: () {
-                        NavUtil.navigateToPushScreen(context,
-                            ImagePreviewPage(imageUrls: [fuelData.invoicePdfFileName]));
+                        NavUtil.navigateToPushScreen(
+                            context,
+                            ImagePreviewPage(
+                                imageUrls: [fuelData.invoicePdfFileName]));
                       },
                       child: Row(
                         children: [
@@ -357,39 +358,76 @@ class NonFuelPurchasePreviewScreen extends ConsumerWidget {
           ),
           const Text(":"),
           Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Flexible(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      (isIcon)
-                          ? SvgPicture.asset(
-                              ImageAndSvgUtils.RUPEE_SVG,
-                              width: Constant.CONTAINER_SIZE_12,
-                              height: Constant.CONTAINER_SIZE_12,
-                            )
-                          : SizedBox.shrink(),
-                      SizedBox(
-                        width: 04,
-                      ),
-                      Text(
-                        value.toString(),
-                        textAlign: TextAlign.right,
-                        style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_PRIMARY,
-                          FontWeight.w500,
-                          Constant.CONTAINER_SIZE_16,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: RichText(
+                textAlign: TextAlign.right,
+                text: TextSpan(
+                  children: [
+                    if (isIcon)
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: SvgPicture.asset(
+                          ImageAndSvgUtils.RUPEE_SVG,
+                          width: Constant.CONTAINER_SIZE_12,
+                          height: Constant.CONTAINER_SIZE_12,
                         ),
                       ),
-                    ],
-                  ),
+                    if (isIcon) const WidgetSpan(child: SizedBox(width: 4)),
+                    TextSpan(
+                      text: value.toString(),
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        FontWeight.w500,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
+          // Expanded(
+          //   child: Row(
+          //     mainAxisAlignment: MainAxisAlignment.end,
+          //     children: [
+          //       Flexible(
+          //         child: Row(
+          //           mainAxisAlignment: MainAxisAlignment.end,
+          //           children: [
+          //             (isIcon)
+          //                 ? Align(
+          //                     alignment: Alignment.centerRight,
+          //                     child: SvgPicture.asset(
+          //                       ImageAndSvgUtils.RUPEE_SVG,
+          //                       width: Constant.CONTAINER_SIZE_12,
+          //                       height: Constant.CONTAINER_SIZE_12,
+          //                     ),
+          //                   )
+          //                 : const SizedBox.shrink(),
+          //             SizedBox(width: Constant.SIZE_04),
+          //             Expanded(
+          //               child: Align(
+          //                 alignment: Alignment.centerRight,
+          //                 child: Text(
+          //                   value.toString(),
+          //                   textAlign: TextAlign.right,
+          //                   style: AppStyles.customTextStyle(
+          //                     context,
+          //                     Constant.BLACK_PRIMARY,
+          //                     FontWeight.w500,
+          //                     Constant.CONTAINER_SIZE_16,
+          //                   ),
+          //                 ),
+          //               ),
+          //             ),
+          //           ],
+          //         ),
+          //       ),
+          //     ],
+          //   ),
+          // ),
         ],
       ),
     );

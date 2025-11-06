@@ -1,4 +1,4 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 class SharedPreferenceUtils {
   static saveDataInSF(String key, dynamic value) async {
@@ -49,11 +49,21 @@ class SharedPreferenceUtils {
     return doubleValue;
   }
 
+  static Future<List<String>?> getListValuesSF(String key) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    //Return List<String>
+    List<String>? listValue =
+        prefs.containsKey(key) ? prefs.getStringList(key) : [];
+    return listValue;
+  }
+
+  // Remove Single Value Form SharedPreferences
   static removeValueFromSF(String key) async {
     final SharedPreferences sharedPrefs = await SharedPreferences.getInstance();
     sharedPrefs.remove(key);
   }
 
+  // Delete All Value Form SharedPreferences
   static deleteValueFromSF() async {
     final SharedPreferences sharedPrefs = await SharedPreferences.getInstance();
     sharedPrefs.clear();

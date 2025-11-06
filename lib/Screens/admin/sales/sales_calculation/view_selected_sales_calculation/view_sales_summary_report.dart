@@ -99,7 +99,7 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
 
     final params = jsonEncode({
@@ -110,7 +110,7 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
     final closingData = ref.watch(getSummaryReportProvider(params));
 
     return closingData.when(
-      loading: () => Center(child: ColorLoader3()),
+      loading: () => const Center(child: ColorLoader3()),
       error: (err, stack) => Center(child: Text('Error: $err')),
       data: (response) {
         final data = response.data;
@@ -157,7 +157,7 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
                           "${fuel.fuelType} (${fuel.quantity?.toStringAsFixed(2) ?? "0.00"} ltr)",
                           formatAmount(fuel.salesAmount),
                         ),
-                        if (!isLast) const Divider(), // 👈 Divider added here
+                        if (!isLast) const Divider(), //   Divider added here
                       ],
                     );
                   }).toList(),
@@ -208,9 +208,7 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
                     isHighlighted: true),
                 _buildKeyValueRow('Expenses', formatAmount(data.expenses),
                     isHighlighted: true),
-                // _buildKeyValueRow(
-                //     'Online Payment', formatAmount(data.),
-                //     isHighlighted: true),
+
                 _buildKeyValueRow('Total Sales', formatAmount(data.totalSale),
                     isHighlighted: true),
                 _buildKeyValueRow(

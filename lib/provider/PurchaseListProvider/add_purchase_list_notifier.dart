@@ -1,6 +1,4 @@
-import 'package:flutter/material.dart';
-
-import '../../utility/strings_utility.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 final RegExp _emailRegExp = RegExp(
   r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',

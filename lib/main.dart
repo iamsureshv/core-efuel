@@ -202,6 +202,7 @@ Future<void> handleNotification(String action) async {
 
     case 'EXPENSE_APPROVED':
     case 'EXPENSE_REJECTED':
+    case 'certificate alert':
       navigatorKey.currentState?.pushNamed('/notifictions');
       break;
     case 'payment':

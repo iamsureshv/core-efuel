@@ -8,6 +8,7 @@ class Login {
   final String? profilePicture;
   final String? subscriptionEndDate;
   final String? role;
+  final String? petrolpumpName;
   final int? roleId;
   final bool? isSubscribed;
   final bool? isFirstTimeLogin;
@@ -25,6 +26,7 @@ class Login {
     this.petrolpumpId,
     this.profilePicture,
     this.subscriptionEndDate,
+    this.petrolpumpName,
     this.role,
     this.roleId,
     this.isSubscribed,
@@ -42,20 +44,17 @@ class Login {
       message: json["message"],
       email: json["email"],
       name: json["name"],
-      roleId : json["roleId"],
+      roleId: json["roleId"],
       petrolpumpId: json["petrolpumpId"],
       profilePicture: json["profilePicture"],
+      petrolpumpName: json["petrolpumpName"],
       subscriptionEndDate: json["subscriptionEndDate"],
       role: json["role"],
-
-      isSubscribed: json["isSubscribed"]??false,
-      isFirstTimeLogin: json["isFirstTimeLogin"]??false,
-
-   
-
-      isInitialSetupComplete: json["isInitialSetupComplete"]??false,
+      isSubscribed: json["isSubscribed"] ?? false,
+      isFirstTimeLogin: json["isFirstTimeLogin"] ?? false,
+      isInitialSetupComplete: json["isInitialSetupComplete"] ?? false,
       mobileNumber: json["mobileNumber"],
-      alreadyLoggedInDeviceId: json["alreadyLoggedInDeviceId"]??"",
+      alreadyLoggedInDeviceId: json["alreadyLoggedInDeviceId"] ?? "",
       anotherDeviceLoggedIn: json["anotherDeviceLoggedIn"] ?? false,
     );
   }
@@ -67,9 +66,10 @@ class Login {
       "message": message,
       "email": email,
       "name": name,
-      "roleId":roleId,
+      "roleId": roleId,
       "petrolpumpId": petrolpumpId,
       "profilePicture": profilePicture,
+      "petrolpumpName":petrolpumpName,
       "subscriptionEndDate": subscriptionEndDate,
       "role": role,
       "isSubscribed": isSubscribed,

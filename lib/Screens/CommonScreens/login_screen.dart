@@ -117,7 +117,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                           aspectRatio: _videoController.value.aspectRatio,
                           child: VideoPlayer(_videoController),
                         )
-                      :const Center(child: ColorLoader3()),
+                      : const Center(child: ColorLoader3()),
                 ),
               ),
               Align(
@@ -659,6 +659,9 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         StringsUtil.ISSUBCRIBED, response.isSubscribed);
     await SharedPreferenceUtils.saveDataInSF(
         StringsUtil.ISINITIALSETUP, response.isInitialSetupComplete);
+    await SharedPreferenceUtils.saveDataInSF(
+        StringsUtil.PETROLPUMPNAME, response.petrolpumpName);
+
     await SharedPreferenceUtils.saveDataInSF(
         StringsUtil.ISFIRSTTIME, response.isFirstTimeLogin);
     await SharedPreferenceUtils.saveDataInSF(

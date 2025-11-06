@@ -1,6 +1,4 @@
-import 'package:efuelsoft/Screens/admin/purchase/purchase_list_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/invoice_provider.dart';
 
 class PreviewFuelPurchaseScreen extends ConsumerStatefulWidget {
   const PreviewFuelPurchaseScreen({
@@ -22,7 +20,6 @@ class PreviewFuelPurchaseScreen extends ConsumerStatefulWidget {
 class _PreviewFuelPurchaseScreenState
     extends ConsumerState<PreviewFuelPurchaseScreen> {
   bool _isLoading = false;
-  int loginUserId = 0;
   int petrolPumpId = 0;
 
   @override
@@ -32,14 +29,10 @@ class _PreviewFuelPurchaseScreenState
   }
 
   Future<void> _fetchUserDetails() async {
-    final userId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
     final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
     if (mounted) {
       setState(() {
-        loginUserId = userId;
         petrolPumpId = pumpId;
       });
     }
@@ -56,7 +49,7 @@ class _PreviewFuelPurchaseScreenState
       body: Stack(
         children: [
           _buildPreviewBody(selectedImage),
-          if (_isLoading) Center(child: ColorLoader3()),
+          if (_isLoading) const Center(child: ColorLoader3()),
         ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
@@ -310,9 +303,6 @@ class _PreviewFuelPurchaseScreenState
                 widget.isEdit ? _getUpdatedFuelData() : _getAddedFuelData(),
             'filekeyname': "invoicePdf",
             "invoicePdf": Utils.getValidFile(selectedImage),
-
-            // "invoicePdf":
-            //     selectedImage?.path != null ? selectedImage : File(""),
             'url': widget.isEdit
                 ? NetworkUrl.updatePurchaseUrl
                 : NetworkUrl.addPurchaseUrl,

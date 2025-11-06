@@ -30,9 +30,7 @@ class GetAllGivenCreditModel {
 class Data {
   String? month;
   List<Credits>? credits;
-
   Data({this.month, this.credits});
-
   Data.fromJson(Map<String, dynamic> json) {
     month = json['month'];
     if (json['credits'] != null) {
@@ -57,8 +55,8 @@ class Credits {
   String? creditReqType;
   String? createdBy;
   String? createdDate;
-  int? totalAmount;
-  Null? fuelDetails;
+  double? totalAmount;
+  List<FuelDetails>? fuelDetails;
   List<ProductDetails>? productDetails;
 
   Credits(
@@ -73,27 +71,105 @@ class Credits {
     creditReqType = json['creditReqType'];
     createdBy = json['createdBy'];
     createdDate = json['createdDate'];
-    totalAmount = json['totalAmount'];
-    fuelDetails = json['fuelDetails'];
+    totalAmount = (json['totalAmount'] ?? 0).toDouble();
+
+    if (json['fuelDetails'] != null) {
+      fuelDetails = <FuelDetails>[];
+      json['fuelDetails'].forEach((v) {
+        fuelDetails!.add(FuelDetails.fromJson(v));
+      });
+    } else {
+      fuelDetails = [];
+    }
+
     if (json['productDetails'] != null) {
       productDetails = <ProductDetails>[];
       json['productDetails'].forEach((v) {
-        productDetails!.add(new ProductDetails.fromJson(v));
+        productDetails!.add(ProductDetails.fromJson(v));
       });
+    } else {
+      productDetails = [];
     }
+  }
+
+  // Credits.fromJson(Map<String, dynamic> json) {
+  //   creditReqType = json['creditReqType'];
+  //   createdBy = json['createdBy'];
+  //   createdDate = json['createdDate'];
+  //   totalAmount = json['totalAmount'];
+  //   fuelDetails = json['fuelDetails'];
+
+  //   if (json['fuelDetails'] != null) {
+  //     fuelDetails = <FuelDetails>[];
+  //     json['fuelDetails'].forEach((v) {
+  //       fuelDetails!.add(new FuelDetails.fromJson(v));
+  //     });
+  //   }
+  //   if (json['productDetails'] != null) {
+  //     productDetails = <ProductDetails>[];
+  //     json['productDetails'].forEach((v) {
+  //       productDetails!.add(new ProductDetails.fromJson(v));
+  //     });
+  //   }
+  // }
+
+  Map<String, dynamic> toJson() {
+  final Map<String, dynamic> data = {};
+  data['creditReqType'] = creditReqType;
+  data['createdBy'] = createdBy;
+  data['createdDate'] = createdDate;
+  data['totalAmount'] = totalAmount;
+
+  if (fuelDetails != null) {
+    data['fuelDetails'] = fuelDetails!.map((v) => v.toJson()).toList();
+  }
+
+  if (productDetails != null) {
+    data['productDetails'] = productDetails!.map((v) => v.toJson()).toList();
+  }
+
+  return data;
+}
+
+
+  // Map<String, dynamic> toJson() {
+  //   final Map<String, dynamic> data = new Map<String, dynamic>();
+  //   data['creditReqType'] = this.creditReqType;
+  //   data['createdBy'] = this.createdBy;
+  //   data['createdDate'] = this.createdDate;
+  //   data['totalAmount'] = this.totalAmount;
+  //   data['fuelDetails'] = this.fuelDetails;
+  //   if (this.fuelDetails != null) {
+  //     data['fuelDetails'] = this.fuelDetails!.map((v) => v.toJson()).toList();
+  //   }
+  //   if (this.productDetails != null) {
+  //     data['productDetails'] =
+  //         this.productDetails!.map((v) => v.toJson()).toList();
+  //   }
+  //   return data;
+  // }
+
+
+}
+
+class FuelDetails {
+  String? fuelType;
+  double? fuelQuantity;
+  double? amount;
+
+  FuelDetails({this.fuelType, this.fuelQuantity, this.amount});
+
+  FuelDetails.fromJson(Map<String, dynamic> json) {
+    fuelType = json['fuelType'];
+    fuelQuantity = json['fuelQuantity'];
+    amount = json['amount'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['creditReqType'] = this.creditReqType;
-    data['createdBy'] = this.createdBy;
-    data['createdDate'] = this.createdDate;
-    data['totalAmount'] = this.totalAmount;
-    data['fuelDetails'] = this.fuelDetails;
-    if (this.productDetails != null) {
-      data['productDetails'] =
-          this.productDetails!.map((v) => v.toJson()).toList();
-    }
+    data['fuelType'] = this.fuelType;
+    data['fuelQuantity'] = this.fuelQuantity;
+    data['amount'] = this.amount;
     return data;
   }
 }
@@ -102,8 +178,8 @@ class ProductDetails {
   String? productName;
   String? productCategory;
   String? productType;
-  int? price;
-  int? givenQuantity;
+  double? price;
+  double? givenQuantity;
 
   ProductDetails(
       {this.productName,

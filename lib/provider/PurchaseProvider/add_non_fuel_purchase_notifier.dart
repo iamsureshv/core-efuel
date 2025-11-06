@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AddNonFuelPurchaseFormState {
@@ -166,61 +165,3 @@ class AddNonFuelPurchaseFormNotifier
     );
   }
 }
-
-
-// class AddNonFuelPurchaseFormNotifier
-//     extends StateNotifier<AddNonFuelPurchaseFormState> {
-//   AddNonFuelPurchaseFormNotifier() : super(AddNonFuelPurchaseFormState());
-
-//   // Product Validation Method
-//   bool validateProducts(List<Map<String, dynamic>> products) {
-//     bool isValid = true;
-
-//     final categoryErrors = <String?>[];
-//     final typeErrors = <String?>[];
-//     final nameErrors = <String?>[];
-//     final priceErrors = <String?>[];
-//     final quantityErrors = <String?>[];
-
-//     for (final product in products) {
-//       final category = product['productCategory']?.toString() ?? '';
-//       final type = product['productType']?.toString() ?? '';
-//       final name = product['productName']?.toString() ?? '';
-//       final price = product['price'];
-//       final quantity = product['uomQuantity'];
-
-//       categoryErrors.add(category.isEmpty ? 'Category is required' : null);
-//       typeErrors.add(type.isEmpty ? 'Type is required' : null);
-//       nameErrors.add(name.isEmpty ? 'Name is required' : null);
-//       priceErrors
-//           .add((price == null || price <= 0) ? 'Enter valid price' : null);
-//       quantityErrors.add(
-//           (quantity == null || quantity <= 0) ? 'Enter valid quantity' : null);
-
-//       if (category.isEmpty ||
-//           type.isEmpty ||
-//           name.isEmpty ||
-//           price == null ||
-//           quantity == null ||
-//           price <= 0 ||
-//           quantity <= 0) {
-//         isValid = false;
-//       }
-//     }
-
-//     state = state.copyWith(
-//       productCategoryErrors: categoryErrors,
-//       productTypeErrors: typeErrors,
-//       productNameErrors: nameErrors,
-//       productPriceErrors: priceErrors,
-//       productQuantityErrors: quantityErrors,
-//       overrideProductCategoryErrors: true,
-//       overrideProductTypeErrors: true,
-//       overrideProductNameErrors: true,
-//       overrideProductPriceErrors: true,
-//       overrideProductQuantityErrors: true,
-//     );
-
-//     return isValid;
-//   }
-// }

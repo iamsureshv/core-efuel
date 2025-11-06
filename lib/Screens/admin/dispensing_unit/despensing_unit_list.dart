@@ -1,7 +1,6 @@
 import 'package:efuelsoft/Screens/admin/dispensing_unit/add_dispensing_unit.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/DespensingUnitProvider/despensing_unit_provider.dart';
-import 'package:efuelsoft/widgets/side_drawer.dart';
 
 class DispensingUnitListScreen extends ConsumerStatefulWidget {
   const DispensingUnitListScreen({Key? key, required this.isFirstTime})
@@ -35,8 +34,6 @@ class _DispensingUnitListScreenState
       userRole = roles;
       _isInitialized = true;
     });
-
-    Utils.printLog("User Role  $userRole");
   }
 
   Uint8List? decodeBase64Image(String base64String) {
@@ -50,7 +47,7 @@ class _DispensingUnitListScreenState
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     final params = jsonEncode({
       'petrolPumpId': petrolPumpId,
@@ -69,21 +66,24 @@ class _DispensingUnitListScreenState
       child: Scaffold(
         resizeToAvoidBottomInset: false,
         appBar: CustomAppBar(
-          leading:widget.isFirstTime != true ?IconButton(
-            onPressed: () => widget.isFirstTime
-                ? NavUtil.navigateToPushScreen(
-                    context, const InitialSetupScreen())
-                : NavUtil.navigateToPushScreen(context, const DrawerScreen()),
-            icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
-          ):null,
+          leading: widget.isFirstTime != true
+              ? IconButton(
+                  onPressed: () => widget.isFirstTime
+                      ? NavUtil.navigateToPushScreen(
+                          context, const InitialSetupScreen())
+                      : NavUtil.navigateToPushScreen(
+                          context, const DrawerScreen()),
+                  icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+                )
+              : null,
           actions: const [
-             IconButton(
+            IconButton(
               icon: SizedBox.shrink(),
               onPressed: null,
             ),
           ],
           title: "Dispensing Unit",
-            isCenter:widget.isFirstTime==true? true:false,
+          isCenter: widget.isFirstTime == true ? true : false,
           backgroundColor: Constant.WHITE_SECONDARY,
         ),
         body: Container(
@@ -106,7 +106,7 @@ class _DispensingUnitListScreenState
                   ],
                 );
               },
-              loading: () => Center(child: ColorLoader3()),
+              loading: () => const Center(child: ColorLoader3()),
               error: (err, _) => Center(
                 child: Text(
                   "$err",
@@ -126,8 +126,9 @@ class _DispensingUnitListScreenState
             ? units.maybeWhen(
                 data: (data) {
                   final dispensingUnit = data.dispensingUnit;
-                  if (dispensingUnit == null || dispensingUnit.isEmpty)
+                  if (dispensingUnit == null || dispensingUnit.isEmpty) {
                     return null;
+                  }
                   return Padding(
                     padding:
                         EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_80),
@@ -224,8 +225,6 @@ class _DispensingUnitListScreenState
           itemCount: units.length,
           itemBuilder: (context, index) {
             final unit = units[index];
-            // final imageBytes =
-            //     decodeBase64Image(unit.dispensingUnitImage ?? "");
             final List<NozzleResponses> nozzles = unit.nozzleResponses ?? [];
             final isExpanded = expandedIndices.contains(index);
 
@@ -284,11 +283,11 @@ class _DispensingUnitListScreenState
                 ),
                 children: [
                   for (var i = 0; i < nozzles.length; i++) ...[
-                  _buildTankAndNozzleRow(
-  tankNo: nozzles[i].nozzleNumber?.toString() ?? '',
-  nozzleNumber: nozzles[i].nozzleNumber?.toString() ?? '',
-  fuelType: nozzles[i].fuelType ?? '',
-),
+                    _buildTankAndNozzleRow(
+                      tankNo: nozzles[i].nozzleNumber?.toString() ?? '',
+                      nozzleNumber: nozzles[i].nozzleNumber?.toString() ?? '',
+                      fuelType: nozzles[i].fuelType ?? '',
+                    ),
                     if (i != nozzles.length - 1) const DividerWidget(),
                   ],
                   const SizedBox(height: 20),
@@ -364,133 +363,89 @@ class _DispensingUnitListScreenState
     );
   }
 
-  // Widget _buildNozzleRow(String nozzle, String fuelType) {
-  //   return Padding(
-  //     padding: const EdgeInsets.symmetric(vertical: 6),
-  //     child: Row(
-  //       children: [
-  //         Expanded(
-  //           flex: 4,
-  //           child: Text(
-  //             nozzle,
-  //             style: AppStyles.customTextStyle(
-  //               context,
-  //               Constant.BLACK_PRIMARY,
-  //               Constant.FONT_WEIGHT_400,
-  //               Constant.CONTAINER_SIZE_14,
-  //             ),
-  //           ),
-  //         ),
-  //         const Expanded(
-  //           flex: 1,
-  //           child: Text(
-  //             ":",
-  //             textAlign: TextAlign.center,
-  //             style: TextStyle(fontSize: 16),
-  //           ),
-  //         ),
-  //         Expanded(
-  //           flex: 4,
-  //           child: Text(
-  //             fuelType,
-  //             textAlign: TextAlign.right,
-  //             style: AppStyles.customTextStyle(
-  //               context,
-  //               Constant.BLACK_PRIMARY,
-  //               Constant.FONT_WEIGHT_500,
-  //               Constant.CONTAINER_SIZE_16,
-  //             ),
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
-
   Widget _buildTankAndNozzleRow({
-  required String tankNo,
-  required String nozzleNumber,
-  required String fuelType,
-}) {
-  return Column(
-    children: [
-      Row(
-        children: [
-          Expanded(
-            flex: 4,
-            child: Text(
-              "Tank No",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
+    required String tankNo,
+    required String nozzleNumber,
+    required String fuelType,
+  }) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              flex: 4,
+              child: Text(
+                "Tank No",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_14,
+                ),
               ),
             ),
-          ),
-          const Expanded(
-            flex: 1,
-            child: Text(
-              ":",
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16),
-            ),
-          ),
-          Expanded(
-            flex: 4,
-            child: Text(
-              tankNo,
-              textAlign: TextAlign.right,
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                Constant.FONT_WEIGHT_500,
-                Constant.CONTAINER_SIZE_16,
+            const Expanded(
+              flex: 1,
+              child: Text(
+                ":",
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16),
               ),
             ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 4),
-      Row(
-        children: [
-          Expanded(
-            flex: 4,
-            child: Text(
-              "Nozzle $nozzleNumber",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
+            Expanded(
+              flex: 4,
+              child: Text(
+                tankNo,
+                textAlign: TextAlign.right,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_500,
+                  Constant.CONTAINER_SIZE_16,
+                ),
               ),
             ),
-          ),
-          const Expanded(
-            flex: 1,
-            child: Text(
-              ":",
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16),
-            ),
-          ),
-          Expanded(
-            flex: 4,
-            child: Text(
-              fuelType,
-              textAlign: TextAlign.right,
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                Constant.FONT_WEIGHT_500,
-                Constant.CONTAINER_SIZE_16,
+          ],
+        ),
+        const SizedBox(height: 4),
+        Row(
+          children: [
+            Expanded(
+              flex: 4,
+              child: Text(
+                "Nozzle $nozzleNumber",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_14,
+                ),
               ),
             ),
-          ),
-        ],
-      ),
-    ],
-  );
-}
-
+            const Expanded(
+              flex: 1,
+              child: Text(
+                ":",
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16),
+              ),
+            ),
+            Expanded(
+              flex: 4,
+              child: Text(
+                fuelType,
+                textAlign: TextAlign.right,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_500,
+                  Constant.CONTAINER_SIZE_16,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }

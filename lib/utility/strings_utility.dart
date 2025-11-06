@@ -69,6 +69,7 @@ class StringsUtil {
   static const ISSUBCRIBED = 'ISSUBCRIBED';
   static const ISINITIALSETUP = 'ISINITIALSETUP';
   static const ISFIRSTTIME = 'ISFIRSTTIME';
+  static const PETROLPUMPNAME = 'PETROLPUMPNAME';
   static const USERPROFILE = 'USERPROFILE';
   static const USERMOBILE = 'USERMOBILE';
 
@@ -372,7 +373,10 @@ class StringsUtil {
 
   static const UPLOAD_EXCEL_LABEL = "Upload Excel";
   static const EXCEL_FILE_WARNING_LABEL = "Please upload excel file";
-// Purchase
+
+  // Purchase
+  static const PURCHASE_TEXT = "Purchase";
+static const PURCHASE_SEARCH_TEXT ="Search by Vendor Name or Invoice No";
 
   static const UPLOAD_INVOICE_LABEL = "Upload Invoice";
   static const UPLOAD_INVOICE_MESSAGE_LABEL =

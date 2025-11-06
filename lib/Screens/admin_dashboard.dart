@@ -14,9 +14,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   int petrolPumpId = 0;
   String mobileNumber = '';
   bool _isInitialized = true;
-
   late String profileImage = "";
-
   final revenueViewTypeProvider = StateProvider<String>((ref) => 'Month');
 
   @override
@@ -85,7 +83,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           builder: (context, constraints) {
             final sectionSpacing = constraints.maxHeight * 0.02;
             final smallSpacing = constraints.maxHeight * 0.0125;
-
+      
             return SizedBox(
               height: constraints.maxHeight,
               width: constraints.maxWidth,

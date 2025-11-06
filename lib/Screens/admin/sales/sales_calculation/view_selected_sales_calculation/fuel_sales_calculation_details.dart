@@ -56,7 +56,7 @@ class _FuelSalescalculationDetailsState
   @override
   Widget build(BuildContext context) {
     if (petrolPumpId == 0) {
-      return Scaffold(
+      return const Scaffold(
         body: Center(child: ColorLoader3()),
       );
     }
@@ -89,7 +89,6 @@ class _FuelSalescalculationDetailsState
                   );
 
               final state = ref.read(salesCalculationCacheProvider);
-           
             }
           });
 

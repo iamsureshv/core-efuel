@@ -1,4 +1,3 @@
-import 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class FuelPurchasePreviewScreen extends ConsumerWidget {
@@ -25,7 +24,7 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            FontWeight.w600,
+            Constant.FONT_WEIGHT_600,
             Constant.CONTAINER_SIZE_20,
           ),
         ),
@@ -69,13 +68,14 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
         child: fuelDataAsync.when(
           data: (fuelList) {
             if (fuelList.isEmpty) {
-              return const Center(child: Text("No data available."));
+              return Utils.buildErrorMessage(
+                  context, StringsUtil.NO_DATA_AVAILABLE);
             }
 
             final fuelData = fuelList.first;
 
             return SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
               child: Column(
                 children: [
                   _buildSectionCard(
@@ -89,11 +89,12 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
                                 imageUrls: [fuelData.invoicePdfFileName]));
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 12),
+                        padding: EdgeInsets.symmetric(
+                            horizontal: Constant.CONTAINER_SIZE_12,
+                            vertical: Constant.CONTAINER_SIZE_12),
                         decoration: BoxDecoration(
                           color: Constant.WHITE_SECONDARY,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(Constant.SIZE_10),
                         ),
                         child: Row(
                           children: [
@@ -101,7 +102,7 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
                               ImageAndSvgUtils.FILE_PLASEHOLDER_SVG,
                               color: Constant.BLACK_SECONDARY,
                             ),
-                            const SizedBox(width: 8),
+                            SizedBox(width: Constant.SIZE_08),
                             Expanded(
                               child: Text(
                                 (fuelData.invoicePdfFileName ?? 'N/A')
@@ -110,7 +111,7 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
                                 style: AppStyles.customTextStyle(
                                   context,
                                   Constant.BLACK_PRIMARY,
-                                  FontWeight.w400,
+                                  Constant.FONT_WEIGHT_400,
                                   Constant.CONTAINER_SIZE_14,
                                 ),
                               ),
@@ -126,43 +127,44 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
                     child: Column(
                       children: [
                         _buildKeyValueRow(context, 'Vendor',
-                            fuelData.fuelData?.vendorName ?? 'N/A'),
+                            fuelData.fuelData?.vendorName ?? '-'),
                         const DividerWidget(),
                         _buildKeyValueRow(
                             context,
                             'Invoice Date',
                             Utils.toSlashDateFormat(
-                                    fuelData.fuelData?.invoiceDate ?? "") ??
-                                'N/A'),
+                                fuelData.fuelData?.invoiceDate ?? "")),
                         const DividerWidget(),
                         _buildKeyValueRow(context, 'Invoice Number',
-                            fuelData.fuelData?.invoiceNo ?? 'N/A'),
+                            fuelData.fuelData?.invoiceNo ?? '-'),
                         const DividerWidget(),
                         _buildKeyValueRow(
                             context,
                             'Delivery Date',
                             Utils.toSlashDateFormat(
-                                    fuelData.fuelData?.deliveryDate ?? "") ??
-                                'N/A'),
+                                fuelData.fuelData?.deliveryDate ?? "")),
                         const DividerWidget(),
                         _buildKeyValueRow(
                             context,
                             'Round Off',
                             fuelData.fuelData?.roundOff?.toStringAsFixed(2) ??
-                                '0.00'),
+                                '0.00',
+                            isIcon: true),
                         const DividerWidget(),
                         _buildKeyValueRow(
-                            context,
-                            'Invoice Amount',
-                            fuelData.fuelData?.invoiceAmount
-                                    ?.toStringAsFixed(2) ??
-                                '0.00'),
+                          context,
+                          'Invoice Amount',
+                          fuelData.fuelData?.invoiceAmount
+                                  ?.toStringAsFixed(2) ??
+                              '0.00',
+                          isIcon: true,
+                        ),
                       ],
                     ),
                   ),
                   ...(fuelData.fuelTypes ?? []).map((fuel) => _buildSectionCard(
                         context: context,
-                        title: fuel.fuelType ?? 'Unknown Fuel Type',
+                        title: fuel.fuelType ?? '-',
                         child: Column(
                           children: [
                             _buildKeyValueRow(
@@ -171,18 +173,23 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
                                 fuel.litres?.toString() ?? '0'),
                             const DividerWidget(),
                             _buildKeyValueRow(context, 'Base Value',
-                                fuel.baseValue?.toStringAsFixed(2) ?? '0.00'),
+                                fuel.baseValue?.toStringAsFixed(2) ?? '0.00',
+                                isIcon: true),
                             const DividerWidget(),
                             _buildKeyValueRow(context, 'VAT',
-                                fuel.vat?.toStringAsFixed(2) ?? '0.00'),
+                                fuel.vat?.toStringAsFixed(2) ?? '0.00',
+                                isIcon: true),
                             const DividerWidget(),
                             _buildKeyValueRow(context, 'TCS',
-                                fuel.tcs?.toStringAsFixed(2) ?? '0.00'),
+                                fuel.tcs?.toStringAsFixed(2) ?? '0.00',
+                                isIcon: true),
                             const DividerWidget(),
                             _buildKeyValueRow(
-                                context,
-                                '${fuel.fuelType ?? "Fuel"} Amount',
-                                '₹ ${fuel.amount?.toStringAsFixed(2) ?? '0.00'}'),
+                              context,
+                              '${fuel.fuelType ?? "Fuel"} Amount',
+                              fuel.amount?.toStringAsFixed(2) ?? '0.00',
+                              isIcon: true,
+                            ),
                           ],
                         ),
                       )),
@@ -190,9 +197,8 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
               ),
             );
           },
-          loading: () => Center(child: ColorLoader3()),
-          error: (error, stack) =>
-              Center(child: Text('Error: ${error.toString()}')),
+          loading: () => const Center(child: ColorLoader3()),
+          error: (error, stack) => Center(child: Text(error.toString())),
         ),
       ),
     );
@@ -203,10 +209,12 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
       required Widget child,
       required BuildContext context}) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_16),
       decoration: AppStyles.cardContainerDecoration(context),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: EdgeInsets.symmetric(
+            horizontal: Constant.CONTAINER_SIZE_16,
+            vertical: Constant.CONTAINER_SIZE_12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -215,11 +223,11 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
-                FontWeight.w600,
+                Constant.FONT_WEIGHT_600,
                 Constant.CONTAINER_SIZE_20,
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: Constant.CONTAINER_SIZE_12),
             child,
           ],
         ),
@@ -227,11 +235,10 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildKeyValueRow(BuildContext context, String label, dynamic value) {
+  Widget _buildKeyValueRow(BuildContext context, String label, dynamic value,
+      {bool isIcon = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        vertical: 4,
-      ),
+      padding: EdgeInsets.symmetric(vertical: Constant.SIZE_04),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -240,40 +247,38 @@ class FuelPurchasePreviewScreen extends ConsumerWidget {
                 style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_SECONDARY,
-                    FontWeight.w400,
+                    Constant.FONT_WEIGHT_400,
                     Constant.CONTAINER_SIZE_14)),
           ),
           const Text(":"),
           Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Flexible(
-                  child: Text(
-                    value.toString(),
-                    textAlign: TextAlign.right,
-                    style: AppStyles.customTextStyle(
-                      context,
-                      Constant.BLACK_PRIMARY,
-                      FontWeight.w500,
-                      Constant.CONTAINER_SIZE_16,
-                    ),
-                  ),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: RichText(
+                textAlign: TextAlign.right,
+                text: TextSpan(
+                  children: [
+                    if (isIcon)
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG,
+                            width: Constant.CONTAINER_SIZE_12,
+                            height: Constant.CONTAINER_SIZE_12),
+                      ),
+                    if (isIcon)
+                      WidgetSpan(child: SizedBox(width: Constant.SIZE_04)),
+                    TextSpan(
+                        text: value.toString(),
+                        style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_500,
+                            Constant.CONTAINER_SIZE_16)),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-          // Expanded(
-          //   child: Align(
-          //     alignment: Alignment.topRight,
-          //     child: Text(value.toString(),
-          //         style: AppStyles.customTextStyle(
-          //             context,
-          //             Constant.BLACK_PRIMARY,
-          //             FontWeight.w500,
-          //             Constant.CONTAINER_SIZE_16)),
-          //   ),
-          // ),
         ],
       ),
     );

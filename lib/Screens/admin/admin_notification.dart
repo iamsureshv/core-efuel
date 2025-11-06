@@ -67,7 +67,7 @@ class _AdminNotificationScreenState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.GREEN_PRIMARY,
-                FontWeight.w400,
+                Constant.FONT_WEIGHT_400,
                 Constant.CONTAINER_SIZE_14,
               ),
             ),
@@ -88,7 +88,7 @@ class _AdminNotificationScreenState
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,
-                    FontWeight.w500,
+                    Constant.FONT_WEIGHT_500,
                     Constant.CONTAINER_SIZE_16,
                   ),
                 ),
@@ -104,17 +104,7 @@ class _AdminNotificationScreenState
   Widget _buildNotificationList(
       BuildContext context, List<NotificationListModel> notifications) {
     if (notifications.isEmpty) {
-      return Center(
-        child: Text(
-          "No Notification Available",
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.BLACK_PRIMARY,
-            FontWeight.w500,
-            Constant.CONTAINER_SIZE_16,
-          ),
-        ),
-      );
+      return Utils.buildErrorMessage(context, "No Notification Available");
     }
 
     // ✅ Sort by createdTime in descending order
@@ -155,8 +145,8 @@ class _AdminNotificationScreenState
         boxShadow: [
           BoxShadow(
             color: Colors.grey.withOpacity(0.05),
-            spreadRadius: 2,
-            blurRadius: 6,
+            spreadRadius: Constant.SIZE_02,
+            blurRadius: Constant.SIZE_06,
           ),
         ],
       ),
@@ -168,19 +158,19 @@ class _AdminNotificationScreenState
             style: AppStyles.customTextStyle(
               context,
               Constant.BLACK_PRIMARY,
-              FontWeight.w500,
+              Constant.FONT_WEIGHT_500,
               Constant.CONTAINER_SIZE_16,
             ),
           ),
           if (item.subject != null)
             Padding(
-              padding: const EdgeInsets.only(top: 6.0),
+              padding: EdgeInsets.only(top: Constant.SIZE_06),
               child: Text(
                 item.subject!,
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,
-                  FontWeight.w500,
+                  Constant.FONT_WEIGHT_500,
                   Constant.CONTAINER_SIZE_14,
                 ),
               ),
@@ -198,7 +188,7 @@ class _AdminNotificationScreenState
                   style: AppStyles.customTextStyle(
                     context,
                     Constant.BLACK_PRIMARY,
-                    FontWeight.w400,
+                    Constant.FONT_WEIGHT_400,
                     Constant.CONTAINER_SIZE_12,
                   ),
                 ),
@@ -219,19 +209,19 @@ class _AdminNotificationScreenState
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            FontWeight.w400,
+            Constant.FONT_WEIGHT_400,
             Constant.CONTAINER_SIZE_12,
           ),
         ),
-        const SizedBox(width: 5),
-        const VerticalDivider(width: 1, color: Colors.black26),
-        const SizedBox(width: 5),
+        SizedBox(width: Constant.SIZE_05),
+        VerticalDivider(width: Constant.SIZE_01, color: Constant.BLACK_PRIMARY),
+        SizedBox(width: Constant.SIZE_05),
         Text(
           DateFormat("hh:mm a").format(parsedDate),
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            FontWeight.w400,
+            Constant.FONT_WEIGHT_400,
             Constant.CONTAINER_SIZE_12,
           ),
         ),
@@ -244,7 +234,7 @@ class _AdminNotificationScreenState
           style: AppStyles.customTextStyle(
             context,
             Constant.BLACK_PRIMARY,
-            FontWeight.w400,
+            Constant.FONT_WEIGHT_400,
             Constant.CONTAINER_SIZE_12,
           ),
         ),
@@ -276,6 +266,11 @@ class _AdminNotificationScreenState
           ),
         );
         break;
+      case "Certificate Expiry Alert":
+        ref.invalidate(getAllCertificateProvider);
+        NavUtil.navigateToPushScreen(context, const CertificateList());
+        break;
+
       case "Leave Request Approved":
       case "Leave Request Rejected":
         ref.invalidate(getShiftLitProvider);

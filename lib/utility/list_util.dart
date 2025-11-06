@@ -138,5 +138,7 @@ class ListUtil {
     'Transaction',
   ];
 
+  static final List<String> stockTypeList = ["Fuel", "Non-fuel"];
+
   static final List<String> oilDistributers = ['IOCL', 'BPCL', 'HPCL'];
 }

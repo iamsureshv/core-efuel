@@ -96,17 +96,6 @@ class _AddDispensingUnit extends ConsumerState<AddDispensingUnit> {
       setState(() {});
       editdefaultimage = filename ?? "";
       Utils.printLog("editdefaultimage :::::: $editdefaultimage");
-      // ref.read(selectedImageProvider.notifier).setImage(File(receiptImageFile??""));
-
-      // if (receiptImageFile?.isNotEmpty ?? false) {
-      //   Utils.base64ToFile(receiptImageFile!, filename ?? "Receipt.png")
-      //       .then((file) {
-      //     setState(() {
-      //       receiptImage = file;
-      //     });
-      //     ref.read(selectedImageProvider.notifier).setImage(file);
-      //   });
-      // }
 
       final nozzleList = widget.despensingUnit!.nozzleResponses ?? [];
 
@@ -220,6 +209,8 @@ class _AddDispensingUnit extends ConsumerState<AddDispensingUnit> {
   }
 
   void _handleSubmit() async {
+    FocusScope.of(context).requestFocus(FocusNode());
+
     final formNotifier = ref.read(dispensingUnitFormProvider.notifier);
     final nozzleControllers =
         nozzleInputs.map((input) => input.nozzleNumberController).toList();
@@ -285,7 +276,7 @@ class _AddDispensingUnit extends ConsumerState<AddDispensingUnit> {
           : "Confirm Dispensing Unit Details",
       message: widget.isEdit
           ? "You are about to update the details of this dispensing unit. This action may affect ongoing transactions or linked records. Are you sure you want to proceed?"
-          : " Are you sure you want add this ${serialNumberController.text} dispensing unit ? Make sure all fields are filled accurately before proceeding.",
+          : "Are you sure you want add this ${serialNumberController.text} dispensing unit ? Make sure all fields are filled accurately before proceeding.",
       onConfirm: () async {
         setState(() => _isLoading = true);
 
@@ -403,23 +394,29 @@ class _AddDispensingUnit extends ConsumerState<AddDispensingUnit> {
                           const SizedBox(height: 24),
                           Card(
                             elevation: 0,
-                              shape: RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(20), 
-  ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
                             color: Constant.WHITE_PRIMARY,
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(  vertical:  8.0  ,horizontal: 16),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 8.0, horizontal: 16),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                          const SizedBox(height: 10),
-
-                                  Text("Dispensing Unit Details" ,style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY, Constant.FONT_WEIGHT_600, Constant.CONTAINER_SIZE_20),),
-                                  SizedBox(height: Constant.CONTAINER_SIZE_20,),
-
-
-
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    "Dispensing Unit Details",
+                                    style: AppStyles.customTextStyle(
+                                        context,
+                                        Constant.BLACK_PRIMARY,
+                                        Constant.FONT_WEIGHT_600,
+                                        Constant.CONTAINER_SIZE_20),
+                                  ),
+                                  SizedBox(
+                                    height: Constant.CONTAINER_SIZE_20,
+                                  ),
                                   CommonTextFieldWidget(
                                     header: "Dispensing Unit SNo*",
                                     placeholder: "Enter Number",
@@ -476,7 +473,7 @@ class _AddDispensingUnit extends ConsumerState<AddDispensingUnit> {
       //     ),
       //   ),
       // ),
-      bottomNavigationBar:  SizedBox(
+      bottomNavigationBar: SizedBox(
         height: 48,
         width: double.infinity,
         child: Padding(

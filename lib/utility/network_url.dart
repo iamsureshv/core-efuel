@@ -9,7 +9,7 @@ class NetworkUrl {
 
   // static const String BASE_URL = 'http://34.205.228.234:9091/'; // AWS
 
-  static const String BASE_URL = 'http://192.168.1.10:9091/'; // Local
+  static const String BASE_URL = 'http://192.168.1.9:9091/'; // Local
 
   // -------------------Auth -------------------
   static const String loginUrl = "efuel/auth/login";
@@ -95,6 +95,12 @@ class NetworkUrl {
   static const String updateDsrUrl = "efuel/stock/updatedsr";
   static const String downloadDsrUrl = "efuel/stock/downloaddsr";
 
+  // ------------------- Sales Calculation -------------------
+
+  static const String dispensingUnitListsUrl =
+      "efuel/salesCalculation/dispensing-units";
+  static const String nozzleListsUrl = "efuel/salesCalculation/listOfNozzles";
+
   // ------------------- Stock Veriation -------------------
 
   static const String getStockVariationUrl =
@@ -110,6 +116,8 @@ class NetworkUrl {
       "efuel/user/notificationsettings";
 
   // ------------------- Purchase -------------------
+
+  static const String purchaseListUrl = "efuel/purchase/purchaselist";
   static const String addPurchaseUrl = "efuel/purchase/fuelpurchase";
   static const String viewPurchaseUrl = "efuel/purchase/getpurchase";
 

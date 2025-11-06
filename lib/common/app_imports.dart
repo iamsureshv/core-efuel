@@ -40,7 +40,10 @@ export 'package:efuelsoft/Screens/Customer_Attedent/shift_management/view_leave_
 export 'package:efuelsoft/Screens/Customer_Attedent/shift_management/view_shift_details_bottom_sheet.dart';
 
 // Admin & Manager Screens
-
+export 'package:efuelsoft/Screens/admin/approval_screens/advance_salary_approvals/advances_salary_rejection_bottom_sheet.dart';
+export 'package:efuelsoft/Screens/admin/audit_reports/add_audit_report_bottom_sheet.dart';
+export 'package:efuelsoft/Screens/admin/audit_reports/add_new_audit_report_bottom_sheet.dart';
+export 'package:efuelsoft/Screens/admin/audit_reports/view_audit_report_bottom_sheet.dart';
 export 'package:efuelsoft/Screens/admin/advance_salary/advance_salary_list.dart';
 export 'package:efuelsoft/Screens/admin/advance_salary/view_selected_customer_salary_list.dart';
 export 'package:efuelsoft/Screens/admin/announcements/new_announcements_bottom_sheet.dart';
@@ -90,6 +93,13 @@ export 'package:efuelsoft/Screens/admin/profile/transaction_bottom_sheet.dart';
 export 'package:efuelsoft/Screens/admin/profit_and_loss/create_profit_and_loss.dart';
 export 'package:efuelsoft/Screens/admin/profit_and_loss/profit_and_loss_list.dart';
 export 'package:efuelsoft/Screens/admin/profit_and_loss/view_profit_and_loss.dart';
+export 'package:efuelsoft/Screens/admin/purchase/add_purchase_tabs_list.dart';
+export 'package:efuelsoft/Screens/admin/purchase/view_fuel_purchase_data.dart';
+export 'package:efuelsoft/Screens/admin/purchase/view_non_fuel_purchase_data.dart';
+export 'package:efuelsoft/Screens/admin/purchase/add_fuel_types_data_bottom_sheet.dart';
+export 'package:efuelsoft/Screens/admin/purchase/preview_fuel_purchase_screen.dart';
+export 'package:efuelsoft/Screens/admin/purchase/purchase_list_screen.dart';
+export 'package:efuelsoft/Screens/admin/stock_level/view_stock_variation_details.dart';
 export 'package:efuelsoft/Screens/admin/sales/daily_sales_register/create_daily_sales_register/create_daily_sales_register.dart';
 export 'package:efuelsoft/Screens/admin/sales/daily_sales_register/create_daily_sales_register/dip_and_stock_details_section.dart';
 export 'package:efuelsoft/Screens/admin/sales/daily_sales_register/create_daily_sales_register/meter_reading_section.dart';
@@ -123,6 +133,7 @@ export 'package:efuelsoft/Screens/admin/admin_dashboard/fuel_stock_section.dart'
 export 'package:efuelsoft/Screens/admin/admin_dashboard/non_fuel_stock_section.dart';
 export 'package:efuelsoft/Screens/admin/admin_dashboard/revenue_card_section.dart';
 export 'package:efuelsoft/Screens/admin/admin_notification.dart';
+
 // Initial Setup Screens
 export 'package:efuelsoft/Screens/setup/admin_approvals_screem.dart';
 export 'package:efuelsoft/Screens/setup/dealer_margin_screen.dart';
@@ -142,12 +153,12 @@ export 'package:efuelsoft/Screens/super_admin/subscriber_details_screen.dart';
 export 'package:efuelsoft/Screens/super_admin/upoloaded_detail_model.dart';
 export 'package:efuelsoft/Screens/super_admin_dashboard.dart';
 
+// Common
 export 'package:efuelsoft/firebase_options.dart';
 export 'package:efuelsoft/mixin/card_header_with_children.dart';
 export 'package:efuelsoft/mixin/image_capture_mixin_class.dart';
 
 // Models (grouped if desired)
-
 export 'package:efuelsoft/model/add_purchase_model.dart';
 export 'package:efuelsoft/model/advance_and_credit_list_model.dart';
 export 'package:efuelsoft/model/all_complaines_list_model.dart';
@@ -227,7 +238,6 @@ export 'package:efuelsoft/model/view_non_fuel_credit_approval_model.dart';
 export 'package:efuelsoft/model/view_other_expenses_model.dart';
 
 //  Services & Providers & Network
-
 export 'package:efuelsoft/network/ApiCallPresentor.dart';
 export 'package:efuelsoft/network/AppDataManager.dart';
 export 'package:efuelsoft/provider/AddCreditCustomerProvider/add_credit_customer_provider.dart';
@@ -240,7 +250,6 @@ export 'package:efuelsoft/provider/PurchaseListProvider/add_purchase_list_provid
 export 'package:efuelsoft/provider/PurchaseProvider/add_purchase_provider.dart';
 export 'package:efuelsoft/provider/SalesCalculationProvider/create_sales_calculation_provider.dart';
 export 'package:efuelsoft/provider/boolean_approved_notifier.dart';
-export 'package:efuelsoft/provider/common_Provider/dropdownnotifier.dart';
 export 'package:efuelsoft/provider/common_form_fields_validation_provider/common_fields_validation_notifier.dart';
 export 'package:efuelsoft/provider/common_form_fields_validation_provider/common_fields_validation_provider.dart';
 export 'package:efuelsoft/provider/dropdown_notfier.dart';
@@ -254,16 +263,17 @@ export 'package:efuelsoft/provider/initialsetup_Provider/pumpdetails_provider.da
 export 'package:efuelsoft/provider/initialsetup_Provider/shift_time_provider.dart';
 export 'package:efuelsoft/provider/provider.dart';
 export 'package:efuelsoft/provider/provider_details.dart';
+export 'package:efuelsoft/provider/PurchaseProvider/invoice_provider.dart';
 export 'package:efuelsoft/provider/selectImageProvider.dart';
 export 'package:efuelsoft/provider/selected_image_provider.dart';
 export 'package:efuelsoft/provider/AddCreditCustomerProvider/add_credit_customer_notifier.dart';
 export 'package:efuelsoft/provider/AddFuelAndNonFuelStockLevelProvider/fuel_and_non_fuel_stock_notifier.dart';
 export 'package:efuelsoft/provider/AddFuelAndNonFuelStockLevelProvider/fuel_and_non_fuel_stock_provider.dart';
+export 'package:efuelsoft/provider/PurchaseProvider/add_non_fuel_purchase_invoice_provider.dart';
 export 'package:efuelsoft/service/service.dart';
 export 'package:efuelsoft/service/show_push_notification_services.dart';
 
 // Utilities
-
 export 'package:efuelsoft/utility/base_image_api.dart';
 export 'package:efuelsoft/utility/constant.dart';
 export 'package:efuelsoft/utility/customappbar.dart';
@@ -278,7 +288,6 @@ export 'package:efuelsoft/utility/styles_utility.dart';
 export 'package:efuelsoft/utility/utils.dart';
 
 // Widgets
-
 export 'package:efuelsoft/widgets/bottom_sheet_form.dart';
 export 'package:efuelsoft/widgets/common_api_dropdown_bottom_sheet.dart';
 export 'package:efuelsoft/widgets/common_datefield.dart';
@@ -295,8 +304,7 @@ export 'package:efuelsoft/widgets/shimmer_arrow_widget.dart';
 export 'package:efuelsoft/widgets/side_drawer.dart';
 export 'package:efuelsoft/widgets/tab_button_lists.dart';
 
-//External Packages
-
+// External Packages
 export 'package:excel/excel.dart' hide TextSpan, BorderStyle, Border, Data;
 export 'package:file_picker/file_picker.dart';
 export 'package:firebase_core/firebase_core.dart';
@@ -319,6 +327,7 @@ export 'package:path_provider/path_provider.dart';
 export 'package:permission_handler/permission_handler.dart';
 export 'package:photo_view/photo_view.dart';
 export 'package:pin_code_fields/pin_code_fields.dart';
+export 'package:shared_preferences/shared_preferences.dart';
 export 'package:shimmer/shimmer.dart';
 export 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 export 'package:table_calendar/table_calendar.dart';
@@ -328,13 +337,4 @@ export 'package:video_player/video_player.dart';
 export 'package:collection/collection.dart';
 export 'package:device_info_plus/device_info_plus.dart';
 export 'package:dotted_border/dotted_border.dart';
-
 export 'package:efuelsoft/model/non_fuel_stock_level_model.dart';
-
-export 'package:efuelsoft/Screens/admin/stock_level/view_stock_variation_details.dart';
-export 'package:efuelsoft/Screens/admin/approval_screens/advance_salary_approvals/advances_salary_rejection_bottom_sheet.dart';
-
-export 'package:efuelsoft/Screens/admin/audit_reports/add_audit_report_bottom_sheet.dart';
-export 'package:efuelsoft/Screens/admin/audit_reports/add_new_audit_report_bottom_sheet.dart';
-export 'package:efuelsoft/Screens/admin/audit_reports/view_audit_report_bottom_sheet.dart';
-

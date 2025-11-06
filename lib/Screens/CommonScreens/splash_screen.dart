@@ -20,8 +20,8 @@ class _SplashScreenState extends State<SplashScreen> {
 
     final lastLoginStr =
         await SharedPreferenceUtils.getStringValuesSF("lastLogin");
-    final isSubScribed =
-        await SharedPreferenceUtils.getBoolValuesSF(StringsUtil.ISSUBCRIBED);
+    // final isSubScribed =
+    //     await SharedPreferenceUtils.getBoolValuesSF(StringsUtil.ISSUBCRIBED);
     final isIntialSetup =
         await SharedPreferenceUtils.getBoolValuesSF(StringsUtil.ISINITIALSETUP);
     final isFirstTime =
@@ -52,13 +52,13 @@ class _SplashScreenState extends State<SplashScreen> {
             route = '/super';
             debugPrint(" Navigating to SUPER ADMIN dashboard");
           } else {
-            if (isIntialSetup != true && role == StringsUtil.ROLE_ADMIN) {
-              route = '/initial';
-              debugPrint(
-                  " User not subscribed → Navigating to Initial screen");
-            } else if (isFirstTime == true) {
+            if (isFirstTime == true) {
               route = '/login';
               debugPrint(" First-time login detected → Navigating to Login");
+            } else if (isIntialSetup != true &&
+                role == StringsUtil.ROLE_ADMIN) {
+              route = '/initial';
+              debugPrint(" User not subscribed → Navigating to Initial screen");
             } else {
               route = '/admin';
               debugPrint(" Navigating to ADMIN dashboard");

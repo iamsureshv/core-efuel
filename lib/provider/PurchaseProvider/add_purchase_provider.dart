@@ -1,6 +1,4 @@
-import 'package:collection/collection.dart';
-import 'package:efuelsoft/model/add_purchase_model.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:efuelsoft/common/app_imports.dart';
 
 final fuelListProvider =
     StateNotifierProvider<FuelListNotifier, List<FuelEntry>>(

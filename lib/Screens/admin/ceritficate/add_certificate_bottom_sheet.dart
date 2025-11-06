@@ -119,17 +119,14 @@ class _AddCertificateBottomSheetState
 
   void _selectDate() {
     final now = DateTime.now();
-    final maxDate = now.add(const Duration(days: 30));
-
     picker.DatePicker.showDatePicker(
       context,
       minTime: now,
-      maxTime: maxDate,
+      maxTime: DateTime(2100, 12, 31),
       currentTime: now,
       showTitleActions: true,
-      theme: picker.DatePickerTheme(
-        containerHeight: Constant.CONTAINER_SIZE_210,
-      ),
+      theme:
+          picker.DatePickerTheme(containerHeight: Constant.CONTAINER_SIZE_210),
       onConfirm: (date) {
         _dateController.text =
             DateFormat(StringsUtil.SERVER_DATE_FORMAT).format(date);

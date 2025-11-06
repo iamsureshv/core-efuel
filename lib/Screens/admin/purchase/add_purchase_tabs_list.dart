@@ -2,8 +2,6 @@ import 'package:efuelsoft/Screens/admin/purchase/add_fuel_purchase_screen.dart';
 import 'package:efuelsoft/Screens/admin/purchase/add_non_fuel_purchase.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/view_non_fuel_purchase_model.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/add_non_fuel_purchase_invoice_provider.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/invoice_provider.dart';
 import 'package:flutter/foundation.dart';
 
 enum PurchaseStockTab { fuel, nonFuel }
@@ -55,7 +53,7 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
     }
   }
 
-  /// ✅ Generic reusable validation
+  ///  Generic reusable validation
   bool _isInvoiceDataEntered(Map<String, dynamic> data, PurchaseStockTab type) {
     final fuelFields = [
       'vendorName',
@@ -177,10 +175,10 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
 
   Widget _buildTabSelector() {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
+      margin: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
       decoration: BoxDecoration(
         color: Constant.TAB_COLOR,
-        borderRadius: BorderRadius.circular(25),
+        borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_25),
       ),
       child: Row(
         children: PurchaseStockTab.values.map((tab) {
@@ -189,7 +187,7 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
 
           return Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4.0),
+              padding: EdgeInsets.symmetric(horizontal: Constant.SIZE_04),
               child: TextButton(
                 onPressed: () {
                   ref.invalidate(selectedImageProvider);
@@ -201,7 +199,8 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
                   backgroundColor:
                       isSelected ? Constant.GREEN_PRIMARY : Colors.transparent,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(25),
+                    borderRadius:
+                        BorderRadius.circular(Constant.CONTAINER_SIZE_25),
                   ),
                 ),
                 child: Text(
@@ -211,7 +210,7 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
                     isSelected
                         ? Constant.WHITE_PRIMARY
                         : Constant.BLACK_PRIMARY,
-                    FontWeight.w500,
+                    Constant.FONT_WEIGHT_500,
                     Constant.CONTAINER_SIZE_16,
                   ),
                 ),
@@ -221,41 +220,5 @@ class _PurchaseTabScreenState extends ConsumerState<PurchaseTabScreen> {
         }).toList(),
       ),
     );
-  }
-
-  List<Map<String, dynamic>> addFuelTypeJsonData() {
-    final fuelList = ref.watch(fuelListProvider);
-    Utils.printLog("Adding fuel type unit");
-    final list = fuelList.map((entry) => entry.toJson()).toList();
-    Utils.printLog("Adding fuel type unit $list");
-
-    return list;
-  }
-
-  List<Map<String, dynamic>> updateFuelTypeJsonData() {
-    final fuelList = ref.watch(fuelListProvider);
-    Utils.printLog("Adding fuel type unit");
-    final list = fuelList.map((entry) => entry.toUpdateJson()).toList();
-    Utils.printLog("Adding fuel type unit $list");
-
-    return list;
-  }
-
-  List<Map<String, dynamic>> addNonFuelTypeJsonData() {
-    final fuelList = ref.watch(addedProductsProvider);
-    Utils.printLog("Adding non fuel type unit");
-    final list = fuelList.map((entry) => entry.toJson()).toList();
-    Utils.printLog("Adding non fuel type unit $list");
-
-    return list;
-  }
-
-  List<Map<String, dynamic>> updateNonFuelTypeJsonData() {
-    final fuelList = ref.watch(addedProductsProvider);
-    Utils.printLog("Adding non fuel type unit");
-    final list = fuelList.map((entry) => entry.toUpdateJson()).toList();
-    Utils.printLog("Adding non fuel type unit $list");
-
-    return list;
   }
 }

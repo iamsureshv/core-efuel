@@ -104,7 +104,7 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                       isDecimalEnable: true,
                     ),
                   ),
-                  SizedBox(height: Constant.SIZE_10),
+                  SizedBox(width: Constant.SIZE_10),
                   Expanded(
                     child: CommonTextFieldWidget(
                       header: "Base Value*",
@@ -142,7 +142,7 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                           fuel == "XG",
                     ),
                   ),
-                  SizedBox(height: Constant.SIZE_10),
+                  SizedBox(width: Constant.SIZE_10),
                   Expanded(
                     child: CommonTextFieldWidget(
                       header: "TCS*",

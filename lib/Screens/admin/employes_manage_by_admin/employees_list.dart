@@ -1,8 +1,6 @@
-import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/add_employe_screen.dart';
 import 'package:efuelsoft/Screens/admin/employes_manage_by_admin/view_employee_details.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';
-import 'package:efuelsoft/utility/base_image_api.dart';
 
 class EmployeesScreen extends ConsumerStatefulWidget {
   const EmployeesScreen({super.key});

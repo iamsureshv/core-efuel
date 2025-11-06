@@ -126,14 +126,13 @@ class _CustomerAttendentDashboardScreenState
         ref.watch(dashboardAttendanceProvider(params2));
 
     return WillPopScope(
-      // child:ColorLoader3(),
       onWillPop: () async {
         Utils.showExitConfirmationDialog(context);
         return false;
       },
       child: RefreshIndicator(
         color: Constant.GREEN_PRIMARY,
-        onRefresh: () async{
+        onRefresh: () async {
           ref.invalidate(dashboardAttendanceProvider);
         },
         child: Scaffold(
@@ -157,8 +156,9 @@ class _CustomerAttendentDashboardScreenState
                 },
                 child: CircleAvatar(
                   radius: Constant.CONTAINER_SIZE_16,
-                  backgroundImage:
-                      profileImage.isNotEmpty ? NetworkImage(profileImage) : null,
+                  backgroundImage: profileImage.isNotEmpty
+                      ? NetworkImage(profileImage)
+                      : null,
                   child: profileImage.isEmpty
                       ? Icon(Icons.person, size: Constant.CONTAINER_SIZE_16)
                       : null,
@@ -232,8 +232,8 @@ class _CustomerAttendentDashboardScreenState
                         Align(
                           alignment: Alignment.topLeft,
                           child: Padding(
-                            padding:
-                                EdgeInsets.only(left: Constant.CONTAINER_SIZE_20),
+                            padding: EdgeInsets.only(
+                                left: Constant.CONTAINER_SIZE_20),
                             child: Text(
                               "Attendance",
                               style: AppStyles.customTextStyle(
@@ -246,7 +246,8 @@ class _CustomerAttendentDashboardScreenState
                           ),
                         ),
                         Container(
-                          decoration: AppStyles.cardContainerDecoration(context),
+                          decoration:
+                              AppStyles.cardContainerDecoration(context),
                           margin: EdgeInsets.symmetric(
                               horizontal: Constant.CONTAINER_SIZE_16,
                               vertical: Constant.SIZE_10),
@@ -262,15 +263,15 @@ class _CustomerAttendentDashboardScreenState
                               attendanceDetailsAsync.when(
                                 data: (attendanceData) {
                                   final data = attendanceData.data;
-        
+
                                   presentDays.clear();
                                   leaveDays.clear();
                                   approvedLeaveDays.clear();
-        
+
                                   for (var status in data!.statusList!) {
                                     Utils.printLog(
                                         "parsedDate:::: $status   status ::: ${status.status}");
-        
+
                                     final parsedDate =
                                         DateTime.tryParse(status.date ?? '');
                                     Utils.printLog(
@@ -281,10 +282,12 @@ class _CustomerAttendentDashboardScreenState
                                         Utils.printLog(
                                             "presentDays ::: ${presentDays}");
                                       } else if (status.status == "Leave") {
-                                        if (parsedDate.isAfter(DateTime.now())) {
+                                        if (parsedDate
+                                            .isAfter(DateTime.now())) {
                                           approvedLeaveDays.add(parsedDate);
                                         }
-                                        if (parsedDate.isBefore(DateTime.now())) {
+                                        if (parsedDate
+                                            .isBefore(DateTime.now())) {
                                           leaveDays.add(parsedDate);
                                         }
                                       } else if (status.status ==
@@ -293,7 +296,7 @@ class _CustomerAttendentDashboardScreenState
                                       }
                                     }
                                   }
-        
+
                                   return _buildCalendar();
                                 },
                                 loading: () =>
@@ -306,8 +309,8 @@ class _CustomerAttendentDashboardScreenState
                         Align(
                           alignment: Alignment.topLeft,
                           child: Padding(
-                            padding:
-                                EdgeInsets.only(left: Constant.CONTAINER_SIZE_20),
+                            padding: EdgeInsets.only(
+                                left: Constant.CONTAINER_SIZE_20),
                             child: Text(
                               "Non-fuel  Sales Overview",
                               style: AppStyles.customTextStyle(
@@ -320,7 +323,8 @@ class _CustomerAttendentDashboardScreenState
                           ),
                         ),
                         Container(
-                          decoration: AppStyles.cardContainerDecoration(context),
+                          decoration:
+                              AppStyles.cardContainerDecoration(context),
                           margin: EdgeInsets.symmetric(
                               horizontal: Constant.CONTAINER_SIZE_16,
                               vertical: Constant.SIZE_10),
@@ -340,12 +344,12 @@ class _CustomerAttendentDashboardScreenState
                                       return e.month == selectedMonth;
                                     }).toList();
                                     // final fullDataList = model.data ?? [];
-        
+
                                     final months = fullDataList
                                         .map((e) => e.month)
                                         .whereType<String>()
                                         .toList();
-        
+
                                     final profitLossData = fullDataList
                                         .map((monthData) => monthData.product!
                                             .fold<double>(
@@ -353,17 +357,17 @@ class _CustomerAttendentDashboardScreenState
                                                 (sum, p) =>
                                                     sum + (p.totalAmount ?? 0)))
                                         .toList();
-        
+
                                     final rawMaxY = profitLossData
                                         .reduce((a, b) => a > b ? a : b);
                                     final maxY = getRoundedMaxY(rawMaxY);
-        
+
                                     return SingleChildScrollView(
                                       child: Column(
                                         children: [
                                           Container(
-                                            decoration:
-                                                AppStyles.cardContainerDecoration(
+                                            decoration: AppStyles
+                                                .cardContainerDecoration(
                                                     context),
                                             margin: EdgeInsets.symmetric(
                                               horizontal:
@@ -377,7 +381,8 @@ class _CustomerAttendentDashboardScreenState
                                               children: [
                                                 NonFuelSaleChart(
                                                   months: months,
-                                                  profitLossData: profitLossData,
+                                                  profitLossData:
+                                                      profitLossData,
                                                   maxY: maxY,
                                                   selectedMonth:
                                                       selectedMonth ?? "all",
@@ -393,7 +398,8 @@ class _CustomerAttendentDashboardScreenState
                                             ),
                                           ),
                                           SizedBox(
-                                              height: Constant.CONTAINER_SIZE_16),
+                                              height:
+                                                  Constant.CONTAINER_SIZE_16),
                                         ],
                                       ),
                                     );

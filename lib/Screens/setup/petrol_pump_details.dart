@@ -20,7 +20,6 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
   static final Location _location = Location();
   static LocationData? _locationData;
   bool loading = false;
-
   @override
   void initState() {
     super.initState();
@@ -32,6 +31,19 @@ class PumpDetailsState extends ConsumerState<PetrolpumpDetails> {
     _addressController.text = pumpDetails.address;
     _pincodeController.text = pumpDetails.zipCode;
     _emailController.text = pumpDetails.email;
+    _getPetrolPumpName();
+  }
+
+  _getPetrolPumpName() async {
+    _petrolpumpName.text = await SharedPreferenceUtils.getStringValuesSF(
+        StringsUtil.PETROLPUMPNAME);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref
+          .read(pumpDetailsProvider.notifier)
+          .updatePumpName(_petrolpumpName.text);
+    });
+
+    setState(() {});
   }
 
   Future<void> getLocationData() async {

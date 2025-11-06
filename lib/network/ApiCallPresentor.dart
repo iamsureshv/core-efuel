@@ -57,22 +57,6 @@ class ApiCallPresentor {
       rethrow;
     }
   }
-// }
-
-  // Future<Uint8List?> getDownloadAPIData(String url) async {
-  //   HttpClientResponse response =
-  //       await appDataManager.apiHelper.apiRequest(url);
-
-  //   Utils.printLog('Presentor Response status code: ${response}');
-
-  //   try {
-  //     final bytes = await consolidateHttpClientResponseBytes(response);
-  //     return bytes;
-  //   } catch (e) {
-  //     Utils.printLog("Error reading response as bytes: $e");
-  //     return null;
-  //   }
-  // }
 
 // Normal Post APi
   Future<Map<String, dynamic>> postAPIDataPresenter(
@@ -430,14 +414,6 @@ class ApiCallPresentor {
         throw Exception("Received null or empty response body");
       }
     }
-    // print("response===${response.statusCode}");
-    // if (response != null) {
-    //   Utils.printLog("response code ==${response.statusCode}");
-    //   var responseData = await response.stream.toBytes();
-    //   var responseString = String.fromCharCodes(responseData);
-    //   Utils.printLog('ResponseString==$responseString');
-    //   return responseString;
-    // } else {}
   }
 
   Future asyncPutMultiplePurchaseUploadPresenter(

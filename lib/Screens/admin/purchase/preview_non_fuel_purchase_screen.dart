@@ -1,7 +1,6 @@
 import 'package:efuelsoft/Screens/admin/purchase/add_non_fuel_purchase.dart';
 import 'package:efuelsoft/Screens/admin/purchase/purchase_list_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/provider/PurchaseProvider/add_non_fuel_purchase_invoice_provider.dart';
 
 class PreviewNonFuelPurchaseScreen extends ConsumerStatefulWidget {
   final bool isEdit;
@@ -23,7 +22,6 @@ class PreviewNonFuelPurchaseScreen extends ConsumerStatefulWidget {
 class _PreviewNonFuelPurchaseScreenState
     extends ConsumerState<PreviewNonFuelPurchaseScreen> {
   bool _isLoading = false;
-  int loginUserId = 0;
   int petrolPumpId = 0;
 
   @override
@@ -33,17 +31,9 @@ class _PreviewNonFuelPurchaseScreenState
   }
 
   Future<void> _fetchUserDetails() async {
-    final userId =
-        await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    final pumpId =
+    petrolPumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-
-    if (mounted) {
-      setState(() {
-        loginUserId = userId;
-        petrolPumpId = pumpId;
-      });
-    }
+    setState(() {});
   }
 
   @override
@@ -77,7 +67,7 @@ class _PreviewNonFuelPurchaseScreenState
 
   Widget _buildBody(File? selectedImage) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
       child: Column(
         children: [
           _buildCard(
@@ -86,9 +76,9 @@ class _PreviewNonFuelPurchaseScreenState
                 ? _buildPdfPreview(selectedImage)
                 : const SizedBox.shrink(),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: Constant.CONTAINER_SIZE_16),
           _buildInvoiceCard(),
-          const SizedBox(height: 16),
+          SizedBox(height: Constant.CONTAINER_SIZE_16),
           ..._buildProductCards(),
         ],
       ),
@@ -102,10 +92,11 @@ class _PreviewNonFuelPurchaseScreenState
             context, ImagePreviewPage(imageUrls: [selectedImage.path]));
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: EdgeInsets.symmetric(
+            horizontal: Constant.CONTAINER_SIZE_12, vertical: 10),
         decoration: BoxDecoration(
           color: Constant.WHITE_SECONDARY,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(Constant.CONTAINER_SIZE_12),
         ),
         child: Row(
           children: [
@@ -187,16 +178,14 @@ class _PreviewNonFuelPurchaseScreenState
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(Constant.SIZE_10),
             ),
-            padding: EdgeInsets.symmetric(
-              vertical: Constant.SIZE_10,
-            ),
+            padding: EdgeInsets.symmetric(vertical: Constant.SIZE_10),
           ),
           child: Text(
             widget.isEdit ? 'Update' : 'Submit',
             style: AppStyles.customTextStyle(
               context,
               Constant.WHITE_PRIMARY,
-              FontWeight.w500,
+              Constant.FONT_WEIGHT_500,
               Constant.CONTAINER_SIZE_16,
             ),
           ),
@@ -207,7 +196,6 @@ class _PreviewNonFuelPurchaseScreenState
 
   Future<void> _handleSubmit() async {
     final selectedImage = ref.read(selectedImageProvider);
-
     if (selectedImage == null) return;
 
     Utils.showCustomDialogueBox(
@@ -268,11 +256,7 @@ class _PreviewNonFuelPurchaseScreenState
             NavUtil.navigateToPushScreen(context, const PurchaseListScreen());
           } else {
             setState(() => _isLoading = false);
-            Utils.showToasts(
-              message,
-              context,
-              ToastGravity.CENTER,
-            );
+            Utils.showToasts(message, context, ToastGravity.CENTER);
           }
         } catch (e) {
           Utils.printLog("Submission error: $e");
@@ -306,7 +290,7 @@ class _PreviewNonFuelPurchaseScreenState
               style: AppStyles.customTextStyle(
                 context,
                 Constant.BLACK_PRIMARY,
-                FontWeight.w600,
+                Constant.FONT_WEIGHT_600,
                 Constant.CONTAINER_SIZE_20,
               ),
             ),
@@ -343,7 +327,7 @@ class _PreviewNonFuelPurchaseScreenState
                       style: AppStyles.customTextStyle(
                         context,
                         Constant.BLACK_SECONDARY,
-                        FontWeight.w400,
+                        Constant.FONT_WEIGHT_400,
                         Constant.CONTAINER_SIZE_14,
                       ),
                     ),
@@ -373,7 +357,7 @@ class _PreviewNonFuelPurchaseScreenState
                                   style: AppStyles.customTextStyle(
                                     context,
                                     Constant.BLACK_PRIMARY,
-                                    FontWeight.w500,
+                                    Constant.FONT_WEIGHT_500,
                                     Constant.CONTAINER_SIZE_16,
                                   ),
                                 ),
@@ -389,63 +373,12 @@ class _PreviewNonFuelPurchaseScreenState
             ),
             // Add divider except for the last item
             if (index != entries.length - 1)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: Divider(
-                  color: Constant.BLACK_SECONDARY_1.withOpacity(0.1),
-                  height: 0.06,
-                ),
-              ),
+              const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8.0),
+                  child: DividerWidget()),
           ],
         );
       }),
     );
   }
-
-  // Widget _buildDetails(Map<String, String> data) {
-  //   return Column(
-  //     children: data.entries.map((entry) {
-  //       return Padding(
-  //         padding: const EdgeInsets.symmetric(vertical: 6),
-  //         child: Row(
-  //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //           children: [
-  //             Expanded(
-  //               child: Text(
-  //                 entry.key,
-  //                 style: AppStyles.customTextStyle(
-  //                   context,
-  //                   Constant.BLACK_SECONDARY,
-  //                   FontWeight.w400,
-  //                   Constant.CONTAINER_SIZE_14,
-  //                 ),
-  //               ),
-  //             ),
-  //             const Text(":"),
-  //             Expanded(
-  //               child: Row(
-  //                 mainAxisAlignment: MainAxisAlignment.end,
-  //                 children: [
-  //                   Flexible(
-  //                     child: Text(
-  //                       entry.value,
-  //                       textAlign: TextAlign.right,
-  //                       style: AppStyles.customTextStyle(
-  //                         context,
-  //                         Constant.BLACK_PRIMARY,
-  //                         FontWeight.w500,
-  //                         Constant.CONTAINER_SIZE_16,
-  //                       ),
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //             ),
-  //             if (index != entries.length - 1) const Divider(),
-  //           ],
-  //         ),
-  //       );
-  //     }).toList(),
-  //   );
-  // }
 }

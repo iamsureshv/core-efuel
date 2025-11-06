@@ -220,6 +220,20 @@ class Utils {
     }
   }
 
+  static Future<String> preprocessImage(String imagePath) async {
+    final bytes = File(imagePath).readAsBytesSync();
+    img.Image original = img.decodeImage(bytes)!;
+
+    img.Image gray = img.grayscale(original);
+    img.Image contrast = img.adjustColor(gray, contrast: 2.0);
+    img.Image sharpened = img.gaussianBlur(contrast, radius: 1);
+
+    final tempPath = '${Directory.systemTemp.path}/cleaned_receipt.png';
+    File(tempPath).writeAsBytesSync(img.encodePng(sharpened));
+
+    return tempPath;
+  }
+
   static String handleStatusCode(int statusCode) {
     switch (statusCode) {
       case 200:
@@ -1597,36 +1611,29 @@ class Utils {
     return true;
   }
 
-// ✅ Utility to remove invalid files from a list
+//  Utility to remove invalid files from a list
   static List<File> removeInvalidFiles(List<File> files) {
     return files.where((file) => isValidFile(file)).toList();
   }
 
-  // static List<File> getValidFiles(List<File> files) {
-  //   return files
-  //       .map((file) => getValidFile(file))
-  //       .where((f) => f.path.isNotEmpty)
-  //       .toList();
-  // }
-
   // Utility method for safe file handling
   static File getValidFile(File? selectedImage) {
     if (selectedImage == null) {
-      Utils.printLog("⚠️ selectedImage is null → returning empty File");
+      Utils.printLog(" selectedImage is null → returning empty File");
       return File("");
     }
 
     final path = selectedImage.path.trim();
 
     if (path.isEmpty) {
-      Utils.printLog("⚠️ selectedImage path is empty → returning empty File");
+      Utils.printLog(" selectedImage path is empty → returning empty File");
       return File("");
     }
 
     // Check if path contains a directory separator
     if (!(path.contains("/") || path.contains("\\"))) {
       Utils.printLog(
-          "⚠️ selectedImage path has no directory → just a filename [$path] → returning empty File");
+          " selectedImage path has no directory → just a filename [$path] → returning empty File");
       return File("");
     }
 
@@ -1634,11 +1641,11 @@ class Utils {
     final file = File(path);
     if (!file.existsSync()) {
       Utils.printLog(
-          "⚠️ File does not exist at path [$path] → returning empty File");
+          " File does not exist at path [$path] → returning empty File");
       return File("");
     }
 
-    Utils.printLog("✅ Valid file found at path [$path]");
+    Utils.printLog(" Valid file found at path [$path]");
     return file;
   }
 

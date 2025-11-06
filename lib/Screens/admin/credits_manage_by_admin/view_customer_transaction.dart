@@ -514,7 +514,9 @@ class _TransactionDetailsScreenState
                   ),
                   padding: EdgeInsets.symmetric(
                       horizontal: Constant.SIZE_05,
-                      vertical: (Platform.isIOS)?Constant.CONTAINER_SIZE_10:Constant.CONTAINER_SIZE_12),
+                      vertical: (Platform.isIOS)
+                          ? Constant.CONTAINER_SIZE_10
+                          : Constant.CONTAINER_SIZE_12),
                 ),
                 child: Text(
                   'Raise Credit Request',
@@ -551,7 +553,9 @@ class _TransactionDetailsScreenState
                   ),
                   padding: EdgeInsets.symmetric(
                       horizontal: Constant.SIZE_05,
-                      vertical: (Platform.isIOS)?Constant.CONTAINER_SIZE_10:Constant.CONTAINER_SIZE_12),
+                      vertical: (Platform.isIOS)
+                          ? Constant.CONTAINER_SIZE_10
+                          : Constant.CONTAINER_SIZE_12),
                 ),
                 child: Text(
                   'Confirm Payment',
@@ -692,7 +696,7 @@ class _TransactionDetailsScreenState
 
   Widget _buildTransactions() {
     if (!_isInitialized) {
-      return Center(child: ColorLoader3());
+      return const Center(child: ColorLoader3());
     }
     final params = jsonEncode({
       'petrolPumpId': petrolPumpId,
@@ -715,12 +719,20 @@ class _TransactionDetailsScreenState
           final givenCreditData = data as GetAllGivenCreditModel;
           final rawList = givenCreditData.data ?? [];
 
-          if (rawList.isEmpty) return _buildEmptyState();
+          String selectedMonthYear = "$selectedMonth-2025";
+
+          final filteredList = selectedMonth == null
+              ? rawList
+              : rawList
+                  .where((item) => item.month == selectedMonthYear)
+                  .toList();
+
+          if (filteredList.isEmpty) return _buildEmptyState();
 
           return ListView.builder(
-            itemCount: rawList.length,
+            itemCount: filteredList.length,
             itemBuilder: (context, index) {
-              final monthData = rawList[index];
+              final monthData = filteredList[index];
               final month = monthData.month ?? "Unknown";
               final creditList = monthData.credits ?? [];
 
@@ -783,20 +795,24 @@ class _TransactionDetailsScreenState
                                     Constant.CONTAINER_SIZE_14,
                                   ),
                                 ),
-                                ...?credit.productDetails
-                                    ?.map((product) => Padding(
-                                          padding:
-                                              const EdgeInsets.only(top: 4),
-                                          child: Text(
-                                            "${product.productName} - Qty: ${product.givenQuantity}, Price: ₹${product.price}",
-                                            style: AppStyles.customTextStyle(
-                                              context,
-                                              Constant.BLACK_PRIMARY,
-                                              Constant.FONT_WEIGHT_400,
-                                              Constant.CONTAINER_SIZE_14,
-                                            ),
-                                          ),
-                                        )),
+                                ...credit.productDetails?.isNotEmpty == true
+                                    ? credit.productDetails!.map(
+                                        ((product) => Padding(
+                                              padding:
+                                                  const EdgeInsets.only(top: 4),
+                                              child: Text(
+                                                "${product.productName} - Qty: ${product.givenQuantity}, Price: ₹${product.price}",
+                                                style:
+                                                    AppStyles.customTextStyle(
+                                                  context,
+                                                  Constant.BLACK_PRIMARY,
+                                                  Constant.FONT_WEIGHT_400,
+                                                  Constant.CONTAINER_SIZE_14,
+                                                ),
+                                              ),
+                                            )),
+                                      )
+                                    : []
                               ],
                             ),
                             trailing: Row(
@@ -834,7 +850,8 @@ class _TransactionDetailsScreenState
 
           for (var item in rawList) {
             final itemMonth = item.monthYear ?? "Unknown";
-            if (selectedMonth == null || itemMonth == selectedMonth) {
+            String selectedMonthYear = "$selectedMonth-2025";
+            if (selectedMonth == null || itemMonth == selectedMonthYear) {
               groupedData.putIfAbsent(itemMonth, () => []).add({
                 'amount': item.amount ?? 0.0,
                 'paymentId': item.paymentId ?? 0,
