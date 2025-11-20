@@ -3031,8 +3031,9 @@ public class CreditServiceImpl implements CreditService {
 
                 String customerMobile = formatter.formatCellValue(row.getCell(1)).trim();
                 String fuelType = formatter.formatCellValue(row.getCell(2)).trim().toUpperCase();
-                Double givenLitres = Double.valueOf(formatter.formatCellValue(row.getCell(3)));
-                Double price = Double.valueOf(formatter.formatCellValue(row.getCell(4)));
+                String fillType = formatter.formatCellValue(row.getCell(3)).trim(); // JAR / Vehicle
+                Double givenLitres = Double.valueOf(formatter.formatCellValue(row.getCell(4)));
+                Double price = Double.valueOf(formatter.formatCellValue(row.getCell(5)));
 
                 // ✅ Parse dates from Excel (dd-MM-yyyy)
 //                LocalDateTime createdDate = LocalDateTime.parse(formatter.formatCellValue(row.getCell(0)), dateFormatter);
@@ -3061,6 +3062,7 @@ public class CreditServiceImpl implements CreditService {
                 vehicle.setRequestedLitres(givenLitres);
                 vehicle.setApprovedLitres(givenLitres);
                 vehicle.setGivenLitres(givenLitres);
+                vehicle.setFillType(fillType);
                 vehicle.setAmount(price);
                 vehicle.setCustomer(customer);
                 vehicle.setPetrolPumpId(petrolPumpId);

@@ -74,6 +74,16 @@ public class ExpenseServiceImpl implements ExpenseService {
     @Override
     public void saveDGFuelling(DGFuelingInput dgFuellingInput, MultipartFile receiptImage) {
         try {
+
+            SaleCalculation salesCalculation = saleCalculationRepository.findByPatrolPumpIdAndDate(
+                    dgFuellingInput.getPetrolPumpId(),
+                    EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10)
+            );
+
+            if (salesCalculation != null) {
+                throw new RuntimeException("You Cannot add DG fueling expense now, Already sales calculation done for this date: "+ EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10).replace('-','/'));
+            }
+
             Optional<User> optionalUser = userRepository.findById(dgFuellingInput.getUserId());
             if (optionalUser.isEmpty()) {
                 throw new RuntimeException("User not found with ID: " + dgFuellingInput.getUserId());
@@ -254,6 +264,19 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     public void saveOtherExpenses(AddOtherExpensesInput otherExpensesInput, List<MultipartFile> billImage) throws Exception {
+
+        System.err.println("Date: "+otherExpensesInput.getExpenseDate());
+        SaleCalculation salesCalculation = saleCalculationRepository.findByPatrolPumpIdAndDate(
+                otherExpensesInput.getPetrolPumpId(),
+                otherExpensesInput.getExpenseDate()
+        );
+
+        System.err.println("Sales Calculation: "+salesCalculation);
+
+
+        if (salesCalculation != null) {
+            throw new RuntimeException("You Cannot add other expense now, Already sales calculation done for this date: "+ EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10).replace('-','/'));
+        }
 
         Optional<User> optionalUser = userRepository.findById(otherExpensesInput.getUserId());
         if (optionalUser.isEmpty()) {

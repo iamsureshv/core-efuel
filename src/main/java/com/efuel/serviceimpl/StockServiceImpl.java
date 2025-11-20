@@ -1123,71 +1123,71 @@ public class StockServiceImpl implements StockService {
     }
 
 
-    public byte[] generateExcel(List<Sale> sales) throws IOException {
-        Workbook workbook = new XSSFWorkbook();
-        Sheet sheet = workbook.createSheet("Daily Sale Register");
-
-        Row headerRow1 = sheet.createRow(0);
-        Row headerRow2 = sheet.createRow(1);
-
-        List<Integer> tankNumbers = List.of(1, 2);
-        List<Integer> pumpNumbers = List.of(1, 2, 3);
-
-        int colIndex = 0;
-        sheet.addMergedRegion(new CellRangeAddress(0, 1, colIndex, colIndex));
-        headerRow1.createCell(colIndex).setCellValue("Date");
-        colIndex++;
-
-        for (Integer tank : tankNumbers) {
-            int startCol = colIndex;
-            headerRow2.createCell(colIndex++).setCellValue("Dip");
-            headerRow2.createCell(colIndex++).setCellValue("Water Dip");
-            sheet.addMergedRegion(new CellRangeAddress(0, 0, startCol, colIndex - 1));
-            headerRow1.createCell(startCol).setCellValue("Tank " + tank);
-        }
-
-        sheet.addMergedRegion(new CellRangeAddress(0, 1, colIndex, colIndex));
-        headerRow1.createCell(colIndex).setCellValue("Opening Stock");
-        colIndex++;
-
-        sheet.addMergedRegion(new CellRangeAddress(0, 1, colIndex, colIndex));
-        headerRow1.createCell(colIndex).setCellValue("Receipt");
-        colIndex++;
-
-        int pumpStart = colIndex;
-        for (Integer pump : pumpNumbers) {
-            headerRow2.createCell(colIndex++).setCellValue("Pump " + pump + " Opening");
-            headerRow2.createCell(colIndex++).setCellValue("Pump " + pump + " Sale");
-        }
-        sheet.addMergedRegion(new CellRangeAddress(0, 0, pumpStart, colIndex - 1));
-        headerRow1.createCell(pumpStart).setCellValue("Pumps");
-
-        int rowIndex = 2;
-        for (Sale sale : sales) {
-            Row dataRow = sheet.createRow(rowIndex++);
-            int dataCol = 0;
-            dataRow.createCell(dataCol++).setCellValue(sale.getSaleDate().toString());
-
-            for (Integer tank : tankNumbers) {
-                dataRow.createCell(dataCol++).setCellValue(100.0);
-                dataRow.createCell(dataCol++).setCellValue(5.0);
-            }
-
-            dataRow.createCell(dataCol++).setCellValue(500.0);
-            dataRow.createCell(dataCol++).setCellValue(100.0);
-
-            for (Integer pump : pumpNumbers) {
-                dataRow.createCell(dataCol++).setCellValue(12345);
-                dataRow.createCell(dataCol++).setCellValue(10);
-            }
-        }
-
-        ByteArrayOutputStream bos = new ByteArrayOutputStream();
-        workbook.write(bos);
-        workbook.close();
-
-        return bos.toByteArray();
-    }
+//    public byte[] generateExcel(List<Sale> sales) throws IOException {
+//        Workbook workbook = new XSSFWorkbook();
+//        Sheet sheet = workbook.createSheet("Daily Sale Register");
+//
+//        Row headerRow1 = sheet.createRow(0);
+//        Row headerRow2 = sheet.createRow(1);
+//
+//        List<Integer> tankNumbers = List.of(1, 2);
+//        List<Integer> pumpNumbers = List.of(1, 2, 3);
+//
+//        int colIndex = 0;
+//        sheet.addMergedRegion(new CellRangeAddress(0, 1, colIndex, colIndex));
+//        headerRow1.createCell(colIndex).setCellValue("Date");
+//        colIndex++;
+//
+//        for (Integer tank : tankNumbers) {
+//            int startCol = colIndex;
+//            headerRow2.createCell(colIndex++).setCellValue("Dip");
+//            headerRow2.createCell(colIndex++).setCellValue("Water Dip");
+//            sheet.addMergedRegion(new CellRangeAddress(0, 0, startCol, colIndex - 1));
+//            headerRow1.createCell(startCol).setCellValue("Tank " + tank);
+//        }
+//
+//        sheet.addMergedRegion(new CellRangeAddress(0, 1, colIndex, colIndex));
+//        headerRow1.createCell(colIndex).setCellValue("Opening Stock");
+//        colIndex++;
+//
+//        sheet.addMergedRegion(new CellRangeAddress(0, 1, colIndex, colIndex));
+//        headerRow1.createCell(colIndex).setCellValue("Receipt");
+//        colIndex++;
+//
+//        int pumpStart = colIndex;
+//        for (Integer pump : pumpNumbers) {
+//            headerRow2.createCell(colIndex++).setCellValue("Pump " + pump + " Opening");
+//            headerRow2.createCell(colIndex++).setCellValue("Pump " + pump + " Sale");
+//        }
+//        sheet.addMergedRegion(new CellRangeAddress(0, 0, pumpStart, colIndex - 1));
+//        headerRow1.createCell(pumpStart).setCellValue("Pumps");
+//
+//        int rowIndex = 2;
+//        for (Sale sale : sales) {
+//            Row dataRow = sheet.createRow(rowIndex++);
+//            int dataCol = 0;
+//            dataRow.createCell(dataCol++).setCellValue(sale.getSaleDate().toString());
+//
+//            for (Integer tank : tankNumbers) {
+//                dataRow.createCell(dataCol++).setCellValue(100.0);
+//                dataRow.createCell(dataCol++).setCellValue(5.0);
+//            }
+//
+//            dataRow.createCell(dataCol++).setCellValue(500.0);
+//            dataRow.createCell(dataCol++).setCellValue(100.0);
+//
+//            for (Integer pump : pumpNumbers) {
+//                dataRow.createCell(dataCol++).setCellValue(12345);
+//                dataRow.createCell(dataCol++).setCellValue(10);
+//            }
+//        }
+//
+//        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+//        workbook.write(bos);
+//        workbook.close();
+//
+//        return bos.toByteArray();
+//    }
 
 
     @Override

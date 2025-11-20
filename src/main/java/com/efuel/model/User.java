@@ -71,7 +71,6 @@ public class User {
 	private String status;
 
 	@Column(name = "password")
-	@Size(min = 5, max = 18, message = "Password must be between 5 and 18 characters")
 	private String password;
 
 	@Column(name = "is_subscribed")

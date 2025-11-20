@@ -686,30 +686,47 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	}
 
 	private Integer saveFuelSale(FuelSaleRequest fuelSaleRequest, Integer petrolPumpId,Integer saleCalculationId) throws Exception {
-		FuelSale fuelSale = new FuelSale();
-		SaleCalculation saleCalculation = new SaleCalculation();
-		String dateStr = fuelSaleRequest.getDate();
-		String timeStr = fuelSaleRequest.getTime();
-		String dateTimeStr = dateStr + " " + timeStr;
-		DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
-		LocalDateTime parsedDateTime = LocalDateTime.parse(dateTimeStr, inputFormatter);
-		ZoneId istZone = ZoneId.of("Asia/Kolkata");
-		ZonedDateTime istZonedDateTime = parsedDateTime.atZone(ZoneOffset.UTC).withZoneSameInstant(istZone);
-		DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
-		String formattedIST = istZonedDateTime.format(outputFormatter);
-		fuelSale.setDate(formattedIST);
-		fuelSale.setPetrolPumpId(petrolPumpId);
-		fuelSale.setSalesCalculationId(saleCalculationId);
+//		FuelSale fuelSale = new FuelSale();
+//		SaleCalculation saleCalculation = new SaleCalculation();
+//		String dateStr = fuelSaleRequest.getDate();
+//		String timeStr = fuelSaleRequest.getTime();
+//		String dateTimeStr = dateStr + " " + timeStr;
+//		DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+//		LocalDateTime parsedDateTime = LocalDateTime.parse(dateTimeStr, inputFormatter);
+//		ZoneId istZone = ZoneId.of("Asia/Kolkata");
+//		ZonedDateTime istZonedDateTime = parsedDateTime.atZone(ZoneOffset.UTC).withZoneSameInstant(istZone);
+//		DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+//		String formattedIST = istZonedDateTime.format(outputFormatter);
+//		fuelSale.setDate(formattedIST);
+//		fuelSale.setPetrolPumpId(petrolPumpId);
+//		fuelSale.setSalesCalculationId(saleCalculationId);
+//
+//		fuelSale.setReceiptCopy(
+//				(fuelSaleRequest.getReceiptCopy() != null && !fuelSaleRequest.getReceiptCopy().isEmpty())
+//						? uploadImageHelper.saveBase64Image(fuelSaleRequest.getReceiptCopy())
+//						: null
+//		);
+//		fuelSale.setDispensingUnit(fuelSaleRequest.getDispensingUnit());
+//
+//		fuelSaleRepository.save(fuelSale);
+//		return fuelSale.getId();
 
-		fuelSale.setReceiptCopy(
-				(fuelSaleRequest.getReceiptCopy() != null && !fuelSaleRequest.getReceiptCopy().isEmpty())
-						? uploadImageHelper.saveBase64Image(fuelSaleRequest.getReceiptCopy())
-						: null
-		);
-		fuelSale.setDispensingUnit(fuelSaleRequest.getDispensingUnit());
+        String formattedDate = formatToIST(fuelSaleRequest.getDate(), fuelSaleRequest.getTime());
 
-		fuelSaleRepository.save(fuelSale);
-		return fuelSale.getId();
+        FuelSale fuelSale = new FuelSale();
+        fuelSale.setDate(formattedDate);
+        fuelSale.setPetrolPumpId(petrolPumpId);
+        fuelSale.setSalesCalculationId(saleCalculationId);
+        fuelSale.setDispensingUnit(fuelSaleRequest.getDispensingUnit());
+
+        fuelSale.setReceiptCopy(
+                (fuelSaleRequest.getReceiptCopy() != null && !fuelSaleRequest.getReceiptCopy().isEmpty())
+                        ? uploadImageHelper.saveBase64Image(fuelSaleRequest.getReceiptCopy())
+                        : null
+        );
+
+        fuelSaleRepository.save(fuelSale);
+        return fuelSale.getId();
 	}
 
 
@@ -1834,4 +1851,13 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				})
 				.collect(Collectors.toList());
 	}
+
+
+    private String formatToIST(String date, String time) {
+        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+
+        LocalDateTime dateTime = LocalDateTime.parse(date + " " + time, inputFormatter);
+        return dateTime.format(outputFormatter); // Time is already IST from UI
+    }
 }
