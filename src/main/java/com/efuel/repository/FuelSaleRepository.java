@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface FuelSaleRepository extends JpaRepository<FuelSale, Integer> {
@@ -31,4 +32,7 @@ public interface FuelSaleRepository extends JpaRepository<FuelSale, Integer> {
     @Query("SELECT fs FROM FuelSale fs WHERE fs.petrolPumpId = :petrolPumpId AND fs.date LIKE CONCAT(:date, '%')")
     List<FuelSale> findAllByPetrolPumpIdAndDate(@Param("petrolPumpId") Integer petrolPumpId,
                                                 @Param("date") String date);
+
+    Optional<FuelSale> findByDispensingUnitAndSalesCalculationId(String dispensingUnit, Integer saleCalculationId);
+
 }

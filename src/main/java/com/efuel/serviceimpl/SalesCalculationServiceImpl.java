@@ -532,9 +532,9 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		saleCalculationRepository.save(saleCalculation);
 		Integer saleCalculationId = saleCalculation.getId();
 
-		// ✅ Process Fuel Sale Requests and Nozzle Readings
+        // ✅ Process Fuel Sale Requests and Nozzle Readings
 		for (FuelSaleRequest fuelSaleRequest : salesCalculationInput.getFuelSaleRequests()) {
-			String dispensingUnitNo = fuelSaleRequest.getDispensingUnit();
+            String dispensingUnitNo = fuelSaleRequest.getDispensingUnit();
 			List<Nozzle> nozzles = Optional.ofNullable(nozzleRepository.findByDispensingUnitNo(dispensingUnitNo))
 					.orElse(Collections.emptyList());
 
@@ -711,22 +711,23 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 //		fuelSaleRepository.save(fuelSale);
 //		return fuelSale.getId();
 
-        String formattedDate = formatToIST(fuelSaleRequest.getDate(), fuelSaleRequest.getTime());
+            String formattedDate = formatToIST(fuelSaleRequest.getDate(), fuelSaleRequest.getTime());
 
-        FuelSale fuelSale = new FuelSale();
-        fuelSale.setDate(formattedDate);
-        fuelSale.setPetrolPumpId(petrolPumpId);
-        fuelSale.setSalesCalculationId(saleCalculationId);
-        fuelSale.setDispensingUnit(fuelSaleRequest.getDispensingUnit());
+            FuelSale fuelSale = new FuelSale();
+            fuelSale.setDate(formattedDate);
+            fuelSale.setPetrolPumpId(petrolPumpId);
+            fuelSale.setSalesCalculationId(saleCalculationId);
+            fuelSale.setDispensingUnit(fuelSaleRequest.getDispensingUnit());
 
-        fuelSale.setReceiptCopy(
-                (fuelSaleRequest.getReceiptCopy() != null && !fuelSaleRequest.getReceiptCopy().isEmpty())
-                        ? uploadImageHelper.saveBase64Image(fuelSaleRequest.getReceiptCopy())
-                        : null
-        );
+            fuelSale.setReceiptCopy(
+                    (fuelSaleRequest.getReceiptCopy() != null && !fuelSaleRequest.getReceiptCopy().isEmpty())
+                            ? uploadImageHelper.saveBase64Image(fuelSaleRequest.getReceiptCopy())
+                            : null
+            );
 
-        fuelSaleRepository.save(fuelSale);
-        return fuelSale.getId();
+            fuelSaleRepository.save(fuelSale);
+            return fuelSale.getId();
+
 	}
 
 
@@ -1413,7 +1414,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 	@Transactional(rollbackOn = Exception.class)
 	@Override
-	public String editSalesCalculation(Integer petrolPumpId, Integer userId, Integer salesCalculationId, SalesCalculationInput salesCalculationInput) {
+	public String editSalesCalculation(Integer petrolPumpId, Integer userId, Integer salesCalculationId, SalesCalculationInput salesCalculationInput) throws Exception {
 
 
 		Optional<SaleCalculation> existingCalculationOpt = saleCalculationRepository.findById(salesCalculationId);
@@ -1430,7 +1431,21 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		if (user.getRole().getRoleName().toString().equalsIgnoreCase("Admin")){
 
 			for (FuelSaleRequest fuelSaleRequest : salesCalculationInput.getFuelSaleRequests()) {
-				String dispensingUnitNo = fuelSaleRequest.getDispensingUnit();
+
+                String dispensingUnitNo = fuelSaleRequest.getDispensingUnit();
+                if (fuelSaleRequest.getReceiptCopy() != null && !fuelSaleRequest.getReceiptCopy().isEmpty()) {
+                    String receiptFileName = uploadImageHelper.saveBase64Image(fuelSaleRequest.getReceiptCopy());
+                    Optional<FuelSale> fuelSaleOpt = fuelSaleRepository.findByDispensingUnitAndSalesCalculationId(
+                            dispensingUnitNo, existingCalculationOpt.get().getId());
+                    if (fuelSaleOpt.isPresent()) {
+                        FuelSale fuelSale = fuelSaleOpt.get();
+                        fuelSale.setReceiptCopy(receiptFileName);
+                        fuelSaleRepository.save(fuelSale);
+                    } else {
+                        throw new RuntimeException(EfuelConstants.NO_FUEL_SALE_FOUND_FOR_DISPENSING_UNIT + dispensingUnitNo);
+                    }
+                }
+//                Integer fuelSaleId = saveFuelSale(fuelSaleRequest, petrolPumpId, existingCalculationOpt.get().getId());
 				List<Nozzle> nozzles = Optional.ofNullable(nozzleRepository.findByDispensingUnitNo(dispensingUnitNo))
 						.orElse(Collections.emptyList());
 
@@ -1462,7 +1477,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				}
 			}
 
-// ✅ Handle Sale Payments safely
+            // ✅ Handle Sale Payments safely
 			if (salesCalculationInput.getSalePaymentInputs() != null) {
 				salesCalculationInput.getSalePaymentInputs().forEach(payment -> {
 					Optional<SalesPayment> existingPaymentOpt =
@@ -1488,7 +1503,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				});
 			}
 
-// ✅ Handle UPI Payments safely
+            // ✅ Handle UPI Payments safely
 			if (salesCalculationInput.getUpiPaymentInputs() != null) {
 				salesCalculationInput.getUpiPaymentInputs().forEach(upiPayment -> {
 					Optional<SalesPayment> existingUpiPaymentOpt =
@@ -1524,6 +1539,18 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 			for (FuelSaleRequest fuelSaleRequest : salesCalculationInput.getFuelSaleRequests()) {
 				String dispensingUnitNo = fuelSaleRequest.getDispensingUnit();
+                if (fuelSaleRequest.getReceiptCopy() != null && !fuelSaleRequest.getReceiptCopy().isEmpty()) {
+                    String receiptFileName = uploadImageHelper.saveBase64Image(fuelSaleRequest.getReceiptCopy());
+                    Optional<FuelSale> fuelSaleOpt = fuelSaleRepository.findByDispensingUnitAndSalesCalculationId(
+                            dispensingUnitNo, existingCalculationOpt.get().getId());
+                    if (fuelSaleOpt.isPresent()) {
+                        FuelSale fuelSale = fuelSaleOpt.get();
+                        fuelSale.setReceiptCopy(receiptFileName);
+                        fuelSaleRepository.save(fuelSale);
+                    } else {
+                        throw new RuntimeException(EfuelConstants.NO_FUEL_SALE_FOUND_FOR_DISPENSING_UNIT + dispensingUnitNo);
+                    }
+                }
 				List<Nozzle> nozzles = Optional.ofNullable(nozzleRepository.findByDispensingUnitNo(dispensingUnitNo))
 						.orElse(Collections.emptyList());
 
