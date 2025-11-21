@@ -33,7 +33,7 @@ public interface SaleCalculationService {
 
 	String editSalesCalculation(Integer petrolPumpId, Integer userId, Integer salesCalculationId, SalesCalculationInput salesCalculationInput) throws Exception;
 
-	String editStockData(Integer petrolPumpId, List<ClosingVolumeInput> closingVolumeInputs);
+	String editStockData(Integer petrolPumpId, List<ClosingVolumeInput> closingVolumeInputs, String date);
 
 	void deleteSalesCalculation(Integer petrolPumpId, Integer salesCalculationId, String storedDate);
 

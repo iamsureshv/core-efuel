@@ -343,25 +343,25 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 //		String inputDate = salesCalculationInput.getFuelSaleRequests().get(0).getDate(); // 26/08/2025
 //		String inputTime = salesCalculationInput.getFuelSaleRequests().get(0).getTime(); // 16:51:06
 //
-//// Parse input date & time
+// Parse input date & time
 //		DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 //		LocalDateTime dateTime = LocalDateTime.parse(inputDate + " " + inputTime, inputFormatter);
 //
-//// Convert input date to LocalDate
+// Convert input date to LocalDate
 //		LocalDate inputLocalDate = dateTime.toLocalDate();
 //		LocalDate todayLocalDate = LocalDate.now(ZoneId.of("Asia/Kolkata"));
 //
-//// ✅ Validate: only today's date allowed
+// ✅ Validate: only today's date allowed
 //		if (!inputLocalDate.equals(todayLocalDate)) {
 //			throw new RuntimeException("You can only add sales calculation for today's date.");
 //		}
 //
-//// ✅ Format for storedDate
+// ✅ Format for storedDate
 //		DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 //		String storedDate = dateTime.format(outputFormatter);
 //		saleCalculation.setStoredDate(storedDate);
 //
-//// ✅ Check duplicate by date only (ignore time)
+// ✅ Check duplicate by date only (ignore time)
 //		String todayFormatted = todayLocalDate.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
 //		Optional<SaleCalculation> existingCalculation = saleCalculationRepository.findCalculation(petrolPumpId, todayFormatted);
 //		if (existingCalculation.isPresent()) {
@@ -404,7 +404,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 //						.closingReading(reading.getClosingReading())
 //						.saleVolume(reading.getSaleVolume())
 //						.saleAmount(reading.getSaleAmount())
-////						.cumulativeVolume(reading.getCumulativeVolume())
+//						.cumulativeVolume(reading.getCumulativeVolume())
 //						.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
 //						.fuelSaleId(fuelSaleId)
 //						.salesCalculationId(saleCalculationId)
@@ -1154,8 +1154,8 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 //	public SummaryReportResponse getSummaryReport(Integer petrolPumpId, String date) {
 //		SummaryReportResponse summaryReportResponse = new SummaryReportResponse();
 //		LocalDate yesterday = LocalDate.now().minusDays(1);
-////		LocalDateTime startOfYesterday = yesterday.atStartOfDay();
-////		LocalDateTime endOfYesterday = yesterday.atTime(LocalTime.MAX);
+//		LocalDateTime startOfYesterday = yesterday.atStartOfDay();
+//		LocalDateTime endOfYesterday = yesterday.atTime(LocalTime.MAX);
 //
 //		List<Double> balances = saleCalculationRepository.findPreviousClosingBalance(petrolPumpId, date);
 //		Double openingBalance = balances.isEmpty() ? 0.0 : balances.get(0);
@@ -1241,7 +1241,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 //		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 //		LocalDate localDate = LocalDate.parse(date, formatter);
 //
-//// Convert to java.sql.Date for repository
+// Convert to java.sql.Date for repository
 //		java.sql.Date sqlDate = java.sql.Date.valueOf(localDate);
 //
 //		Double advanceSalary = advanceSalaryRepository.findTotalByDateAndPetrolPumpId(sqlDate, petrolPumpId);
@@ -1249,8 +1249,8 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 //
 //
 //
-////		Double closingVolume = saleCalculationRepository.findClosingBalanceByPumpIdAndDate(petrolPumpId, date, EfuelConstants.APPROVED);
-////		summaryReportResponse.setClosingBalance(closingVolume != null ? closingVolume : 0.0);
+//		Double closingVolume = saleCalculationRepository.findClosingBalanceByPumpIdAndDate(petrolPumpId, date, EfuelConstants.APPROVED);
+//		summaryReportResponse.setClosingBalance(closingVolume != null ? closingVolume : 0.0);
 //
 //		double totalFuelSales = fuelSaleResponses.stream()
 //				.mapToDouble(res -> res.getSalesAmount() != null ? res.getSalesAmount() : 0.0)
@@ -1637,7 +1637,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	}
 
 	@Override
-	public String editStockData(Integer petrolPumpId, List<ClosingVolumeInput> closingVolumeInputs) {
+	public String editStockData(Integer petrolPumpId, List<ClosingVolumeInput> closingVolumeInputs, String date) {
 		for (ClosingVolumeInput input : closingVolumeInputs) {
 
 			List<Integer> fuelStockIds = input.getFuelStockIds();
@@ -1685,6 +1685,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 						.fuelStockId(fuelStockId)
 						.closingStock(closingVolume)
 						.tankNumber(tankNumber)
+                        .date(date)
 						.createdTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
 						.updatedTime(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString())
 						.build();
@@ -1887,4 +1888,5 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
         LocalDateTime dateTime = LocalDateTime.parse(date + " " + time, inputFormatter);
         return dateTime.format(outputFormatter); // Time is already IST from UI
     }
+
 }
