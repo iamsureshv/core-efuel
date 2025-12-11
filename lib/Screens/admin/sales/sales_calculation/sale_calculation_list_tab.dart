@@ -1,4 +1,3 @@
-import 'package:efuelsoft/Screens/admin/sales/sales_calculation/view_selected_sales_calculation/rejected_sales_calculation_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/closing_volume_provider.dart';
 
@@ -13,7 +12,7 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
   String? selectedStatus;
   int? petrolPumpId;
   bool _isInitialized = false;
-  final List<String> creditStatusList = ["Pending/Approved", "Rejected"];
+  final List<String> creditStatusList = ["Pending", "Approved", "Rejected"];
 
   @override
   void initState() {
@@ -45,26 +44,33 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
 
     final nonFuelSaleData = ref.watch(getDensityListProvider(apiParams));
 
-    return Column(
-      children: [
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
-          child: Row(
-            children: [
-              Expanded(child: _buildMonthSelector(context, selectedMonth)),
-              SizedBox(width: Constant.SIZE_10),
-              Expanded(child: _buildStatusSelector(context)),
-            ],
+    return RefreshIndicator(
+      color: Constant.GREEN_PRIMARY,
+      onRefresh: () async {
+        ref.invalidate(getDensityListProvider);
+      },
+      child: Column(
+        children: [
+          Padding(
+            padding:
+                EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
+            child: Row(
+              children: [
+                Expanded(child: _buildMonthSelector(context, selectedMonth)),
+                SizedBox(width: Constant.SIZE_10),
+                Expanded(child: _buildStatusSelector(context)),
+              ],
+            ),
           ),
-        ),
-        Expanded(
-          child: nonFuelSaleData.when(
-            data: (data) => _buildSaleList(context, data, selectedMonth),
-            loading: () => Center(child: ColorLoader3()),
-            error: (_, __) => _buildErrorWidget(context),
+          Expanded(
+            child: nonFuelSaleData.when(
+              data: (data) => _buildSaleList(context, data, selectedMonth),
+              loading: () => Center(child: ColorLoader3()),
+              error: (_, __) => _buildErrorWidget(context),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -72,12 +78,14 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
     final isSelectAllOrEmpty = selectedMonth == null || selectedMonth == "All";
 
     return _SelectionField(
-      title: isSelectAllOrEmpty ? "Select Month" : selectedMonth!,
+      title: isSelectAllOrEmpty ? "Select Month" : selectedMonth,
       items: ListUtil.monthList,
       selectedValue: isSelectAllOrEmpty ? null : selectedMonth,
       selectedFilter: !isSelectAllOrEmpty,
-      onItemSelected: (val) =>
-          ref.read(selectedMonthProvider.notifier).state = val,
+      onItemSelected: (val) {
+        ref.read(selectedMonthProvider.notifier).state = val ?? "All";
+        setState(() => selectedMonth = val);
+      },
     );
   }
 
@@ -88,7 +96,7 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
       selectedValue: selectedStatus,
       selectedFilter: selectedStatus != null,
       onItemSelected: (val) {
-        ref.read(selectedStatusProvider.notifier).state = val;
+        ref.read(selectedStatusProvider.notifier).state = val ?? '';
         setState(() => selectedStatus = val);
       },
     );
@@ -296,18 +304,18 @@ class _CurrentStockTabState extends ConsumerState<CurrentStockTab> {
     Utils.printLog(" Rejected Remark ${sale['rejectedRemark']}");
 
     if (sale['status'] == "Rejected") {
-      showModalBottomSheet(
+      Utils.showAnimatedBottomDialog(
         context: context,
-        isScrollControlled: true,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-              top: Radius.circular(Constant.CONTAINER_SIZE_20)),
+        header: "",
+        child: ViewRejectedSalesCalculationBottomSheet(
+          saleId: sale['id'] ?? "",
+          saleDate: sale['date'] ?? "",
+          status: sale['status'] ?? "",
+          managerName: sale['user'] ?? "",
+          openingBalance: sale['openingBalance'] ?? "0.0",
+          closingBalance: sale['closingBalance'] ?? "0.0",
+          shiftList: sale['rejectedRemark'],
         ),
-        backgroundColor: Constant.WHITE_SECONDARY,
-        builder: (context) {
-          return ViewRejectedSalesCalculationBottomSheet(
-              shiftList: sale['rejectedRemark']);
-        },
       );
     } else {
       NavUtil.navigateToPushScreen(context, screen);
@@ -347,7 +355,7 @@ class _SelectionField extends StatelessWidget {
   final List<String> items;
   final String? selectedValue;
   final bool selectedFilter;
-  final Function(String) onItemSelected;
+  final Function(String?) onItemSelected;
 
   const _SelectionField({
     required this.title,
@@ -371,7 +379,9 @@ class _SelectionField extends StatelessWidget {
       child: Container(
         height: Constant.CONTAINER_SIZE_38,
         padding: EdgeInsets.symmetric(
-            horizontal: Constant.CONTAINER_SIZE_12, vertical: Constant.SIZE_10),
+          horizontal: Constant.CONTAINER_SIZE_12,
+          vertical: Constant.SIZE_10,
+        ),
         decoration: BoxDecoration(
           color: selectedValue != null
               ? Constant.GREEN_SECONDARY
@@ -394,17 +404,16 @@ class _SelectionField extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
+
+            /// CLOSE / DROPDOWN ICON
             GestureDetector(
               onTap: selectedFilter
-                  ? () => onItemSelected(title == "Select Status" ? '' : 'All')
-                  : () => showSelectionBottomSheet(
-                        context: context,
-                        title: title,
-                        items: items,
-                        selectedFilter: selectedFilter,
-                        selectedValue: selectedValue,
-                        onItemSelected: onItemSelected,
-                      ),
+                  ? () {
+                      /// VERY IMPORTANT:
+                      /// Must send null (not '') to clear properly
+                      onItemSelected(null);
+                    }
+                  : null,
               child: SizedBox(
                 height: Constant.SIZE_10,
                 width: Constant.SIZE_10,

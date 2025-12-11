@@ -1,7 +1,6 @@
 import 'package:efuelsoft/Screens/admin/cso_reports/cso_reports_tabs.dart';
 import 'package:efuelsoft/Screens/admin/cso_reports/view_cso_reports.dart';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/widgets/side_drawer.dart';
 
 class CSOReportsList extends ConsumerStatefulWidget {
   const CSOReportsList({super.key});
@@ -47,21 +46,27 @@ class _CSOReportsListState extends ConsumerState<CSOReportsList> {
         NavUtil.navigateToPushScreen(context, const DrawerScreen());
         return false;
       },
-      child: Scaffold(
-        appBar: CustomAppBar(
-          leading: IconButton(
-            icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
-            onPressed: () =>
-                NavUtil.navigateToPushScreen(context, const DrawerScreen()),
+      child: RefreshIndicator(
+        color: Constant.GREEN_PRIMARY,
+        onRefresh: () async {
+          ref.invalidate(getCSOReportsProvider);
+        },
+        child: Scaffold(
+          appBar: CustomAppBar(
+            leading: IconButton(
+              icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+              onPressed: () =>
+                  NavUtil.navigateToPushScreen(context, const DrawerScreen()),
+            ),
+            title: "CSO Reports",
+            backgroundColor: Constant.WHITE_SECONDARY,
           ),
-          title: "CSO Reports",
           backgroundColor: Constant.WHITE_SECONDARY,
-        ),
-        backgroundColor: Constant.WHITE_SECONDARY,
-        body: csoReports.when(
-          loading: () => Center(child: ColorLoader3()),
-          error: (error, _) => _buildErrorText(context, error),
-          data: (data) => _buildReportList(context, data),
+          body: csoReports.when(
+            loading: () => Center(child: ColorLoader3()),
+            error: (error, _) => _buildErrorText(context, error),
+            data: (data) => _buildReportList(context, data),
+          ),
         ),
       ),
     );

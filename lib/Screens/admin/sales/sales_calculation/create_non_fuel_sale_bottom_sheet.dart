@@ -302,7 +302,7 @@ class _CreateNonFuelSaleBottomSheetState
             context,
             label: "Payment Type",
             selectedValue: paymentType ?? "",
-            selecedType: "paymentType",
+            selecedType: "creditPaymentType",
             onSelected: (val) {
               setState(() => paymentType = val);
               _updateProduct();

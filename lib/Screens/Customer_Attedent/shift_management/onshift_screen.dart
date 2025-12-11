@@ -66,16 +66,22 @@ class ShiftDateTimePageState extends ConsumerState<OnShiftScreen> {
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
 
-    return Scaffold(
-      appBar: _buildAppBar(context),
-      backgroundColor: Constant.WHITE_SECONDARY,
-      body: Stack(
-        children: [
-          _buildMainContent(context, height, shiftListAsync),
-          if (isLoading) const Center(child: ColorLoader3()),
-        ],
+    return RefreshIndicator(
+      color: Constant.GREEN_PRIMARY,
+      onRefresh: () async {
+        ref.invalidate(getShiftLitProvider);
+      },
+      child: Scaffold(
+        appBar: _buildAppBar(context),
+        backgroundColor: Constant.WHITE_SECONDARY,
+        body: Stack(
+          children: [
+            _buildMainContent(context, height, shiftListAsync),
+            if (isLoading) const Center(child: ColorLoader3()),
+          ],
+        ),
+        floatingActionButton: _buildFAB(shiftListAsync, width),
       ),
-      floatingActionButton: _buildFAB(shiftListAsync, width),
     );
   }
 

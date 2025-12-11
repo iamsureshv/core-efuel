@@ -8,8 +8,10 @@ class NetworkUrl {
   // Base URLs
 
   // static const String BASE_URL = 'http://34.205.228.234:9091/'; // AWS
+  static const String BASE_URL = 'http://13.203.37.119:9091/'; // New AWS Instance
 
-  static const String BASE_URL = 'http://192.168.1.9:9091/'; // Local
+
+  // static const String BASE_URL = 'http://192.168.1.7:9091/'; // Local
 
   // -------------------Auth -------------------
   static const String loginUrl = "efuel/auth/login";

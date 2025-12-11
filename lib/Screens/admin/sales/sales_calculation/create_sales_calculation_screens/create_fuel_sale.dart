@@ -39,7 +39,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   final Set<String> _prefilledTabs = {};
   final Map<String, TextEditingController> _dateControllers = {};
   final Map<String, TextEditingController> _timeControllers = {};
-  final Map<String, List<File>> _receiptImages = {};
+  final Map<String, List<dynamic>> _receiptImages = {};
   int loginUserId = 0;
   int petrolPumpId = 0;
   bool isDataLoaded = false;
@@ -54,6 +54,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   String scannedText = '';
   List<Map<String, String>> parsedResults = [];
   bool _isInitialized = false;
+  bool isFirstTime = true;
 
   @override
   void initState() {
@@ -80,6 +81,8 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
             //  Restore nozzle IDs from cached unitResponses
             final cachedNozzles = <int>{};
+            final cachedNozzleNumber = <int>{};
+
             for (var unit in cachedData.unitResponses) {
               for (var nozzle in unit.dispensingUnitSales ?? []) {
                 if (nozzle.nozzleId != null) {
@@ -87,6 +90,9 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                 }
               }
             }
+            ref.read(nozzleNumberProvider.notifier).state =
+                cachedNozzleNumber.toList();
+
             ref.read(nozzleIdsProvider.notifier).state = cachedNozzles.toList();
             Utils.printLog(" Restored Nozzle IDs: ${cachedNozzles.toList()}");
 
@@ -95,6 +101,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
         } else {
           // New entry case — reset providers
           ref.invalidate(nozzleIdsProvider);
+          ref.invalidate(nozzleNumberProvider);
           ref.invalidate(dispensingUnitsProvider);
         }
       });
@@ -474,7 +481,6 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
             color: Constant.WHITE_SECONDARY,
             child: Column(
               children: [
-                // ----------------- Image Section -----------------
                 Container(
                   margin: const EdgeInsets.all(12.0),
                   padding:
@@ -578,7 +584,6 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                   ),
                 ),
 
-                // ----------------- Date & Time Section -----------------
                 Container(
                   decoration: AppStyles.cardContainerDecoration(context),
                   margin: const EdgeInsets.all(12.0),
@@ -644,8 +649,8 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
                           final cumVolume =
                               filtered.isNotEmpty ? filtered.first : '';
-                          debugPrint(
-                              "🧾 Matched: DU=$selectedDU | Nozzle=${item.nozzleId} | CumVolume=$cumVolume");
+                          // debugPrint(
+                          //     "🧾 Matched: DU=$selectedDU | Nozzle=${item.nozzleId} | CumVolume=$cumVolume");
 
                           return Column(
                             children: [
@@ -654,12 +659,12 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                                       id: index,
                                       nozzle: item.nozzleId?.toString() ?? "",
                                       nozzleNumber:
-                                          item.nozzleId?.toString() ?? "",
+                                          item.nozzleNumber?.toString() ?? "",
                                       opening: item.openingNozzleReading
                                               ?.toString() ??
                                           "",
                                       dispensingUnit: selectedDU,
-                                      pricePerLiter: item.salesAmount ?? 0.0,
+                                      pricePerLiter: item.fuelPrice ?? 0.0,
                                       cumulativeVolume: cumVolume,
                                     )
                                   : _buildNozzleSection(
@@ -731,137 +736,188 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     bool isError = false;
     bool isOcrValueSet = false;
 
-    return StatefulBuilder(
-      builder: (context, setState) {
-        Future<void> calculateVolumeAndAmount() async {
-          final open = double.tryParse(openingController.text) ?? 0;
-          final close = double.tryParse(closingController.text) ?? 0;
+    Future<void> calculateVolumeAndAmount() async {
+      final open = double.tryParse(openingController.text) ?? 0;
+      final close = double.tryParse(closingController.text) ?? 0;
 
-          if (close < open) {
-            isError = true;
-            volumeController.text = '';
-            amountController.text = '';
-            print("❌ Error: Closing reading $close is less than Opening $open");
-            return;
-          }
+      if (close < open) {
+        isError = true;
+        volumeController.text = '';
+        amountController.text = '';
+        print("❌ Error: Closing reading $close is less than Opening $open");
+        return;
+      }
 
-          isError = false;
-          final volume = close - open;
-          final amount = volume * pricePerLiter;
-          volumeController.text = volume.toStringAsFixed(2);
-          amountController.text = amount.toStringAsFixed(2);
-          print(
-              "✅ Step 1: Open=$open, Close=$close, Volume=$volume, Amount=$amount");
+      isError = false;
+      final volume = close - open;
+      final amount = volume * pricePerLiter;
 
-          final reading = NozzleReadings(
-            nozzleId: int.tryParse(nozzle) ?? 0,
-            nozzleNumber: int.tryParse(nozzleNumber) ?? 0,
-            openingReading: open,
-            closingReading: close,
-            saleVolume: volume,
-            saleAmount: amount,
-            fuelType: fuelType ?? '',
-          );
+      volumeController.text = volume.toStringAsFixed(2);
+      amountController.text = amount.toStringAsFixed(2);
+      print(
+          "✅ Step 1: Open=$open, Close=$close, Volume=$volume, Amount=$amount");
 
-          readingsByUnit.putIfAbsent(dispensingUnit, () => []);
-          final idx = readingsByUnit[dispensingUnit]!
-              .indexWhere((r) => r.nozzleId == reading.nozzleId);
-          if (idx >= 0) {
-            readingsByUnit[dispensingUnit]![idx] = reading;
-          } else {
-            readingsByUnit[dispensingUnit]!.add(reading);
-          }
-          print(
-              "✅ Step 2: Updated readingsByUnit for nozzleId=${reading.nozzleId}");
+      final reading = NozzleReadings(
+        nozzleId: int.tryParse(nozzle) ?? 0,
+        nozzleNumber: int.tryParse(nozzleNumber) ?? 0,
+        openingReading: open,
+        closingReading: close,
+        saleVolume: volume,
+        saleAmount: amount,
+        fuelType: fuelType ?? '',
+      );
 
-          String? base64String;
-          if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
-            Uint8List imageBytes =
-                await _receiptImages[dispensingUnit]!.first.readAsBytes();
+      readingsByUnit.putIfAbsent(dispensingUnit, () => []);
+      final idx = readingsByUnit[dispensingUnit]!
+          .indexWhere((r) => r.nozzleId == reading.nozzleId);
+      if (idx >= 0) {
+        readingsByUnit[dispensingUnit]![idx] = reading;
+      } else {
+        readingsByUnit[dispensingUnit]!.add(reading);
+      }
+      print(
+          "✅ Step 2: Updated readingsByUnit for nozzleId=${reading.nozzleId}");
+
+      String? base64String;
+      if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
+        final dynamic firstItem = _receiptImages[dispensingUnit]!.first;
+        if (widget.isEdit) {
+          // Utils.getValidFile likely returns Future<bool>, so await it.
+          // if (Utils.isValidFile(firstItem)) {
+          //   Utils.printLog("Im in Edit and Valid File");
+          //   // Assume it's a File when valid
+          //   final file = firstItem as File;
+          //   Uint8List imageBytes = await file.readAsBytes();
+          //   base64String = base64Encode(imageBytes);
+          // } else {
+          //   Utils.printLog("Im in Edit and Invalid File");
+          //   Utils.printLog(
+          //       "First Item Type: ${firstItem.runtimeType}, Value: ${firstItem.toString()}");
+
+          //   final cleaned =
+          //       firstItem.replaceAll("File: '", "").replaceAll("'", "");
+
+          //   // If not a valid file, assume stored value is already a base64 String
+          //   base64String = cleaned;
+          // }
+
+          if (Utils.isValidFile(firstItem)) {
+            // It's a real File → encode normally
+            final file = firstItem as File;
+            Uint8List imageBytes = await file.readAsBytes();
             base64String = base64Encode(imageBytes);
-          }
-
-          final String? date = _dateControllers[dispensingUnit]?.text;
-          final String? time = _timeControllers[dispensingUnit]?.text;
-
-          Utils.printLog("Date: $date, Time: $time");
-
-          final fuelRequest = FuelSaleRequests(
-            id: id,
-            dispensingUnit: dispensingUnit,
-            date: widget.saleDate,
-            time: time,
-            receiptCopy: base64String,
-            nozzleReadings: readingsByUnit[dispensingUnit] ?? [],
-          );
-
-          final currentState = ref.read(salesCalculationProvider);
-          final existingList = currentState.fuelSaleRequests ?? [];
-
-          final existingIdx = existingList.indexWhere(
-            (req) => req.dispensingUnit == dispensingUnit && req.date == date,
-          );
-
-          if (existingIdx >= 0) {
-            final updatedList = [...existingList];
-            updatedList[existingIdx] = fuelRequest;
-            ref
-                .read(salesCalculationProvider.notifier)
-                .updateFuelSaleRequests(updatedList);
           } else {
-            final updatedList = [...existingList, fuelRequest];
-            // ref.read(salesCalculationProvider.notifier).setOpeningBalance(
-            //     double.tryParse(widget.openingBalance) ?? 0.0);
-            ref
-                .read(salesCalculationProvider.notifier)
-                .updateFuelSaleRequests(updatedList);
+            Utils.printLog("Im in Edit and Invalid File");
+            Utils.printLog(
+                "First Item Type: ${firstItem.runtimeType}, Value: ${firstItem.toString()}");
+
+            // Extract correct filename
+            final raw = firstItem.toString();
+            final clean = cleanFileName(raw);
+
+            base64String = clean; // store only filename
           }
+        } else {
+          Utils.printLog("Im in Create and Vaild File");
 
-          // Total Sale Calculation
-          double totalSaleAmount = 0.0;
-          for (final unit in readingsByUnit.values) {
-            for (final reading in unit) {
-              totalSaleAmount += reading.saleAmount ?? 0.0;
-            }
-          }
-          ref.read(totalSaleAmountProvider.notifier).state = totalSaleAmount;
+          // In non-edit case we expect a File
+          final file = firstItem as File;
+          Uint8List imageBytes = await file.readAsBytes();
+          base64String = base64Encode(imageBytes);
+        }
+      }
 
-          // ✅ Step 5: Group Responses by Fuel Type
-          print("Step 5: Starting grouping by fuelType...");
+      final String? date = _dateControllers[dispensingUnit]?.text;
+      final String? time = _timeControllers[dispensingUnit]?.text;
 
-          final groupedByFuelType = <String, List<NozzleReadings>>{};
+      Utils.printLog("Date: $date, Time: $time");
 
-          for (final request in existingList) {
-            for (final r in request.nozzleReadings ?? []) {
-              final fuelType = r.fuelType ?? "";
-              groupedByFuelType.putIfAbsent(fuelType, () => []);
-              groupedByFuelType[fuelType]!.add(r);
-            }
-          }
+      final fuelRequest = FuelSaleRequests(
+        id: id,
+        dispensingUnit: dispensingUnit,
+        date: widget.saleDate,
+        time: time,
+        receiptCopy: base64String,
+        nozzleReadings: readingsByUnit[dispensingUnit] ?? [],
+      );
 
-          // Convert to FuelSaleResponses list
-          final List<FuelSaleResponses> updatedGroupedList = [];
-          groupedByFuelType.forEach((fuelType, readings) {
-            double qty = 0;
-            double amount = 0;
+      final currentState = ref.read(salesCalculationProvider);
+      final existingList = currentState.fuelSaleRequests ?? [];
 
-            for (var r in readings) {
-              qty += r.saleVolume ?? 0;
-              amount += r.saleAmount ?? 0;
-            }
+      final existingIdx = existingList.indexWhere(
+        (req) => req.dispensingUnit == dispensingUnit && req.date == date,
+      );
 
-            updatedGroupedList.add(FuelSaleResponses(
-              fuelType: fuelType,
-              quantity: qty,
-              salesAmount: amount,
-            ));
-          });
+      if (existingIdx >= 0) {
+        final updatedList = [...existingList];
+        updatedList[existingIdx] = fuelRequest;
+        ref
+            .read(salesCalculationProvider.notifier)
+            .updateFuelSaleRequests(updatedList);
+      } else {
+        final updatedList = [...existingList, fuelRequest];
+        ref
+            .read(salesCalculationProvider.notifier)
+            .updateFuelSaleRequests(updatedList);
+      }
 
-// ✅ update state
-          ref.read(fuelSaleResponsesProvider.notifier).state =
-              updatedGroupedList;
+      // Total Sale Calculation
+      double totalSaleAmount = 0.0;
+      for (final unit in readingsByUnit.values) {
+        for (final reading in unit) {
+          totalSaleAmount += reading.saleAmount ?? 0.0;
+        }
+      }
+      ref.read(totalSaleAmountProvider.notifier).state = totalSaleAmount;
+
+      // ✅ Step 5: Group Responses by Fuel Type
+      print("Step 5: Starting grouping by fuelType...");
+
+      final groupedByFuelType = <String, List<NozzleReadings>>{};
+
+      for (final request in existingList) {
+        for (final r in request.nozzleReadings ?? []) {
+          final fuelType = r.fuelType ?? "";
+          groupedByFuelType.putIfAbsent(fuelType, () => []);
+          groupedByFuelType[fuelType]!.add(r);
+        }
+      }
+
+      final List<FuelSaleResponses> updatedGroupedList = [];
+
+      groupedByFuelType.forEach((fuelType, readings) {
+        double qty = 0;
+        double amount = 0;
+
+        for (var r in readings) {
+          qty += r.saleVolume ?? 0;
+          amount += r.saleAmount ?? 0;
         }
 
+        updatedGroupedList.add(FuelSaleResponses(
+          fuelType: fuelType,
+          quantity: qty,
+          salesAmount: amount,
+        ));
+      });
+      print("✅ Step 6: Grouped by fuelType: $updatedGroupedList");
+
+      // Utils.printLog(
+      //     "🔍@2@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+      ref.read(fuelSaleResponsesProvider.notifier).state = updatedGroupedList;
+    }
+
+    return StatefulBuilder(
+      builder: (context, setState) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Utils.printLog("Im in Edit Screen Callback");
+
+          if (widget.isEdit && !isOcrValueSet) {
+            Utils.printLog("Im in Edit Scrren But Not Set OCR Value");
+            isOcrValueSet = true;
+            calculateVolumeAndAmount();
+          }
+        });
         // SET OCR VALUE AND TRIGGER CALCULATION ON FIRST BUILD
         if (!isOcrValueSet) {
           final matchedNozzles = finalData['nozzles'].where((nozzleData) =>
@@ -1115,7 +1171,6 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     try {
       final cleanedPath = await Utils.preprocessImage(imagePath);
       final inputImage = InputImage.fromFilePath(cleanedPath);
-      // final inputImage = InputImage.fromFilePath(imagePath);
       final textRecognizer =
           TextRecognizer(script: TextRecognitionScript.latin);
       final recognizedText = await textRecognizer.processImage(inputImage);
@@ -1187,7 +1242,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
         }
 
         final vtotMatch = RegExp(
-          r'Vto[lt]?:?\s*([0-9]+\.[0-9]+)',
+          r'Vo[lt]?:?\s*([0-9]+\.[0-9]+)',
           caseSensitive: false,
         ).firstMatch(originalLine);
 
@@ -1552,6 +1607,13 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
     // Final validation: Are all expected nozzles added?
     return recordedNozzleIds.containsAll(expectedNozzleIds ?? {});
+  }
+
+  String cleanFileName(String value) {
+    value = value.replaceAll("File:", "").trim();
+    value = value.replaceAll("'", "");
+    value = value.replaceAll('"', "");
+    return value;
   }
 }
 //1557

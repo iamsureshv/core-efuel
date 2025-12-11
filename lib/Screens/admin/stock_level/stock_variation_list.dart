@@ -41,86 +41,92 @@ class _StockVariationScreenState extends ConsumerState<StockVariationScreen> {
 
     final stockLevel = ref.watch(getStockLevelsVariationProvider(params));
 
-    return Scaffold(
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _MonthSelector(
-              selectedMonth: selectedMonth,
-              onMonthChanged: (month) {
-                setState(() => selectedMonth = month);
-              },
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0),
-              child: _LegendRow(),
-            ),
-            const SizedBox(height: 10),
-            stockLevel.when(
-              data: (data) {
-                var stockData = data.data ?? [];
+    return RefreshIndicator(
+      color: Constant.GREEN_PRIMARY,
+      onRefresh: () async {
+        ref.invalidate(getStockLevelsVariationProvider);
+      },
+      child: Scaffold(
+        body: Container(
+          color: Constant.WHITE_SECONDARY,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _MonthSelector(
+                selectedMonth: selectedMonth,
+                onMonthChanged: (month) {
+                  setState(() => selectedMonth = month);
+                },
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.0),
+                child: _LegendRow(),
+              ),
+              const SizedBox(height: 10),
+              stockLevel.when(
+                data: (data) {
+                  var stockData = data.data ?? [];
 
-                if (selectedMonth != "All") {
-                  stockData = stockData
-                      .where((m) =>
-                          m.monthYear?.startsWith(selectedMonth) ?? false)
-                      .toList();
-                }
+                  if (selectedMonth != "All") {
+                    stockData = stockData
+                        .where((m) =>
+                            m.monthYear?.startsWith(selectedMonth) ?? false)
+                        .toList();
+                  }
 
-                for (var monthData in stockData) {
-                  monthData.stockLeveldata?.sort((a, b) {
-                    final dateA =
-                        DateFormat("dd/MM/yyyy").parse(a.date ?? "01/01/1900");
-                    final dateB =
-                        DateFormat("dd/MM/yyyy").parse(b.date ?? "01/01/1900");
+                  for (var monthData in stockData) {
+                    monthData.stockLeveldata?.sort((a, b) {
+                      final dateA = DateFormat("dd/MM/yyyy")
+                          .parse(a.date ?? "01/01/1900");
+                      final dateB = DateFormat("dd/MM/yyyy")
+                          .parse(b.date ?? "01/01/1900");
+                      return dateB.compareTo(dateA);
+                    });
+                  }
+
+                  stockData.sort((a, b) {
+                    final format = DateFormat("MMMM-yyyy");
+                    final dateA = format.parse(a.monthYear ?? "January-1900");
+                    final dateB = format.parse(b.monthYear ?? "January-1900");
                     return dateB.compareTo(dateA);
                   });
-                }
 
-                stockData.sort((a, b) {
-                  final format = DateFormat("MMMM-yyyy");
-                  final dateA = format.parse(a.monthYear ?? "January-1900");
-                  final dateB = format.parse(b.monthYear ?? "January-1900");
-                  return dateB.compareTo(dateA);
-                });
-
-                if (stockData.isEmpty) {
-                  return Expanded(
-                    child: Center(
-                      child: Text(
-                        "No stock data available",
-                        style: AppStyles.customTextStyle(
-                          context,
-                          Constant.BLACK_PRIMARY,
-                          Constant.FONT_WEIGHT_400,
-                          Constant.CONTAINER_SIZE_16,
+                  if (stockData.isEmpty) {
+                    return Expanded(
+                      child: Center(
+                        child: Text(
+                          "No stock data available",
+                          style: AppStyles.customTextStyle(
+                            context,
+                            Constant.BLACK_PRIMARY,
+                            Constant.FONT_WEIGHT_400,
+                            Constant.CONTAINER_SIZE_16,
+                          ),
                         ),
                       ),
+                    );
+                  }
+
+                  return Expanded(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.only(bottom: 100),
+                      itemCount: stockData.length,
+                      itemBuilder: (context, index) {
+                        final monthData = stockData[index];
+                        return _MonthSection(
+                          month: monthData.monthYear ?? "",
+                          entries: monthData.stockLeveldata ?? [],
+                        );
+                      },
                     ),
                   );
-                }
-
-                return Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 100),
-                    itemCount: stockData.length,
-                    itemBuilder: (context, index) {
-                      final monthData = stockData[index];
-                      return _MonthSection(
-                        month: monthData.monthYear ?? "",
-                        entries: monthData.stockLeveldata ?? [],
-                      );
-                    },
-                  ),
-                );
-              },
-              loading: () =>
-                  const Expanded(child: Center(child: ColorLoader3())),
-              error: (err, _) => Expanded(child: Center(child: Text("$err"))),
-            ),
-          ],
+                },
+                loading: () =>
+                    const Expanded(child: Center(child: ColorLoader3())),
+                error: (err, _) => Expanded(child: Center(child: Text("$err"))),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -1,5 +1,4 @@
 import 'package:efuelsoft/Screens/admin/density_register_screen/create_density_register/create_density_register.dart';
-import 'package:efuelsoft/Screens/admin/density_register_screen/create_density_register_provider.dart';
 import 'package:efuelsoft/Screens/admin/density_register_screen/density_details_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
@@ -36,8 +35,7 @@ class _RegisteredDensityListState extends ConsumerState<RegisteredDensityList> {
       return Center(child: ColorLoader3());
     }
     final params = jsonEncode({
-      'partUrl':
-          "${NetworkUrl.densitylistUrl}$petrolPumpId",
+      'partUrl': "${NetworkUrl.densitylistUrl}$petrolPumpId",
     });
 
     final densityAsync = ref.watch(getDensityListProvider(params));
@@ -47,34 +45,40 @@ class _RegisteredDensityListState extends ConsumerState<RegisteredDensityList> {
         NavUtil.navigateToPushScreen(context, const DashboardScreen());
         return false;
       },
-      child: Scaffold(
-        appBar: CustomAppBar(
-          leading: IconButton(
-            icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
-            onPressed: () =>
-                NavUtil.navigateToPushScreen(context, const DashboardScreen()),
-          ),
-          title: "Density Register",
-          backgroundColor: Constant.WHITE_SECONDARY,
-          actions: [
-            IconButton(
-              icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
-              onPressed: () => _showDownloadDialog(context),
-            )
-          ],
-        ),
-        backgroundColor: Constant.WHITE_SECONDARY,
-        body: Column(
-          children: [
-            _buildMonthSelector(),
-            Expanded(
-              child: densityAsync.when(
-                loading: () => Center(child: ColorLoader3()),
-                error: (_, __) => _buildErrorState(context),
-                data: (data) => _buildDensityList(context, data),
-              ),
+      child: RefreshIndicator(
+        color: Constant.GREEN_PRIMARY,
+        onRefresh: () async {
+          ref.invalidate(getDensityListProvider);
+        },
+        child: Scaffold(
+          appBar: CustomAppBar(
+            leading: IconButton(
+              icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+              onPressed: () => NavUtil.navigateToPushScreen(
+                  context, const DashboardScreen()),
             ),
-          ],
+            title: "Density Register",
+            backgroundColor: Constant.WHITE_SECONDARY,
+            actions: [
+              IconButton(
+                icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
+                onPressed: () => _showDownloadDialog(context),
+              )
+            ],
+          ),
+          backgroundColor: Constant.WHITE_SECONDARY,
+          body: Column(
+            children: [
+              _buildMonthSelector(),
+              Expanded(
+                child: densityAsync.when(
+                  loading: () => Center(child: ColorLoader3()),
+                  error: (_, __) => _buildErrorState(context),
+                  data: (data) => _buildDensityList(context, data),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

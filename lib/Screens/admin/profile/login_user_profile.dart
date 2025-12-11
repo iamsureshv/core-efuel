@@ -2,7 +2,6 @@ import 'package:efuelsoft/Screens/admin/profile/settings_screen.dart';
 import 'package:efuelsoft/Screens/admin/profile/update_profile_details_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/AddEmployeeProvider/add_employee_provider.dart';
-import 'package:efuelsoft/utility/base_image_api.dart';
 
 class LoginUserProfileScreen extends ConsumerStatefulWidget {
   const LoginUserProfileScreen({super.key});
@@ -54,129 +53,135 @@ class LoginUserProfileScreenState
 
     final userProfileDetails = ref.watch(getProfileDetailsProvider(params));
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          onPressed: () =>
-              NavUtil.navigateToPushScreen(context, const DashboardScreen()),
-          icon: SvgPicture.asset(
-            ImageAndSvgUtils.ARROW_BACKWORD_IOS,
-            color: Constant.WHITE_PRIMARY,
-          ),
-        ),
-        surfaceTintColor: Constant.transparent,
-        backgroundColor: Constant.GREEN_PRIMARY,
-        elevation: 0,
-        automaticallyImplyLeading: false,
-        title: Text(
-          "Profile",
-          style: AppStyles.customTextStyle(
-            context,
-            Constant.WHITE_PRIMARY,
-            FontWeight.w700,
-            Constant.CONTAINER_SIZE_18,
-          ),
-        ),
-        // centerTitle: true,
-        actions: [
-          if (userRole == StringsUtil.ROLE_ADMIN)
-            Padding(
-              padding: EdgeInsets.only(right: Constant.SIZE_06),
-              child: userProfileDetails.whenOrNull(
-                data: (data) {
-                  if (data.userProfileResponse?.profileResponse == null) {
-                    return Container();
-                  }
-
-                  final profileResponse =
-                      data.userProfileResponse?.profileResponse;
-                  return IconButton(
-                    onPressed: () {
-                      NavUtil.navigateToPushScreen(
-                        context,
-                        SettingsScreen(
-                            notificationType:
-                                profileResponse?.notificationType ?? ""),
-                      );
-                    },
-                    icon: SvgPicture.asset(
-                      ImageAndSvgUtils.SETTING_SVG,
-                      color: Constant.WHITE_PRIMARY,
-                    ),
-                  );
-                },
-              ),
+    return RefreshIndicator(
+      color: Constant.GREEN_PRIMARY,
+      onRefresh: () async {
+        ref.invalidate(getProfileDetailsProvider);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            onPressed: () =>
+                NavUtil.navigateToPushScreen(context, const DashboardScreen()),
+            icon: SvgPicture.asset(
+              ImageAndSvgUtils.ARROW_BACKWORD_IOS,
+              color: Constant.WHITE_PRIMARY,
             ),
-        ],
-      ),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            userProfileDetails.when(
-              data: (userDetails) {
-                final profile =
-                    userDetails.userProfileResponse?.profileResponse;
-                final pump =
-                    userDetails.userProfileResponse?.petrolPumpResponse;
-                final subscription =
-                    userDetails.userProfileResponse?.subscriptionResponse;
+          ),
+          surfaceTintColor: Constant.transparent,
+          backgroundColor: Constant.GREEN_PRIMARY,
+          elevation: 0,
+          automaticallyImplyLeading: false,
+          title: Text(
+            "Profile",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.WHITE_PRIMARY,
+              FontWeight.w700,
+              Constant.CONTAINER_SIZE_18,
+            ),
+          ),
+          // centerTitle: true,
+          actions: [
+            if (userRole == StringsUtil.ROLE_ADMIN)
+              Padding(
+                padding: EdgeInsets.only(right: Constant.SIZE_06),
+                child: userProfileDetails.whenOrNull(
+                  data: (data) {
+                    if (data.userProfileResponse?.profileResponse == null) {
+                      return Container();
+                    }
 
-                return Column(
-                  children: [
-                    _buildProfileHeader(profile),
-                    Expanded(
-                      child: Container(
-                        color: Constant.WHITE_SECONDARY,
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            children: [
-                              _buildInfoCard(
-                                'Personal Information',
-                                _convertProfileToMap(profile),
-                              ),
-                              _buildInfoCard(
-                                'Outlet details',
-                                _convertPumpToMap(pump),
-                              ),
-                              _buildInfoCard(
-                                'Subscription Details',
-                                _convertSubToMap(subscription),
-                                includeRenewButton: true,
-                              ),
-                            ],
-                          ),
-                        ),
+                    final profileResponse =
+                        data.userProfileResponse?.profileResponse;
+                    return IconButton(
+                      onPressed: () {
+                        NavUtil.navigateToPushScreen(
+                          context,
+                          SettingsScreen(
+                              notificationType:
+                                  profileResponse?.notificationType ?? ""),
+                        );
+                      },
+                      icon: SvgPicture.asset(
+                        ImageAndSvgUtils.SETTING_SVG,
+                        color: Constant.WHITE_PRIMARY,
                       ),
-                    ),
-                    _buildLogoutButton(context),
-                  ],
-                );
-              },
-              loading: () => Center(child: ColorLoader3()),
-              error: (error, stackTrace) => Center(
-                child: Text(
-                  "Error loading data",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    FontWeight.w500,
-                    Constant.CONTAINER_SIZE_16,
-                  ),
-                ),
-              ),
-            ),
-            if (_isLoading)
-              Positioned(
-                top: 0,
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: ColorLoader3(),
+                    );
+                  },
                 ),
               ),
           ],
+        ),
+        body: SafeArea(
+          child: Stack(
+            children: [
+              userProfileDetails.when(
+                data: (userDetails) {
+                  final profile =
+                      userDetails.userProfileResponse?.profileResponse;
+                  final pump =
+                      userDetails.userProfileResponse?.petrolPumpResponse;
+                  final subscription =
+                      userDetails.userProfileResponse?.subscriptionResponse;
+
+                  return Column(
+                    children: [
+                      _buildProfileHeader(profile),
+                      Expanded(
+                        child: Container(
+                          color: Constant.WHITE_SECONDARY,
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              children: [
+                                _buildInfoCard(
+                                  'Personal Information',
+                                  _convertProfileToMap(profile),
+                                ),
+                                _buildInfoCard(
+                                  'Outlet details',
+                                  _convertPumpToMap(pump),
+                                ),
+                                _buildInfoCard(
+                                  'Subscription Details',
+                                  _convertSubToMap(subscription),
+                                  includeRenewButton: true,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      _buildLogoutButton(context),
+                    ],
+                  );
+                },
+                loading: () => Center(child: ColorLoader3()),
+                error: (error, stackTrace) => Center(
+                  child: Text(
+                    "Error loading data",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      FontWeight.w500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                ),
+              ),
+              if (_isLoading)
+                Positioned(
+                  top: 0,
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: ColorLoader3(),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

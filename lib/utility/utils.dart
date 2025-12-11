@@ -28,6 +28,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:image/image.dart' as img;
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -36,7 +37,6 @@ import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart' as ps;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:image/image.dart' as img;
 
 enum _PickOption { camera, gallery, document }
 
@@ -1584,6 +1584,32 @@ class Utils {
         return Constant.BLACK_PRIMARY;
     }
   }
+
+
+  static Future<String?> getBase64(dynamic image) async {
+  if (image == null) return null;
+
+  // CASE 1: File object → convert to base64
+  if (image is File) {
+    final bytes = await image.readAsBytes();
+    return base64Encode(bytes);
+  }
+
+  // CASE 2: Base64 string (check if it looks like base64)
+  if (image is String && image.contains(RegExp(r'^[A-Za-z0-9+/]+=*$'))) {
+    return image;
+  }
+
+  // CASE 3: Only filename from API → cannot open file
+  if (image is String && image.endsWith(".jpg")) {
+    print("⚠ Received only filename → no local file exists: $image");
+    return null;
+  }
+
+  print("❌ Unknown image type: ${image.runtimeType}");
+  return null;
+}
+
 
   // ✅ Utility to check if a single file is valid
   static bool isValidFile(File? file) {

@@ -66,7 +66,6 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
       userType = roles;
       _isInitialized = true;
 
-      // only assign default if nothing was passed from arguments
       if (selectedTab == null) {
         if (roles != "ADMIN") {
           selectedTab = ApprovalTab.credit;
@@ -90,30 +89,57 @@ class _AdminApprovalScreenState extends ConsumerState<AdminApprovalScreen> {
         NavUtil.navigateToPushScreen(context, const DashboardScreen());
         return false;
       },
-      child: Scaffold(
-        appBar: CustomAppBar(
-          title: StringsUtil.APPROVAL_TEXT,
-          backgroundColor: Constant.WHITE_SECONDARY,
-          leading: IconButton(
-            icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
-            onPressed: () {
-              NavUtil.navigateToPushScreen(context, const DashboardScreen());
-            },
+      child: RefreshIndicator(
+        color: Constant.GREEN_PRIMARY,
+        onRefresh: () async {
+          switch (selectedTab) {
+            case ApprovalTab.credit:
+              ref.invalidate(getCreditAndSalaryApprovalListProvider);
+              break;
+            case ApprovalTab.creditPayment:
+              ref.invalidate(getCreditPaymentApprovalListProvider);
+              break;
+            case ApprovalTab.salesCalculation:
+              ref.invalidate(getSalesCalculationApprovalProvider);
+              break;
+            case ApprovalTab.expense:
+              ref.invalidate(getExpansesApprovalListProvider);
+              break;
+            case ApprovalTab.advanceSalary:
+              ref.invalidate(getCreditAndSalaryApprovalListProvider);
+              break;
+            case ApprovalTab.other:
+              ref.invalidate(getApprovalListProvider);
+              break;
+            case null:
+              throw UnimplementedError();
+          }
+        },
+        child: Scaffold(
+          appBar: CustomAppBar(
+            title: StringsUtil.APPROVAL_TEXT,
+            backgroundColor: Constant.WHITE_SECONDARY,
+            leading: IconButton(
+              icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+              onPressed: () {
+                NavUtil.navigateToPushScreen(context, const DashboardScreen());
+              },
+            ),
           ),
-        ),
-        body: Container(
-          color: Constant.WHITE_SECONDARY,
-          child: Padding(
-            padding: EdgeInsets.all(Constant.CONTAINER_SIZE_15),
-            child: Column(
-              children: [
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: _buildTabButtons(),
-                ),
-                SizedBox(height: Constant.CONTAINER_SIZE_15),
-                Expanded(child: _buildTabContent()),
-              ],
+          body: Container(
+            color: Constant.WHITE_SECONDARY,
+            child: Padding(
+              padding: EdgeInsets.all(Constant.CONTAINER_SIZE_15),
+              child: Column(
+                children: [
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: _buildTabButtons(),
+                  ),
+                  SizedBox(height: Constant.CONTAINER_SIZE_15),
+                  Expanded(child: _buildTabContent()),
+                ],
+              ),
             ),
           ),
         ),

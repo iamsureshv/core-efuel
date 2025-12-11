@@ -1,6 +1,5 @@
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/provider/CreateProfitAndLossProvider/create_profit_loss_provider.dart';
-import 'package:efuelsoft/widgets/side_drawer.dart';
 
 class ProfitAndLostList extends ConsumerStatefulWidget {
   const ProfitAndLostList({super.key});
@@ -47,31 +46,37 @@ class ProfitAndLostListState extends ConsumerState<ProfitAndLostList> {
         NavUtil.navigateToPushScreen(context, const DrawerScreen());
         return false;
       },
-      child: Scaffold(
-        appBar: _buildAppBar(context),
-        body: Container(
-          color: Constant.WHITE_SECONDARY,
-          child: Column(
-            children: [
-              Expanded(
-                child: profitLossAsync.when(
-                  data: (data) =>
-                      _buildMonthList(context, data.availableMonths),
-                  loading: () => Center(child: ColorLoader3()),
-                  error: (error, _) {
-                    Utils.printLog("ERROR MESSAGE :: ${error.toString()}");
-                    return _buildErrorText(
-                      context,
-                      error.toString(),
-                    );
-                  },
+      child: RefreshIndicator(
+        color: Constant.GREEN_PRIMARY,
+        onRefresh: () async {
+          ref.invalidate(getProfitAndLossProvider);
+        },
+        child: Scaffold(
+          appBar: _buildAppBar(context),
+          body: Container(
+            color: Constant.WHITE_SECONDARY,
+            child: Column(
+              children: [
+                Expanded(
+                  child: profitLossAsync.when(
+                    data: (data) =>
+                        _buildMonthList(context, data.availableMonths),
+                    loading: () => Center(child: ColorLoader3()),
+                    error: (error, _) {
+                      Utils.printLog("ERROR MESSAGE :: ${error.toString()}");
+                      return _buildErrorText(
+                        context,
+                        error.toString(),
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
+          floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
+          floatingActionButton: _buildFAB(context),
         ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
-        floatingActionButton: _buildFAB(context),
       ),
     );
   }

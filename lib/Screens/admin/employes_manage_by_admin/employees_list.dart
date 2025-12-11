@@ -61,83 +61,89 @@ class EmployeesScreenState extends ConsumerState<EmployeesScreen> {
         NavUtil.navigateToPushScreen(context, const DashboardScreen());
         return false;
       },
-      child: Scaffold(
-        appBar: _buildAppBar(),
-        body: Container(
-          color: Constant.WHITE_SECONDARY,
-          child: Column(
-            children: [
-              _buildFiltersSection(),
-              Expanded(
-                child: employeeList.when(
-                  data: (data) {
-                    final allEmployees = data.employeeList ?? [];
-                    if (allEmployees.isEmpty) {
-                      return _buildNoDataWidget(context);
-                    }
+      child: RefreshIndicator(
+        color: Constant.GREEN_PRIMARY,
+        onRefresh: () async {
+          ref.invalidate(getEmployeeListProvider);
+        },
+        child: Scaffold(
+          appBar: _buildAppBar(),
+          body: Container(
+            color: Constant.WHITE_SECONDARY,
+            child: Column(
+              children: [
+                _buildFiltersSection(),
+                Expanded(
+                  child: employeeList.when(
+                    data: (data) {
+                      final allEmployees = data.employeeList ?? [];
+                      if (allEmployees.isEmpty) {
+                        return _buildNoDataWidget(context);
+                      }
 
-                    final filteredEmployees = allEmployees.where((employee) {
-                      final name = employee.fullName ?? '';
-                      final status = employee.shiftStatus ?? '';
-                      final designation = employee.designation ?? '';
+                      final filteredEmployees = allEmployees.where((employee) {
+                        final name = employee.fullName ?? '';
+                        final status = employee.shiftStatus ?? '';
+                        final designation = employee.designation ?? '';
 
-                      final matchesSearch = name
-                          .toLowerCase()
-                          .contains(searchQuery.toLowerCase());
-                      final matchesStatus =
-                          _isFilterMatch(selectedStatus, status);
-                      final matchesDesignation =
-                          _isFilterMatch(selectedDesignation, designation);
+                        final matchesSearch = name
+                            .toLowerCase()
+                            .contains(searchQuery.toLowerCase());
+                        final matchesStatus =
+                            _isFilterMatch(selectedStatus, status);
+                        final matchesDesignation =
+                            _isFilterMatch(selectedDesignation, designation);
 
-                      return matchesSearch &&
-                          matchesStatus &&
-                          matchesDesignation;
-                    }).toList();
+                        return matchesSearch &&
+                            matchesStatus &&
+                            matchesDesignation;
+                      }).toList();
 
-                    if (filteredEmployees.isEmpty) {
-                      return _buildNoDataWidget(context);
-                    }
+                      if (filteredEmployees.isEmpty) {
+                        return _buildNoDataWidget(context);
+                      }
 
-                    return ListView.builder(
-                      itemCount: filteredEmployees.length,
-                      itemBuilder: (context, index) =>
-                          EmployeeCard(employee: filteredEmployees[index]),
-                    );
-                  },
-                  loading: () => Center(child: ColorLoader3()),
-                  error: (err, _) => Center(
-                    child: Text(
-                      "$err",
-                      style: AppStyles.customTextStyle(
-                        context,
-                        Constant.BLACK_PRIMARY,
-                        Constant.FONT_WEIGHT_500,
-                        Constant.CONTAINER_SIZE_16,
+                      return ListView.builder(
+                        itemCount: filteredEmployees.length,
+                        itemBuilder: (context, index) =>
+                            EmployeeCard(employee: filteredEmployees[index]),
+                      );
+                    },
+                    loading: () => Center(child: ColorLoader3()),
+                    error: (err, _) => Center(
+                      child: Text(
+                        "$err",
+                        style: AppStyles.customTextStyle(
+                          context,
+                          Constant.BLACK_PRIMARY,
+                          Constant.FONT_WEIGHT_500,
+                          Constant.CONTAINER_SIZE_16,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
+          floatingActionButton: userRole == "ADMIN"
+              ? FloatingActionButton(
+                  backgroundColor: Constant.GREEN_PRIMARY,
+                  shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(Constant.CONTAINER_SIZE_50),
+                  ),
+                  foregroundColor: Constant.WHITE_PRIMARY,
+                  onPressed: () {
+                    ref.invalidate(addEmployeeProvider);
+                    NavUtil.navigateToPushScreen(
+                        context, const AddEmployeeScreen(isEdit: false));
+                  },
+                  child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_24),
+                )
+              : const SizedBox.shrink(),
+          bottomNavigationBar: Utils.buildBottomNavigationBar(2, ref, context),
         ),
-        floatingActionButton: userRole == "ADMIN"
-            ? FloatingActionButton(
-                backgroundColor: Constant.GREEN_PRIMARY,
-                shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(Constant.CONTAINER_SIZE_50),
-                ),
-                foregroundColor: Constant.WHITE_PRIMARY,
-                onPressed: () {
-                  ref.invalidate(addEmployeeProvider);
-                  NavUtil.navigateToPushScreen(
-                      context, const AddEmployeeScreen(isEdit: false));
-                },
-                child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_24),
-              )
-            : const SizedBox.shrink(),
-        bottomNavigationBar: Utils.buildBottomNavigationBar(2, ref, context),
       ),
     );
   }

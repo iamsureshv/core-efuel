@@ -4620,6 +4620,7 @@ final profileImageProvider = FutureProvider<MemoryImage>((ref) async {
 final authProvider = StateProvider<bool>((ref) => false);
 final editnonfuelsaleCal = StateProvider<bool>((ref) => false);
 final editfuelsaleCal = StateProvider<bool>((ref) => false);
+final dataLoaded = StateProvider<bool>((ref) => false);
 
 final bottomNavigationProvider = StateProvider<int>((ref) => 0);
 final intialsetupindex = StateProvider<int>((ref) => 0);
@@ -4675,4 +4676,6 @@ class ApiException implements Exception {
 final itpscarryForward = StateProvider<String>((ref) => "");
 final nozzleIdMapProvider = StateProvider<Map<String, List<int>>>((ref) => {});
 final nozzleIdsProvider = StateProvider<List<int>>((ref) => []);
+final nozzleNumberProvider = StateProvider<List<int>>((ref) => []);
+
 final dispensingUnitsProvider = StateProvider<List<String>>((ref) => []);

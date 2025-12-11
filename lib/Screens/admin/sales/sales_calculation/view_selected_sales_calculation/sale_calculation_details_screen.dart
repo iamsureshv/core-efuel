@@ -85,6 +85,7 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
 
   @override
   Widget build(BuildContext context) {
+    final isDataLoaded = ref.watch(dataLoaded);
     return Scaffold(
       backgroundColor: Constant.WHITE_SECONDARY,
       appBar: CustomAppBar(
@@ -99,15 +100,21 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
           IconButton(
               icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG),
               onPressed: () {
-                ref.invalidate(closingVolumeProvider);
-                return NavUtil.navigateToPushScreen(
-                  context,
-                  CreateSalesCalculationPage(
-                      isEdit: true,
-                      saleDate: widget.saleDate,
-                      saleId: widget.id,
-                      openingBalance: widget.openingBalance),
-                );
+                Utils.printLog("isDataLoaded Value: $isDataLoaded");
+                if (isDataLoaded) {
+                  ref.invalidate(closingVolumeProvider);
+                  return NavUtil.navigateToPushScreen(
+                    context,
+                    CreateSalesCalculationPage(
+                        isEdit: true,
+                        saleDate: widget.saleDate,
+                        saleId: widget.id,
+                        openingBalance: widget.openingBalance),
+                  );
+                } else {
+                  Utils.showToasts("Data is still loading, please wait.",
+                      context, ToastGravity.CENTER);
+                }
               }),
         ],
       ),
@@ -127,7 +134,7 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
                   return GestureDetector(
                     onTap: () {
                       _mainTabController.animateTo(index);
-                      setState(() {}); // Forces UI update
+                      setState(() {});
                       _scrollToSelectedTab();
                     },
                     child: Container(
@@ -168,11 +175,16 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
               controller: _mainTabController,
               children: [
                 FuelSalescalculationDetails(saleDate: widget.saleDate),
-                CreateNonFuelDetails(saleDate: widget.saleDate , screenName: "Details",),
+                CreateNonFuelDetails(
+                  saleDate: widget.saleDate,
+                  screenName: "Details",
+                ),
                 CreditDetailsTab(saleDate: widget.saleDate),
                 FuelAndExpenseScreen(saleDate: widget.saleDate),
                 PaymentDetailsScreen(saleDate: widget.saleDate),
-                SalesSummaryReporttab(saleDate: widget.saleDate,openingBalance:widget.openingBalance),
+                SalesSummaryReporttab(
+                    saleDate: widget.saleDate,
+                    openingBalance: widget.openingBalance),
               ],
             ),
           ),
@@ -317,8 +329,6 @@ class _SalesCalculationPageState extends ConsumerState<SalesCalculationPage>
             // ignore: use_build_context_synchronously
             NavUtil.onBackPressed(context);
           }
-
-         
         } catch (e) {
           Utils.printLog('Approval error: $e');
           Utils.showToasts(

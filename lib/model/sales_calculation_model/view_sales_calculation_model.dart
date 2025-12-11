@@ -108,6 +108,7 @@ class DispensingUnitSales {
   int? nozzleNumber;
   double? openingNozzleReading;
   double? closingNozzleReading;
+  double? fuelPrice;
   double? salesVolume;
   double? salesAmount;
 
@@ -116,6 +117,7 @@ class DispensingUnitSales {
     this.nozzleNumber,
     this.openingNozzleReading,
     this.closingNozzleReading,
+    this.fuelPrice,
     this.salesVolume,
     this.salesAmount,
   });
@@ -125,6 +127,7 @@ class DispensingUnitSales {
     nozzleNumber = json['nozzleNumber'];
     openingNozzleReading = json['openingNozzleReading'];
     closingNozzleReading = json['closingNozzleReading'];
+    fuelPrice = json['fuelPrice'];
     salesVolume = json['salesVolume'];
     salesAmount = json['salesAmount'];
   }
@@ -135,6 +138,7 @@ class DispensingUnitSales {
     data['nozzleNumber'] = this.nozzleNumber;
     data['openingNozzleReading'] = this.openingNozzleReading;
     data['closingNozzleReading'] = this.closingNozzleReading;
+    data['fuelPrice'] = this.fuelPrice;
     data['salesVolume'] = this.salesVolume;
     data['salesAmount'] = this.salesAmount;
     return data;

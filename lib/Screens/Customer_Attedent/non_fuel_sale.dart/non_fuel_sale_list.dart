@@ -46,18 +46,24 @@ class NonFuelSaleListState extends ConsumerState<NonFuelSaleList> {
             context, const CustomerAttendentDashboardScreen());
         return false;
       },
-      child: Scaffold(
-        appBar: _buildAppBar(),
-        body: Container(
-          color: Constant.WHITE_SECONDARY,
-          child: Column(
-            children: [
-              _buildMonthSelector(),
-              Expanded(child: _buildSaleListBody(asyncValue)),
-            ],
+      child: RefreshIndicator(
+        color: Constant.GREEN_PRIMARY,
+        onRefresh: () async {
+          ref.invalidate(getNonFuelSaleListProvider);
+        },
+        child: Scaffold(
+          appBar: _buildAppBar(),
+          body: Container(
+            color: Constant.WHITE_SECONDARY,
+            child: Column(
+              children: [
+                _buildMonthSelector(),
+                Expanded(child: _buildSaleListBody(asyncValue)),
+              ],
+            ),
           ),
+          floatingActionButton: _buildFAB(),
         ),
-        floatingActionButton: _buildFAB(),
       ),
     );
   }

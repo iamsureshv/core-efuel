@@ -34,24 +34,31 @@ class _CurrentStockLevelsScreenState
   Widget build(BuildContext context) {
     final isDeleting = ref.watch(deleteStockLoadingProvider);
 
-    return Scaffold(
-      backgroundColor: Constant.WHITE_SECONDARY,
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _sectionTitle(context, "Fuel Stock"),
-                FuelStockGroupedView(petrolPumpId: petrolPumpId),
-                _sectionTitle(context, "Non-fuel Stock"),
-                const NonFuelStockGroupedView(),
-              ],
+    return RefreshIndicator(
+      color: Constant.GREEN_PRIMARY,
+      onRefresh: () async {
+        ref.invalidate(getFuelStockLevelsProvider);
+        ref.invalidate(getNonFuelStockLevelsProvider);
+      },
+      child: Scaffold(
+        backgroundColor: Constant.WHITE_SECONDARY,
+        body: Stack(
+          children: [
+            SingleChildScrollView(
+              padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _sectionTitle(context, "Fuel Stock"),
+                  FuelStockGroupedView(petrolPumpId: petrolPumpId),
+                  _sectionTitle(context, "Non-fuel Stock"),
+                  const NonFuelStockGroupedView(),
+                ],
+              ),
             ),
-          ),
-          if (isDeleting) Center(child: ColorLoader3()),
-        ],
+            if (isDeleting) Center(child: ColorLoader3()),
+          ],
+        ),
       ),
     );
   }

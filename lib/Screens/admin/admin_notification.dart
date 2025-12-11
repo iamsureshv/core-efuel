@@ -52,50 +52,57 @@ class _AdminNotificationScreenState
     final notificationListAsync =
         ref.watch(getAllAdminNotificationListProvider(params));
 
-    return Scaffold(
-      appBar: CustomAppBar(
-        leading: IconButton(
-          onPressed: () => NavUtil.onBackPressed(context),
-          icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
-        ),
-        title: "Notification",
-        actions: [
-          TextButton(
-            onPressed: () => _markAllNotificationsAsRead(notificationListAsync),
-            child: Text(
-              "Mark all as read",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.GREEN_PRIMARY,
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-            ),
+    return RefreshIndicator(
+      color: Constant.GREEN_PRIMARY,
+      onRefresh: () async {
+        ref.invalidate(getAllAdminNotificationListProvider);
+      },
+      child: Scaffold(
+        appBar: CustomAppBar(
+          leading: IconButton(
+            onPressed: () => NavUtil.onBackPressed(context),
+            icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
           ),
-        ],
-        backgroundColor: Constant.WHITE_SECONDARY,
-      ),
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        child: Stack(
-          children: [
-            notificationListAsync.when(
-              data: (data) => _buildNotificationList(context, data),
-              loading: () => const Center(child: ColorLoader3()),
-              error: (err, _) => Center(
-                child: Text(
-                  "$err",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_16,
-                  ),
+          title: "Notification",
+          actions: [
+            TextButton(
+              onPressed: () =>
+                  _markAllNotificationsAsRead(notificationListAsync),
+              child: Text(
+                "Mark all as read",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.GREEN_PRIMARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_14,
                 ),
               ),
             ),
-            if (_isLoading) const Center(child: ColorLoader3())
           ],
+          backgroundColor: Constant.WHITE_SECONDARY,
+        ),
+        body: Container(
+          color: Constant.WHITE_SECONDARY,
+          child: Stack(
+            children: [
+              notificationListAsync.when(
+                data: (data) => _buildNotificationList(context, data),
+                loading: () => const Center(child: ColorLoader3()),
+                error: (err, _) => Center(
+                  child: Text(
+                    "$err",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_16,
+                    ),
+                  ),
+                ),
+              ),
+              if (_isLoading) const Center(child: ColorLoader3())
+            ],
+          ),
         ),
       ),
     );

@@ -50,24 +50,34 @@ class _AdvanceSalaryListScreenState
         NavUtil.navigateToPushScreen(context, const DrawerScreen());
         return false;
       },
-      child: Scaffold(
-        appBar: _buildAppBar(context),
-        body: Container(
-          color: Constant.WHITE_SECONDARY,
-          child: Column(
-            children: [
-              _buildHeader(context),
-              Expanded(
-                child: userRole == "ADMIN"
-                    ? _buildEmployeeCard()
-                    : _buildAdvanceSalaryList(),
-              ),
-            ],
+      child: RefreshIndicator(
+        color: Constant.GREEN_PRIMARY,
+        onRefresh: () async {
+          if (userRole == "ADMIN") {
+            ref.invalidate(getEmployeeListProvider);
+          } else {
+            ref.invalidate(getAdvanceSalaryListProvider);
+          }
+        },
+        child: Scaffold(
+          appBar: _buildAppBar(context),
+          body: Container(
+            color: Constant.WHITE_SECONDARY,
+            child: Column(
+              children: [
+                _buildHeader(context),
+                Expanded(
+                  child: userRole == "ADMIN"
+                      ? _buildEmployeeCard()
+                      : _buildAdvanceSalaryList(),
+                ),
+              ],
+            ),
           ),
+          floatingActionButton: userRole != "ADMIN"
+              ? _buildFloatingActionButton()
+              : const SizedBox.shrink(),
         ),
-        floatingActionButton: userRole != "ADMIN"
-            ? _buildFloatingActionButton()
-            : const SizedBox.shrink(),
       ),
     );
   }

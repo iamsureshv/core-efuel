@@ -63,96 +63,103 @@ class _DispensingUnitListScreenState
             : NavUtil.navigateToPushScreen(context, const DrawerScreen());
         return false;
       },
-      child: Scaffold(
-        resizeToAvoidBottomInset: false,
-        appBar: CustomAppBar(
-          leading: widget.isFirstTime != true
-              ? IconButton(
-                  onPressed: () => widget.isFirstTime
-                      ? NavUtil.navigateToPushScreen(
-                          context, const InitialSetupScreen())
-                      : NavUtil.navigateToPushScreen(
-                          context, const DrawerScreen()),
-                  icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
-                )
-              : null,
-          actions: const [
-            IconButton(
-              icon: SizedBox.shrink(),
-              onPressed: null,
-            ),
-          ],
-          title: "Dispensing Unit",
-          isCenter: widget.isFirstTime == true ? true : false,
-          backgroundColor: Constant.WHITE_SECONDARY,
-        ),
-        body: Container(
-          color: Constant.WHITE_SECONDARY,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            child: units.when(
-              data: (data) {
-                final dispensingUnit = data.dispensingUnit ?? [];
+      child: RefreshIndicator(
+        color: Constant.GREEN_PRIMARY,
+        onRefresh: () async {
+          ref.invalidate(getDespensingUnitListProvider);
+        },
+        child: Scaffold(
+          resizeToAvoidBottomInset: false,
+          appBar: CustomAppBar(
+            leading: widget.isFirstTime != true
+                ? IconButton(
+                    onPressed: () => widget.isFirstTime
+                        ? NavUtil.navigateToPushScreen(
+                            context, const InitialSetupScreen())
+                        : NavUtil.navigateToPushScreen(
+                            context, const DrawerScreen()),
+                    icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+                  )
+                : null,
+            actions: const [
+              IconButton(
+                icon: SizedBox.shrink(),
+                onPressed: null,
+              ),
+            ],
+            title: "Dispensing Unit",
+            isCenter: widget.isFirstTime == true ? true : false,
+            backgroundColor: Constant.WHITE_SECONDARY,
+          ),
+          body: Container(
+            color: Constant.WHITE_SECONDARY,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: units.when(
+                data: (data) {
+                  final dispensingUnit = data.dispensingUnit ?? [];
 
-                return Column(
-                  children: [
-                    Expanded(
-                      child: dispensingUnit.isEmpty
-                          ? _buildEmptyState(context)
-                          : _buildUnitList(context, dispensingUnit),
+                  return Column(
+                    children: [
+                      Expanded(
+                        child: dispensingUnit.isEmpty
+                            ? _buildEmptyState(context)
+                            : _buildUnitList(context, dispensingUnit),
+                      ),
+                      if (widget.isFirstTime && dispensingUnit.isNotEmpty)
+                        _buildExploreButton(context),
+                    ],
+                  );
+                },
+                loading: () => const Center(child: ColorLoader3()),
+                error: (err, _) => Center(
+                  child: Text(
+                    "$err",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_PRIMARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_16,
                     ),
-                    if (widget.isFirstTime && dispensingUnit.isNotEmpty)
-                      _buildExploreButton(context),
-                  ],
-                );
-              },
-              loading: () => const Center(child: ColorLoader3()),
-              error: (err, _) => Center(
-                child: Text(
-                  "$err",
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_16,
                   ),
                 ),
               ),
             ),
           ),
-        ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
-        floatingActionButton: userRole == "ADMIN"
-            ? units.maybeWhen(
-                data: (data) {
-                  final dispensingUnit = data.dispensingUnit;
-                  if (dispensingUnit == null || dispensingUnit.isEmpty) {
-                    return null;
-                  }
-                  return Padding(
-                    padding:
-                        EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_80),
-                    child: FloatingActionButton(
-                      backgroundColor: Constant.GREEN_PRIMARY,
-                      foregroundColor: Constant.WHITE_PRIMARY,
-                      onPressed: () {
-                        ref.invalidate(dispensingUnitFormProvider);
-                        ref.invalidate(selectedImageProvider);
+          floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
+          floatingActionButton: userRole == "ADMIN"
+              ? units.maybeWhen(
+                  data: (data) {
+                    final dispensingUnit = data.dispensingUnit;
+                    if (dispensingUnit == null || dispensingUnit.isEmpty) {
+                      return null;
+                    }
+                    return Padding(
+                      padding:
+                          EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_80),
+                      child: FloatingActionButton(
+                        backgroundColor: Constant.GREEN_PRIMARY,
+                        foregroundColor: Constant.WHITE_PRIMARY,
+                        onPressed: () {
+                          ref.invalidate(dispensingUnitFormProvider);
+                          ref.invalidate(selectedImageProvider);
 
-                        NavUtil.navigateToPushScreen(
-                            context,
-                            AddDispensingUnit(
-                                isEdit: false,
-                                isFirstTime: widget.isFirstTime));
-                      },
-                      shape: const CircleBorder(),
-                      child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
-                    ),
-                  );
-                },
-                orElse: () => null,
-              )
-            : const SizedBox.shrink(),
+                          NavUtil.navigateToPushScreen(
+                              context,
+                              AddDispensingUnit(
+                                  isEdit: false,
+                                  isFirstTime: widget.isFirstTime));
+                        },
+                        shape: const CircleBorder(),
+                        child:
+                            Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
+                      ),
+                    );
+                  },
+                  orElse: () => null,
+                )
+              : const SizedBox.shrink(),
+        ),
       ),
     );
   }

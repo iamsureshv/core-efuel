@@ -50,13 +50,19 @@ class _PurchaseListScreenState extends ConsumerState<PurchaseListScreen> {
         NavUtil.navigateToPushScreen(context, const DashboardScreen());
         return false;
       },
-      child: Scaffold(
-        resizeToAvoidBottomInset: false,
-        backgroundColor: Constant.WHITE_SECONDARY,
-        appBar: _buildAppBar(context),
-        body: _buildBody(context, purchaseListAsync, searchQuery),
-        floatingActionButton: _buildFAB(context),
-        bottomNavigationBar: Utils.buildBottomNavigationBar(4, ref, context),
+      child: RefreshIndicator(
+        color: Constant.GREEN_PRIMARY,
+        onRefresh: () async {
+          ref.invalidate(getPurchaseListProvider);
+        },
+        child: Scaffold(
+          resizeToAvoidBottomInset: false,
+          backgroundColor: Constant.WHITE_SECONDARY,
+          appBar: _buildAppBar(context),
+          body: _buildBody(context, purchaseListAsync, searchQuery),
+          floatingActionButton: _buildFAB(context),
+          bottomNavigationBar: Utils.buildBottomNavigationBar(4, ref, context),
+        ),
       ),
     );
   }

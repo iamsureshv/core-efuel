@@ -174,16 +174,19 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                           _buildNozzleSection(
                             id: index,
                             nozzle: item.nozzleNumber?.toString() ?? "-",
-                            opening: item.openingReading?.toString() ?? "-",
-                            closing: item.closingReading?.toString() ?? "-",
-                            saleVolume: item.saleVolume?.toString() ?? "-",
+                            opening:
+                                item.openingReading?.toStringAsFixed(2) ?? "-",
+                            closing:
+                                item.closingReading?.toStringAsFixed(2) ?? "-",
+                            saleVolume:
+                                item.saleVolume?.toStringAsFixed(2) ?? "-",
                             saleAmount:
                                 item.saleAmount?.toStringAsFixed(2) ?? "-",
                             dispensingUnit: selectedDU,
                             pricePerLiter: 0.0,
                           ),
                           if (index < nozzles.length - 1) const Divider(),
-                          const SizedBox(height: 20),
+                          SizedBox(height: Constant.CONTAINER_SIZE_20),
                         ],
                       );
                     }),

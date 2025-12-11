@@ -56,84 +56,94 @@ class _AdminCreditListScreenState extends ConsumerState<AdminCreditListScreen> {
         NavUtil.navigateToPushScreen(context, const DashboardScreen());
         return false;
       },
-      child: Scaffold(
-        appBar: AppBar(
-          surfaceTintColor: Constant.transparent,
-          backgroundColor: Constant.WHITE_SECONDARY,
-          title: Center(
-            child: Text(
-              "Credit",
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                FontWeight.w600,
-                Constant.CONTAINER_SIZE_20,
-              ),
-            ),
-          ),
-          automaticallyImplyLeading: false,
-          leading: const IconButton(
-            icon: SizedBox.shrink(),
-            onPressed: null,
-          ),
-          actions: [
-            IconButton(
-              onPressed: () {
-                showModalBottomSheet(
-                  context: context,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.vertical(top: Radius.circular(24)),
-                  ),
-                  isScrollControlled: true,
-                  builder: (context) =>
-                      const DateRangeBottomSheet(screenFrom: "credit"),
-                );
-              },
-              icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
-            ),
-          ],
-        ),
-        body: Container(
-          color: Constant.WHITE_SECONDARY,
-          child: Column(
-            children: [
-              const SizedBox(height: 10),
-              _buildTabSelector(),
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: _buildSearchBar(),
-              ),
-              const SizedBox(height: 20),
-              Expanded(
-                child: selectedTab == CreditTab.customerList
-                    ? buildCustomerList()
-                    : buildCreditHistory(),
-              )
-            ],
-          ),
-        ),
-        floatingActionButton: userRole == "ADMIN"
-            ? FloatingActionButton(
-                backgroundColor: Constant.GREEN_PRIMARY,
-                shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(Constant.CONTAINER_SIZE_50),
+      child: RefreshIndicator(
+        color: Constant.GREEN_PRIMARY,
+        onRefresh: () async {
+          if (selectedTab == CreditTab.customerList) {
+            ref.invalidate(getCreditCustomerListProvider);
+          } else {
+            ref.invalidate(getCreditListProvider);
+          }
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            surfaceTintColor: Constant.transparent,
+            backgroundColor: Constant.WHITE_SECONDARY,
+            title: Center(
+              child: Text(
+                "Credit",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  FontWeight.w600,
+                  Constant.CONTAINER_SIZE_20,
                 ),
-                foregroundColor: Constant.WHITE_PRIMARY,
+              ),
+            ),
+            automaticallyImplyLeading: false,
+            leading: const IconButton(
+              icon: SizedBox.shrink(),
+              onPressed: null,
+            ),
+            actions: [
+              IconButton(
                 onPressed: () {
-                  ref.invalidate(addCreditCustomerFormProvider);
-                  NavUtil.navigateToPushScreen(
-                    context,
-                    const AddCreditCustomerScreen(isEdit: false),
+                  showModalBottomSheet(
+                    context: context,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.vertical(top: Radius.circular(24)),
+                    ),
+                    isScrollControlled: true,
+                    builder: (context) =>
+                        const DateRangeBottomSheet(screenFrom: "credit"),
                   );
                 },
-                child: const Icon(Icons.add,
-                    size: 24, weight: 26, opticalSize: 29),
-              )
-            : const SizedBox.shrink(),
-        bottomNavigationBar: Utils.buildBottomNavigationBar(3, ref, context),
+                icon: SvgPicture.asset(ImageAndSvgUtils.DOWNLOAD_IOS),
+              ),
+            ],
+          ),
+          body: Container(
+            color: Constant.WHITE_SECONDARY,
+            child: Column(
+              children: [
+                const SizedBox(height: 10),
+                _buildTabSelector(),
+                const SizedBox(height: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _buildSearchBar(),
+                ),
+                const SizedBox(height: 20),
+                Expanded(
+                  child: selectedTab == CreditTab.customerList
+                      ? buildCustomerList()
+                      : buildCreditHistory(),
+                )
+              ],
+            ),
+          ),
+          floatingActionButton: userRole == "ADMIN"
+              ? FloatingActionButton(
+                  backgroundColor: Constant.GREEN_PRIMARY,
+                  shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(Constant.CONTAINER_SIZE_50),
+                  ),
+                  foregroundColor: Constant.WHITE_PRIMARY,
+                  onPressed: () {
+                    ref.invalidate(addCreditCustomerFormProvider);
+                    NavUtil.navigateToPushScreen(
+                      context,
+                      const AddCreditCustomerScreen(isEdit: false),
+                    );
+                  },
+                  child: const Icon(Icons.add,
+                      size: 24, weight: 26, opticalSize: 29),
+                )
+              : const SizedBox.shrink(),
+          bottomNavigationBar: Utils.buildBottomNavigationBar(3, ref, context),
+        ),
       ),
     );
   }

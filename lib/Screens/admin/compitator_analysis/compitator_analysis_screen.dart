@@ -61,133 +61,139 @@ class _CompetitorAnalysisScreenState
         NavUtil.navigateToPushScreen(context, const DrawerScreen());
         return false;
       },
-      child: Scaffold(
-        appBar: CustomAppBar(
-          title: "Competitor Analysis",
-          backgroundColor: Constant.WHITE_SECONDARY,
-          leading: IconButton(
-            onPressed: () =>
-                NavUtil.navigateToPushScreen(context, const DrawerScreen()),
-            icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
-          ),
-          actions: [
-            IconButton(
-              onPressed: () {
-                showSelectionBottomSheet(
-                  context: context,
-                  title: "Competitor Analysis",
-                  items: ListUtil.competitorRequestList,
-                  selectedValue: selectedCompetitorRequestListRequest,
-                  selectedFilter: selectedCompetitorRequestListRequest != null
-                      ? true
-                      : false,
-                  onItemSelected: (value) {
-                    Utils.printLog("Selected Income Tax $value");
-
-                    setState(() {
-                      selectedCompetitorRequestListRequest = value;
-                    });
-
-                    Future.delayed(const Duration(milliseconds: 50), () {
-                      if (selectedCompetitorRequestListRequest ==
-                          "Add Competitor") {
-                        Utils.showAnimatedBottomDialog(
-                          context: context,
-                          header: "Add Competitor",
-                          child: const AddCompitatorAnalysisBottomSheet(
-                            header: "Add Competitor",
-                            isEdit: false,
-                          ),
-                        );
-                      } else if (selectedCompetitorRequestListRequest ==
-                          "Remove Competitor") {
-                        Utils.showAnimatedBottomDialog(
-                          context: context,
-                          header: "Remove Competitor",
-                          child: const DeleteCompetitorBottomSheet(
-                            header: "Remove Competitor",
-                            isEdit: false,
-                          ),
-                        );
-                      } else {
-                        Utils.showAnimatedBottomDialog(
-                          context: context,
-                          header: "Edit Competitor",
-                          child: const UpdateCompetitorAnalysisBottomSheet(
-                            header: "Edit Competitor",
-                            isEdit: true,
-                          ),
-                        );
-                      }
-                    });
-                  },
-                );
-              },
-              icon: SvgPicture.asset(ImageAndSvgUtils.ADD_PLUS),
+      child: RefreshIndicator(
+        color: Constant.GREEN_PRIMARY,
+        onRefresh: () async {
+          ref.invalidate(getprimaryCompitatorProvider);
+        },
+        child: Scaffold(
+          appBar: CustomAppBar(
+            title: "Competitor Analysis",
+            backgroundColor: Constant.WHITE_SECONDARY,
+            leading: IconButton(
+              onPressed: () =>
+                  NavUtil.navigateToPushScreen(context, const DrawerScreen()),
+              icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
             ),
-          ],
-        ),
-        body: Container(
-          color: Constant.WHITE_SECONDARY,
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              competitorList.when(
-                data: (data) {
-                  final list = data.competitorList ?? [];
-                  return Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: AppStyles.cardContainerDecoration(context),
-                    child: Column(
-                      children: [
-                        _buildDropdownCard(
-                          context,
-                          title: "Primary Competitor",
-                          items: list,
-                          selectedValue: selectedPrimary,
-                          onItemSelected: (val) =>
-                              setState(() => selectedPrimary = val),
-                        ),
-                        const SizedBox(height: 10),
-                        _buildDropdownCard(
-                          context,
-                          title: "Secondary Competitor",
-                          items: list,
-                          selectedValue: selectedSecondary,
-                          onItemSelected: (val) =>
-                              setState(() => selectedSecondary = val),
-                        ),
-                      ],
-                    ),
+            actions: [
+              IconButton(
+                onPressed: () {
+                  showSelectionBottomSheet(
+                    context: context,
+                    title: "Competitor Analysis",
+                    items: ListUtil.competitorRequestList,
+                    selectedValue: selectedCompetitorRequestListRequest,
+                    selectedFilter: selectedCompetitorRequestListRequest != null
+                        ? true
+                        : false,
+                    onItemSelected: (value) {
+                      Utils.printLog("Selected Income Tax $value");
+
+                      setState(() {
+                        selectedCompetitorRequestListRequest = value;
+                      });
+
+                      Future.delayed(const Duration(milliseconds: 50), () {
+                        if (selectedCompetitorRequestListRequest ==
+                            "Add Competitor") {
+                          Utils.showAnimatedBottomDialog(
+                            context: context,
+                            header: "Add Competitor",
+                            child: const AddCompitatorAnalysisBottomSheet(
+                              header: "Add Competitor",
+                              isEdit: false,
+                            ),
+                          );
+                        } else if (selectedCompetitorRequestListRequest ==
+                            "Remove Competitor") {
+                          Utils.showAnimatedBottomDialog(
+                            context: context,
+                            header: "Remove Competitor",
+                            child: const DeleteCompetitorBottomSheet(
+                              header: "Remove Competitor",
+                              isEdit: false,
+                            ),
+                          );
+                        } else {
+                          Utils.showAnimatedBottomDialog(
+                            context: context,
+                            header: "Edit Competitor",
+                            child: const UpdateCompetitorAnalysisBottomSheet(
+                              header: "Edit Competitor",
+                              isEdit: true,
+                            ),
+                          );
+                        }
+                      });
+                    },
                   );
                 },
-                loading: () => const Center(child: ColorLoader3()),
-                error: (e, s) => Center(
-                    child: Text(
-                  "No competitor names available",
+                icon: SvgPicture.asset(ImageAndSvgUtils.ADD_PLUS),
+              ),
+            ],
+          ),
+          body: Container(
+            color: Constant.WHITE_SECONDARY,
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                competitorList.when(
+                  data: (data) {
+                    final list = data.competitorList ?? [];
+                    return Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: AppStyles.cardContainerDecoration(context),
+                      child: Column(
+                        children: [
+                          _buildDropdownCard(
+                            context,
+                            title: "Primary Competitor",
+                            items: list,
+                            selectedValue: selectedPrimary,
+                            onItemSelected: (val) =>
+                                setState(() => selectedPrimary = val),
+                          ),
+                          const SizedBox(height: 10),
+                          _buildDropdownCard(
+                            context,
+                            title: "Secondary Competitor",
+                            items: list,
+                            selectedValue: selectedSecondary,
+                            onItemSelected: (val) =>
+                                setState(() => selectedSecondary = val),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                  loading: () => const Center(child: ColorLoader3()),
+                  error: (e, s) => Center(
+                      child: Text(
+                    "No competitor names available",
+                    style: AppStyles.customTextStyle(
+                      context,
+                      Constant.BLACK_SECONDARY,
+                      Constant.FONT_WEIGHT_500,
+                      Constant.CONTAINER_SIZE_20,
+                    ),
+                  )),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Performance',
                   style: AppStyles.customTextStyle(
                     context,
-                    Constant.BLACK_SECONDARY,
-                    Constant.FONT_WEIGHT_500,
-                    Constant.CONTAINER_SIZE_20,
+                    Constant.BLACK_PRIMARY,
+                    Constant.FONT_WEIGHT_600,
+                    Constant.CONTAINER_SIZE_24,
                   ),
-                )),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Performance',
-                style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_PRIMARY,
-                  Constant.FONT_WEIGHT_600,
-                  Constant.CONTAINER_SIZE_24,
                 ),
-              ),
-              _buildMonthTabs(),
-              const SizedBox(height: 10),
-              Expanded(child: _buildPerformanceCards(context)),
-            ],
+                _buildMonthTabs(),
+                const SizedBox(height: 10),
+                Expanded(child: _buildPerformanceCards(context)),
+              ],
+            ),
           ),
         ),
       ),

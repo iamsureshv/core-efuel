@@ -1,5 +1,6 @@
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/confirm_payment_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/view_customer_details.dart';
+import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/view_given_credit_bottom_sheet.dart';
 import 'package:efuelsoft/Screens/admin/credits_manage_by_admin/view_received_payment_bottom_sheet.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/get_all_givien_credit_model.dart';
@@ -766,7 +767,14 @@ class _TransactionDetailsScreenState
                           vertical: 4.0, horizontal: 10),
                       child: GestureDetector(
                         onTap: () {
-                          // Show detail if needed
+                          Utils.showAnimatedBottomDialog(
+                            context: context,
+                            header: "",
+                            child: ViewGivenCreditBottomSheet(
+                                header: "",
+                                givenCreditData: credit,
+                                customerId: widget.customerId),
+                          );
                         },
                         child: Container(
                           decoration:

@@ -38,23 +38,29 @@ class _ApprovedRequestListState extends ConsumerState<ApprovedRequestList> {
     final approvedRequests =
         ref.watch(getApprovedRequestProvider(requestParams));
 
-    return Scaffold(
-      appBar: CustomAppBar(
-        leading: IconButton(
-          icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
-          onPressed: () => NavUtil.navigateToPushScreen(
-              context, const CustomerAttendentDashboardScreen()),
+    return RefreshIndicator(
+      color: Constant.GREEN_PRIMARY,
+      onRefresh: () async {
+        ref.invalidate(getApprovedRequestProvider);
+      },
+      child: Scaffold(
+        appBar: CustomAppBar(
+          leading: IconButton(
+            icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+            onPressed: () => NavUtil.navigateToPushScreen(
+                context, const CustomerAttendentDashboardScreen()),
+          ),
+          title: StringsUtil.APPROVED_REQUEST_TEXT,
+          backgroundColor: Constant.WHITE_SECONDARY,
         ),
-        title: StringsUtil.APPROVED_REQUEST_TEXT,
-        backgroundColor: Constant.WHITE_SECONDARY,
-      ),
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-        child: approvedRequests.when(
-          data: _buildApprovedRequestList,
-          loading: () => const Center(child: ColorLoader3()),
-          error: (_, __) => _buildErrorMessage(context),
+        body: Container(
+          color: Constant.WHITE_SECONDARY,
+          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
+          child: approvedRequests.when(
+            data: _buildApprovedRequestList,
+            loading: () => const Center(child: ColorLoader3()),
+            error: (_, __) => _buildErrorMessage(context),
+          ),
         ),
       ),
     );

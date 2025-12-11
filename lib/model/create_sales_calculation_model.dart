@@ -216,21 +216,15 @@ class SalePaymentInputs {
 
 class UpiPaymentInputs {
   String? paymentType;
-  // String? upi;
   double? amount;
   double? carryForward;
   String? paymentImage;
 
   UpiPaymentInputs(
-      {this.paymentType,
-      // this.upi,
-      this.carryForward,
-      this.paymentImage,
-      this.amount});
+      {this.paymentType, this.carryForward, this.paymentImage, this.amount});
 
   UpiPaymentInputs.fromJson(Map<String, dynamic> json) {
     paymentType = json['paymentType'];
-    // upi = json['upi'];
     amount = json['amount'];
     carryForward = json['carryForward'];
     paymentImage = json['paymentImage'];
@@ -239,7 +233,6 @@ class UpiPaymentInputs {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['paymentType'] = this.paymentType;
-    // data['upi'] = this.upi;
     data['amount'] = this.amount;
     data['carryForward'] = this.carryForward;
     data['paymentImage'] = this.paymentImage;

@@ -73,68 +73,79 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         Utils.showExitConfirmationDialog(context);
         return false;
       },
-      child: Scaffold(
-        key: _scaffoldKey,
-        resizeToAvoidBottomInset: false,
-        backgroundColor: Constant.WHITE_SECONDARY,
-        appBar: _buildAppBar(),
-        bottomNavigationBar: Utils.buildBottomNavigationBar(0, ref, context),
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-            final sectionSpacing = constraints.maxHeight * 0.02;
-            final smallSpacing = constraints.maxHeight * 0.0125;
-      
-            return SizedBox(
-              height: constraints.maxHeight,
-              width: constraints.maxWidth,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  SizedBox(
-                    height: constraints.maxHeight * 0.25,
-                    width: double.infinity,
-                    child: Column(
-                      children: [
-                        _buildTopSection(constraints, ref),
-                        SizedBox(height: smallSpacing),
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    height: constraints.maxHeight * 0.46,
-                    width: double.infinity,
-                    child: Column(
-                      children: [
-                        SizedBox(height: sectionSpacing),
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: constraints.maxHeight * 0.01,
-                          ),
-                          child: _buildFeatureButtons(constraints),
+      child: RefreshIndicator(
+        color: Constant.GREEN_PRIMARY,
+        onRefresh: () async {
+          ref.invalidate(getTotalRevenueProvider);
+          ref.invalidate(getFuelStockLevelsProvider);
+          ref.invalidate(getNonFuelStockLevelsProvider);
+        },
+        child: Scaffold(
+          key: _scaffoldKey,
+          resizeToAvoidBottomInset: false,
+          backgroundColor: Constant.WHITE_SECONDARY,
+          appBar: _buildAppBar(),
+          bottomNavigationBar: Utils.buildBottomNavigationBar(0, ref, context),
+          body: LayoutBuilder(
+            builder: (context, constraints) {
+              final sectionSpacing = constraints.maxHeight * 0.02;
+              final smallSpacing = constraints.maxHeight * 0.0125;
+
+              return SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: SizedBox(
+                  height: constraints.maxHeight,
+                  width: constraints.maxWidth,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      SizedBox(
+                        height: constraints.maxHeight * 0.25,
+                        width: double.infinity,
+                        child: Column(
+                          children: [
+                            _buildTopSection(constraints, ref),
+                            SizedBox(height: smallSpacing),
+                          ],
                         ),
-                        SizedBox(height: sectionSpacing),
-                        FuelStockSection(
-                            petrolPumpId: petrolPumpId,
-                            constraints: constraints),
-                      ],
-                    ),
+                      ),
+                      SizedBox(
+                        height: constraints.maxHeight * 0.46,
+                        width: double.infinity,
+                        child: Column(
+                          children: [
+                            SizedBox(height: sectionSpacing),
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: constraints.maxHeight * 0.01,
+                              ),
+                              child: _buildFeatureButtons(constraints),
+                            ),
+                            SizedBox(height: sectionSpacing),
+                            FuelStockSection(
+                                petrolPumpId: petrolPumpId,
+                                constraints: constraints),
+                          ],
+                        ),
+                      ),
+                      SizedBox(
+                        height: constraints.maxHeight * 0.29,
+                        width: double.infinity,
+                        child: Column(
+                          children: [
+                            SizedBox(height: sectionSpacing),
+                            NonFuelStockSection(
+                                petrolPumpId: petrolPumpId,
+                                constraints: constraints),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(
-                    height: constraints.maxHeight * 0.29,
-                    width: double.infinity,
-                    child: Column(
-                      children: [
-                        SizedBox(height: sectionSpacing),
-                        NonFuelStockSection(
-                            petrolPumpId: petrolPumpId,
-                            constraints: constraints),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

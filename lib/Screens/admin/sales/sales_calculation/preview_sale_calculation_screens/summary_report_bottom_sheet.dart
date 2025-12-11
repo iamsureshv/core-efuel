@@ -552,25 +552,34 @@ class _SummaryReportBottomSheetState
           Expanded(
             child: Align(
               alignment: Alignment.centerRight,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SvgPicture.asset(ImageAndSvgUtils.RUPEE_SVG,
-                      width: Constant.CONTAINER_SIZE_12,
-                      height: Constant.CONTAINER_SIZE_12),
-                  SizedBox(width: Constant.SIZE_04),
-                  Text(
-                    value,
-                    style: AppStyles.customTextStyle(
-                      context,
-                      isNegative
-                          ? Constant.RED_PRIMARY
-                          : Constant.BLACK_PRIMARY,
-                      Constant.FONT_WEIGHT_500,
-                      Constant.CONTAINER_SIZE_16,
+              child: RichText(
+                textAlign: TextAlign.right,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                text: TextSpan(
+                  children: [
+                    WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: SvgPicture.asset(
+                        ImageAndSvgUtils.RUPEE_SVG,
+                        width: Constant.CONTAINER_SIZE_12,
+                        height: Constant.CONTAINER_SIZE_12,
+                      ),
                     ),
-                  ),
-                ],
+                    const WidgetSpan(child: SizedBox(width: 4)),
+                    TextSpan(
+                      text: value,
+                      style: AppStyles.customTextStyle(
+                        context,
+                        isNegative
+                            ? Constant.RED_PRIMARY
+                            : Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_16,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

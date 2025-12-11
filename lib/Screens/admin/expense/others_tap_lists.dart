@@ -46,45 +46,51 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
 
     final expenseList = ref.watch(getExpansesListProvider(params));
 
-    return Scaffold(
-      body: Container(
-        color: Constant.WHITE_SECONDARY,
-        padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
-        child: expenseList.when(
-          data: (list) =>
-              _buildExpenseList(list, selectedMonth, selectedStatus),
-          loading: () => Center(child: ColorLoader3()),
-          error: (_, __) => _buildNoDataText(context),
+    return RefreshIndicator(
+      color: Constant.GREEN_PRIMARY,
+      onRefresh: () async {
+        ref.invalidate(getExpansesListProvider);
+      },
+      child: Scaffold(
+        body: Container(
+          color: Constant.WHITE_SECONDARY,
+          padding: EdgeInsets.symmetric(horizontal: Constant.CONTAINER_SIZE_16),
+          child: expenseList.when(
+            data: (list) =>
+                _buildExpenseList(list, selectedMonth, selectedStatus),
+            loading: () => Center(child: ColorLoader3()),
+            error: (_, __) => _buildNoDataText(context),
+          ),
         ),
-      ),
-      floatingActionButton: expenseList.maybeWhen(
-        data: (data) {
-          final dispensingUnit = data;
-          if (dispensingUnit == null || dispensingUnit.isEmpty) return null;
-          return Padding(
-            padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
-            child: FloatingActionButton(
-              backgroundColor: Constant.GREEN_PRIMARY,
-              foregroundColor: Constant.WHITE_PRIMARY,
-              onPressed: () {
-                ref.invalidate(commonFormFieldsValidationProvider);
-                showDialog(
-                  context: context,
-                  barrierDismissible: false,
-                  barrierColor: Colors.black54,
-                  builder: (context) => const FuelInputDialog(
-                    fuelType: '',
-                    child: AddOtherDGFuellingBottomSheet(
-                        header: "Add Expense", isEdit: false),
-                  ),
-                );
-              },
-              shape: const CircleBorder(),
-              child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
-            ),
-          );
-        },
-        orElse: () => null,
+        floatingActionButton: expenseList.maybeWhen(
+          data: (data) {
+            final dispensingUnit = data;
+            if (dispensingUnit == null || dispensingUnit.isEmpty) return null;
+            return Padding(
+              padding: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_10),
+              child: FloatingActionButton(
+                backgroundColor: Constant.GREEN_PRIMARY,
+                foregroundColor: Constant.WHITE_PRIMARY,
+                onPressed: () {
+                  ref.invalidate(commonFormFieldsValidationProvider);
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    barrierColor: Colors.black54,
+                    builder: (context) => const FuelInputDialog(
+                      fuelType: '',
+                      child: AddOtherDGFuellingBottomSheet(
+                          header: "Add Expense", isEdit: false),
+                    ),
+                  );
+                },
+                shape: const CircleBorder(),
+                child: Icon(Icons.add, size: Constant.CONTAINER_SIZE_30),
+              ),
+            );
+          },
+          orElse: () => null,
+        ),
       ),
     );
   }
@@ -283,20 +289,13 @@ class _OthersTabListsScreenState extends ConsumerState<OthersTabListsScreen> {
           ),
           onTap: () {
             if (expense.status == "Rejected") {
-              Utils.printLog("Rejected  Reso ${expense.rejectionReason}");
-              showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(Constant.CONTAINER_SIZE_20)),
-                ),
-                backgroundColor: Constant.WHITE_SECONDARY,
-                builder: (context) {
-                  return ViewRejectedSalesCalculationBottomSheet(
-                      shiftList: expense.rejectionReason ?? "");
-                },
-              );
+              Utils.printLog("Rejected  Responce ${expense.rejectionReason}");
+
+              Utils.showAnimatedBottomDialog(
+                  context: context,
+                  header: "",
+                  child: ViewRejectedSalesCalculationBottomSheet(
+                      shiftList: expense.rejectionReason ?? ""));
             } else {
               ref.invalidate(viewOtherExpansesListProvider);
               showDialog(

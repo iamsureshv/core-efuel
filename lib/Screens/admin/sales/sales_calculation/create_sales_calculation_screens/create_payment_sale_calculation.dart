@@ -36,6 +36,7 @@ class _SalesPaymentScreenState extends ConsumerState<SalesPaymentScreen> {
       WidgetsBinding.instance
           .addPostFrameCallback((_) => _initializeControllersFromApi());
     }
+    
   }
 
   void _initializeBaseControllers() {
@@ -311,7 +312,7 @@ class PaymentCard extends ConsumerWidget {
                     errorText: utrError,
                     controller: utrController!,
                     onChanged: onChanged,
-                    isNumberEnable: true,
+                    isDecimalEnable: true,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -322,7 +323,7 @@ class PaymentCard extends ConsumerWidget {
                     errorText: amountError,
                     controller: amountController,
                     onChanged: onChanged,
-                    isNumberEnable: true,
+                    isDecimalEnable: true,
                   ),
                 ),
               ],
@@ -337,7 +338,7 @@ class PaymentCard extends ConsumerWidget {
                     errorText: amountError,
                     controller: amountController,
                     onChanged: onChanged,
-                    isNumberEnable: true,
+                    isDecimalEnable: true,
                   ),
                 ),
                 if (showCarryForward) ...[
@@ -349,13 +350,13 @@ class PaymentCard extends ConsumerWidget {
                       errorText: null,
                       controller: carryForwardController!,
                       onChanged: onChanged,
-                      isNumberEnable: true,
+                      isDecimalEnable: true,
                     ),
                   ),
                 ],
               ],
             ),
-          const SizedBox(height: 16),
+          SizedBox(height: Constant.CONTAINER_SIZE_16),
           if (title != "Cash Hand Over To The Owner")
             DottedBoxCaptureButton(
               initialFile: imageFile,
@@ -432,9 +433,9 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: EdgeInsets.only(bottom: Constant.CONTAINER_SIZE_16),
       decoration: AppStyles.cardContainerDecoration(context),
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
       child: Stack(
         children: [
           Column(
@@ -460,7 +461,7 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
                       if (upiEntries.length > 1 && index >= 1)
                         Positioned(
                           top: 0,
-                          right: -10,
+                          right: -Constant.SIZE_10,
                           child: IconButton(
                             icon: SvgPicture.asset(ImageAndSvgUtils.CLOSE_SVG),
                             onPressed: () {
@@ -479,7 +480,7 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
                                 if (upiEntries.length > 1 && index >= 1)
-                                  const SizedBox(height: 24)
+                                  SizedBox(height: Constant.CONTAINER_SIZE_24)
                               ],
                             ),
                           Row(
@@ -500,7 +501,7 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
                                   },
                                 ),
                               ),
-                              const SizedBox(width: 10),
+                              SizedBox(width: Constant.SIZE_10),
                               Expanded(
                                 child: CommonTextFieldWidget(
                                   header: "Amount",
@@ -508,23 +509,21 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
                                   controller: upiEntries[index]['amount'],
                                   errorText: null,
                                   onChanged: (_) => _storeData(),
-                                  isNumberEnable: true,
+                                  isDecimalEnable: true,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 10),
+                          SizedBox(height: Constant.SIZE_10),
                           CommonTextFieldWidget(
                             header: "Carry Forward",
                             placeholder: "Enter Number",
                             errorText: null,
                             controller: upiEntries[index]['carryForward'],
                             onChanged: (_) => _storeData(),
-                            isNumberEnable: true,
+                            isDecimalEnable: true,
                           ),
-                          // const SizedBox(height: 8),
-                          const SizedBox(height: 16),
-
+                          SizedBox(height: Constant.CONTAINER_SIZE_16),
                           DottedBoxCaptureButton(
                             initialFile: upiEntries[index]['image'],
                             onImageSelected: (file) => _setImage(index, file),
@@ -538,8 +537,8 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
             ],
           ),
           Positioned(
-            top: -10,
-            right: -10,
+            top: -Constant.SIZE_10,
+            right: -Constant.SIZE_10,
             child: IconButton(
               icon: SvgPicture.asset("assets/svgs/add_plus.svg"),
               onPressed: _addEntry,
@@ -591,9 +590,11 @@ class _UPIPaymentSectionState extends ConsumerState<UPIPaymentSection> {
                   );
                 },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            padding: EdgeInsets.symmetric(
+                horizontal: Constant.CONTAINER_SIZE_12,
+                vertical: Constant.CONTAINER_SIZE_14),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(Constant.SIZE_10),
               border: Border.all(
                 color: isDisabled
                     ? Colors.grey
@@ -695,9 +696,9 @@ class _DottedBoxCaptureButtonState extends State<DottedBoxCaptureButton> {
       strokeWidth: 1,
       dashPattern: [6, 3],
       borderType: BorderType.RRect,
-      radius: const Radius.circular(12),
+      radius: Radius.circular(Constant.CONTAINER_SIZE_12),
       child: Container(
-        padding: const EdgeInsets.all(10),
+        padding: EdgeInsets.all(Constant.SIZE_10),
         width: double.infinity,
         child: Column(
           children: [
@@ -711,7 +712,7 @@ class _DottedBoxCaptureButtonState extends State<DottedBoxCaptureButton> {
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: Constant.CONTAINER_SIZE_12),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
@@ -728,7 +729,7 @@ class _DottedBoxCaptureButtonState extends State<DottedBoxCaptureButton> {
                 style: AppStyles.outlineButtonStyle(),
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: Constant.CONTAINER_SIZE_12),
             if (_imageFile != null)
               GestureDetector(
                 onTap: () => NavUtil.navigateToPushScreen(
@@ -737,12 +738,13 @@ class _DottedBoxCaptureButtonState extends State<DottedBoxCaptureButton> {
                   padding: EdgeInsets.only(left: Constant.CONTAINER_SIZE_12),
                   decoration: BoxDecoration(
                     color: Constant.WHITE_SECONDARY,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius:
+                        BorderRadius.circular(Constant.CONTAINER_SIZE_12),
                   ),
                   child: Row(
                     children: [
                       SvgPicture.asset(ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
-                      const SizedBox(width: 10),
+                      SizedBox(width: Constant.SIZE_10),
                       Expanded(
                         child: Text(
                           _imageFile!.path.split('/').last,

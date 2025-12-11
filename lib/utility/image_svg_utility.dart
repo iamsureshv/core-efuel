@@ -4,8 +4,8 @@ class ImageAndSvgUtils {
   static const svgPath = "$path/svgs";
 
   // -------------------- JPG IMAGES --------------------
-  static const NO_IMAGE_JPG = "assets/no_image.jpg";
-  static const PLASEHOLDER_JPG = "assets/placeholder.jpg";
+  static const NO_IMAGE_JPG = "$path/no_image.jpg";
+  static const PLASEHOLDER_JPG = "$path/placeholder.jpg";
 
   // -------------------- PNG IMAGES --------------------
   static const CREDIT_CARD = "$imagesPath/credit_card.png";

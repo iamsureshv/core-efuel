@@ -44,29 +44,35 @@ class _CertificateListState extends ConsumerState<CertificateList> {
         NavUtil.navigateToPushScreen(context, const DrawerScreen());
         return false;
       },
-      child: Scaffold(
-        appBar: CustomAppBar(
-          title: StringsUtil.CERTIFICATE,
-          backgroundColor: Constant.WHITE_SECONDARY,
-          leading: IconButton(
-            onPressed: () => NavUtil.navigateToWithReplacement(
-                context, const DrawerScreen()),
-            icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+      child: RefreshIndicator(
+        color: Constant.GREEN_PRIMARY,
+        onRefresh: () async {
+          ref.invalidate(getAllCertificateProvider);
+        },
+        child: Scaffold(
+          appBar: CustomAppBar(
+            title: StringsUtil.CERTIFICATE,
+            backgroundColor: Constant.WHITE_SECONDARY,
+            leading: IconButton(
+              onPressed: () => NavUtil.navigateToWithReplacement(
+                  context, const DrawerScreen()),
+              icon: SvgPicture.asset(ImageAndSvgUtils.ARROW_BACKWORD_IOS),
+            ),
           ),
-        ),
-        backgroundColor: Constant.WHITE_SECONDARY,
-        floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
-        floatingActionButton: _buildFAB(context, certificateAsync),
-        body: certificateAsync.when(
-          loading: () => const Center(child: ColorLoader3()),
-          error: (_, __) => _buildErrorState(context),
-          data: (data) {
-            final certificates = data.certificateData;
-            if (certificates == null || certificates.isEmpty) {
-              return _buildEmptyState(context);
-            }
-            return _buildCertificateList(certificates);
-          },
+          backgroundColor: Constant.WHITE_SECONDARY,
+          floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
+          floatingActionButton: _buildFAB(context, certificateAsync),
+          body: certificateAsync.when(
+            loading: () => const Center(child: ColorLoader3()),
+            error: (_, __) => _buildErrorState(context),
+            data: (data) {
+              final certificates = data.certificateData;
+              if (certificates == null || certificates.isEmpty) {
+                return _buildEmptyState(context);
+              }
+              return _buildCertificateList(certificates);
+            },
+          ),
         ),
       ),
     );

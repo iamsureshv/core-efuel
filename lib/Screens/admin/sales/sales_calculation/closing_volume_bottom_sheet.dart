@@ -239,14 +239,14 @@ class _ClosingVolumeBottomSheetState
       return;
     }
 
-    if (widget.isEdit && !hasChanges) {
-      Utils.showToasts(
-        "No changes detected",
-        context,
-        ToastGravity.CENTER,
-      );
-      return;
-    }
+    // if (widget.isEdit && !hasChanges) {
+    //   Utils.showToasts(
+    //     "No changes detected",
+    //     context,
+    //     ToastGravity.CENTER,
+    //   );
+    //   return;
+    // }
 
     _submitToApi(fuelTypes);
   }

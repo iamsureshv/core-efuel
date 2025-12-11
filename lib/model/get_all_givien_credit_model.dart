@@ -92,64 +92,23 @@ class Credits {
     }
   }
 
-  // Credits.fromJson(Map<String, dynamic> json) {
-  //   creditReqType = json['creditReqType'];
-  //   createdBy = json['createdBy'];
-  //   createdDate = json['createdDate'];
-  //   totalAmount = json['totalAmount'];
-  //   fuelDetails = json['fuelDetails'];
-
-  //   if (json['fuelDetails'] != null) {
-  //     fuelDetails = <FuelDetails>[];
-  //     json['fuelDetails'].forEach((v) {
-  //       fuelDetails!.add(new FuelDetails.fromJson(v));
-  //     });
-  //   }
-  //   if (json['productDetails'] != null) {
-  //     productDetails = <ProductDetails>[];
-  //     json['productDetails'].forEach((v) {
-  //       productDetails!.add(new ProductDetails.fromJson(v));
-  //     });
-  //   }
-  // }
-
   Map<String, dynamic> toJson() {
-  final Map<String, dynamic> data = {};
-  data['creditReqType'] = creditReqType;
-  data['createdBy'] = createdBy;
-  data['createdDate'] = createdDate;
-  data['totalAmount'] = totalAmount;
+    final Map<String, dynamic> data = {};
+    data['creditReqType'] = creditReqType;
+    data['createdBy'] = createdBy;
+    data['createdDate'] = createdDate;
+    data['totalAmount'] = totalAmount;
 
-  if (fuelDetails != null) {
-    data['fuelDetails'] = fuelDetails!.map((v) => v.toJson()).toList();
+    if (fuelDetails != null) {
+      data['fuelDetails'] = fuelDetails!.map((v) => v.toJson()).toList();
+    }
+
+    if (productDetails != null) {
+      data['productDetails'] = productDetails!.map((v) => v.toJson()).toList();
+    }
+
+    return data;
   }
-
-  if (productDetails != null) {
-    data['productDetails'] = productDetails!.map((v) => v.toJson()).toList();
-  }
-
-  return data;
-}
-
-
-  // Map<String, dynamic> toJson() {
-  //   final Map<String, dynamic> data = new Map<String, dynamic>();
-  //   data['creditReqType'] = this.creditReqType;
-  //   data['createdBy'] = this.createdBy;
-  //   data['createdDate'] = this.createdDate;
-  //   data['totalAmount'] = this.totalAmount;
-  //   data['fuelDetails'] = this.fuelDetails;
-  //   if (this.fuelDetails != null) {
-  //     data['fuelDetails'] = this.fuelDetails!.map((v) => v.toJson()).toList();
-  //   }
-  //   if (this.productDetails != null) {
-  //     data['productDetails'] =
-  //         this.productDetails!.map((v) => v.toJson()).toList();
-  //   }
-  //   return data;
-  // }
-
-
 }
 
 class FuelDetails {

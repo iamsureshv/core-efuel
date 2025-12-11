@@ -225,6 +225,9 @@ class StringsUtil {
   static const CREDIT_PAYMENT_TAB = "Credit Payment";
   static const CREDIT_STATUS = "Credit Status";
   static const SALES_CALCULATION_TAB = "Sales Calculation";
+
+    static const SALES_SUBMIT_AGAIN_LABEL = "Submit Again";
+
   static const EXPANSE_TAB = "Expanse";
   static const EXPIRY_DATE = "Expiry Date";
   static const UPLOAD_CERTIFICATE = 'Upload Certificate';
@@ -376,7 +379,7 @@ class StringsUtil {
 
   // Purchase
   static const PURCHASE_TEXT = "Purchase";
-static const PURCHASE_SEARCH_TEXT ="Search by Vendor Name or Invoice No";
+  static const PURCHASE_SEARCH_TEXT = "Search by Vendor Name or Invoice No";
 
   static const UPLOAD_INVOICE_LABEL = "Upload Invoice";
   static const UPLOAD_INVOICE_MESSAGE_LABEL =
@@ -399,6 +402,8 @@ static const PURCHASE_SEARCH_TEXT ="Search by Vendor Name or Invoice No";
   static const AMOUNT_LABEL = "Amount";
   static const LITRES_LABEL = "Litres";
   static const FUEL_TYPE_LABEL = "Fuel Type";
+  static const FUEL_QTY_LABEL = "Fuel Qty";
+
   static const FILL_TYPE_LABEL = "Fill Type";
   static const FULL_TANK_LABEL = "Full Tank";
 

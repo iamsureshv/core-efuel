@@ -66,127 +66,140 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
             context, const CustomerAttendentDashboardScreen());
         return false;
       },
-      child: Scaffold(
-        appBar: AppBar(
-          surfaceTintColor: Constant.transparent,
-          backgroundColor: Constant.WHITE_SECONDARY,
-          title: Text(
-            "Credit",
-            style: AppStyles.customTextStyle(
-              context,
-              Constant.BLACK_PRIMARY,
-              FontWeight.w600,
-              Constant.CONTAINER_SIZE_20,
+      child: RefreshIndicator(
+        color: Constant.GREEN_PRIMARY,
+        onRefresh: () async {
+          if (selectedTabIndex == 1) {
+            ref.invalidate(getCreditListProvider);
+          } else if (selectedTabIndex == 0) {
+            ref.invalidate(getCreditCustomerListProvider);
+          } else if (selectedTabIndex == 2) {
+            ref.invalidate(getAdvanceSalaryListProvider);
+          }
+
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            surfaceTintColor: Constant.transparent,
+            backgroundColor: Constant.WHITE_SECONDARY,
+            title: Text(
+              "Credit",
+              style: AppStyles.customTextStyle(
+                context,
+                Constant.BLACK_PRIMARY,
+                FontWeight.w600,
+                Constant.CONTAINER_SIZE_20,
+              ),
+            ),
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios),
+              onPressed: () async {
+                NavUtil.navigateToPushScreen(
+                    context, const CustomerAttendentDashboardScreen());
+              },
             ),
           ),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios),
-            onPressed: () async {
-              NavUtil.navigateToPushScreen(
-                  context, const CustomerAttendentDashboardScreen());
-            },
-          ),
-        ),
-        body: Container(
-          color: Constant.WHITE_SECONDARY,
-          child: Padding(
-            padding: EdgeInsets.all(Constant.CONTAINER_SIZE_15),
-            child: Column(
-              children: [
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: _buildTabButtons(),
-                ),
-                SizedBox(height: Constant.CONTAINER_SIZE_10),
-                if (selectedTabIndex == 2)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SizedBox(
-                          height: Constant.CONTAINER_SIZE_50,
-                          child: ListView.builder(
-                            shrinkWrap: true,
-                            scrollDirection: Axis.horizontal,
-                            itemCount: ListUtil.monthList.length + 1,
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            itemBuilder: (context, index) {
-                              bool isAllSelected =
-                                  index == 0 && selectedMonth == "All";
-                              bool isSelected = index > 0 &&
-                                  selectedMonth ==
-                                      ListUtil.monthList[index - 1];
+          body: Container(
+            color: Constant.WHITE_SECONDARY,
+            child: Padding(
+              padding: EdgeInsets.all(Constant.CONTAINER_SIZE_15),
+              child: Column(
+                children: [
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: _buildTabButtons(),
+                  ),
+                  SizedBox(height: Constant.CONTAINER_SIZE_10),
+                  if (selectedTabIndex == 2)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: Constant.CONTAINER_SIZE_50,
+                            child: ListView.builder(
+                              shrinkWrap: true,
+                              scrollDirection: Axis.horizontal,
+                              itemCount: ListUtil.monthList.length + 1,
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              itemBuilder: (context, index) {
+                                bool isAllSelected =
+                                    index == 0 && selectedMonth == "All";
+                                bool isSelected = index > 0 &&
+                                    selectedMonth ==
+                                        ListUtil.monthList[index - 1];
 
-                              return GestureDetector(
-                                onTap: () {
-                                  setState(() {
-                                    selectedMonth = index == 0
-                                        ? "All"
-                                        : ListUtil.monthList[index - 1];
-                                  });
-                                },
-                                child: Container(
-                                  height: Constant.CONTAINER_SIZE_40,
-                                  margin: const EdgeInsets.symmetric(
-                                      vertical: 8, horizontal: 10),
-                                  decoration: BoxDecoration(
-                                    border: Border(
-                                      bottom: BorderSide(
-                                        color: isAllSelected || isSelected
-                                            ? Colors.green
-                                            : Colors.transparent,
-                                        width: 1,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      index == 0
+                                return GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      selectedMonth = index == 0
                                           ? "All"
-                                          : ListUtil.monthList[index - 1],
-                                      style: AppStyles.customTextStyle(
-                                        context,
-                                        (isAllSelected || isSelected)
-                                            ? Constant.GREEN_PRIMARY
-                                            : Constant.BLACK_PRIMARY,
-                                        Constant.FONT_WEIGHT_400,
-                                        Constant.CONTAINER_SIZE_13,
+                                          : ListUtil.monthList[index - 1];
+                                    });
+                                  },
+                                  child: Container(
+                                    height: Constant.CONTAINER_SIZE_40,
+                                    margin: const EdgeInsets.symmetric(
+                                        vertical: 8, horizontal: 10),
+                                    decoration: BoxDecoration(
+                                      border: Border(
+                                        bottom: BorderSide(
+                                          color: isAllSelected || isSelected
+                                              ? Colors.green
+                                              : Colors.transparent,
+                                          width: 1,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        index == 0
+                                            ? "All"
+                                            : ListUtil.monthList[index - 1],
+                                        style: AppStyles.customTextStyle(
+                                          context,
+                                          (isAllSelected || isSelected)
+                                              ? Constant.GREEN_PRIMARY
+                                              : Constant.BLACK_PRIMARY,
+                                          Constant.FONT_WEIGHT_400,
+                                          Constant.CONTAINER_SIZE_13,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              );
-                            },
+                                );
+                              },
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
+                  if (selectedTabIndex != 2) SizedBox(height: Constant.SIZE_05),
+                  if (selectedTabIndex != 2) _buildSearchBar(),
+                  Expanded(
+                    child: selectedTabIndex == 0
+                        ? _buildCustomerList()
+                        : selectedTabIndex == 1
+                            ? _buildCreditStatusList()
+                            : _buildAdvanceSalaryList(),
                   ),
-                if (selectedTabIndex != 2) SizedBox(height: Constant.SIZE_05),
-                if (selectedTabIndex != 2) _buildSearchBar(),
-                Expanded(
-                  child: selectedTabIndex == 0
-                      ? _buildCustomerList()
-                      : selectedTabIndex == 1
-                          ? _buildCreditStatusList()
-                          : _buildAdvanceSalaryList(),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
+          floatingActionButton: (selectedTabIndex == 2)
+              ? FloatingActionButton(
+                  backgroundColor: Constant.GREEN_PRIMARY,
+                  shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(Constant.CONTAINER_SIZE_50),
+                  ),
+                  foregroundColor: Constant.WHITE_PRIMARY,
+                  onPressed: _showLeaveRequestBottomSheet,
+                  child: const Icon(Icons.add,
+                      size: 24, weight: 26, opticalSize: 29),
+                )
+              : Container(),
         ),
-        floatingActionButton: (selectedTabIndex == 2)
-            ? FloatingActionButton(
-                backgroundColor: Constant.GREEN_PRIMARY,
-                shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(Constant.CONTAINER_SIZE_50),
-                ),
-                foregroundColor: Constant.WHITE_PRIMARY,
-                onPressed: _showLeaveRequestBottomSheet,
-                child: const Icon(Icons.add,
-                    size: 24, weight: 26, opticalSize: 29),
-              )
-            : Container(),
       ),
     );
   }

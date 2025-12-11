@@ -16,18 +16,24 @@ class ForgetPasswordScreenState extends ConsumerState<ForgetPasswordScreen> {
     final validationState = ref.watch(addExpensesProvider);
     final screenHeight = MediaQuery.of(context).size.height;
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        height: screenHeight,
-        curve: Curves.easeInOut,
-        child: Stack(
-          children: [
-            _buildHeader(context, screenHeight),
-            _buildFormCard(context, validationState),
-            if (_isLoading) const Positioned.fill(child: ColorLoader3()),
-          ],
+    return WillPopScope(
+      onWillPop: () async {
+        NavUtil.clearAndNavigateTo(context, const LoginScreen());
+        return false;
+      },
+      child: Scaffold(
+        backgroundColor: Constant.WHITE_PRIMARY,
+        body: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          height: screenHeight,
+          curve: Curves.easeInOut,
+          child: Stack(
+            children: [
+              _buildHeader(context, screenHeight),
+              _buildFormCard(context, validationState),
+              if (_isLoading) const Positioned.fill(child: ColorLoader3()),
+            ],
+          ),
         ),
       ),
     );

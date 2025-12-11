@@ -88,6 +88,8 @@ class _FuelSalescalculationDetailsState
                     closingResponses: closingResponses,
                   );
 
+              ref.read(dataLoaded.notifier).state = true;
+
               final state = ref.read(salesCalculationCacheProvider);
             }
           });
@@ -120,7 +122,7 @@ class _FuelSalescalculationDetailsState
             ),
           );
         },
-        loading: () => Scaffold(body: Center(child: ColorLoader3())),
+        loading: () => const Scaffold(body: Center(child: ColorLoader3())),
         error: (e, _) {
           return Scaffold(
             body: Center(
@@ -165,7 +167,7 @@ class _FuelSalescalculationDetailsState
                           ? Constant.GREEN_PRIMARY
                           : Constant.BLACK_SECONDARY,
                       Constant.FONT_WEIGHT_500,
-                      14,
+                      Constant.CONTAINER_SIZE_14,
                     ),
                   ),
                 );
@@ -183,8 +185,7 @@ class _FuelSalescalculationDetailsState
   }
 
   Widget _buildUnitTab(DispensingUnitSalesDetailResponses resp) {
-    final unit = resp.dispensingUnit ?? 'Unknown';
-    final base64Image = resp.receiptCopy;
+    final unit = resp.dispensingUnit ?? '-';
     final reciptFileName = resp.receiptCopyFilePath;
     final receiptDate = resp.date ?? '';
     final receiptTime = resp.time ?? '';
@@ -213,7 +214,7 @@ class _FuelSalescalculationDetailsState
                             Constant.BLACK_PRIMARY, FontWeight.w600, 20),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 10),
                     if (reciptFileName != null)
                       GestureDetector(
                         onTap: () async {
@@ -225,24 +226,21 @@ class _FuelSalescalculationDetailsState
                               ),
                             );
                           } else {
-                            // TODO use Utils Toast
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                  content: Text('Image not available')),
-                            );
+                            Utils.showToasts("Image not available", context,
+                                ToastGravity.CENTER);
                           }
                         },
                         child: Container(
                           margin: const EdgeInsets.symmetric(vertical: 6),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8.0, vertical: 5),
+                          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_12),
                           decoration: BoxDecoration(
                             color: Constant.WHITE_SECONDARY,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.image, color: Colors.black54),
+                              SvgPicture.asset(
+                                  ImageAndSvgUtils.IMAGE_PLACEHOLDER_SVG),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(

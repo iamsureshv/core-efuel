@@ -47,8 +47,12 @@ class _DailySalesRegisterScreenState
     final selectedMonth = ref.watch(selectedMonthProvider);
     final sales = ref.watch(getDailySalesRegisterProvider(params));
 
-    return Scaffold(
-      body: Container(
+    return RefreshIndicator(
+      color: Constant.GREEN_PRIMARY,
+      onRefresh: () async {
+        ref.invalidate(getDailySalesRegisterProvider);
+      },
+      child: Container(
         color: Constant.WHITE_SECONDARY,
         child: Column(
           children: [
@@ -319,18 +323,11 @@ class _DailySalesRegisterScreenState
     Utils.printLog(" Rejected Remark ${sale['rejectedRemark']}");
 
     if (sale['status'] == "Rejected") {
-      showModalBottomSheet(
+      Utils.showAnimatedBottomDialog(
         context: context,
-        isScrollControlled: true,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-              top: Radius.circular(Constant.CONTAINER_SIZE_20)),
-        ),
-        backgroundColor: Constant.WHITE_SECONDARY,
-        builder: (context) {
-          return ViewRejectedSalesCalculationBottomSheet(
-              shiftList: sale['rejectedRemark']);
-        },
+        header: "",
+        child: ViewRejectedSalesCalculationBottomSheet(
+            shiftList: sale['rejectedRemark']),
       );
     } else {
       NavUtil.navigateToPushScreen(context, screen);
