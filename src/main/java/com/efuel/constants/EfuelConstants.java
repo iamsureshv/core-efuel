@@ -159,6 +159,7 @@ public class EfuelConstants {
     public static final String SECOND_HALF = "SECOND_HALF";
     public static final String CERTIFICATE_ALERT = "certificate alert";
     public static final String NO_FUEL_SALE_FOUND_FOR_DISPENSING_UNIT = "no fuel sale found for dispensing unit: ";
+    public static final String UPI = "upi";
     public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
     public static final String NON_FUEL_DASHBOARD = "nonFuelDashboard";
 	public static final String DG_FUELLING ="DG Fueling" ;

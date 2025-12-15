@@ -1020,6 +1020,7 @@ public class ShiftServiceImpl implements ShiftService {
 
                 // Add global values
                 String[] globalValues = cleanValue(global.getValue()).split(",");
+                System.err.println("Global Values for key " + global.getKey() + ": " + Arrays.toString(globalValues));
                 Arrays.stream(globalValues).map(String::trim).forEach(combinedValues::add);
 
                 // Add petrol pump specific values (if present for same key)

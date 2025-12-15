@@ -95,14 +95,25 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 
 	Optional<NozzleReading> findBySalesCalculationIdAndNozzleId(Integer salesCalculationId, Integer nozzleId);
 
-	@Query(value = "SELECT SUM(nr.sale_amount), n.id " +
-			"FROM nozzle_reading nr " +
-			"JOIN nozzle n ON nr.nozzle_id = n.id " +
-			"JOIN dispensing_unit du ON n.dispensing_unit_id = du.id " +
-			"WHERE du.petrol_pump_id = :petrolPumpId " +
-			"AND TO_DATE(nr.date, 'DD-MM-YYYY') >= TO_DATE(:sixMonthsAgoStr, 'DD-MM-YYYY') " +
-			"GROUP BY n.id",
-			nativeQuery = true)
+//	@Query(value = "SELECT SUM(nr.sale_amount), n.id " +
+//			"FROM nozzle_reading nr " +
+//			"JOIN nozzle n ON nr.nozzle_id = n.id " +
+//			"JOIN dispensing_unit du ON n.dispensing_unit_id = du.id " +
+//			"WHERE du.petrol_pump_id = :petrolPumpId " +
+//			"AND TO_DATE(nr.date, 'DD-MM-YYYY') >= TO_DATE(:sixMonthsAgoStr, 'DD-MM-YYYY') " +
+//			"GROUP BY n.id",
+//			nativeQuery = true)
+
+
+    @Query(value =
+            "SELECT COALESCE(SUM(nr.sale_amount), 0) AS sale_amount, n.id " +
+                    "FROM nozzle_reading nr " +
+                    "JOIN nozzle n ON nr.nozzle_id = n.id " +
+                    "JOIN dispensing_unit du ON n.dispensing_unit_id = du.id " +
+                    "WHERE du.petrol_pump_id = :petrolPumpId " +
+                    "AND TO_TIMESTAMP(nr.date, 'DD-MM-YYYY HH24:MI') >= TO_TIMESTAMP(:sixMonthsAgoStr, 'DD-MM-YYYY') " +
+                    "GROUP BY n.id",
+            nativeQuery = true)
 	List<Object[]> getFuelSalesAmountAndNozzleId(@Param("petrolPumpId") Integer petrolPumpId,
 												 @Param("sixMonthsAgoStr") String sixMonthsAgoStr);
 

@@ -56,6 +56,20 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
             AND f2.date LIKE CONCAT(:date, '%')
       )
 """)
+
+//    @Query(value = """
+//    SELECT fs.fuel_type, f.current_stock, f.fuel_stock_id, f.tank_number
+//    FROM fuel_stock_log f
+//    JOIN fuel_stock fs ON fs.id = f.fuel_stock_id
+//    WHERE fs.petrol_pump_id = :petrolPumpId
+//      AND f.date LIKE CONCAT(:date, '%')   -- :date = '31/01/2025'
+//      AND STR_TO_DATE(f.date, '%d/%m/%Y %H:%i') = (
+//          SELECT MAX(STR_TO_DATE(f2.date, '%d/%m/%Y %H:%i'))
+//          FROM fuel_stock_log f2
+//          WHERE f2.fuel_stock_id = fs.id
+//            AND f2.date LIKE CONCAT(:date, '%')
+//      )
+//""", nativeQuery = true)
     List<Object[]> getClosingVolumeByFuelTypeAndDate(
             @Param("petrolPumpId") Integer petrolPumpId,
             @Param("date") String date);
@@ -158,6 +172,12 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
             "AND f.createdTime LIKE CONCAT(:yesterday, '%') " +
             "ORDER BY f.createdTime DESC")
     FuelStockLog findYesterdayClosingStock(Integer petrolPumpId, Integer tankNumber, String yesterday);
+
+
+    @Query("SELECT f FROM FuelStockLog f WHERE f.fuelStockId = :fuelStockId AND f.date = :date AND f.tankNumber = :tankNumber")
+    FuelStockLog findExistingLog(@Param("fuelStockId") Integer fuelStockId,
+                                 @Param("date") String date,
+                                 @Param("tankNumber") Integer tankNumber);
 }
 
 

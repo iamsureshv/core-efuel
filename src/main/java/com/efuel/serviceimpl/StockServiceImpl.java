@@ -1193,6 +1193,7 @@ public class StockServiceImpl implements StockService {
     @Override
     public Map<String, Object> getMonthlyGroupedFuelStockLogs(Integer petrolPumpId) {
         List<FuelStockLog> logs = fuelStockLogRepository.findByPetrolPumpId(petrolPumpId);
+        System.err.println("Total logs fetched: " + logs.size());
 
         DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
         DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MMMM-yyyy");

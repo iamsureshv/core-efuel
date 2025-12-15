@@ -103,7 +103,7 @@ public class CreditServiceImpl implements CreditService {
             throw new RuntimeException("User " + createdByUser.getFullName() + " is not in an ongoing shift.");
         }
 
-        boolean isAdmin = (roleId == 3);
+        boolean isAdmin = (roleId == 3 || roleId == 1);
         String status = isAdmin ? EfuelConstants.APPROVED : EfuelConstants.PENDING;
 
         // ✅ Get all fuel types requested

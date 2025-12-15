@@ -181,15 +181,26 @@ public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {
     Double findTotalCreditGivenAmountByPetrolPumpIdAndDate(@Param("petrolPumpId") Integer petrolPumpId,
                                                            @Param("date") LocalDate date);
 
-    @Query("SELECT new com.efuel.response.CreditGivenResponse(c.id, c.name, SUM(ca.totalCreditGivenAmount)) " +
-            "FROM CreditAmount ca " +
-            "JOIN ca.customer c " +
-            "WHERE ca.petrolPumpId = :petrolPumpId " +
-            "AND FUNCTION('DATE_TRUNC', 'day', ca.completedDate) = FUNCTION('TO_DATE', :completedDate, 'DD-MM-YYYY') " +
-            "AND ca.status = 'Completed' " +
+//    @Query("SELECT new com.efuel.response.CreditGivenResponse(c.id, c.name, SUM(ca.totalCreditGivenAmount)) " +
+//            "FROM CreditAmount ca " +
+//            "JOIN ca.customer c " +
+//            "WHERE ca.petrolPumpId = :petrolPumpId " +
+//            "AND FUNCTION('DATE_TRUNC', 'day', ca.completedDate) = FUNCTION('TO_DATE', :completedDate, 'DD-MM-YYYY') " +
+//            "AND ca.status = 'Completed' " +
+//            "GROUP BY c.id, c.name")
+//    List<CreditGivenResponse> findSaleCreditGivenByPumpAndDate(@Param("petrolPumpId") Integer petrolPumpId,
+//                                                           @Param("completedDate") String completedDate);
+
+
+    @Query("SELECT new com.efuel.response.CreditGivenResponse(c.id, c.name, SUM(cd.creditAmount)) " +
+            "FROM CreditDetails cd " +
+            "JOIN cd.customer c " +
+            "WHERE cd.petrolPumpId = :petrolPumpId " +
+            "AND FUNCTION('DATE_TRUNC', 'day', cd.completedDate) = FUNCTION('TO_DATE', :completedDate, 'DD-MM-YYYY') " +
+            "AND cd.status = 'Completed' " +
             "GROUP BY c.id, c.name")
     List<CreditGivenResponse> findSaleCreditGivenByPumpAndDate(@Param("petrolPumpId") Integer petrolPumpId,
-                                                           @Param("completedDate") String completedDate);
+                                                               @Param("completedDate") String completedDate);
 
 
 

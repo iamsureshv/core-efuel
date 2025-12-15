@@ -246,7 +246,7 @@ public class SalesCalculationController {
 			String result = salesCalculationService.editSalesCalculation(petrolPumpId, userId, salesCalculationId, salesCalculationInput);
 
 			if (salesCalculationInput.getClosingVolumeInputs() != null && !salesCalculationInput.getClosingVolumeInputs().isEmpty()) {
-				salesCalculationService.editStockData(petrolPumpId, salesCalculationInput.getClosingVolumeInputs(), salesCalculationInput.getFuelSaleRequests().get(0).getDate()+" "+salesCalculationInput.getFuelSaleRequests().get(0).getTime().substring(0,5));
+				salesCalculationService.editStockData(petrolPumpId, salesCalculationInput.getClosingVolumeInputs(), salesCalculationInput.getFuelSaleRequests().get(0).getDate().replace('/', '-')+" "+salesCalculationInput.getFuelSaleRequests().get(0).getTime().substring(0,5));
 			}
 
 			return ResponseEntity.ok(Collections.singletonMap("message", "Sales calculation and closing volume updated successfully"));

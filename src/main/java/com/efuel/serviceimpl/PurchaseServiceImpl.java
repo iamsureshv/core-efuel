@@ -420,7 +420,16 @@ public class PurchaseServiceImpl implements PurchaseService {
 
         List<MonthlyPurchaseResponse> monthlyPurchases = new ArrayList<>();
         for (Map.Entry<YearMonth, List<PurchaseListResponse>> entry : groupedPurchases.entrySet()) {
-            entry.getValue().sort(Comparator.comparing(PurchaseListResponse::getInvoiceDate).reversed());
+//            entry.getValue().sort(Comparator.comparing(PurchaseListResponse::getInvoiceDate).reversed());
+
+            DateTimeFormatter dtf = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+            entry.getValue().sort((a, b) -> {
+                LocalDate d1 = LocalDate.parse(a.getInvoiceDate(), dtf);
+                LocalDate d2 = LocalDate.parse(b.getInvoiceDate(), dtf);
+                return d2.compareTo(d1);  // latest first
+            });
+
 
             String monthName = entry.getKey().getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
             String monthYear = monthName + "-" + entry.getKey().getYear();
