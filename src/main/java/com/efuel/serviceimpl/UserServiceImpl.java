@@ -30,6 +30,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import static com.efuel.model.PetrolPumpEmployee.*;
 
@@ -874,67 +875,171 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
         }
     }
 
+//    @Override
+//    public Map<String, Object> editEmployee(String employeeData, MultipartFile profileImage, MultipartFile panImage, MultipartFile aadharImage, MultipartFile bankPassbookImage, MultipartFile policeVerificationImage) throws Exception {
+//        try {
+//            EmployeeInput input = EfuelUtil.convertToJson(employeeData, EmployeeInput.class);
+//            if (input != null) {
+//                if (input.getEmployeeId() == null) {
+//                    throw new RuntimeException("Please provide employee id for update");
+//                }
+//                User employee = userRepository.findById(input.getEmployeeId()).orElseThrow(() -> new RuntimeException("Employee not found"));
+//                if (input.getPhone() != null && !input.getPhone().equals(employee.getMobile())) {
+//                    if (userRepository.existsByMobile(input.getPhone())) {
+//                        throw new RuntimeException("Mobile number already exists. Please use a different number.");
+//                    }
+//                    employee.setMobile(input.getPhone());
+//                }
+//                Optional.ofNullable(input.getSecondaryPhone()).ifPresent(employee::setSecondaryContact);
+//                Optional.ofNullable(input.getDesignation()).ifPresent(designation -> {
+//                    if (designation.equalsIgnoreCase(EfuelConstants.Manager)) {
+//                        Role role = roleRepository.findById(1).orElse(null);
+//                        employee.setDesignation(input.getDesignation());
+//                        employee.setRole(role);
+//                    }
+//                    if (designation.equalsIgnoreCase(EfuelConstants.Customer_Attendant)) {
+//                        Role role = roleRepository.findById(2).orElse(null);
+//                        employee.setDesignation(input.getDesignation());
+//                        employee.setRole(role);
+//                    }
+//                });
+//                Optional.ofNullable(input.getBloodGroup()).ifPresent(employee::setBloodGroup);
+//                Optional.ofNullable(input.getFullName()).ifPresent(employee::setFullName);
+//                Optional.ofNullable(input.getDateOfJoin()).ifPresent(employee::setDateOfJoining);
+//                if (profileImage != null && !profileImage.isEmpty()) {
+//                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getProfilePicture());
+//                    String profileFileName = uploadImageHelper.uploadImages(List.of(profileImage)).getFileNames().get(0);
+//                    employee.setProfilePicture(profileFileName);
+//                }
+//                if (panImage != null && !panImage.isEmpty()) {
+//                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPanCardDoc());
+//                    String panFileName = uploadImageHelper.uploadImages(List.of(panImage)).getFileNames().get(0);
+//                    employee.setPanCardDoc(panFileName);
+//                }
+//                if (aadharImage != null && !aadharImage.isEmpty()) {
+//                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getAadharCardDoc());
+//                    String aadharFileName = uploadImageHelper.uploadImages(List.of(aadharImage)).getFileNames().get(0);
+//                    employee.setAadharCardDoc(aadharFileName);
+//                }
+//                if (bankPassbookImage != null && !bankPassbookImage.isEmpty()) {
+//                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getBankPassbook());
+//                    String bankPassbookFileName = uploadImageHelper.uploadImages(List.of(bankPassbookImage)).getFileNames().get(0);
+//                    employee.setBankPassbook(bankPassbookFileName);
+//                }
+//                if (policeVerificationImage != null && !policeVerificationImage.isEmpty()) {
+//                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPoliceVerificationDoc());
+//                    String policeVerificationFileName = uploadImageHelper.uploadImages(List.of(policeVerificationImage)).getFileNames().get(0);
+//                    employee.setPoliceVerificationDoc(policeVerificationFileName);
+//                }
+//                User saveUser = userRepository.save(employee);
+//
+//                return Map.of(EfuelConstants.MESSAGE, "Profile updated successfully", "updatedImageName", saveUser.getProfilePicture() != null ? saveUser.getProfilePicture() : null,  EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+//            }
+//            return Map.of(EfuelConstants.MESSAGE, "Please provide valid Employee details for updated", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//            log.error("Error on updating employee details: {}", e.getMessage());
+//            throw e;
+//        }
+//    }
+
     @Override
-    public Map<String, Object> editEmployee(String employeeData, MultipartFile profileImage, MultipartFile panImage, MultipartFile aadharImage, MultipartFile bankPassbookImage, MultipartFile policeVerificationImage) throws Exception {
+    public Map<String, Object> editEmployee(
+            String employeeData,
+            MultipartFile profileImage,
+            MultipartFile panImage,
+            MultipartFile aadharImage,
+            MultipartFile bankPassbookImage,
+            MultipartFile policeVerificationImage) {
+
+        Map<String, Object> response = new HashMap<>();
+
         try {
             EmployeeInput input = EfuelUtil.convertToJson(employeeData, EmployeeInput.class);
-            if (input != null) {
-                if (input.getEmployeeId() == null) {
-                    throw new RuntimeException("Please provide employee id for update");
-                }
-                User employee = userRepository.findById(input.getEmployeeId()).orElseThrow(() -> new RuntimeException("Employee not found"));
-                Optional.ofNullable(input.getPhone()).ifPresent(employee::setMobile);
-                Optional.ofNullable(input.getSecondaryPhone()).ifPresent(employee::setSecondaryContact);
-                Optional.ofNullable(input.getDesignation()).ifPresent(designation -> {
-                    if (designation.equalsIgnoreCase(EfuelConstants.Manager)) {
-                        Role role = roleRepository.findById(1).orElse(null);
-                        employee.setDesignation(input.getDesignation());
-                        employee.setRole(role);
-                    }
-                    if (designation.equalsIgnoreCase(EfuelConstants.Customer_Attendant)) {
-                        Role role = roleRepository.findById(2).orElse(null);
-                        employee.setDesignation(input.getDesignation());
-                        employee.setRole(role);
-                    }
-                });
-                Optional.ofNullable(input.getBloodGroup()).ifPresent(employee::setBloodGroup);
-                Optional.ofNullable(input.getFullName()).ifPresent(employee::setFullName);
-                Optional.ofNullable(input.getDateOfJoin()).ifPresent(employee::setDateOfJoining);
-                if (profileImage != null && !profileImage.isEmpty()) {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getProfilePicture());
-                    String profileFileName = uploadImageHelper.uploadImages(List.of(profileImage)).getFileNames().get(0);
-                    employee.setProfilePicture(profileFileName);
-                }
-                if (panImage != null && !panImage.isEmpty()) {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPanCardDoc());
-                    String panFileName = uploadImageHelper.uploadImages(List.of(panImage)).getFileNames().get(0);
-                    employee.setPanCardDoc(panFileName);
-                }
-                if (aadharImage != null && !aadharImage.isEmpty()) {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getAadharCardDoc());
-                    String aadharFileName = uploadImageHelper.uploadImages(List.of(aadharImage)).getFileNames().get(0);
-                    employee.setAadharCardDoc(aadharFileName);
-                }
-                if (bankPassbookImage != null && !bankPassbookImage.isEmpty()) {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getBankPassbook());
-                    String bankPassbookFileName = uploadImageHelper.uploadImages(List.of(bankPassbookImage)).getFileNames().get(0);
-                    employee.setBankPassbook(bankPassbookFileName);
-                }
-                if (policeVerificationImage != null && !policeVerificationImage.isEmpty()) {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPoliceVerificationDoc());
-                    String policeVerificationFileName = uploadImageHelper.uploadImages(List.of(policeVerificationImage)).getFileNames().get(0);
-                    employee.setPoliceVerificationDoc(policeVerificationFileName);
-                }
-                User saveUser = userRepository.save(employee);
 
-                return Map.of(EfuelConstants.MESSAGE, "Profile updated successfully", "updatedImageName", saveUser.getProfilePicture(),  EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            if (input == null || input.getEmployeeId() == null) {
+                response.put(EfuelConstants.MESSAGE, "Please provide employee id for update");
+                response.put(EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR);
+                return response;
             }
-            return Map.of(EfuelConstants.MESSAGE, "Please provide valid Employee details for updated", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+            User employee = userRepository.findById(input.getEmployeeId())
+                    .orElseThrow(() -> new RuntimeException("Employee not found"));
+
+            /* ================= MOBILE CHECK ================= */
+            if (input.getPhone() != null && !input.getPhone().equals(employee.getMobile())) {
+                if (userRepository.existsByMobile(input.getPhone())) {
+                    throw new RuntimeException("Mobile number already exists. Please use a different number.");
+                }
+                employee.setMobile(input.getPhone());
+            }
+
+            Optional.ofNullable(input.getSecondaryPhone())
+                    .ifPresent(employee::setSecondaryContact);
+
+            Optional.ofNullable(input.getBloodGroup())
+                    .ifPresent(employee::setBloodGroup);
+
+            Optional.ofNullable(input.getFullName())
+                    .ifPresent(employee::setFullName);
+
+            Optional.ofNullable(input.getDateOfJoin())
+                    .ifPresent(employee::setDateOfJoining);
+
+            /* ================= DESIGNATION & ROLE ================= */
+            Optional.ofNullable(input.getDesignation())
+                    .map(String::trim)
+                    .filter(d -> !d.isEmpty())
+                    .ifPresent(designation -> {
+                        employee.setDesignation(designation);
+
+                        if (EfuelConstants.Manager.equalsIgnoreCase(designation)) {
+                            roleRepository.findById(1).ifPresent(employee::setRole);
+                        } else if (EfuelConstants.Customer_Attendant.equalsIgnoreCase(designation)) {
+                            roleRepository.findById(2).ifPresent(employee::setRole);
+                        }
+                    });
+
+            /* ================= IMAGE UPDATES ================= */
+            updateImage(profileImage, employee.getProfilePicture(), employee::setProfilePicture);
+            updateImage(panImage, employee.getPanCardDoc(), employee::setPanCardDoc);
+            updateImage(aadharImage, employee.getAadharCardDoc(), employee::setAadharCardDoc);
+            updateImage(bankPassbookImage, employee.getBankPassbook(), employee::setBankPassbook);
+            updateImage(policeVerificationImage, employee.getPoliceVerificationDoc(), employee::setPoliceVerificationDoc);
+
+            User savedUser = userRepository.save(employee);
+
+            response.put(EfuelConstants.MESSAGE, "Profile updated successfully");
+            response.put(EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+            if (savedUser.getProfilePicture() != null) {
+                response.put("updatedImageName", savedUser.getProfilePicture());
+            }
+
+            return response;
+
         } catch (Exception e) {
-            log.error("Error on updating employee details: {}", e.getMessage());
-            throw e;
+            log.error("Error on updating employee details", e);
+            response.put(EfuelConstants.MESSAGE, e.getMessage() != null ? e.getMessage() : "Something went wrong");
+            response.put(EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR);
+            return response;
         }
     }
+
+    private void updateImage(MultipartFile file, String oldImage, Consumer<String> setter) throws Exception {
+        if (file != null && !file.isEmpty()) {
+            if (oldImage != null) {
+                EfuelUtil.deleteImageFromFileSystem(imagePath + oldImage);
+            }
+            String newFileName = uploadImageHelper
+                    .uploadImages(List.of(file))
+                    .getFileNames()
+                    .get(0);
+            setter.accept(newFileName);
+        }
+    }
+
+
 
     @Override
     public Map<String, Object> getAllEmployeePanAddharPolicVerification(Integer userId) throws Exception {

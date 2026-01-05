@@ -77,16 +77,33 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
 
 
 
-    @Query(value = "SELECT DISTINCT TO_CHAR(TO_DATE(fsl.created_time, 'DD-MM-YYYY HH24:MI'), 'DD-MM-YYYY') AS createdDate " +
-            "FROM fuel_stock_log fsl " +
-            "JOIN fuel_stock fs ON fs.id = fsl.fuel_stock_id " +
-            "WHERE fs.petrol_pump_id = :petrolPumpId " +
-            "AND fs.fuel_type = :fuelType " +
-            "AND fs.status = 'ACTIVE' " +
-            "AND TO_DATE(fsl.date, 'DD-MM-YYYY HH24:MI') " +
-            "BETWEEN TO_DATE(:startDate, 'DD-MM-YYYY') AND TO_DATE(:endDate, 'DD-MM-YYYY') " +
-            "ORDER BY createdDate DESC",
-            nativeQuery = true)
+//    @Query(value = "SELECT DISTINCT TO_CHAR(TO_DATE(fsl.created_time, 'DD-MM-YYYY HH24:MI'), 'DD-MM-YYYY') AS createdDate " +
+//            "FROM fuel_stock_log fsl " +
+//            "JOIN fuel_stock fs ON fs.id = fsl.fuel_stock_id " +
+//            "WHERE fs.petrol_pump_id = :petrolPumpId " +
+//            "AND fs.fuel_type = :fuelType " +
+//            "AND fs.status = 'ACTIVE' " +
+//            "AND TO_DATE(fsl.date, 'DD-MM-YYYY HH24:MI') " +
+//            "BETWEEN TO_DATE(:startDate, 'DD-MM-YYYY') AND TO_DATE(:endDate, 'DD-MM-YYYY') " +
+//            "ORDER BY createdDate DESC",
+//            nativeQuery = true)
+@Query(value = """
+    SELECT TO_CHAR(d.log_date, 'DD-MM-YYYY') AS formatted_date
+    FROM (
+        SELECT DISTINCT
+            DATE(TO_DATE(fsl.date, 'DD-MM-YYYY HH24:MI')) AS log_date,
+            TO_DATE(fsl.date, 'DD-MM-YYYY HH24:MI')       AS sort_ts
+        FROM fuel_stock_log fsl
+        JOIN fuel_stock fs ON fs.id = fsl.fuel_stock_id
+        WHERE fs.petrol_pump_id = :petrolPumpId
+          AND fs.fuel_type = :fuelType
+          AND fs.status = 'ACTIVE'
+          AND TO_DATE(fsl.date, 'DD-MM-YYYY HH24:MI') >= TO_DATE(:startDate, 'DD-MM-YYYY')
+          AND TO_DATE(fsl.date, 'DD-MM-YYYY HH24:MI') <  TO_DATE(:endDate, 'DD-MM-YYYY')
+    ) d
+    ORDER BY d.sort_ts DESC
+    """,
+        nativeQuery = true)
     List<String> findLast30DaysCreatedDates(@Param("petrolPumpId") Integer petrolPumpId,
                                             @Param("fuelType") String fuelType,
                                             @Param("startDate") String startDate,

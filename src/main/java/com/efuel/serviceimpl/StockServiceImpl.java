@@ -86,6 +86,7 @@ public class StockServiceImpl implements StockService {
             if (petrolPumpId == null || petrolPumpId <= 0) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
+            System.err.println("Fetching fuel stock for petrolPumpId: " + petrolPumpId);
 
             List<Object[]> results = fuelStockRepository.getAllFuelStock(petrolPumpId);
 
@@ -116,7 +117,8 @@ public class StockServiceImpl implements StockService {
             );
 
         } catch (Exception e) {
-            log.error("Error fetching fuel stock for petrolPumpId {}: {}", petrolPumpId, e.getMessage(), e);
+//            log.error("Error fetching fuel stock for petrolPumpId {}: {}", petrolPumpId, e.getMessage(), e);
+            e.printStackTrace();
             return Map.of(
                     EfuelConstants.MESSAGE, "Failed to fetch fuel stock data: " + e.getMessage(),
                     EfuelConstants.STATUS, "error"
@@ -410,7 +412,7 @@ public class StockServiceImpl implements StockService {
 
             List<String> last30Dates = fuelStockLogRepository.findLast30DaysCreatedDates(petrolPumpId, fuelType, startDate.format(formatter), toDate.format(formatter));
 
-            System.err.println(last30Dates.get(0));
+            System.err.println("last date:-"+last30Dates.get(0));
 
             List<TankAndStockResponse> response =fuelStockRepository.getTankAndStockByPumpAndFuelAndDate(petrolPumpId, fuelType, last30Dates.get(0));
             if (CollectionUtils.isNotEmpty(response)){
@@ -1524,7 +1526,9 @@ public class StockServiceImpl implements StockService {
                         date
                 );
 
+                System.err.println("Fetched last dates: " + last30Dates.get(0));
                 if (CollectionUtils.isNotEmpty(last30Dates)) {
+                    System.err.println("Last 30 Dates: " + last30Dates);
                     List<TankAndStockResponse> stockLogs =
                             fuelStockRepository.getTankAndStockByPumpAndFuelAndDate(petrolPumpId, fuelType, last30Dates.get(0));
                     fuelData.put("tank_and_stock", stockLogs);
