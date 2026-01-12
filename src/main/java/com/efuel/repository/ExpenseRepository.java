@@ -64,6 +64,34 @@ public interface ExpenseRepository extends JpaRepository<ExpenseDetails,Integer>
     );
 
 
+    @Query(value = """
+    SELECT new com.efuel.response.ExpenseDetailsResponse(
+        e.id,
+        e.expenseType,
+        e.title,
+        e.totalAmount,
+        e.description,
+        e.expenseDate,
+        e.billImage,
+        null,
+        e.dgFuelReceipt,
+        null,
+        null
+    )
+    FROM ExpenseDetails e
+    WHERE e.petrolPumpId = :petrolPumpId
+      AND FUNCTION('TO_DATE', e.expenseDate, 'DD-MM-YYYY')
+          BETWEEN FUNCTION('TO_DATE', :startDate, 'DD-MM-YYYY')
+          AND FUNCTION('TO_DATE', :endDate, 'DD-MM-YYYY')
+      AND e.status = 'Approved'
+""")
+    List<ExpenseDetailsResponse> findExpensesForPdfExport(
+            @Param("petrolPumpId") Integer petrolPumpId,
+            @Param("startDate") String startDate,
+            @Param("endDate") String endDate
+    );
+
+
     @Query("""
     SELECT new com.efuel.response.ExpenseDetailsResponse(
             e.id,

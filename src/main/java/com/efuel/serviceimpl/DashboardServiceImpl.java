@@ -462,80 +462,178 @@ public class DashboardServiceImpl implements DashboardService {
         }
     }
 
-    @Override
-    public FuelSalesAndPurchaseResponse getFuelSalesAndPurchase(
-            Integer petrolPumpId, String fuelTypeFilter, String monthFilter, String yearFilter) {
+//    @Override
+//    public FuelSalesAndPurchaseResponse getFuelSalesAndPurchase(
+//            Integer petrolPumpId, String fuelTypeFilter, String monthFilter, String yearFilter) {
+//
+//        LocalDateTime yearAgo = LocalDateTime.now().minusMonths(12);
+//        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+//        String yearAgoStr = yearAgo.format(formatter);
+//        log.info("Year ago date string: {}", yearAgoStr);
+//
+//        // ✅ 1. Fetch purchase total in one query
+//        Double totalLitres = purchaseRepository.getTotalFuelPurchaseLitresInLastSixMonths(petrolPumpId, yearAgo);
+//        if (totalLitres == null) totalLitres = 0.0;
+//
+//        // ✅ 2. Fetch sales records in one query
+//        System.err.println("Fetching fuel sales amount and nozzle IDs since " + yearAgoStr);
+//        List<Object[]> fuelSales = nozzleReadingRepository.getFuelSalesAmountAndNozzleId(petrolPumpId, yearAgoStr);
+//        log.info("Fetched {} fuel sales records", fuelSales.size());
+//
+//        // ✅ 3. Preload nozzles for this pump in one query
+//        Map<Integer, String> nozzleFuelMap = nozzleRepository.findByPetrolPumpId(petrolPumpId).stream()
+//                .collect(Collectors.toMap(Nozzle::getId, Nozzle::getFuelType));
+//
+//        Map<String, Double> fuelPriceMap = fuelDetailsTableRepository.findLatestPriceByFuelType(petrolPumpId).stream()
+//                .collect(Collectors.toMap(
+//                        f -> f.getFuelType().toUpperCase(),
+//                        FuelDetailsTable::getPrice,
+//                        (oldV, newV) -> newV
+//                ));
+//
+//
+//        // ✅ 5. Process sales data in memory without extra queries
+//        AtomicReference<Double> totalFuelQty = new AtomicReference<>(0.0);
+//        List<FuelSaleResponse> fuelSaleResponses = fuelSales.stream()
+//                .map(row -> {
+//                    // Safe extraction
+////                    Double saleAmount = row[0] == null ? 0.0 : ((Number) row[0]).doubleValue();
+//                    Double saleAmount = row[0] == null ? 0.0 : ((Number) row[0]).doubleValue();
+//                    Integer nozzleId = (Integer) row[1];
+//
+//                    // Skip empty or invalid rows
+//                    if (saleAmount <= 0 || nozzleId == null) return null;
+//
+//                    String fuelType = nozzleFuelMap.get(nozzleId);
+//                    if (fuelType == null) return null;
+//
+//                    if (fuelTypeFilter != null && !fuelType.equalsIgnoreCase(fuelTypeFilter)) {
+//                        return null;
+//                    }
+//
+//                    Double fuelPrice = fuelPriceMap.get(fuelType.toUpperCase());
+//                    if (fuelPrice == null || fuelPrice <= 0) return null;
+//
+//                    double quantity = saleAmount / fuelPrice;
+//
+//                    totalFuelQty.updateAndGet(v -> v + quantity);
+//
+//                    return new FuelSaleResponse(fuelType, saleAmount, quantity);
+//                })
+//                .filter(Objects::nonNull)
+//                .toList();
+//
+//
+//
+//        List<MonthWiseSalesAndPurchaseResponse> monthlyData =
+//                prepareMonthlyData(petrolPumpId, fuelTypeFilter, monthFilter, yearFilter);
+//
+//        // 🔑 Now calculate total sales/purchase from monthlyData
+//        double totalSalesKl = monthlyData.stream()
+//                .mapToDouble(MonthWiseSalesAndPurchaseResponse::getSalesKl)
+//                .sum();
+//
+//        double totalPurchaseKl = monthlyData.stream()
+//                .mapToDouble(MonthWiseSalesAndPurchaseResponse::getPurchaseKl)
+//                .sum();
+//
+//        return new FuelSalesAndPurchaseResponse(
+//                roundToThreeDecimalPlaces(totalSalesKl),
+//                roundToThreeDecimalPlaces(totalPurchaseKl),
+//                monthlyData,
+//                prepareDailyTransactions(petrolPumpId, fuelTypeFilter, yearFilter)
+//        );
+//    }
 
-        LocalDateTime yearAgo = LocalDateTime.now().minusMonths(12);
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-        String yearAgoStr = yearAgo.format(formatter);
-        log.info("Year ago date string: {}", yearAgoStr);
 
-        // ✅ 1. Fetch purchase total in one query
-        Double totalLitres = purchaseRepository.getTotalFuelPurchaseLitresInLastSixMonths(petrolPumpId, yearAgo);
-        if (totalLitres == null) totalLitres = 0.0;
+@Override
+public FuelSalesAndPurchaseResponse getFuelSalesAndPurchase(
+        Integer petrolPumpId, String fuelTypeFilter, String monthFilter, String yearFilter) {
 
-        // ✅ 2. Fetch sales records in one query
-        List<Object[]> fuelSales = nozzleReadingRepository.getFuelSalesAmountAndNozzleId(petrolPumpId, yearAgoStr);
-        log.info("Fetched {} fuel sales records", fuelSales.size());
+    LocalDateTime yearAgo = LocalDateTime.now().minusMonths(12);
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    String yearAgoStr = yearAgo.format(formatter);
 
-        // ✅ 3. Preload nozzles for this pump in one query
-        Map<Integer, String> nozzleFuelMap = nozzleRepository.findByPetrolPumpId(petrolPumpId).stream()
-                .collect(Collectors.toMap(Nozzle::getId, Nozzle::getFuelType));
+    log.info("Year ago date string: {}", yearAgoStr);
 
-        Map<String, Double> fuelPriceMap = fuelDetailsTableRepository.findLatestPriceByFuelType(petrolPumpId).stream()
-                .collect(Collectors.toMap(
-                        f -> f.getFuelType().toUpperCase(),
-                        FuelDetailsTable::getPrice,
-                        (oldV, newV) -> newV
-                ));
+    // 1. Fuel purchase
+    Double totalLitres = purchaseRepository.getTotalFuelPurchaseLitresInLastSixMonths(petrolPumpId, yearAgo);
+    if (totalLitres == null) totalLitres = 0.0;
 
+    // 2. Fuel sales (null safe SQL)
+    log.info("Fetching fuel sales amount and nozzle IDs since {}", yearAgoStr);
+    List<Object[]> fuelSales = nozzleReadingRepository.getFuelSalesAmountAndNozzleId(petrolPumpId, yearAgoStr);
 
-        // ✅ 5. Process sales data in memory without extra queries
-        AtomicReference<Double> totalFuelQty = new AtomicReference<>(0.0);
-        List<FuelSaleResponse> fuelSaleResponses = fuelSales.stream()
-                .map(row -> {
-                    Double saleAmount = (Double) row[0];
-                    Integer nozzleId = (Integer) row[1];
+    // 3. Nozzle fuel types
+    Map<Integer, String> nozzleFuelMap = nozzleRepository.findByPetrolPumpId(petrolPumpId)
+            .stream()
+            .collect(Collectors.toMap(Nozzle::getId, Nozzle::getFuelType));
 
-                    String fuelType = nozzleFuelMap.get(nozzleId);
-                    if (fuelType == null) return null;
+    // 4. Fuel price map
+    Map<String, Double> fuelPriceMap = fuelDetailsTableRepository.findLatestPriceByFuelType(petrolPumpId).stream()
+            .collect(Collectors.toMap(
+                    f -> f.getFuelType().toUpperCase(),
+                    FuelDetailsTable::getPrice,
+                    (oldV, newV) -> newV
+            ));
 
-                    if (fuelTypeFilter != null && !fuelType.equalsIgnoreCase(fuelTypeFilter)) {
-                        return null;
-                    }
+    AtomicReference<Double> totalFuelQty = new AtomicReference<>(0.0);
 
-                    Double fuelPrice = fuelPriceMap.get(fuelType.toUpperCase());
-                    if (fuelPrice == null || fuelPrice <= 0) return null;
+    // 5. Process sales data safely
+    List<FuelSaleResponse> fuelSaleResponses = fuelSales.stream()
+            .map(row -> {
+                // Completely null-safe extraction
+                Double saleAmount = Optional.ofNullable(row[0])
+                        .filter(Number.class::isInstance)
+                        .map(Number.class::cast)
+                        .map(Number::doubleValue)
+                        .orElse(0.0);
 
-                    double quantity = saleAmount / fuelPrice;
-                    totalFuelQty.updateAndGet(v -> v + quantity);
+                Integer nozzleId = (row[1] instanceof Number)
+                        ? ((Number) row[1]).intValue()
+                        : null;
 
-                    return new FuelSaleResponse(fuelType, saleAmount, quantity);
-                })
-                .filter(Objects::nonNull)
-                .distinct()
-                .toList();
+                if (saleAmount <= 0 || nozzleId == null) return null;
 
-        List<MonthWiseSalesAndPurchaseResponse> monthlyData =
-                prepareMonthlyData(petrolPumpId, fuelTypeFilter, monthFilter, yearFilter);
+                String fuelType = nozzleFuelMap.get(nozzleId);
+                if (fuelType == null) return null;
 
-        // 🔑 Now calculate total sales/purchase from monthlyData
-        double totalSalesKl = monthlyData.stream()
-                .mapToDouble(MonthWiseSalesAndPurchaseResponse::getSalesKl)
-                .sum();
+                if (fuelTypeFilter != null && !fuelType.equalsIgnoreCase(fuelTypeFilter))
+                    return null;
 
-        double totalPurchaseKl = monthlyData.stream()
-                .mapToDouble(MonthWiseSalesAndPurchaseResponse::getPurchaseKl)
-                .sum();
+                Double fuelPrice = fuelPriceMap.get(fuelType.toUpperCase());
+                if (fuelPrice == null || fuelPrice <= 0) return null;
 
-        return new FuelSalesAndPurchaseResponse(
-                roundToThreeDecimalPlaces(totalSalesKl),
-                roundToThreeDecimalPlaces(totalPurchaseKl),
-                monthlyData,
-                prepareDailyTransactions(petrolPumpId, fuelTypeFilter, yearFilter)
-        );
-    }
+                double qty = saleAmount / fuelPrice;
+
+                totalFuelQty.updateAndGet(v -> v + qty);
+
+                return new FuelSaleResponse(fuelType, saleAmount, qty);
+            })
+            .filter(Objects::nonNull)
+            .toList();
+
+    // 6. Monthly data
+    List<MonthWiseSalesAndPurchaseResponse> monthlyData =
+            prepareMonthlyData(petrolPumpId, fuelTypeFilter, monthFilter, yearFilter);
+
+    double totalSalesKl = monthlyData.stream()
+            .mapToDouble(MonthWiseSalesAndPurchaseResponse::getSalesKl)
+            .sum();
+
+    double totalPurchaseKl = monthlyData.stream()
+            .mapToDouble(MonthWiseSalesAndPurchaseResponse::getPurchaseKl)
+            .sum();
+
+    // 7. Final response
+    return new FuelSalesAndPurchaseResponse(
+            roundToThreeDecimalPlaces(totalSalesKl),
+            roundToThreeDecimalPlaces(totalPurchaseKl),
+            monthlyData,
+            prepareDailyTransactions(petrolPumpId, fuelTypeFilter, yearFilter)
+    );
+}
+
 
     /**
      * Optimized monthly data preparation

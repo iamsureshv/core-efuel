@@ -7,6 +7,7 @@ import lombok.Setter;
 @Setter
 public class DispensingUnitSaleResponse {
     private String fuelType;
+    private Double fuelPrice;
     private Integer nozzleId;
     private Integer nozzleNumber;
     private Double openingNozzleReading;

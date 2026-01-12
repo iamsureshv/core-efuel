@@ -1,6 +1,7 @@
 package com.efuel.service;
 
 import com.efuel.input.*;
+import com.efuel.model.Certificate;
 import com.efuel.model.SubscriptionDetails;
 import com.efuel.model.User;
 import com.efuel.response.CreditRequestResponse;
@@ -101,6 +102,9 @@ public interface UserService {
     Map<String, Object> approveSubscription(SubscriptionDetailsInput subscriptionDetailsInput) throws Exception;
 
     CreditRequestResponse getCreditRequest(Integer petrolPumpId, Integer userId);
+
     public List<UserResponseDTO> getUsersByPumpAndRole(Integer petrolPumpId, Integer roleId);
+
+    void  sendExpiringCertificateNotifications();
 
 }

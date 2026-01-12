@@ -13,6 +13,7 @@ public class EfuelConstants {
 	public static final String HALF_DAY = "HALF_DAY";
 	public static final String FULL_DAY = "FULL_DAY" ;
 	public static final String PENDING = "Pending";
+    public static final String NON_FUEL_CREDIT="Non_fuel";
 	public static final String FUEL="Fuel";
 	public static final String NON_FUEL="Non-fuel";
 	public static final String APPROVED ="Approved" ;
@@ -154,6 +155,11 @@ public class EfuelConstants {
 	public static final String CASH ="Cash" ;
 	public static final String FUEL_TYPE_CREDIT_FAILED ="Fuel type credit failed." ;
     public static final String ASSIGNED_TO_USER_NAME ="assignedToUserName" ;
+    public static final String FIRST_HALF = "FIRST_HALF";
+    public static final String SECOND_HALF = "SECOND_HALF";
+    public static final String CERTIFICATE_ALERT = "certificate alert";
+    public static final String NO_FUEL_SALE_FOUND_FOR_DISPENSING_UNIT = "no fuel sale found for dispensing unit: ";
+    public static final String UPI = "upi";
     public static String NO_NOZZLE_READING_FOUND_FOR_ID = "No nozzle reading found for Nozzle ID: ";
     public static final String NON_FUEL_DASHBOARD = "nonFuelDashboard";
 	public static final String DG_FUELLING ="DG Fueling" ;
@@ -269,8 +275,6 @@ public class EfuelConstants {
 	public static String MESSAGE = "message";
 	public static String STATUS = "status";
 	public static String ERROR = "error";
-	public static String VALUE = "value";
-	public static String VALUES = "values";
 	
 	public static String STATUS_ACTIVE = "ACTIVE";
 	public static String STATUS_INACTIVE = "INACTIVE";

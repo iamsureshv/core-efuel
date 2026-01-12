@@ -20,12 +20,16 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -161,7 +165,9 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
 			mappings.add(mapping);
 		}
 
-		petrolPumpEmployeeRepository.saveAll(mappings);
+
+
+        petrolPumpEmployeeRepository.saveAll(mappings);
 		List<SubscriptionDetails> subscriptionDetailsList = new ArrayList<>();
 		for (int i = 0; i < savedPumps.size(); i++) {
 			PetrolPumpExcelDto dto = newEntries.get(i);
@@ -341,6 +347,7 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
             log.setClosingStock(stock.getCurrentStock());
             log.setCurrentStock(stock.getCurrentStock());
             log.setReceipt(stock.getCurrentStock());
+            log.setDate(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0,10));
             return log;
         }).toList();
 
@@ -734,103 +741,153 @@ catch (IllegalArgumentException | EntityNotFoundException ex) {
 	}
 
 	@Override
-	public Map<String, Object> updateFuelPrice(List<FuelPriceInput> fuelPriceInputs) {
-		Set<String> processedKeys = new HashSet<>();
-		List<String> updatedFuelTypes = new ArrayList<>();
+	public Map<String, Object> updateFuelPrice(List<FuelPriceInput> fuelPriceInputs, String action) {
+        if (action.equalsIgnoreCase("create")){
+            Set<String> processedKeys = new HashSet<>();
+            List<String> updatedFuelTypes = new ArrayList<>();
 
-		for (FuelPriceInput fuelPriceInput : fuelPriceInputs) {
-			try {
-				if (fuelPriceInput == null || fuelPriceInput.getPrice() == null
-						|| fuelPriceInput.getFuelType() == null
-						|| fuelPriceInput.getPetrolPumpId() == null
-						|| fuelPriceInput.getUserId() == null) {
-					throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-				}
 
-				String uniqueKey = fuelPriceInput.getFuelType() + "-" + fuelPriceInput.getPetrolPumpId();
+            for (FuelPriceInput fuelPriceInput : fuelPriceInputs) {
+                try {
+                    if (fuelPriceInput == null || fuelPriceInput.getPrice() == null
+                            || fuelPriceInput.getFuelType() == null
+                            || fuelPriceInput.getPetrolPumpId() == null
+                            || fuelPriceInput.getUserId() == null) {
+                        throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+                    }
 
-				if (processedKeys.contains(uniqueKey)) {
-					continue;
-				}
+                    String uniqueKey = fuelPriceInput.getFuelType() + "-" + fuelPriceInput.getPetrolPumpId();
 
-				processedKeys.add(uniqueKey);
+                    if (processedKeys.contains(uniqueKey)) {
+                        continue;
+                    }
 
-				User user = userRepository.findById(fuelPriceInput.getUserId())
-						.orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+                    processedKeys.add(uniqueKey);
 
-				if (user.getRole().getId() == 1) {
-					FuelApproval existingApproval = fuelApprovalRepository
-							.findByFuelTypeAndPetrolPumpIdAndStatusPending(
-									fuelPriceInput.getPetrolPumpId(), fuelPriceInput.getFuelType());
-					if (existingApproval != null) {
-						throw new RuntimeException("You have already raised a request for fuelType: "
-								+ fuelPriceInput.getFuelType());
-					}
+                    User user = userRepository.findById(fuelPriceInput.getUserId())
+                            .orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
 
-					FuelApproval approval = FuelApproval.builder()
-							.price(fuelPriceInput.getPrice())
-							.fuelType(fuelPriceInput.getFuelType())
-							.remark(fuelPriceInput.getRemark())
-							.petrolPumpId(fuelPriceInput.getPetrolPumpId())
-							.userId(fuelPriceInput.getUserId())
-							.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0, 10))
-							.status(EfuelConstants.PENDING)
-							.build();
-					fuelApprovalRepository.save(approval);
+                    if (user.getRole().getId() == 1) {
+                        FuelApproval existingApproval = fuelApprovalRepository
+                                .findByFuelTypeAndPetrolPumpIdAndStatusPending(
+                                        fuelPriceInput.getPetrolPumpId(), fuelPriceInput.getFuelType());
+                        if (existingApproval != null) {
+                            throw new RuntimeException("You have already raised a request for fuelType: "
+                                    + fuelPriceInput.getFuelType());
+                        }
 
-					updatedFuelTypes.add(fuelPriceInput.getFuelType());
-                    sendNotificationOfFuelPrice(fuelPriceInput.getUserId(),fuelPriceInput.getPetrolPumpId(),fuelPriceInput.getFuelType(),fuelPriceInput.getPrice());
+                        FuelApproval approval = FuelApproval.builder()
+                                .price(fuelPriceInput.getPrice())
+                                .fuelType(fuelPriceInput.getFuelType())
+                                .remark(fuelPriceInput.getRemark())
+                                .petrolPumpId(fuelPriceInput.getPetrolPumpId())
+                                .userId(fuelPriceInput.getUserId())
+                                .date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0, 10))
+                                .status(EfuelConstants.PENDING)
+                                .build();
+                        fuelApprovalRepository.save(approval);
 
+                        updatedFuelTypes.add(fuelPriceInput.getFuelType());
+                        sendNotificationOfFuelPrice(fuelPriceInput.getUserId(),fuelPriceInput.getPetrolPumpId(),fuelPriceInput.getFuelType(),fuelPriceInput.getPrice());
+
+                    }
+
+                    else if (user.getRole().getId() == 3) {
+
+                        FuelApproval approval = FuelApproval.builder()
+                                .price(fuelPriceInput.getPrice())
+                                .fuelType(fuelPriceInput.getFuelType())
+                                .remark(fuelPriceInput.getRemark())
+                                .petrolPumpId(fuelPriceInput.getPetrolPumpId())
+                                .userId(fuelPriceInput.getUserId())
+                                .date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0, 10))
+                                .status(EfuelConstants.APPROVED)
+                                .build();
+                        fuelApprovalRepository.save(approval);
+
+                        FuelDetailsTable fuelDetailsTable = fuelDetailsTableRepository
+                                .findByFuelTypeAndPetrolPumpId(fuelPriceInput.getFuelType(), fuelPriceInput.getPetrolPumpId());
+                        if (fuelDetailsTable != null) {
+                            fuelDetailsTable.setPrice(fuelPriceInput.getPrice());
+                            fuelDetailsTableRepository.save(fuelDetailsTable);
+
+                            updatedFuelTypes.add(fuelPriceInput.getFuelType());
+
+                            sendNotificationOfFuelPrice(fuelPriceInput.getUserId(),fuelPriceInput.getPetrolPumpId(),fuelPriceInput.getFuelType(),fuelPriceInput.getPrice());
+
+                        } else {
+                            throw new RuntimeException("Fuel details not found for this petrol pump and fuel type.");
+                        }
+                    }
+
+                } catch (Exception e) {
+                    log.error("Error on updating fuel price: {}", e.getMessage());
+                    return Map.of(
+                            EfuelConstants.MESSAGE, e.getMessage(),
+                            EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+                    );
+                }
+            }
+
+            if (updatedFuelTypes.isEmpty()) {
+                return Map.of(
+                        EfuelConstants.MESSAGE, "No fuel prices were updated.",
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+                );
+            } else {
+                return Map.of(
+                        EfuelConstants.MESSAGE, "Fuel prices updated successfully for: " + String.join(", ", updatedFuelTypes),
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+                );
+            }
+        }
+        if (action.equalsIgnoreCase("update")) {
+
+            FuelPriceInput fuelPriceInput = fuelPriceInputs.get(0);
+            try{
+
+                User user = userRepository.findById(fuelPriceInput.getUserId())
+                        .orElseThrow(() -> new RuntimeException(EfuelConstants.USER_NOT_FOUND));
+
+                if (user.getRole().getId()  == 1) {
+                    FuelApproval fuelApproval = fuelApprovalRepository.findById(fuelPriceInput.getId()).orElseThrow(() -> new RuntimeException("Fuel approval not found"));
+                    if (fuelApproval.getStatus().equalsIgnoreCase(EfuelConstants.PENDING)) {
+                        fuelApproval.setPrice(fuelPriceInput.getPrice());
+                        fuelApproval.setRemark(fuelPriceInput.getRemark());
+                        fuelApprovalRepository.save(fuelApproval);
+                        return Map.of(EfuelConstants.MESSAGE, "Fuel price update request updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+                    } else {
+                        return Map.of(EfuelConstants.MESSAGE, "You can update only pending request", EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR);
+                    }
                 }
 
-				else if (user.getRole().getId() == 3) {
-					FuelApproval approval = FuelApproval.builder()
-							.price(fuelPriceInput.getPrice())
-							.fuelType(fuelPriceInput.getFuelType())
-							.remark(fuelPriceInput.getRemark())
-							.petrolPumpId(fuelPriceInput.getPetrolPumpId())
-							.userId(fuelPriceInput.getUserId())
-							.date(EfuelUtil.changeCurrentTimeToLocalDateFromGmtToISTInString().substring(0, 10))
-							.status(EfuelConstants.APPROVED)
-							.build();
-					fuelApprovalRepository.save(approval);
+                if (user.getRole().getId() == 3) {
+                    FuelApproval fuelApproval = fuelApprovalRepository.findById(fuelPriceInput.getId()).orElseThrow(() -> new RuntimeException("Fuel approval not found"));
+                    if (fuelApproval.getStatus().equalsIgnoreCase(EfuelConstants.PENDING)) {
+                        fuelApproval.setPrice(fuelPriceInput.getPrice());
+                        fuelApproval.setRemark(fuelPriceInput.getRemark());
+                        fuelApproval.setStatus(EfuelConstants.APPROVED);
+                        fuelApprovalRepository.save(fuelApproval);
+                        FuelDetailsTable fuelDetailsTable = fuelDetailsTableRepository.findByFuelTypeAndPetrolPumpId(fuelApproval.getFuelType(), fuelApproval.getPetrolPumpId());
+                        fuelDetailsTable.setPrice(fuelPriceInput.getPrice());
+                        fuelDetailsTableRepository.save(fuelDetailsTable);
+                        return Map.of(EfuelConstants.MESSAGE, "Fuel price updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+                    } else {
+                        return Map.of(EfuelConstants.MESSAGE, "You can update only pending request", EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR);
+                    }
+                }
 
-					FuelDetailsTable fuelDetailsTable = fuelDetailsTableRepository
-							.findByFuelTypeAndPetrolPumpId(fuelPriceInput.getFuelType(), fuelPriceInput.getPetrolPumpId());
-					if (fuelDetailsTable != null) {
-						fuelDetailsTable.setPrice(fuelPriceInput.getPrice());
-						fuelDetailsTableRepository.save(fuelDetailsTable);
+            } catch (Exception e) {
+                return Map.of(
+                        EfuelConstants.MESSAGE, e.getMessage(),
+                        EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
+                );
+            }
 
-						updatedFuelTypes.add(fuelPriceInput.getFuelType());
+        }
+        return Map.of(EfuelConstants.MESSAGE, "Please provide valid action", EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR);
 
-					sendNotificationOfFuelPrice(fuelPriceInput.getUserId(),fuelPriceInput.getPetrolPumpId(),fuelPriceInput.getFuelType(),fuelPriceInput.getPrice());
-
-					} else {
-						throw new RuntimeException("Fuel details not found for this petrol pump and fuel type.");
-					}
-				}
-
-			} catch (Exception e) {
-				log.error("Error on updating fuel price: {}", e.getMessage());
-				return Map.of(
-						EfuelConstants.MESSAGE, e.getMessage(),
-						EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
-				);
-			}
-		}
-
-		if (updatedFuelTypes.isEmpty()) {
-			return Map.of(
-					EfuelConstants.MESSAGE, "No fuel prices were updated.",
-					EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR
-			);
-		} else {
-			return Map.of(
-					EfuelConstants.MESSAGE, "Fuel prices updated successfully for: " + String.join(", ", updatedFuelTypes),
-					EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
-			);
-		}
-	}
+    }
 
 private void sendNotificationOfFuelPrice(Integer userId, Integer petrolPumpId, String fuelType, Double price) {
     try {
@@ -859,8 +916,8 @@ private void sendNotificationOfFuelPrice(Integer userId, Integer petrolPumpId, S
 
         String title = "Fuel Price Update - " + fuelType;
         String body = String.format(
-                "A %s has updated the price of %s to ₹%.2f at petrol pump %d.",
-                roleName, fuelType, price, petrolPumpId
+                "A %s has updated the price of %s to ₹%.2f",
+                roleName, fuelType, price
         );
 
         // ✅ Save notification details
@@ -1181,171 +1238,677 @@ private void sendNotificationOfFuelPrice(Integer userId, Integer petrolPumpId, S
 		return userRepository.findManagersByPumpId(petrolPumpId);	}
 
 
-	@Transactional(rollbackOn = Exception.class)
-	public String processExcelUpload(MultipartFile file) throws Exception {
-		Workbook workbook = WorkbookFactory.create(file.getInputStream());
 
-		// Build dispensing unit → nozzle number → nozzle ID map
-		Map<String, Map<Integer, Integer>> unitToNozzleMap = new HashMap<>();
-		for (Nozzle nozzle : nozzleRepository.findAllWithUnit()) {
-			String unitKey = nozzle.getDispensingUnit().getUnitSerialNo().trim().toUpperCase();
-			unitToNozzleMap.computeIfAbsent(unitKey, k -> new HashMap<>())
-					.put(nozzle.getNozzleNumber(), nozzle.getId());
-		}
+//    @Transactional(rollbackOn = Exception.class)
+//    public String processExcelUpload(MultipartFile file, Integer petrolPumpId) throws Exception {
+//
+//        // --- Build Dispensing Unit → Nozzle Number → Nozzle ID map ---
+//        Map<String, Map<Integer, Integer>> unitToNozzleMap = new HashMap<>();
+//        for (Nozzle nozzle : nozzleRepository.findAllByPetrolPumpId(petrolPumpId)) {
+//            if (nozzle.getDispensingUnit() == null) continue;
+//            String unitKey = normalizeUnit(nozzle.getDispensingUnit().getUnitSerialNo());
+//            unitToNozzleMap.computeIfAbsent(unitKey, k -> new HashMap<>())
+//                    .put(nozzle.getNozzleNumber(), nozzle.getId());
+//        }
+//
+//        System.err.println("unitToNozzleMap: " + unitToNozzleMap);
+//
+//        Workbook workbook = WorkbookFactory.create(file.getInputStream());
+//        DataFormatter formatter = new DataFormatter();
+//
+//        /** Sheet 0 Nozzle rading **/
+//
+//        Sheet sheet = workbook.getSheetAt(0);
+//        List<NozzleReading> readings = new ArrayList<>();
+//
+//        for (Row row : sheet) {
+//            if (row.getRowNum() == 0) continue; // skip header
+//
+//            String dateStr = formatter.formatCellValue(row.getCell(0)).trim();
+//            if (dateStr.isEmpty()) continue;
+//            // Read date from Excel
+//            String excelDate = getCellDateTime(row.getCell(0), "dd-MM-yyyy");
+//            if (excelDate == null || excelDate.isEmpty()) continue;
+//
+//            // Append current time (HH:mm)
+//            LocalDate localDate = LocalDate.parse(excelDate, DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+//            LocalTime currentTime = LocalTime.now(); // current time
+//            LocalDateTime dateTime = LocalDateTime.of(localDate, currentTime);
+//            String saleDate = dateTime.format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm"));
+//
+//            // Traverse all columns of this row
+//            for (int col = 3; col < row.getLastCellNum(); col++) {
+//                String value = formatter.formatCellValue(row.getCell(col)).trim();
+//
+//                // Identify a Dispensing Unit cell (like "21100107", "M2336304", etc.)
+//                if (isDispensingUnit(value, unitToNozzleMap)) {
+//                    String unit = normalizeUnit(value);
+//                    int nozzleCol = col + 1;
+//
+//                    FormulaEvaluator evaluator = workbook.getCreationHelper().createFormulaEvaluator();
+//
+//                    // process nozzle blocks under this unit until next unit header
+//                    while (nozzleCol + 6 < row.getLastCellNum()) {
+//                        String nozzleStr = formatter.formatCellValue(row.getCell(nozzleCol)).trim();
+//                        if (nozzleStr.isEmpty() || isDispensingUnit(nozzleStr, unitToNozzleMap)) {
+//                            // reached next unit header
+//                            break;
+//                        }
+//
+//                        Integer nozzleNumber = safeParseInt(nozzleStr);
+//                        System.err.println("nozzleNumber"+ nozzleNumber);
+//                        if (nozzleNumber == null) {
+//                            System.err.println("Inside if block of nozzleNumber");
+//                            nozzleCol++;
+//                            continue;
+//                        }
+//
+//                        double opening = parseDoubleCellSafe(row.getCell(nozzleCol + 1), evaluator);
+//                        double closing = parseDoubleCellSafe(row.getCell(nozzleCol + 2), evaluator);
+//                        double saleVolume = parseDoubleCellSafe(row.getCell(nozzleCol + 3), evaluator);
+//                        double saleAmount = parseDoubleCellSafe(row.getCell(nozzleCol + 6), evaluator);
+//                        Map<Integer, Integer> nozzleMap = unitToNozzleMap.get(unit);
+//                        if (nozzleMap == null || !nozzleMap.containsKey(nozzleNumber)) {
+//                            nozzleCol += 7;
+//                            continue;
+//                        }
+//                        Integer nozzleId = nozzleMap.get(nozzleNumber);
+//
+//                        NozzleReading reading = NozzleReading.builder()
+//                                .nozzleId(nozzleId)
+//                                .openingReading(opening)
+//                                .closingReading(closing)
+//                                .saleVolume(saleVolume)
+//                                .saleAmount(saleAmount)
+//                                .date(saleDate)
+//                                .build();
+//
+//                        readings.add(reading);
+//
+//                        System.err.println("✅ Row " + row.getRowNum() +
+//                                " | Unit=" + unit +
+//                                " | Nozzle=" + nozzleNumber +
+//                                " | Open=" + opening +
+//                                " | Close=" + closing +
+//                                " | SaleVol=" + saleVolume +
+//                                " | SaleAmt=" + saleAmount);
+//
+//                        nozzleCol += 7; // move to next nozzle of same unit
+//                    }
+//                    col = nozzleCol - 1; // jump to next unit
+//                }
+//            }
+//        }
+//
+//        System.err.println("total readings: " + readings.size());
+//        System.err.println("readings: " + readings);
+//
+//        /** Sheet 2 Payment sheet **/
+//
+//        Sheet paymentSheet = workbook.getSheetAt(2);
+//        List<SalesPayment> payments = new ArrayList<>();
+//        for (Row row : paymentSheet) {
+//            if (row.getRowNum() == 0) continue;
+//            String paymentDateTime = getCellDateTime(row.getCell(0), "dd-MM-yyyy HH:mm");
+//            if (paymentDateTime == null || paymentDateTime.isEmpty()) continue;
+//            payments.add(SalesPayment.builder()
+//                    .petrolPumpId(petrolPumpId)
+//                    .paymentType(formatter.formatCellValue(row.getCell(1)))
+//                    .carryForward(parseDoubleCell(row.getCell(4)))
+//                    .amount(parseDoubleCell(row.getCell(2)))
+//                    .utrNo(formatter.formatCellValue(row.getCell(3)))
+//                    .date(paymentDateTime)
+//                    .build());
+//        }
+//        System.err.println("payments: " + payments);
+//
+//        /** Sheet 1 **/
+//        Sheet openingClosingBalanceSheet = workbook.getSheetAt(1);
+//        for (int i = 1; i <= openingClosingBalanceSheet.getLastRowNum(); i++) {
+//            Row summaryRow = openingClosingBalanceSheet.getRow(i);
+//            if (summaryRow == null) continue;
+//
+//            double openingBalance = parseDoubleCell(summaryRow.getCell(1));
+//            double closingBalance = parseDoubleCell(summaryRow.getCell(2));
+//            String summaryDateTimeNoSeconds = getCellDateTime(summaryRow.getCell(0), "dd-MM-yyyy HH:mm");
+//            String mobile = formatter.formatCellValue(summaryRow.getCell(3)).trim();
+//            Optional<User> managerOrAdmin = userRepository.findByMobile(mobile);
+//            SaleCalculation calc = new SaleCalculation();
+//            calc.setPetrolPumpId(petrolPumpId);
+//            calc.setOpeningBalance(openingBalance);
+//            calc.setClosingBalance(closingBalance);
+//            calc.setStoredDate(summaryDateTimeNoSeconds);
+//            calc.setIsActive(EfuelConstants.STATUS_ACTIVE);
+//            calc.setStatus(EfuelConstants.APPROVED);
+//            if (managerOrAdmin.isPresent()){
+//                calc.setManagerId(managerOrAdmin.get().getId());
+//            }else {
+//                calc.setManagerId(null);
+//            }
+//            System.err.println("SaleCalculation:- "+calc);
+//            saleCalculationRepository.save(calc);
+//
+//            for (Map.Entry<String, Map<Integer, Integer>> entry : unitToNozzleMap.entrySet()) {
+//                FuelSale sale = new FuelSale();
+//                sale.setDispensingUnit(entry.getKey());
+//                sale.setPetrolPumpId(petrolPumpId);
+//                sale.setDate(summaryDateTimeNoSeconds);
+//                sale.setSalesCalculationId(calc.getId());
+//                fuelSaleRepository.save(sale);
+//
+//                System.err.println("FuelSale:- "+sale);
+//
+//                for (NozzleReading reading : readings) {
+//                    reading.setFuelSaleId(sale.getId());
+//                    reading.setSalesCalculationId(calc.getId());
+//                }
+//            }
+//
+//            if (payments.isEmpty()) continue;
+//            for (SalesPayment payment : payments) {
+//                payment.setSalesCalculationId(calc.getId());
+//            }
+//        }
+//
+//        /** Sheet 3**/
+//        Sheet stockSheet = workbook.getSheetAt(3);
+//        for (Row row : stockSheet) {
+//            if (row.getRowNum() == 0) continue;
+//
+//            String date = getCellDateTime(row.getCell(0), "dd-MM-yyyy HH:mm");
+//            String fuelType = formatter.formatCellValue(row.getCell(1));
+//            Integer tankNo = Integer.valueOf(formatter.formatCellValue(row.getCell(2)));
+//            Double closingVolume = parseDoubleCell(row.getCell(3));
+//
+//            List<Integer> fuelStockIds = fuelStockRepository.findFuelStockIds(petrolPumpId, fuelType, tankNo);
+//            for (Integer stockId : fuelStockIds) {
+//                fuelStockLogRepository.save(FuelStockLog.builder()
+//                        .fuelStockId(stockId)
+//                        .tankNumber(tankNo)
+//                        .currentStock(closingVolume)
+//                        .date(date)
+//                        .build());
+//                FuelStock stock = fuelStockRepository.findById(stockId).orElseThrow();
+//                stock.setCurrentStock(closingVolume);
+//                fuelStockRepository.save(stock);
+//            }
+//        }
+//
+//        if (!payments.isEmpty()) {
+//            salesPaymentRepository.saveAll(payments);
+//        }
+//
+//
+//        if (!readings.isEmpty()) {
+//            nozzleReadingRepository.saveAll(readings);
+//        }
+//        System.err.println("readings: " + readings);
+//
+//        return "Nozzle readings uploaded successfully.";
+//    }
 
-		// ---------------- Sheet 1: Sales ----------------
-		Sheet salesSheet = workbook.getSheetAt(0);
-		Map<String, List<NozzleReading>> fuelSalesMap = new HashMap<>();
-		Integer petrolPumpId = null;
-		double totalAmount = 0.0;
 
-		for (Row row : salesSheet) {
-			if (row.getRowNum() == 0) continue;
 
-			petrolPumpId = (int) row.getCell(0).getNumericCellValue();
+    @Transactional(rollbackOn = Exception.class)
+    public String processExcelUpload(MultipartFile file, Integer petrolPumpId) throws Exception {
 
-			// Each sales row → its own date
-			String saleDateTime = getCellDateTime(row.getCell(1), "dd-MM-yyyy HH:mm");
+        // --- Build Dispensing Unit → Nozzle Number → Nozzle ID map ---
+        Map<String, Map<Integer, Integer>> unitToNozzleMap = new HashMap<>();
+        for (Nozzle nozzle : nozzleRepository.findAllByPetrolPumpId(petrolPumpId)) {
+            if (nozzle.getDispensingUnit() == null) continue;
+            String unitKey = normalizeUnit(nozzle.getDispensingUnit().getUnitSerialNo());
+            unitToNozzleMap.computeIfAbsent(unitKey, k -> new HashMap<>())
+                    .put(nozzle.getNozzleNumber(), nozzle.getId());
+        }
 
-			String unit = row.getCell(2).getStringCellValue().trim().toUpperCase();
-			Map<Integer, Integer> nozzleMap = unitToNozzleMap.get(unit);
-			if (nozzleMap == null) throw new IllegalArgumentException("Unknown dispensing unit: " + unit);
+        System.err.println("unitToNozzleMap: " + unitToNozzleMap);
 
-			for (int i = 0; i < 2; i++) {
-				int base = (i == 0) ? 3 : 7;
+        Workbook workbook = WorkbookFactory.create(file.getInputStream());
+        DataFormatter formatter = new DataFormatter();
 
-				String nozzleStr = getCellValueAsString(row.getCell(base)).trim();
-				Integer nozzleNumber = Integer.parseInt(nozzleStr);
-				Integer nozzleId = nozzleMap.get(nozzleNumber);
-				if (nozzleId == null) throw new IllegalArgumentException("Invalid nozzle " + nozzleNumber + " for unit " + unit);
+        /** Sheet 0 - Nozzle Reading **/
+        Sheet sheet = workbook.getSheetAt(0);
+        List<NozzleReading> readings = new ArrayList<>();
+        // ✅ new: group readings by dispensing unit
+        Map<String, List<NozzleReading>> unitToReadings = new HashMap<>();
 
-				double openingReading = parseDoubleCell(row.getCell(base + 1));
-				double closingReading = parseDoubleCell(row.getCell(base + 2));
-				double saleAmount = parseDoubleCell(row.getCell(base + 3));
+        for (Row row : sheet) {
+            if (row.getRowNum() == 0) continue; // skip header
 
-				NozzleReading reading = NozzleReading.builder()
-						.nozzleId(nozzleId)
-						.openingReading(openingReading)
-						.closingReading(closingReading)
-						.saleVolume(closingReading - openingReading)
-						.saleAmount(saleAmount)
-						.date(saleDateTime) // ✅ unique per row
-						.build();
+            String dateStr = formatter.formatCellValue(row.getCell(0)).trim();
+            if (dateStr.isEmpty()) continue;
 
-				fuelSalesMap.computeIfAbsent(unit, k -> new ArrayList<>()).add(reading);
-				totalAmount += saleAmount;
-			}
-		}
+            String excelDate = getCellDateTime(row.getCell(0), "dd-MM-yyyy");
+            if (excelDate == null || excelDate.isEmpty()) continue;
 
-		// ---------------- Sheet 2: Payments ----------------
-		Sheet paymentSheet = workbook.getSheetAt(1);
-		List<SalesPayment> payments = new ArrayList<>();
-		for (Row row : paymentSheet) {
-			if (row.getRowNum() == 0) continue;
+            LocalDate localDate = LocalDate.parse(excelDate, DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+            LocalDateTime dateTime = LocalDateTime.of(localDate, LocalTime.now());
+            String saleDate = dateTime.format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm"));
 
-			String paymentDateTime = getCellDateTime(row.getCell(5), "dd-MM-yyyy HH:mm");
+            for (int col = 3; col < row.getLastCellNum(); col++) {
+                String value = formatter.formatCellValue(row.getCell(col)).trim();
 
-			payments.add(SalesPayment.builder()
-					.petrolPumpId((int) row.getCell(0).getNumericCellValue())
-					.paymentType(row.getCell(1).getStringCellValue())
-					.carryForward(parseDoubleCell(row.getCell(2)))
-					.amount(parseDoubleCell(row.getCell(3)))
-					.utrNo(row.getCell(4).getStringCellValue())
-					.date(paymentDateTime)
-					.build());
-		}
+                if (isDispensingUnit(value, unitToNozzleMap)) {
+                    String unit = normalizeUnit(value);
+                    int nozzleCol = col + 1;
 
-		// ---------------- Sheet 3: Stock Volumes ----------------
-		Sheet stockSheet = workbook.getSheetAt(2);
-		for (Row row : stockSheet) {
-			if (row.getRowNum() == 0) continue;
-			String fuelType = row.getCell(1).getStringCellValue();
+                    FormulaEvaluator evaluator = workbook.getCreationHelper().createFormulaEvaluator();
 
-			for (int i = 0; i < 2; i++) {
-				int tankCol = 2 + i * 2;
-				if (row.getCell(tankCol) == null || row.getCell(tankCol + 1) == null) continue;
+                    while (nozzleCol + 6 < row.getLastCellNum()) {
+                        String nozzleStr = formatter.formatCellValue(row.getCell(nozzleCol)).trim();
+                        if (nozzleStr.isEmpty() || isDispensingUnit(nozzleStr, unitToNozzleMap)) {
+                            break;
+                        }
 
-				String tankStr = getCellValueAsString(row.getCell(tankCol)).trim();
-				Integer tankNumber = Integer.parseInt(tankStr.replaceAll("[^0-9]", ""));
-				Double volume = parseDoubleCell(row.getCell(tankCol + 1));
+                        Integer nozzleNumber = safeParseInt(nozzleStr);
+                        if (nozzleNumber == null) {
+                            nozzleCol++;
+                            continue;
+                        }
 
-				List<Integer> fuelStockIds = fuelStockRepository.findFuelStockIds(petrolPumpId, fuelType, tankNumber);
-				for (Integer stockId : fuelStockIds) {
-					fuelStockLogRepository.save(FuelStockLog.builder()
-							.fuelStockId(stockId)
-							.tankNumber(tankNumber)
-							.currentStock(volume)
-							.date(LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss")))
-							.build());
+                        double opening = parseDoubleCellSafe(row.getCell(nozzleCol + 1), evaluator);
+                        double closing = parseDoubleCellSafe(row.getCell(nozzleCol + 2), evaluator);
+                        double saleVolume = parseDoubleCellSafe(row.getCell(nozzleCol + 3), evaluator);
+                        double saleAmount = parseDoubleCellSafe(row.getCell(nozzleCol + 6), evaluator);
 
-					FuelStock stock = fuelStockRepository.findById(stockId).orElseThrow();
-					stock.setCurrentStock(volume);
-					fuelStockRepository.save(stock);
-				}
-			}
-		}
+                        Map<Integer, Integer> nozzleMap = unitToNozzleMap.get(unit);
+                        if (nozzleMap == null || !nozzleMap.containsKey(nozzleNumber)) {
+                            nozzleCol += 7;
+                            continue;
+                        }
+                        Integer nozzleId = nozzleMap.get(nozzleNumber);
 
-		// ---------------- Sheet 4: Summary ----------------
-		Sheet summarySheet = workbook.getSheetAt(3);
-		for (int i = 1; i <= summarySheet.getLastRowNum(); i++) {
-			Row summaryRow = summarySheet.getRow(i);
-			if (summaryRow == null) continue;
+                        NozzleReading reading = NozzleReading.builder()
+                                .nozzleId(nozzleId)
+                                .openingReading(opening)
+                                .closingReading(closing)
+                                .saleVolume(saleVolume)
+                                .saleAmount(saleAmount)
+                                .date(saleDate)
+                                .build();
 
-			double closingBalance = parseDoubleCell(summaryRow.getCell(2));
+                        readings.add(reading);
+                        // ✅ group readings by dispensing unit
+                        unitToReadings.computeIfAbsent(unit, k -> new ArrayList<>()).add(reading);
 
-			String summaryDateTimeNoSeconds = getCellDateTime(summaryRow.getCell(1), "dd-MM-yyyy HH:mm");
-			String summaryDateTimeWithSeconds = getCellDateTime(summaryRow.getCell(1), "dd-MM-yyyy HH:mm:ss");
+                        System.err.println("✅ Row " + row.getRowNum() +
+                                " | Unit=" + unit +
+                                " | Nozzle=" + nozzleNumber +
+                                " | Open=" + opening +
+                                " | Close=" + closing +
+                                " | SaleVol=" + saleVolume +
+                                " | SaleAmt=" + saleAmount);
 
-			SaleCalculation calc = new SaleCalculation();
-			calc.setPetrolPumpId(petrolPumpId);
-			calc.setOpeningBalance(0.0);
-			calc.setClosingBalance(closingBalance);
-			calc.setStoredDate(summaryDateTimeNoSeconds); // ✅ without seconds
-			calc.setIsActive(EfuelConstants.STATUS_ACTIVE);
-			calc.setStatus(EfuelConstants.APPROVED);
-			calc.setManagerId(null);
-			saleCalculationRepository.save(calc);
+                        nozzleCol += 7; // move to next nozzle of same unit
+                    }
+                    col = nozzleCol - 1; // jump to next unit
+                }
+            }
+        }
 
-			for (Map.Entry<String, List<NozzleReading>> entry : fuelSalesMap.entrySet()) {
-				FuelSale sale = new FuelSale();
-				sale.setDispensingUnit(entry.getKey());
-				sale.setPetrolPumpId(petrolPumpId);
-				sale.setDate(summaryDateTimeWithSeconds); // ✅ with seconds
-				sale.setSalesCalculationId(calc.getId());
-				fuelSaleRepository.save(sale);
+        System.err.println("total readings: " + readings.size());
+        System.err.println("unitToReadings keys: " + unitToReadings.keySet());
 
-				for (NozzleReading reading : entry.getValue()) {
-					reading.setFuelSaleId(sale.getId());
-					reading.setSalesCalculationId(calc.getId());
-					// ✅ keep its original saleDateTime (row wise)
-				}
-				nozzleReadingRepository.saveAll(entry.getValue());
-			}
+        /** Sheet 2 - Payment Sheet **/
+        Sheet paymentSheet = workbook.getSheetAt(2);
+        List<SalesPayment> payments = new ArrayList<>();
+        for (Row row : paymentSheet) {
+            if (row.getRowNum() == 0) continue;
+            String paymentDateTime = getCellDateTime(row.getCell(0), "dd-MM-yyyy HH:mm");
+            if (paymentDateTime == null || paymentDateTime.isEmpty()) continue;
+            payments.add(SalesPayment.builder()
+                    .petrolPumpId(petrolPumpId)
+                    .paymentType(formatter.formatCellValue(row.getCell(1)))
+                    .carryForward(parseDoubleCell(row.getCell(4)))
+                    .amount(parseDoubleCell(row.getCell(2)))
+                    .utrNo(formatter.formatCellValue(row.getCell(3)))
+                    .date(paymentDateTime)
+                    .build());
+        }
+        System.err.println("payments: " + payments);
 
-			for (SalesPayment payment : payments) {
-				payment.setSalesCalculationId(calc.getId());
+        /** Sheet 1 - Opening & Closing Balance **/
+        Sheet openingClosingBalanceSheet = workbook.getSheetAt(1);
+        for (int i = 1; i <= openingClosingBalanceSheet.getLastRowNum(); i++) {
+            Row summaryRow = openingClosingBalanceSheet.getRow(i);
+            if (summaryRow == null) continue;
 
-				// ✅ keep its original paymentDateTime (row wise)
-			}
-			salesPaymentRepository.saveAll(payments);
-		}
+            double openingBalance = parseDoubleCell(summaryRow.getCell(1));
+            double closingBalance = parseDoubleCell(summaryRow.getCell(2));
+            String summaryDateTimeNoSeconds = getCellDateTime(summaryRow.getCell(0), "dd-MM-yyyy HH:mm");
+            String mobile = formatter.formatCellValue(summaryRow.getCell(3)).trim();
 
-		return "Sales calculation uploaded successfully.";
-	}
+            Optional<User> managerOrAdmin = userRepository.findByMobile(mobile);
 
-	// Helper for date/time parsing
-	private String getCellDateTime(Cell cell, String pattern) {
-		if (cell == null) return null;
-		if (cell.getCellType() == CellType.STRING) {
-			return cell.getStringCellValue().trim();
-		} else if (cell.getCellType() == CellType.NUMERIC && DateUtil.isCellDateFormatted(cell)) {
-			LocalDateTime dateTime = cell.getDateCellValue().toInstant()
-					.atZone(ZoneId.systemDefault())
-					.toLocalDateTime();
-			return dateTime.format(DateTimeFormatter.ofPattern(pattern));
-		}
-		return null;
-	}
+            SaleCalculation calc = new SaleCalculation();
+            calc.setPetrolPumpId(petrolPumpId);
+            calc.setOpeningBalance(openingBalance);
+            calc.setClosingBalance(closingBalance);
+            calc.setStoredDate(summaryDateTimeNoSeconds);
+            calc.setIsActive(EfuelConstants.STATUS_ACTIVE);
+            calc.setStatus(EfuelConstants.APPROVED);
+            calc.setManagerId(managerOrAdmin.map(User::getId).orElse(null));
+
+            saleCalculationRepository.save(calc);
+            System.err.println("SaleCalculation:- " + calc);
+
+            // ✅ Create one FuelSale per dispensing unit
+            for (Map.Entry<String, Map<Integer, Integer>> entry : unitToNozzleMap.entrySet()) {
+                String unitKey = entry.getKey();
+
+                FuelSale sale = new FuelSale();
+                sale.setDispensingUnit(unitKey);
+                sale.setPetrolPumpId(petrolPumpId);
+                sale.setDate(summaryDateTimeNoSeconds);
+                sale.setSalesCalculationId(calc.getId());
+                fuelSaleRepository.save(sale);
+
+                System.err.println("FuelSale:- " + sale);
+
+                // ✅ Assign this FuelSaleId only to readings of this unit
+                List<NozzleReading> unitReadings = unitToReadings.get(unitKey);
+                if (unitReadings != null) {
+                    for (NozzleReading reading : unitReadings) {
+                        reading.setFuelSaleId(sale.getId());
+                        reading.setSalesCalculationId(calc.getId());
+                    }
+                }
+            }
+
+            // Assign salesCalculationId to payments
+            if (!payments.isEmpty()) {
+                for (SalesPayment payment : payments) {
+                    payment.setSalesCalculationId(calc.getId());
+                }
+            }
+        }
+
+        /** Sheet 3 - Stock Sheet **/
+        Sheet stockSheet = workbook.getSheetAt(3);
+        for (Row row : stockSheet) {
+            if (row.getRowNum() == 0) continue;
+
+            String date = getCellDateTime(row.getCell(0), "dd-MM-yyyy HH:mm");
+            String fuelType = formatter.formatCellValue(row.getCell(1));
+            Integer tankNo = Integer.valueOf(formatter.formatCellValue(row.getCell(2)));
+            Double closingVolume = parseDoubleCell(row.getCell(3));
+
+            List<Integer> fuelStockIds = fuelStockRepository.findFuelStockIds(petrolPumpId, fuelType, tankNo);
+            for (Integer stockId : fuelStockIds) {
+                fuelStockLogRepository.save(FuelStockLog.builder()
+                        .fuelStockId(stockId)
+                        .tankNumber(tankNo)
+                        .currentStock(closingVolume)
+                        .date(date)
+                        .build());
+
+                FuelStock stock = fuelStockRepository.findById(stockId).orElseThrow();
+                stock.setCurrentStock(closingVolume);
+                fuelStockRepository.save(stock);
+            }
+        }
+
+        if (!payments.isEmpty()) {
+            salesPaymentRepository.saveAll(payments);
+        }
+
+        if (!readings.isEmpty()) {
+            nozzleReadingRepository.saveAll(readings);
+        }
+
+        System.err.println("readings: " + readings);
+        return "Nozzle readings uploaded successfully.";
+    }
+
+
+
+    private double parseDoubleCellSafe(Cell cell, FormulaEvaluator evaluator) {
+        if (cell == null) return 0;
+        try {
+            CellValue evaluated = evaluator.evaluate(cell); // evaluates formula if exists
+            if (evaluated != null) {
+                switch (evaluated.getCellType()) {
+                    case NUMERIC: return evaluated.getNumberValue();
+                    case STRING:
+                        String val = evaluated.getStringValue().trim().replaceAll(",", "");
+                        return val.isEmpty() ? 0 : Double.parseDouble(val);
+                    default: return 0;
+                }
+            } else {
+                return 0;
+            }
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+
+
+    private boolean isDispensingUnit(String value, Map<String, Map<Integer, Integer>> unitMap) {
+        if (value == null || value.trim().isEmpty()) return false;
+        String normalized = normalizeUnit(value);
+        return unitMap.containsKey(normalized);
+    }
+
+    private String normalizeUnit(String unit) {
+        return unit == null ? "" : unit.trim().toUpperCase();
+    }
+
+    private Integer safeParseInt(String str) {
+        try {
+            if (str == null || str.trim().isEmpty()) return null;
+            String numOnly = str.replaceAll("[^0-9]", "");
+            return numOnly.isEmpty() ? null : Integer.parseInt(numOnly);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+
+    private double parseDoubleCell(Cell cell, FormulaEvaluator evaluator) {
+        if (cell == null) return 0;
+        try {
+            CellValue cellValue = evaluator.evaluate(cell); // evaluates formula
+            switch (cellValue.getCellType()) {
+                case NUMERIC:
+                    return cellValue.getNumberValue();
+                case STRING:
+                    String val = cellValue.getStringValue().trim().replaceAll(",", "");
+                    return val.isEmpty() ? 0.0 : Double.parseDouble(val);
+                default:
+                    return 0.0;
+            }
+        } catch (Exception e) {
+            return 0.0;
+        }
+    }
+
+
+//    private double parseDoubleCell(Cell cell) {
+//        if (cell == null) return 0;
+//        try {
+//            String value = new DataFormatter().formatCellValue(cell).trim();
+//            if (value.isEmpty() || !value.matches("-?\\d+(\\.\\d+)?")) return 0;
+//            return Double.parseDouble(value);
+//        } catch (Exception e) {
+//            return 0;
+//        }
+//    }
+
+    private String getCellDateTime(Cell cell, String format) {
+        if (cell == null) return null;
+        try {
+            if (DateUtil.isCellDateFormatted(cell)) {
+                return new SimpleDateFormat(format).format(cell.getDateCellValue());
+            } else {
+                String val = new DataFormatter().formatCellValue(cell).trim();
+                if (val.isEmpty()) return null;
+                LocalDate parsed = LocalDate.parse(val, DateTimeFormatter.ofPattern(format));
+                return parsed.format(DateTimeFormatter.ofPattern(format));
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+
+
+
+
+
+
+//    @Transactional(rollbackOn = Exception.class)
+//    public String processExcelUpload(MultipartFile file) throws Exception {
+//        Workbook workbook = WorkbookFactory.create(file.getInputStream());
+//        DataFormatter formatter = new DataFormatter();
+//        Sheet sheet = workbook.getSheetAt(0); // e.g. "APRIL 25"
+//
+//        // ---------------- Build Unit → Nozzle Number → Nozzle ID map ----------------
+//        Map<String, Map<String, Integer>> unitToNozzleMap = new HashMap<>();
+//        for (Nozzle nozzle : nozzleRepository.findAllWithUnit()) {
+//            String unitKey = nozzle.getDispensingUnit().getUnitSerialNo().trim().toUpperCase();
+//            String nozzleKey = nozzle.getNozzleNumber().toString().trim().toUpperCase();
+//            unitToNozzleMap
+//                    .computeIfAbsent(unitKey, k -> new HashMap<>())
+//                    .put(nozzleKey, nozzle.getId());
+//        }
+//
+//        // ---------------- Read Header Row ----------------
+//        Row headerRow = sheet.getRow(0);
+//        if (headerRow == null) {
+//            throw new IllegalArgumentException("Excel file missing header row.");
+//        }
+//
+//        List<String> headers = new ArrayList<>();
+//        for (Cell cell : headerRow) {
+//            headers.add(formatter.formatCellValue(cell).trim());
+//        }
+//
+//        // ---------------- Identify Dispensing Unit Columns (Flexible) ----------------
+//        // We detect possible unit headers by checking for any column containing "Reading"
+//        // and treating the nearest non-empty text before that as the unit header
+//        Map<String, Integer> unitColStartIndex = new LinkedHashMap<>();
+//
+//        for (int i = 0; i < headers.size(); i++) {
+//            String header = headers.get(i).toUpperCase();
+//            if (header.contains("Opening") && header.contains("Reading")) {
+//                // Look left until a non-empty header name (unit title)
+//                for (int j = i - 1; j >= 0; j--) {
+//                    String possibleUnit = headers.get(j);
+//                    System.err.println("Possible unit header: " + possibleUnit + " at col " + j);
+//                    if (!possibleUnit.isEmpty()) {
+//                        unitColStartIndex.put(possibleUnit.trim().toUpperCase(), j);
+//                        break;
+//                    }
+//                }
+//            }
+//        }
+//
+//        if (unitColStartIndex.isEmpty()) {
+//            throw new IllegalArgumentException("No dispensing unit columns found in header.");
+//        }
+//
+//        // ---------------- Process Data Rows ----------------
+//        int totalRecords = 0;
+//        for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+//            Row row = sheet.getRow(i);
+//            if (row == null) continue;
+//
+//            String dateStr = formatter.formatCellValue(row.getCell(0)).trim();
+//            if (dateStr.isEmpty()) continue;
+//
+//            String fuelType = formatter.formatCellValue(row.getCell(1)).trim();
+//
+//            // --- Loop through each detected unit block ---
+//            for (Map.Entry<String, Integer> unitEntry : unitColStartIndex.entrySet()) {
+//                String unitHeader = unitEntry.getKey();
+//                int startCol = unitEntry.getValue();
+//
+//                // Try matching to a known unit serial number from DB
+//                String unitKey = findMatchingUnit(unitHeader, unitToNozzleMap);
+//                if (unitKey == null) continue; // skip if no match found
+//
+//                Map<String, Integer> nozzleMap = unitToNozzleMap.get(unitKey);
+//                if (nozzleMap == null) continue;
+//
+//                // Iterate through all columns after the unit header
+//                for (int col = startCol; col < headers.size(); col++) {
+//                    String header = headers.get(col);
+//
+//                    if (header.toUpperCase().startsWith("OPENING")) {
+//                        // Extract nozzle identifier (alphanumeric inside parentheses)
+//                        String nozzleStr = header.replaceAll(".*\\(|\\).*", "").trim();
+//                        if (nozzleStr.isEmpty()) continue;
+//
+//                        String nozzleKey = nozzleStr.toUpperCase();
+//                        Integer nozzleId = nozzleMap.get(nozzleKey);
+//                        if (nozzleId == null) continue;
+//
+//                        double openingReading = parseDoubleCell(row.getCell(col));
+//                        double closingReading = parseDoubleCell(row.getCell(col + 1));
+//                        double saleVolume = closingReading - openingReading;
+//
+//                        NozzleReading reading = NozzleReading.builder()
+//                                .nozzleId(nozzleId)
+//                                .openingReading(openingReading)
+//                                .closingReading(closingReading)
+//                                .saleVolume(saleVolume)
+//                                .date(dateStr)
+//                                .build();
+//
+//                        System.err.println("Nozzle Reading: " + reading) ;
+//
+//                        nozzleReadingRepository.save(reading);
+//                        totalRecords++;
+//                    }
+//                }
+//            }
+//        }
+//
+//        return "✅ Nozzle readings uploaded successfully. Total records saved: " + totalRecords;
+//    }
+
+    /**
+     * Finds the best match for a given unit header string against keys in the map.
+     * Handles cases where Excel header may not exactly match unit serial number.
+     */
+//    private String findMatchingUnit(String header, Map<String, Map<String, Integer>> unitMap) {
+//        String cleanHeader = header.replaceAll("[^A-Z0-9]", "").toUpperCase();
+//        for (String key : unitMap.keySet()) {
+//            String cleanKey = key.replaceAll("[^A-Z0-9]", "").toUpperCase();
+//            if (cleanHeader.contains(cleanKey) || cleanKey.contains(cleanHeader)) {
+//                return key;
+//            }
+//        }
+//        return null;
+//    }
+//
+//    private double parseDoubleCell(Cell cell) {
+//        if (cell == null) return 0.0;
+//        try {
+//            return Double.parseDouble(new DataFormatter().formatCellValue(cell)
+//                    .replace(",", "")
+//                    .trim());
+//        } catch (Exception e) {
+//            return 0.0;
+//        }
+//    }
+
+
+
+    // Helper for date/time parsing
+//	private String getCellDateTime(Cell cell, String pattern) {
+//		if (cell == null) return null;
+//		if (cell.getCellType() == CellType.STRING) {
+//			return cell.getStringCellValue().trim();
+//		} else if (cell.getCellType() == CellType.NUMERIC && DateUtil.isCellDateFormatted(cell)) {
+//			LocalDateTime dateTime = cell.getDateCellValue().toInstant()
+//					.atZone(ZoneId.systemDefault())
+//					.toLocalDateTime();
+//			return dateTime.format(DateTimeFormatter.ofPattern(pattern));
+//		}
+//		return null;
+//	}
 
 	private double parseDoubleCell(Cell cell) {
 		if (cell == null) return 0.0;
@@ -1353,6 +1916,8 @@ private void sendNotificationOfFuelPrice(Integer userId, Integer petrolPumpId, S
 		else if (cell.getCellType() == CellType.STRING) return Double.parseDouble(cell.getStringCellValue().trim());
 		else return 0.0;
 	}
+
+
 //
 //	@Transactional(rollbackOn = Exception.class)
 //	public String processExcelUpload(MultipartFile file) throws Exception {
@@ -1570,29 +2135,37 @@ private void sendNotificationOfFuelPrice(Integer userId, Integer petrolPumpId, S
 		return list;
 	}
 
-	private String getCellValueAsString(Cell cell) {
-		if (cell == null) return "";
-		switch (cell.getCellType()) {
-			case STRING:
-				return cell.getStringCellValue().trim();
-			case NUMERIC:
-				if (DateUtil.isCellDateFormatted(cell)) {
-					return cell.getDateCellValue().toString();
-				}
-				double numValue = cell.getNumericCellValue();
-				if (numValue == (long) numValue) {
-					return String.valueOf((long) numValue);
-				} else {
-					return String.valueOf(numValue);
-				}
-			case BOOLEAN:
-				return String.valueOf(cell.getBooleanCellValue());
-			case FORMULA:
-				return cell.getCellFormula();
-			default:
-				return "";
-		}
-	}
+    private String getCellValueAsString(Cell cell) {
+        if (cell == null) return "";
+
+        switch (cell.getCellType()) {
+            case STRING:
+                return cell.getStringCellValue().trim();
+            case NUMERIC:
+                if (DateUtil.isCellDateFormatted(cell)) {
+                    // Format properly to dd-MM-yyyy
+                    Date date = cell.getDateCellValue();
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+                    return date.toInstant()
+                            .atZone(ZoneId.systemDefault())
+                            .toLocalDate()
+                            .format(formatter);
+                }
+                double numValue = cell.getNumericCellValue();
+                if (numValue == (long) numValue) {
+                    return String.valueOf((long) numValue);
+                } else {
+                    return String.valueOf(numValue);
+                }
+            case BOOLEAN:
+                return String.valueOf(cell.getBooleanCellValue());
+            case FORMULA:
+                return cell.getCellFormula();
+            default:
+                return "";
+        }
+    }
+
 
 
 }

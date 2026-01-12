@@ -7,6 +7,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +19,23 @@ import java.util.Map;
 public class NonFuelSaleController {
 
     private final NonFuelSaleService nonFuelSaleService;
+
+
+
+
+    @PostMapping("/uploadNonFuelSaleExcel")
+    public ResponseEntity<String> uploadNonFuelSaleExcel(
+            @RequestPart("file") MultipartFile file, @RequestParam Integer petrolPumpId) {
+        try {
+            String message = nonFuelSaleService.uploadNonFuelSaleExcel(file, petrolPumpId);
+            return ResponseEntity.ok(message);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity
+                    .badRequest()
+                    .body("Failed to upload Non-Fuel Sales Excel: " + e.getMessage());
+        }
+    }
 
 
     /*

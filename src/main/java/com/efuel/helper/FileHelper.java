@@ -10,6 +10,9 @@ import org.springframework.stereotype.Service;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 @Component
 public class FileHelper {
@@ -75,5 +78,26 @@ public class FileHelper {
         }
 
         return new FileSystemResource(file);
+    }
+
+
+    public byte[] getFileAsBytes(String fileName, String baseDirectory) throws IOException {
+        if (fileName == null || fileName.isBlank()) {
+            throw new IllegalArgumentException("File name cannot be null or empty.");
+        }
+        if (baseDirectory == null || baseDirectory.isBlank()) {
+            throw new IllegalArgumentException("Base directory cannot be null or empty.");
+        }
+
+        // Normalize the path and prevent directory traversal attacks
+        Path filePath = Paths.get(baseDirectory).resolve(fileName).normalize();
+
+        // Check if file exists
+        if (!Files.exists(filePath)) {
+            throw new IOException("File not found: " + filePath);
+        }
+
+        // Read file bytes
+        return Files.readAllBytes(filePath);
     }
 }

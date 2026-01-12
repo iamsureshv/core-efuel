@@ -1,14 +1,12 @@
 package com.efuel.response;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class NonFuelCreditResponse {
     private String product_name;
     private Double quantity;

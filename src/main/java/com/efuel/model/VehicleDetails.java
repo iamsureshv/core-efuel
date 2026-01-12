@@ -3,10 +3,7 @@ package com.efuel.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.BatchSize;
 
 @Entity
@@ -17,6 +14,7 @@ import org.hibernate.annotations.BatchSize;
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @BatchSize(size = 1000)
+@ToString
 public class VehicleDetails extends BaseModel{
 
     @Id

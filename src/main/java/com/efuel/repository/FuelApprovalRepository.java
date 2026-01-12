@@ -18,9 +18,11 @@ public interface FuelApprovalRepository extends JpaRepository<FuelApproval, Inte
     @Query("SELECT f FROM FuelApproval f WHERE f.petrolPumpId = :petrolPumpId AND f.status = 'Pending'")
     List<FuelApproval> findByPetrolPumpIdAndStatusPending(Integer petrolPumpId);
 
-    @Query("Select new com.efuel.response.PendingFuelApprovalResponse(f.id, f.fuelType, f.price, f.petrolPumpId, f.status, f.remark, u.fullName, f.date) " +
+    @Query("SELECT new com.efuel.response.PendingFuelApprovalResponse(" +
+            "f.id, f.fuelType, fdt.price, f.price, f.petrolPumpId, f.status, f.remark, u.fullName, f.date) " +
             "FROM FuelApproval f " +
-            "Left join User u on u.id = f.userId " +
-            "WHERE f.petrolPumpId = :petrolPumpId AND f.status = 'Pending' ")
+            "LEFT JOIN User u ON u.id = f.userId " +
+            "LEFT JOIN FuelDetailsTable fdt ON fdt.fuelType = f.fuelType AND fdt.petrolPumpId = f.petrolPumpId " +
+            "WHERE f.petrolPumpId = :petrolPumpId AND f.status = 'Pending'")
     List<PendingFuelApprovalResponse> getPendingFuelApproval(@Param("petrolPumpId") Integer petrolPumpId);
 }

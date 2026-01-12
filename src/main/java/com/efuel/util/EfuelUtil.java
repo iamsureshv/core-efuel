@@ -22,6 +22,8 @@ import java.util.stream.Collectors;
 
 import javax.imageio.ImageIO;
 
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
 import org.apache.tomcat.util.codec.binary.Base64;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -534,6 +536,21 @@ public class EfuelUtil {
             otp.append(digit);
         }
         return otp.toString();
+    }
+
+
+    public static String getStringCellValue(Cell cell) {
+        if (cell == null) return null;
+        cell.setCellType(CellType.STRING);
+        return cell.getStringCellValue().trim();
+    }
+
+    public static Double getNumericCellValue(Cell cell) {
+        if (cell == null) return null;
+        if (cell.getCellType() == CellType.NUMERIC) return cell.getNumericCellValue();
+        if (cell.getCellType() == CellType.STRING && !cell.getStringCellValue().isEmpty())
+            return Double.valueOf(cell.getStringCellValue().trim());
+        return null;
     }
 
 

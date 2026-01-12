@@ -195,17 +195,23 @@ public class ExpenseController {
                         .headers(headers)
                         .contentType(MediaType.MULTIPART_FORM_DATA)
                         .body(resource);
-            }else if (EfuelConstants.MONTHLY_EXPENSE_PROOF.equalsIgnoreCase(type)){
-                byte[] generateExcel = expenseService.exportExpenseDetailsToPdf(petrolPumpId, startDate, endDate);
-                ByteArrayResource resource = new ByteArrayResource(generateExcel);
+            }else if (EfuelConstants.MONTHLY_EXPENSE_PROOF.equalsIgnoreCase(type)) {
+                byte[] pdfBytes = expenseService.exportExpenseDetailsToPdf(petrolPumpId, startDate, endDate);
+                ByteArrayResource resource = new ByteArrayResource(pdfBytes);
 
                 HttpHeaders headers = new HttpHeaders();
-                headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=expense_details_proof.pdf");
+                headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"monthly_expense_proof.pdf\"");
+                headers.add(HttpHeaders.CACHE_CONTROL, "no-cache, no-store, must-revalidate");
+                headers.add("Pragma", "no-cache");
+                headers.add("Expires", "0");
+
                 return ResponseEntity.ok()
                         .headers(headers)
-                        .contentType(MediaType.MULTIPART_FORM_DATA)
+                        .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                        .contentLength(pdfBytes.length)
                         .body(resource);
-            }else {
+            }
+            else {
                 throw new IllegalArgumentException("Invalid expense type: " + type);
             }
         } catch (Exception e) {

@@ -41,5 +41,5 @@ public interface ExpenseService {
 
     Map<String, Object> approveOrRejectExpenseDetails(Integer expenseId, String action,Integer approverId, String rejectionReason) throws Exception;
 
-    String excelUploadExpense(MultipartFile file);
+    String excelUploadExpense(MultipartFile file, Integer petrolPumpId);
 }

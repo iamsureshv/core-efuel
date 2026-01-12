@@ -49,4 +49,7 @@ public interface NozzleRepository extends JpaRepository<Nozzle, Integer> {
 
     @Query("SELECT n FROM Nozzle n JOIN FETCH n.dispensingUnit")
     List<Nozzle> findAllWithUnit();
+
+    @Query("SELECT n FROM Nozzle n LEFT JOIN n.dispensingUnit du WHERE du.petrolPumpId = :petrolPumpId")
+    List<Nozzle> findAllByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);
 }

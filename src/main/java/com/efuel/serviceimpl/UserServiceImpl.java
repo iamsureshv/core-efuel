@@ -28,7 +28,9 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import static com.efuel.model.PetrolPumpEmployee.*;
 
@@ -311,6 +313,7 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
             if (isInValidCertificateInput(files, certificateInput)) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
+            Certificate oldCertificate = certificateRepository.findByCertificateNameAndPetrolPumpId(certificateInput.getCertificateName(), certificateInput.getPetrolPumpId());
             List<String> certificatePdfList = uploadImageHelper.uploadImages(files).getFileNames();
             StringBuilder file = new StringBuilder();
             for (int i = 0; i < certificatePdfList.size(); i++) {
@@ -320,11 +323,14 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                     file.append(",");
                 }
             }
-            Certificate oldCertificate = certificateRepository.findByCertificateNameAndPetrolPumpId(certificateInput.getCertificateName(), certificateInput.getPetrolPumpId());
             if (oldCertificate != null){
-                return Map.of(EfuelConstants.MESSAGE, "Certificate with this name already exists for this petrol pump.", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
-               }
-            System.err.println(file);
+                oldCertificate.setCertificateName(certificateInput.getCertificateName());
+                oldCertificate.setExpireDate(certificateInput.getExpireDate());
+                oldCertificate.setCertificatePdf(file.toString());
+                certificateRepository.save(oldCertificate);
+                return Map.of(EfuelConstants.MESSAGE, "Certificate updated successfully", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            }
+
             Certificate certificate = Certificate.builder()
                     .certificateName(certificateInput.getCertificateName())
                     .expireDate(certificateInput.getExpireDate())
@@ -869,67 +875,171 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
         }
     }
 
+//    @Override
+//    public Map<String, Object> editEmployee(String employeeData, MultipartFile profileImage, MultipartFile panImage, MultipartFile aadharImage, MultipartFile bankPassbookImage, MultipartFile policeVerificationImage) throws Exception {
+//        try {
+//            EmployeeInput input = EfuelUtil.convertToJson(employeeData, EmployeeInput.class);
+//            if (input != null) {
+//                if (input.getEmployeeId() == null) {
+//                    throw new RuntimeException("Please provide employee id for update");
+//                }
+//                User employee = userRepository.findById(input.getEmployeeId()).orElseThrow(() -> new RuntimeException("Employee not found"));
+//                if (input.getPhone() != null && !input.getPhone().equals(employee.getMobile())) {
+//                    if (userRepository.existsByMobile(input.getPhone())) {
+//                        throw new RuntimeException("Mobile number already exists. Please use a different number.");
+//                    }
+//                    employee.setMobile(input.getPhone());
+//                }
+//                Optional.ofNullable(input.getSecondaryPhone()).ifPresent(employee::setSecondaryContact);
+//                Optional.ofNullable(input.getDesignation()).ifPresent(designation -> {
+//                    if (designation.equalsIgnoreCase(EfuelConstants.Manager)) {
+//                        Role role = roleRepository.findById(1).orElse(null);
+//                        employee.setDesignation(input.getDesignation());
+//                        employee.setRole(role);
+//                    }
+//                    if (designation.equalsIgnoreCase(EfuelConstants.Customer_Attendant)) {
+//                        Role role = roleRepository.findById(2).orElse(null);
+//                        employee.setDesignation(input.getDesignation());
+//                        employee.setRole(role);
+//                    }
+//                });
+//                Optional.ofNullable(input.getBloodGroup()).ifPresent(employee::setBloodGroup);
+//                Optional.ofNullable(input.getFullName()).ifPresent(employee::setFullName);
+//                Optional.ofNullable(input.getDateOfJoin()).ifPresent(employee::setDateOfJoining);
+//                if (profileImage != null && !profileImage.isEmpty()) {
+//                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getProfilePicture());
+//                    String profileFileName = uploadImageHelper.uploadImages(List.of(profileImage)).getFileNames().get(0);
+//                    employee.setProfilePicture(profileFileName);
+//                }
+//                if (panImage != null && !panImage.isEmpty()) {
+//                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPanCardDoc());
+//                    String panFileName = uploadImageHelper.uploadImages(List.of(panImage)).getFileNames().get(0);
+//                    employee.setPanCardDoc(panFileName);
+//                }
+//                if (aadharImage != null && !aadharImage.isEmpty()) {
+//                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getAadharCardDoc());
+//                    String aadharFileName = uploadImageHelper.uploadImages(List.of(aadharImage)).getFileNames().get(0);
+//                    employee.setAadharCardDoc(aadharFileName);
+//                }
+//                if (bankPassbookImage != null && !bankPassbookImage.isEmpty()) {
+//                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getBankPassbook());
+//                    String bankPassbookFileName = uploadImageHelper.uploadImages(List.of(bankPassbookImage)).getFileNames().get(0);
+//                    employee.setBankPassbook(bankPassbookFileName);
+//                }
+//                if (policeVerificationImage != null && !policeVerificationImage.isEmpty()) {
+//                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPoliceVerificationDoc());
+//                    String policeVerificationFileName = uploadImageHelper.uploadImages(List.of(policeVerificationImage)).getFileNames().get(0);
+//                    employee.setPoliceVerificationDoc(policeVerificationFileName);
+//                }
+//                User saveUser = userRepository.save(employee);
+//
+//                return Map.of(EfuelConstants.MESSAGE, "Profile updated successfully", "updatedImageName", saveUser.getProfilePicture() != null ? saveUser.getProfilePicture() : null,  EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+//            }
+//            return Map.of(EfuelConstants.MESSAGE, "Please provide valid Employee details for updated", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//            log.error("Error on updating employee details: {}", e.getMessage());
+//            throw e;
+//        }
+//    }
+
     @Override
-    public Map<String, Object> editEmployee(String employeeData, MultipartFile profileImage, MultipartFile panImage, MultipartFile aadharImage, MultipartFile bankPassbookImage, MultipartFile policeVerificationImage) throws Exception {
+    public Map<String, Object> editEmployee(
+            String employeeData,
+            MultipartFile profileImage,
+            MultipartFile panImage,
+            MultipartFile aadharImage,
+            MultipartFile bankPassbookImage,
+            MultipartFile policeVerificationImage) {
+
+        Map<String, Object> response = new HashMap<>();
+
         try {
             EmployeeInput input = EfuelUtil.convertToJson(employeeData, EmployeeInput.class);
-            if (input != null) {
-                if (input.getEmployeeId() == null) {
-                    throw new RuntimeException("Please provide employee id for update");
-                }
-                User employee = userRepository.findById(input.getEmployeeId()).orElseThrow(() -> new RuntimeException("Employee not found"));
-                Optional.ofNullable(input.getPhone()).ifPresent(employee::setMobile);
-                Optional.ofNullable(input.getSecondaryPhone()).ifPresent(employee::setSecondaryContact);
-                Optional.ofNullable(input.getDesignation()).ifPresent(designation -> {
-                    if (designation.equalsIgnoreCase(EfuelConstants.Manager)) {
-                        Role role = roleRepository.findById(1).orElse(null);
-                        employee.setDesignation(input.getDesignation());
-                        employee.setRole(role);
-                    }
-                    if (designation.equalsIgnoreCase(EfuelConstants.Customer_Attendant)) {
-                        Role role = roleRepository.findById(2).orElse(null);
-                        employee.setDesignation(input.getDesignation());
-                        employee.setRole(role);
-                    }
-                });
-                Optional.ofNullable(input.getBloodGroup()).ifPresent(employee::setBloodGroup);
-                Optional.ofNullable(input.getFullName()).ifPresent(employee::setFullName);
-                Optional.ofNullable(input.getDateOfJoin()).ifPresent(employee::setDateOfJoining);
-                if (profileImage != null && !profileImage.isEmpty()) {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getProfilePicture());
-                    String profileFileName = uploadImageHelper.uploadImages(List.of(profileImage)).getFileNames().get(0);
-                    employee.setProfilePicture(profileFileName);
-                }
-                if (panImage != null && !panImage.isEmpty()) {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPanCardDoc());
-                    String panFileName = uploadImageHelper.uploadImages(List.of(panImage)).getFileNames().get(0);
-                    employee.setPanCardDoc(panFileName);
-                }
-                if (aadharImage != null && !aadharImage.isEmpty()) {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getAadharCardDoc());
-                    String aadharFileName = uploadImageHelper.uploadImages(List.of(aadharImage)).getFileNames().get(0);
-                    employee.setAadharCardDoc(aadharFileName);
-                }
-                if (bankPassbookImage != null && !bankPassbookImage.isEmpty()) {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getBankPassbook());
-                    String bankPassbookFileName = uploadImageHelper.uploadImages(List.of(bankPassbookImage)).getFileNames().get(0);
-                    employee.setBankPassbook(bankPassbookFileName);
-                }
-                if (policeVerificationImage != null && !policeVerificationImage.isEmpty()) {
-                    EfuelUtil.deleteImageFromFileSystem(imagePath + employee.getPoliceVerificationDoc());
-                    String policeVerificationFileName = uploadImageHelper.uploadImages(List.of(policeVerificationImage)).getFileNames().get(0);
-                    employee.setPoliceVerificationDoc(policeVerificationFileName);
-                }
-                User saveUser = userRepository.save(employee);
 
-                return Map.of(EfuelConstants.MESSAGE, "Profile updated successfully", "updatedImageName", saveUser.getProfilePicture(),  EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+            if (input == null || input.getEmployeeId() == null) {
+                response.put(EfuelConstants.MESSAGE, "Please provide employee id for update");
+                response.put(EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR);
+                return response;
             }
-            return Map.of(EfuelConstants.MESSAGE, "Please provide valid Employee details for updated", EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+            User employee = userRepository.findById(input.getEmployeeId())
+                    .orElseThrow(() -> new RuntimeException("Employee not found"));
+
+            /* ================= MOBILE CHECK ================= */
+            if (input.getPhone() != null && !input.getPhone().equals(employee.getMobile())) {
+                if (userRepository.existsByMobile(input.getPhone())) {
+                    throw new RuntimeException("Mobile number already exists. Please use a different number.");
+                }
+                employee.setMobile(input.getPhone());
+            }
+
+            Optional.ofNullable(input.getSecondaryPhone())
+                    .ifPresent(employee::setSecondaryContact);
+
+            Optional.ofNullable(input.getBloodGroup())
+                    .ifPresent(employee::setBloodGroup);
+
+            Optional.ofNullable(input.getFullName())
+                    .ifPresent(employee::setFullName);
+
+            Optional.ofNullable(input.getDateOfJoin())
+                    .ifPresent(employee::setDateOfJoining);
+
+            /* ================= DESIGNATION & ROLE ================= */
+            Optional.ofNullable(input.getDesignation())
+                    .map(String::trim)
+                    .filter(d -> !d.isEmpty())
+                    .ifPresent(designation -> {
+                        employee.setDesignation(designation);
+
+                        if (EfuelConstants.Manager.equalsIgnoreCase(designation)) {
+                            roleRepository.findById(1).ifPresent(employee::setRole);
+                        } else if (EfuelConstants.Customer_Attendant.equalsIgnoreCase(designation)) {
+                            roleRepository.findById(2).ifPresent(employee::setRole);
+                        }
+                    });
+
+            /* ================= IMAGE UPDATES ================= */
+            updateImage(profileImage, employee.getProfilePicture(), employee::setProfilePicture);
+            updateImage(panImage, employee.getPanCardDoc(), employee::setPanCardDoc);
+            updateImage(aadharImage, employee.getAadharCardDoc(), employee::setAadharCardDoc);
+            updateImage(bankPassbookImage, employee.getBankPassbook(), employee::setBankPassbook);
+            updateImage(policeVerificationImage, employee.getPoliceVerificationDoc(), employee::setPoliceVerificationDoc);
+
+            User savedUser = userRepository.save(employee);
+
+            response.put(EfuelConstants.MESSAGE, "Profile updated successfully");
+            response.put(EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
+
+            if (savedUser.getProfilePicture() != null) {
+                response.put("updatedImageName", savedUser.getProfilePicture());
+            }
+
+            return response;
+
         } catch (Exception e) {
-            log.error("Error on updating employee details: {}", e.getMessage());
-            throw e;
+            log.error("Error on updating employee details", e);
+            response.put(EfuelConstants.MESSAGE, e.getMessage() != null ? e.getMessage() : "Something went wrong");
+            response.put(EfuelConstants.STATUS, EfuelConstants.STATUS_ERROR);
+            return response;
         }
     }
+
+    private void updateImage(MultipartFile file, String oldImage, Consumer<String> setter) throws Exception {
+        if (file != null && !file.isEmpty()) {
+            if (oldImage != null) {
+                EfuelUtil.deleteImageFromFileSystem(imagePath + oldImage);
+            }
+            String newFileName = uploadImageHelper
+                    .uploadImages(List.of(file))
+                    .getFileNames()
+                    .get(0);
+            setter.accept(newFileName);
+        }
+    }
+
+
 
     @Override
     public Map<String, Object> getAllEmployeePanAddharPolicVerification(Integer userId) throws Exception {
@@ -958,6 +1068,8 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                 throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
             }
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("hh:mm a");
+            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
             List<AttendanceDetails> attendanceDetails = attendanceDetailsRepository.findByUserId(userId);
             if (CollectionUtils.isNotEmpty(attendanceDetails)) {
                 List<AttendanceDetailsResponse> responses = attendanceDetails.stream()
@@ -966,7 +1078,7 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                                 .status(attendance.getStatus().equalsIgnoreCase("Ongoing") ? "InShift" : attendance.getStatus())
                                 .startDate(attendance.getStartDate() != null ? attendance.getStartDate().format(formatter) : null)
                                 .endDate(attendance.getEndDate() != null ? attendance.getEndDate().format(formatter) : null)
-                                .date(attendance.getDate() != null ? attendance.getDate() : null)
+                                .date(attendance.getDate() != null ? attendance.getDate() : attendance.getStartDate().format(dateFormatter))
                                 .build())
                         .toList();
                 return Map.of(EfuelConstants.MESSAGE, "Attendance details", "attendance_list", responses, EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS);
@@ -1672,6 +1784,154 @@ public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
                         .build())
                 .toList();
     }
+
+    @Override
+    public void sendExpiringCertificateNotifications() {
+        List<Certificate> certificates = certificateRepository.findAll();
+        DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        LocalDate today = LocalDate.now();
+
+        // Step 1: Filter certificates expiring in next 30 days
+        List<Certificate> expiringCertificates = certificates.stream()
+                .filter(cert -> {
+                    try {
+                        String expireDateStr = cert.getExpireDate();
+                        if (expireDateStr == null || expireDateStr.isBlank()) return false;
+
+                        LocalDate expireDate = LocalDate.parse(expireDateStr, FORMATTER);
+                        System.err.println("Checking certificate: " + cert.getCertificateName() + ", Expiry: " + expireDate);
+
+                        // ✅ Include both expired and soon-to-expire (within 30 days)
+                        long daysDiff = ChronoUnit.DAYS.between(today, expireDate);
+                        return daysDiff <= 30; // includes negatives (already expired) and up to +30
+                    } catch (Exception e) {
+                        return false;
+                    }
+                })
+                .toList();
+
+        if (expiringCertificates.isEmpty()) {
+            System.err.println("No expiring certificates found");
+            return;
+        }
+
+        // Step 2: Group by petrolPumpId
+        Map<Integer, List<Certificate>> certificateByPump = expiringCertificates.stream()
+                .collect(Collectors.groupingBy(Certificate::getPetrolPumpId));
+
+        // Step 3: Fetch users (admin/manager) for these pumps
+        Set<Integer> petrolPumpIds = certificateByPump.keySet();
+        List<User> adminManagers = userRepository.findAllAdminManagerByPetrolPumpIds(petrolPumpIds);
+
+        if (adminManagers.isEmpty()) {
+            System.err.println("No admin/manager users found for these petrol pumps");
+            return;
+        }
+
+        // Step 4: Map users to petrol pump IDs
+        List<PetrolPumpEmployee> employeeMappings = petrolPumpEmployeeRepository.findByEmployeeIdIn(
+                adminManagers.stream().map(User::getId).collect(Collectors.toSet())
+        );
+        Map<Integer, Integer> employeeToPumpMap = employeeMappings.stream()
+                .collect(Collectors.toMap(PetrolPumpEmployee::getEmployeeId, PetrolPumpEmployee::getPetrolPumpId));
+
+        // Step 5: Build notifications
+        List<NotificationDetails> notificationsToSave = new ArrayList<>();
+        Map<Integer, String> pumpIdToBodyMap = new HashMap<>();
+
+        for (Map.Entry<Integer, List<Certificate>> entry : certificateByPump.entrySet()) {
+            Integer pumpId = entry.getKey();
+            List<Certificate> certs = entry.getValue();
+
+            // Build notification body
+            StringBuilder body = new StringBuilder("Certificate Expiry Summary:\n");
+
+            for (Certificate cert : certs) {
+                try {
+                    LocalDate expireDate = LocalDate.parse(cert.getExpireDate(), FORMATTER);
+                    long daysLeft = ChronoUnit.DAYS.between(today, expireDate);
+
+                    body.append("- ").append(cert.getCertificateName()).append(" (");
+
+                    if (daysLeft == 0) {
+                        body.append("expires today");
+                    } else if (daysLeft > 0) {
+                        body.append("expires in ").append(daysLeft)
+                                .append(daysLeft == 1 ? " day" : " days");
+                    } else {
+                        body.append("expired ").append(Math.abs(daysLeft))
+                                .append(Math.abs(daysLeft) == 1 ? " day ago" : " days ago");
+                    }
+                    body.append(")\n");
+                } catch (Exception e) {
+                    body.append("- ").append(cert.getCertificateName())
+                            .append(" (invalid expiry date format: ").append(cert.getExpireDate()).append(")\n");
+                }
+            }
+
+            NotificationDetails notification = new NotificationDetails();
+            notification.setTitle("Certificate Expiry Alert");
+            notification.setSubject(body.toString().trim());
+            notification.setNotificationType("CertificateExpiry");
+            notification.setStatus("Active");
+            notification.setPetrolPumpId(pumpId);
+
+            notificationsToSave.add(notification);
+            pumpIdToBodyMap.put(pumpId, body.toString().trim());
+        }
+
+        // Step 6: Save all notifications
+        List<NotificationDetails> savedNotifications = notificationDetailsRepository.saveAll(notificationsToSave);
+
+        // Step 7: Map notifications by petrolPumpId
+        Map<Integer, NotificationDetails> pumpIdToNotificationMap = savedNotifications.stream()
+                .collect(Collectors.toMap(NotificationDetails::getPetrolPumpId, n -> n));
+
+        // Step 8: Build all UserNoticeMappings and send push notifications
+        List<UserNoticeMapping> userNoticeMappingList = new ArrayList<>();
+
+        for (Integer pumpId : certificateByPump.keySet()) {
+            NotificationDetails notification = pumpIdToNotificationMap.get(pumpId);
+
+            // Get users assigned to this petrol pump
+            List<User> usersForPump = adminManagers.stream()
+                    .filter(user -> pumpId.equals(employeeToPumpMap.get(user.getId())))
+                    .toList();
+
+            if (usersForPump.isEmpty()) continue;
+
+            // Create user-notice mappings
+            for (User user : usersForPump) {
+                UserNoticeMapping mapping = new UserNoticeMapping();
+                mapping.setReceiverId(user.getId());
+                mapping.setSenderId(null);
+                mapping.setIsRead(false);
+                mapping.setNotificationId(notification.getId());
+                userNoticeMappingList.add(mapping);
+            }
+
+            // Send push notification to all devices for this petrol pump
+            List<String> deviceTokens = usersForPump.stream()
+                    .map(User::getDeviceId)
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .toList();
+
+            if (!deviceTokens.isEmpty()) {
+                Map<String, String> data = Map.of(EfuelConstants.ACTION, EfuelConstants.CERTIFICATE_ALERT);
+                NotificationRequestNew pushNotification = new NotificationRequestNew();
+                pushNotification.setDeviceTokens(deviceTokens);
+                pushNotification.setTitle(notification.getTitle());
+                pushNotification.setBody(pumpIdToBodyMap.get(pumpId));
+                pushNotification.setData(data);
+
+                PushNotificationService.sendNotificationToMultipleDevices(pushNotification);
+            }
+        }
+        // Step 9: Save all user-notice mappings
+        userNoticeMappingRepository.saveAll(userNoticeMappingList);
+    }
+
 
 
 }

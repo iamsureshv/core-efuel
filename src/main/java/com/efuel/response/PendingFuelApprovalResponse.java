@@ -13,6 +13,8 @@ public class PendingFuelApprovalResponse {
 
     private String fuelType;
 
+    private Double oldPrice;
+
     private Double price;
 
     private Integer petrolPumpId;

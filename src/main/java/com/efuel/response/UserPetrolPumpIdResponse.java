@@ -12,6 +12,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class UserPetrolPumpIdResponse {
     private User user;
+    private String petrolPumpName;
     private Integer petrolPumpId;
     private String subscriptionEndDate;
 }

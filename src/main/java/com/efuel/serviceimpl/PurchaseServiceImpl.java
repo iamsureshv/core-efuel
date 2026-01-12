@@ -420,7 +420,16 @@ public class PurchaseServiceImpl implements PurchaseService {
 
         List<MonthlyPurchaseResponse> monthlyPurchases = new ArrayList<>();
         for (Map.Entry<YearMonth, List<PurchaseListResponse>> entry : groupedPurchases.entrySet()) {
-            entry.getValue().sort(Comparator.comparing(PurchaseListResponse::getInvoiceDate).reversed());
+//            entry.getValue().sort(Comparator.comparing(PurchaseListResponse::getInvoiceDate).reversed());
+
+            DateTimeFormatter dtf = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+            entry.getValue().sort((a, b) -> {
+                LocalDate d1 = LocalDate.parse(a.getInvoiceDate(), dtf);
+                LocalDate d2 = LocalDate.parse(b.getInvoiceDate(), dtf);
+                return d2.compareTo(d1);  // latest first
+            });
+
 
             String monthName = entry.getKey().getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
             String monthYear = monthName + "-" + entry.getKey().getYear();
@@ -801,119 +810,469 @@ public class PurchaseServiceImpl implements PurchaseService {
     }
 
 
-    @Override
-    public String excelUploadPurchase(MultipartFile file) throws IOException {
-        Workbook workbook = WorkbookFactory.create(file.getInputStream());
-        Map<String, PurchaseDetails> purchaseMap = new HashMap<>(); // Key: invoiceNo
+//    @Override
+//    public String excelUploadPurchase(MultipartFile file, Integer petrolPumpId) throws IOException {
+//        Workbook workbook = WorkbookFactory.create(file.getInputStream());
+//        Map<String, PurchaseDetails> purchaseMap = new HashMap<>(); // Key: invoiceNo
+//
+//        // ===== Utility Method for Safe Cell Reading =====
+//        Function<Cell, String> getCellAsString = cell -> {
+//            if (cell == null) return "";
+//            return switch (cell.getCellType()) {
+//                case STRING -> cell.getStringCellValue().trim();
+//                case NUMERIC -> {
+//                    if (DateUtil.isCellDateFormatted(cell)) {
+//                        yield new SimpleDateFormat("yyyy-MM-dd").format(cell.getDateCellValue());
+//                    } else {
+//                        yield String.valueOf((long) cell.getNumericCellValue()); // or use BigDecimal if needed
+//                    }
+//                }
+//                case BOOLEAN -> String.valueOf(cell.getBooleanCellValue());
+//                case FORMULA -> cell.getCellFormula();
+//                case BLANK -> "";
+//                default -> cell.toString().trim();
+//            };
+//        };
+//
+//        // ===== 1️⃣ Fuel Sheet (index 0) =====
+//        Sheet fuelSheet = workbook.getSheetAt(0);
+//        for (int i = 1; i <= fuelSheet.getLastRowNum(); i++) {
+//            Row row = fuelSheet.getRow(i);
+//            if (row == null) continue;
+//
+//            String invoiceNo = getCellAsString.apply(row.getCell(2));
+//            if (invoiceNo.isEmpty()) continue;
+//
+////            Integer pumpId = (int) row.getCell(6).getNumericCellValue();
+//            PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId)
+//                    .orElseThrow(() -> new RuntimeException("Invalid Petrol Pump ID: " + petrolPumpId));
+//
+//            PurchaseDetails purchase = purchaseMap.get(invoiceNo);
+//            if (purchase == null) {
+//                purchase = new PurchaseDetails();
+//                purchase.setVendorName(getCellAsString.apply(row.getCell(0)));
+//                purchase.setInvoiceDate(getCellAsString.apply(row.getCell(1)));
+//                purchase.setInvoiceNo(invoiceNo);
+//                purchase.setDeliveryDate(getCellAsString.apply(row.getCell(3)));
+//                purchase.setRoundOff(getNumeric(row.getCell(4)));
+//                purchase.setInvoiceAmount(getNumeric(row.getCell(4)));
+//                purchase.setPetrolPump(petrolPump);
+//                purchase.setPurchaseRequestType(EfuelConstants.FUEL);
+//                purchase.setFuelDetails(new HashSet<>());
+//                purchaseMap.put(invoiceNo, purchase);
+//            }
+//
+//            PurchaseFuelType fuel = new PurchaseFuelType();
+//            fuel.setFuelType(getCellAsString.apply(row.getCell(6)));
+//            fuel.setLitres(getNumeric(row.getCell(7)));
+//            fuel.setBaseValue(getNumeric(row.getCell(8)));
+//            fuel.setVat(getNumeric(row.getCell(9)));
+//            fuel.setTcs(getNumeric(row.getCell(10)));
+//            fuel.setAmount(getNumeric(row.getCell(11)));
+//            fuel.setPurchaseDetails(purchase);
+//
+//            purchase.getFuelDetails().add(fuel);
+//        }
+//
+//        // ===== 2️⃣ Non-Fuel Sheet (index 1) =====
+//        Sheet nonFuelSheet = workbook.getSheetAt(1);
+//        for (int i = 1; i <= nonFuelSheet.getLastRowNum(); i++) {
+//            Row row = nonFuelSheet.getRow(i);
+//            if (row == null) continue;
+//
+//            String invoiceNo = getCellAsString.apply(row.getCell(2));
+//            if (invoiceNo.isEmpty()) continue;
+////            Integer pumpId = (int) row.getCell(7).getNumericCellValue();
+//            PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId)
+//                    .orElseThrow(() -> new RuntimeException("Invalid Petrol Pump ID: " + petrolPumpId));
+//
+//
+//            PurchaseDetails purchase = purchaseMap.get(invoiceNo);
+//            if (purchase == null) {
+//                purchase = new PurchaseDetails();
+//                purchase.setVendorName(getCellAsString.apply(row.getCell(0)));
+//                purchase.setInvoiceDate(getCellAsString.apply(row.getCell(1)));
+//                purchase.setInvoiceNo(invoiceNo);
+//                purchase.setDeliveryDate(getCellAsString.apply(row.getCell(3)));
+//                purchase.setGrossAmount(getNumeric(row.getCell(4)));
+//                purchase.setSchemaDiscount(getNumeric(row.getCell(5)));
+//                purchase.setTaxableAmount(getNumeric(row.getCell(6)));
+//                purchase.setPetrolPump(petrolPump);
+//                purchase.setCgst(getNumeric(row.getCell(7)));
+//                purchase.setSgst(getNumeric(row.getCell(8)));
+//                purchase.setNetTotal(getNumeric(row.getCell(9)));
+//                purchase.setRoundOff(getNumeric(row.getCell(10)));
+//                purchase.setPurchaseRequestType(EfuelConstants.NON_FUEL);
+//                purchase.setInvoiceAmount(getNumeric(row.getCell(11)));
+//                purchase.setProductDetails(new HashSet<>());
+//                purchaseMap.put(invoiceNo, purchase);
+//            }
+//
+//            PurchaseProduct product = new PurchaseProduct();
+//            product.setProductCategory(getCellAsString.apply(row.getCell(12)));
+//            product.setProductType(getCellAsString.apply(row.getCell(13)));
+//            product.setProductName(getCellAsString.apply(row.getCell(14)));
+//            product.setUomQuantity(getNumeric(row.getCell(15)));
+//            product.setPrice(getNumeric(row.getCell(16)));
+//            product.setPurchaseDetails(purchase);
+//
+//            purchase.getProductDetails().add(product);
+//        }
+//
+//        purchaseRepository.saveAll(purchaseMap.values());
+//        workbook.close();
+//        return "Uploaded " + purchaseMap.size() + " purchases successfully!";
+//    }
 
-        // ===== Utility Method for Safe Cell Reading =====
-        Function<Cell, String> getCellAsString = cell -> {
-            if (cell == null) return "";
-            return switch (cell.getCellType()) {
-                case STRING -> cell.getStringCellValue().trim();
-                case NUMERIC -> {
-                    if (DateUtil.isCellDateFormatted(cell)) {
-                        yield new SimpleDateFormat("yyyy-MM-dd").format(cell.getDateCellValue());
-                    } else {
-                        yield String.valueOf((long) cell.getNumericCellValue()); // or use BigDecimal if needed
-                    }
+
+//=======================================================================//
+
+
+//@Override
+//public String excelUploadPurchase(MultipartFile file, Integer petrolPumpId) throws IOException {
+//    Workbook workbook = WorkbookFactory.create(file.getInputStream());
+//    Map<String, PurchaseDetails> purchaseMap = new HashMap<>(); // Key: invoiceNo
+//
+//    // ===== Utility Method for Safe Cell Reading =====
+//    Function<Cell, String> getCellAsString = cell -> {
+//        if (cell == null) return "";
+//        return switch (cell.getCellType()) {
+//            case STRING -> cell.getStringCellValue().trim();
+//            case NUMERIC -> {
+//                if (DateUtil.isCellDateFormatted(cell)) {
+//                    yield new SimpleDateFormat("dd-MM-yyyy").format(cell.getDateCellValue());
+//                } else {
+//                    yield String.valueOf((long) cell.getNumericCellValue());
+//                }
+//            }
+//            case BOOLEAN -> String.valueOf(cell.getBooleanCellValue());
+//            case FORMULA -> cell.getCellFormula();
+//            case BLANK -> "";
+//            default -> cell.toString().trim();
+//        };
+//    };
+//
+//    // Improved numeric parser
+//    Function<Cell, Double> getNumeric = cell -> {
+//        if (cell == null) return 0.0;
+//        try {
+//            return switch (cell.getCellType()) {
+//                case NUMERIC -> cell.getNumericCellValue();
+//                case STRING -> Double.parseDouble(cell.getStringCellValue().trim());
+//                case FORMULA -> cell.getNumericCellValue();
+//                default -> 0.0;
+//            };
+//        } catch (Exception e) {
+//            return 0.0;
+//        }
+//    };
+//
+//    // ===== 1️⃣ FUEL Sheet =====
+//    Sheet fuelSheet = workbook.getSheet("FUEL");
+//    for (int i = 1; i <= fuelSheet.getLastRowNum(); i++) {
+//        Row row = fuelSheet.getRow(i);
+//        if (row == null) continue;
+//
+//        String vendorName = getCellAsString.apply(row.getCell(0)); // Vendor Name
+//        String invoiceDate = getCellAsString.apply(row.getCell(1)); // Invoice Date
+//        String invoiceNo = getCellAsString.apply(row.getCell(2));   // Invoice No
+//        String deliveryDate = getCellAsString.apply(row.getCell(3)); // Delivery Date
+//        if (invoiceNo.isEmpty()) continue;
+//
+//        PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId)
+//                .orElseThrow(() -> new RuntimeException("Invalid Petrol Pump ID: " + petrolPumpId));
+//
+//        PurchaseDetails purchase = purchaseMap.computeIfAbsent(invoiceNo, key -> {
+//            PurchaseDetails pd = new PurchaseDetails();
+//            pd.setVendorName(vendorName);
+//            pd.setInvoiceDate(invoiceDate);
+//            pd.setInvoiceNo(invoiceNo);
+//            pd.setDeliveryDate(deliveryDate);
+//            pd.setRoundOff(getNumeric.apply(row.getCell(24)));   // Round off
+//            pd.setInvoiceAmount(getNumeric.apply(row.getCell(25))); // Total Amount
+//            pd.setPetrolPump(petrolPump);
+//            pd.setPurchaseRequestType(EfuelConstants.FUEL);
+//            pd.setFuelDetails(new HashSet<>());
+//            return pd;
+//        });
+//
+//        // Each row contains multiple fuel types
+//        String[] fuelTypes = {"MS", "XP95", "HSD", "XG"};
+//        int[][] colIndexes = {
+//                {4, 5, 6, 7, 8},    // MS: litres, base value, VAT, TCS, amount
+//                {9, 10, 11, 12, 13},// XP95
+//                {14, 15, 16, 17, 18},// HSD
+//                {19, 20, 21, 22, 23} // XG
+//        };
+//
+//        for (int j = 0; j < fuelTypes.length; j++) {
+//            double litres = getNumeric.apply(row.getCell(colIndexes[j][0]));
+//            double amount = getNumeric.apply(row.getCell(colIndexes[j][4]));
+//            double baseValue = getNumeric.apply(row.getCell(colIndexes[j][1]));
+//            double vat = getNumeric.apply(row.getCell(colIndexes[j][2]));
+//            double tcs = getNumeric.apply(row.getCell(colIndexes[j][3]));
+//            System.err.println("Litres: " + litres + ", Amount: " + amount + " for Fuel Type: " + fuelTypes[j]);
+//            if (litres == 0 && amount == 0) continue;
+//            PurchaseFuelType fuel = new PurchaseFuelType();
+//            fuel.setFuelType(fuelTypes[j]);
+//            fuel.setLitres(litres);
+//            fuel.setBaseValue(baseValue);
+//            fuel.setVat(vat);
+//            fuel.setTcs(tcs);
+//            fuel.setAmount(amount);
+//            fuel.setPurchaseDetails(purchase);
+//            purchase.getFuelDetails().add(fuel);
+//        }
+//    }
+//
+//    // ===== 2️⃣ NON-FUEL Sheet (LUBRICANT) =====
+//    Sheet nonFuelSheet = workbook.getSheet("Non-Fuel");
+//    for (int i = 1; i <= nonFuelSheet.getLastRowNum(); i++) {
+//        Row row = nonFuelSheet.getRow(i);
+//        if (row == null) continue;
+//
+//        String vendorName = getCellAsString.apply(row.getCell(0));
+//        String invoiceDate = getCellAsString.apply(row.getCell(1));
+//        String invoiceNo = getCellAsString.apply(row.getCell(2));
+//        String deliveryDate = getCellAsString.apply(row.getCell(3));
+//        if (invoiceNo.isEmpty()) continue;
+//
+//        PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId)
+//                .orElseThrow(() -> new RuntimeException("Invalid Petrol Pump ID: " + petrolPumpId));
+//
+//        PurchaseDetails purchase = purchaseMap.computeIfAbsent(invoiceNo, key -> {
+//            PurchaseDetails pd = new PurchaseDetails();
+//            pd.setVendorName(vendorName);
+//            pd.setInvoiceDate(invoiceDate);
+//            pd.setInvoiceNo(invoiceNo);
+//            pd.setDeliveryDate(deliveryDate);
+//            pd.setGrossAmount(getNumeric.apply(row.getCell(4)));
+//            pd.setSchemaDiscount(getNumeric.apply(row.getCell(5)));
+//            pd.setTaxableAmount(getNumeric.apply(row.getCell(6)));
+//            pd.setCgst(getNumeric.apply(row.getCell(7)));
+//            pd.setSgst(getNumeric.apply(row.getCell(8)));
+//            pd.setNetTotal(getNumeric.apply(row.getCell(9)));
+//            pd.setRoundOff(getNumeric.apply(row.getCell(10)));
+//            pd.setInvoiceAmount(getNumeric.apply(row.getCell(11)));
+//            pd.setPetrolPump(petrolPump);
+//            pd.setPurchaseRequestType(EfuelConstants.NON_FUEL);
+//            pd.setProductDetails(new HashSet<>());
+//            return pd;
+//        });
+//
+//        // Product details start from column 12 onward
+//        PurchaseProduct product = new PurchaseProduct();
+//        product.setProductCategory(getCellAsString.apply(row.getCell(12)));
+//        product.setProductType(getCellAsString.apply(row.getCell(13)));
+//        product.setProductName(getCellAsString.apply(row.getCell(14)));
+//        product.setUomQuantity(getNumeric.apply(row.getCell(15)));
+//        product.setPrice(getNumeric.apply(row.getCell(16)));
+//        product.setPurchaseDetails(purchase);
+//
+//        purchase.getProductDetails().add(product);
+//    }
+//
+//    purchaseRepository.saveAll(purchaseMap.values());
+//    workbook.close();
+//    return "Uploaded " + purchaseMap.size() + " purchases successfully!";
+//}
+
+
+@Override
+public String excelUploadPurchase(MultipartFile file, Integer petrolPumpId) throws IOException {
+    Workbook workbook = WorkbookFactory.create(file.getInputStream());
+    Map<String, PurchaseDetails> purchaseMap = new HashMap<>(); // Key: invoiceNo
+
+    // ===== Utility for Safe Cell Reading =====
+    Function<Cell, String> getCellAsString = cell -> {
+        if (cell == null) return "";
+        return switch (cell.getCellType()) {
+            case STRING -> cell.getStringCellValue().trim();
+            case NUMERIC -> {
+                if (DateUtil.isCellDateFormatted(cell)) {
+                    yield new SimpleDateFormat("dd-MM-yyyy").format(cell.getDateCellValue());
+                } else {
+                    yield String.valueOf((long) cell.getNumericCellValue());
                 }
-                case BOOLEAN -> String.valueOf(cell.getBooleanCellValue());
-                case FORMULA -> cell.getCellFormula();
-                case BLANK -> "";
-                default -> cell.toString().trim();
-            };
+            }
+            case BOOLEAN -> String.valueOf(cell.getBooleanCellValue());
+            case FORMULA -> {
+                try {
+                    yield cell.getStringCellValue();
+                } catch (Exception e) {
+                    yield String.valueOf(cell.getNumericCellValue());
+                }
+            }
+            case BLANK -> "";
+            default -> cell.toString().trim();
         };
+    };
 
-        // ===== 1️⃣ Fuel Sheet (index 0) =====
-        Sheet fuelSheet = workbook.getSheetAt(0);
+
+    // Numeric parser
+    Function<Cell, Double> getNumeric = cell -> {
+        if (cell == null) return 0.0;
+        try {
+            return switch (cell.getCellType()) {
+                case NUMERIC -> cell.getNumericCellValue();
+                case STRING -> Double.parseDouble(cell.getStringCellValue().trim());
+                case FORMULA -> cell.getNumericCellValue();
+                default -> 0.0;
+            };
+        } catch (Exception e) {
+            return 0.0;
+        }
+    };
+
+    // ===== 1️⃣ FUEL Sheet =====
+    Sheet fuelSheet = workbook.getSheet("FUEL");
+    if (fuelSheet != null) {
+        Row headerRow = fuelSheet.getRow(0);
+
+        // Dynamically detect fuel types & column groups
+        Map<String, List<Integer>> fuelTypeColumns = new LinkedHashMap<>();
+
+        for (int col = 4; col < headerRow.getLastCellNum(); col++) {
+            String header = getCellAsString.apply(headerRow.getCell(col)).trim();
+            if (header.isEmpty()) continue;
+
+            // Expect pattern like "MS Litre", "MS Base Value", etc.
+            String[] parts = header.split(" ");
+            if (parts.length > 1) {
+                String fuelType = parts[0].trim();
+                fuelTypeColumns.putIfAbsent(fuelType, new ArrayList<>());
+                fuelTypeColumns.get(fuelType).add(col);
+            }
+        }
+
+        // Find Round Off & Invoice Amount dynamically
+        int roundOffCol = -1;
+        int invoiceAmountCol = -1;
+        for (int j = 0; j < headerRow.getLastCellNum(); j++) {
+            String header = getCellAsString.apply(headerRow.getCell(j)).toLowerCase();
+            System.err.println("Header: " + header);
+            if (header.contains("round off")) {
+                roundOffCol = j;
+            }
+        }
+
         for (int i = 1; i <= fuelSheet.getLastRowNum(); i++) {
             Row row = fuelSheet.getRow(i);
             if (row == null) continue;
 
+            String vendorName = getCellAsString.apply(row.getCell(0));
+            String invoiceDate = getCellAsString.apply(row.getCell(1));
             String invoiceNo = getCellAsString.apply(row.getCell(2));
+            String deliveryDate = getCellAsString.apply(row.getCell(3));
             if (invoiceNo.isEmpty()) continue;
 
-            Integer pumpId = (int) row.getCell(6).getNumericCellValue();
-            PetrolPump petrolPump = petrolPumpRepository.findById(pumpId)
-                    .orElseThrow(() -> new RuntimeException("Invalid Petrol Pump ID: " + pumpId));
+            PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId)
+                    .orElseThrow(() -> new RuntimeException("Invalid Petrol Pump ID: " + petrolPumpId));
 
-            PurchaseDetails purchase = purchaseMap.get(invoiceNo);
-            if (purchase == null) {
-                purchase = new PurchaseDetails();
-                purchase.setVendorName(getCellAsString.apply(row.getCell(0)));
-                purchase.setInvoiceDate(getCellAsString.apply(row.getCell(1)));
-                purchase.setInvoiceNo(invoiceNo);
-                purchase.setDeliveryDate(getCellAsString.apply(row.getCell(3)));
-                purchase.setRoundOff(getNumeric(row.getCell(4)));
-                purchase.setInvoiceAmount(getNumeric(row.getCell(5)));
-                purchase.setPetrolPump(petrolPump);
-                purchase.setPurchaseRequestType(EfuelConstants.FUEL);
-                purchase.setFuelDetails(new HashSet<>());
-                purchaseMap.put(invoiceNo, purchase);
+            int finalRoundOffCol = roundOffCol;
+            int finalInvoiceAmountCol = finalRoundOffCol+1;
+
+            double roundOffValue = getNumeric.apply(row.getCell(finalRoundOffCol));
+            double invoiceAmountValue = getNumeric.apply(row.getCell(finalInvoiceAmountCol));
+            System.err.println("Round off: "+ getNumeric.apply(row.getCell(finalRoundOffCol)));
+            System.err.println("Invoice Amount: "+ getNumeric.apply(row.getCell(finalInvoiceAmountCol)));
+
+            System.err.println("finalRoundOffCol: " + finalRoundOffCol + ", finalInvoiceAmountCol: " + finalInvoiceAmountCol);
+            PurchaseDetails purchase = purchaseMap.computeIfAbsent(invoiceNo, key -> {
+                PurchaseDetails pd = new PurchaseDetails();
+                pd.setVendorName(vendorName);
+                pd.setInvoiceDate(invoiceDate);
+                pd.setInvoiceNo(invoiceNo);
+                pd.setDeliveryDate(deliveryDate);
+                pd.setRoundOff(roundOffValue);
+                pd.setInvoiceAmount(invoiceAmountValue);
+                pd.setPetrolPump(petrolPump);
+                pd.setPurchaseRequestType(EfuelConstants.FUEL);
+                pd.setFuelDetails(new HashSet<>());
+                return pd;
+            });
+
+            // Loop through dynamically detected fuel types
+            for (var entry : fuelTypeColumns.entrySet()) {
+                String fuelType = entry.getKey();
+                List<Integer> cols = entry.getValue();
+                if (cols.size() < 5) continue; // Expecting litres, base, VAT, TCS, amount
+
+                double litres = getNumeric.apply(row.getCell(cols.get(0)));
+                double baseValue = getNumeric.apply(row.getCell(cols.get(1)));
+                double vat = getNumeric.apply(row.getCell(cols.get(2)));
+                double tcs = getNumeric.apply(row.getCell(cols.get(3)));
+                double amount = getNumeric.apply(row.getCell(cols.get(4)));
+
+                if (litres == 0 && amount == 0) continue;
+
+                PurchaseFuelType fuel = new PurchaseFuelType();
+                fuel.setFuelType(fuelType);
+                fuel.setLitres(litres);
+                fuel.setBaseValue(baseValue);
+                fuel.setVat(vat);
+                fuel.setTcs(tcs);
+                fuel.setAmount(amount);
+                fuel.setPurchaseDetails(purchase);
+                purchase.getFuelDetails().add(fuel);
             }
-
-            PurchaseFuelType fuel = new PurchaseFuelType();
-            fuel.setFuelType(getCellAsString.apply(row.getCell(7)));
-            fuel.setLitres(getNumeric(row.getCell(8)));
-            fuel.setBaseValue(getNumeric(row.getCell(9)));
-            fuel.setVat(getNumeric(row.getCell(10)));
-            fuel.setTcs(getNumeric(row.getCell(11)));
-            fuel.setAmount(getNumeric(row.getCell(12)));
-            fuel.setPurchaseDetails(purchase);
-
-            purchase.getFuelDetails().add(fuel);
         }
+    }
 
-        // ===== 2️⃣ Non-Fuel Sheet (index 1) =====
-        Sheet nonFuelSheet = workbook.getSheetAt(1);
+    // ===== 2️⃣ NON-FUEL Sheet =====
+    Sheet nonFuelSheet = workbook.getSheet("Non-Fuel");
+    if (nonFuelSheet != null) {
+        Row headerRow = nonFuelSheet.getRow(0);
         for (int i = 1; i <= nonFuelSheet.getLastRowNum(); i++) {
             Row row = nonFuelSheet.getRow(i);
             if (row == null) continue;
 
+            String vendorName = getCellAsString.apply(row.getCell(0));
+            String invoiceDate = getCellAsString.apply(row.getCell(1));
             String invoiceNo = getCellAsString.apply(row.getCell(2));
+            String deliveryDate = getCellAsString.apply(row.getCell(3));
             if (invoiceNo.isEmpty()) continue;
-            Integer pumpId = (int) row.getCell(7).getNumericCellValue();
-            PetrolPump petrolPump = petrolPumpRepository.findById(pumpId)
-                    .orElseThrow(() -> new RuntimeException("Invalid Petrol Pump ID: " + pumpId));
 
+            PetrolPump petrolPump = petrolPumpRepository.findById(petrolPumpId)
+                    .orElseThrow(() -> new RuntimeException("Invalid Petrol Pump ID: " + petrolPumpId));
 
-            PurchaseDetails purchase = purchaseMap.get(invoiceNo);
-            if (purchase == null) {
-                purchase = new PurchaseDetails();
-                purchase.setVendorName(getCellAsString.apply(row.getCell(0)));
-                purchase.setInvoiceDate(getCellAsString.apply(row.getCell(1)));
-                purchase.setInvoiceNo(invoiceNo);
-                purchase.setDeliveryDate(getCellAsString.apply(row.getCell(3)));
-                purchase.setGrossAmount(getNumeric(row.getCell(4)));
-                purchase.setSchemaDiscount(getNumeric(row.getCell(5)));
-                purchase.setTaxableAmount(getNumeric(row.getCell(6)));
-                purchase.setPetrolPump(petrolPump);
-                purchase.setCgst(getNumeric(row.getCell(8)));
-                purchase.setSgst(getNumeric(row.getCell(9)));
-                purchase.setNetTotal(getNumeric(row.getCell(10)));
-                purchase.setRoundOff(getNumeric(row.getCell(11)));
-                purchase.setPurchaseRequestType(EfuelConstants.NON_FUEL);
-                purchase.setInvoiceAmount(getNumeric(row.getCell(12)));
-                purchase.setProductDetails(new HashSet<>());
-                purchaseMap.put(invoiceNo, purchase);
-            }
+            PurchaseDetails purchase = purchaseMap.computeIfAbsent(invoiceNo, key -> {
+                PurchaseDetails pd = new PurchaseDetails();
+                pd.setVendorName(vendorName);
+                pd.setInvoiceDate(invoiceDate);
+                pd.setInvoiceNo(invoiceNo);
+                pd.setDeliveryDate(deliveryDate);
+                pd.setGrossAmount(getNumeric.apply(row.getCell(4)));
+                pd.setSchemaDiscount(getNumeric.apply(row.getCell(5)));
+                pd.setTaxableAmount(getNumeric.apply(row.getCell(6)));
+                pd.setCgst(getNumeric.apply(row.getCell(7)));
+                pd.setSgst(getNumeric.apply(row.getCell(8)));
+                pd.setNetTotal(getNumeric.apply(row.getCell(9)));
+                pd.setRoundOff(getNumeric.apply(row.getCell(10)));
+                pd.setInvoiceAmount(getNumeric.apply(row.getCell(11)));
+                pd.setPetrolPump(petrolPump);
+                pd.setPurchaseRequestType(EfuelConstants.NON_FUEL);
+                pd.setProductDetails(new HashSet<>());
+                return pd;
+            });
 
             PurchaseProduct product = new PurchaseProduct();
-            product.setProductCategory(getCellAsString.apply(row.getCell(13)));
-            product.setProductType(getCellAsString.apply(row.getCell(14)));
-            product.setProductName(getCellAsString.apply(row.getCell(15)));
-            product.setUomQuantity(getNumeric(row.getCell(16)));
-            product.setPrice(getNumeric(row.getCell(17)));
+            product.setProductCategory(getCellAsString.apply(row.getCell(12)));
+            product.setProductType(getCellAsString.apply(row.getCell(13)));
+            product.setProductName(getCellAsString.apply(row.getCell(14)));
+            product.setUomQuantity(getNumeric.apply(row.getCell(15)));
+            product.setPrice(getNumeric.apply(row.getCell(16)));
             product.setPurchaseDetails(purchase);
-
             purchase.getProductDetails().add(product);
         }
-
-        purchaseRepository.saveAll(purchaseMap.values());
-        workbook.close();
-        return "Uploaded " + purchaseMap.size() + " purchases successfully!";
     }
+
+    purchaseRepository.saveAll(purchaseMap.values());
+    workbook.close();
+    return "Uploaded " + purchaseMap.size() + " purchases successfully!";
+}
+
+
 
     // ===== Helper Method for Numeric Extraction =====
     private Double getNumeric(Cell cell) {

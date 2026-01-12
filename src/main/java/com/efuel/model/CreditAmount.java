@@ -39,6 +39,8 @@ public class CreditAmount {
     @Column(name = "status")
     private String status;
 
+    private String creditDate;
+
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm")
     @Column(name = "created_date", updatable = false)
     private LocalDateTime createdDate;

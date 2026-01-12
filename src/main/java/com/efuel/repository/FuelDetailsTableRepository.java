@@ -94,4 +94,14 @@ public interface FuelDetailsTableRepository  extends JpaRepository<FuelDetailsTa
             "WHERE f.petrolPumpId = :petrolPumpId " +
             "ORDER BY f.createdTime DESC LIMIT 1")
     FuelDetailsTable findLatestByPetrolPumpId(@Param("petrolPumpId") Integer petrolPumpId);//    List<FuelDetailsTable> findByPetrolPumpId(Integer petrolPumpId);
+
+    @Query("""
+       SELECT f.price
+         FROM FuelDetailsTable f
+        WHERE f.fuelType       = :fuelType
+          AND f.petrolPumpId   = :petrolPumpId
+        ORDER BY f.createdTime DESC
+        LIMIT 1
+       """)
+    Double findPricePerLitre(String fuelType, Integer petrolPumpId);
 }

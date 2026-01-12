@@ -89,9 +89,15 @@ public interface SaleCalculationRepository extends JpaRepository<SaleCalculation
     List<Object[]> findOpeningBalanceForDates(@Param("petrolPumpId") Integer petrolPumpId,
                                               @Param("dates") List<LocalDate> dates);
 
-    @Query(value = "SELECT c.closing_balance FROM sales_calculations c " +
-            "WHERE c.petrolpump_id = :pumpId AND c.status = :status AND c.stored_date < :inputDate " +
-            "ORDER BY c.stored_date DESC LIMIT 1", nativeQuery = true)
+//    @Query(value = "SELECT c.closing_balance FROM sales_calculations c " +
+//            "WHERE c.petrolpump_id = :pumpId AND c.status = :status AND c.stored_date < :inputDate " +
+//            "ORDER BY c.stored_date DESC LIMIT 1", nativeQuery = true)
+@Query(value = "SELECT c.closing_balance FROM sales_calculations c " +
+        "WHERE c.petrolpump_id = :pumpId " +
+        "  AND c.status = :status " +
+        "  AND to_timestamp(c.stored_date, 'DD-MM-YYYY HH24:MI') < to_timestamp(:inputDate, 'DD-MM-YYYY HH24:MI') " +
+        "ORDER BY to_timestamp(c.stored_date, 'DD-MM-YYYY HH24:MI') DESC LIMIT 1",
+        nativeQuery = true)
     Double findLatestClosingBalanceBeforeDate(@Param("pumpId") Integer pumpId,
                                               @Param("inputDate") String inputDate,
                                               @Param("status") String status);
@@ -122,5 +128,20 @@ public interface SaleCalculationRepository extends JpaRepository<SaleCalculation
       AND LOWER(s.status) = 'approved'
     """)
     SaleCalculation findByPatrolPumpIdAndDate(Integer petrolPumpId, String expenseDate);
+
+    @Query(value = """
+        SELECT closing_balance
+        FROM sales_calculations
+        WHERE petrolpump_id = :pumpId
+        AND status IN ('Approved', 'Pending')
+        ORDER BY to_timestamp(stored_date, 'DD-MM-YYYY HH24:MI') DESC
+        LIMIT 1
+        """, nativeQuery = true)
+    Double findLatestClosingBalance(Integer pumpId);
+
+    @Query("SELECT s.openingBalance FROM SaleCalculation s " +
+            "WHERE s.petrolPumpId = :petrolPumpId " +
+            "AND s.storedDate LIKE CONCAT(:storedDate, '%')")
+    Double findTodayOpeningBalance(Integer petrolPumpId, String storedDate);
 }
 

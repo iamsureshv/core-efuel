@@ -2,6 +2,7 @@ package com.efuel.service;
 
 import com.efuel.input.PaymentInput;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Map;
 
@@ -19,4 +20,6 @@ public interface PaymentService {
     Map<String, Object> updatePayment(Integer paymentId, PaymentInput paymentInput);
 
     Map<String, Object> deletePayment(Integer paymentId);
+
+    Map<String, Object> confirmPaymentExcelUpload(MultipartFile file, Integer petrolPumpId);
 }

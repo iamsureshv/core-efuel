@@ -17,6 +17,7 @@ public class AuthResponse {
 	private String message;
 	private String email;
 	private String name;
+    private String petrolpumpName;
 	private Integer petrolpumpId;
 	private String profilePicture;
 	private String subscriptionEndDate;

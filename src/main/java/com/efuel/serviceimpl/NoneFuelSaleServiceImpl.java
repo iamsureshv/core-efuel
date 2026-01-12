@@ -15,10 +15,16 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.Month;
+import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -35,6 +41,149 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
     private final UserRepository userRepository;
     private final NotificationDetailsRepository notificationDetailsRepository;
     private final UserNoticeMappingRepository userNoticeMappingRepository;
+
+
+    @Override
+    @Transactional
+    public String uploadNonFuelSaleExcel(MultipartFile file, Integer petrolPumpId) throws Exception {
+        List<NonFuelSaleInput> saleInputs = new ArrayList<>();
+        DataFormatter formatter = new DataFormatter();
+        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+
+        try (XSSFWorkbook workbook = new XSSFWorkbook(file.getInputStream())) {
+            XSSFSheet sheet = workbook.getSheet("NonFuelSales");
+            if (sheet == null) throw new RuntimeException("Sheet 'NonFuelSales' not found");
+
+            for (int i = 1; i <= sheet.getLastRowNum(); i++) { // Skip header row
+                final Integer rowNum = i + 1;
+                Row row = sheet.getRow(i);
+                if (row == null) continue;
+
+                NonFuelSaleInput input = new NonFuelSaleInput();
+
+                /// 🗓️ Column 0 → Sold Date (dd-MM-yyyy in Excel)
+                Cell dateCell = row.getCell(0);
+                LocalDate localDate = null;
+
+                if (dateCell != null) {
+                    if (dateCell.getCellType() == CellType.NUMERIC && DateUtil.isCellDateFormatted(dateCell)) {
+                        // ✅ Proper Excel date cell
+                        localDate = dateCell.getLocalDateTimeCellValue().toLocalDate();
+                    } else {
+                        // ✅ Text date like "04-01-2025" or "4/1/25"
+                        String dateStr = formatter.formatCellValue(dateCell);
+                        if (dateStr != null && !dateStr.isEmpty()) {
+                            dateStr = dateStr.trim().replace('/', '-');
+                            // Try multiple patterns to be safe
+                            DateTimeFormatter[] supportedFormats = new DateTimeFormatter[]{
+                                    DateTimeFormatter.ofPattern("dd-MM-yyyy"),
+                                    DateTimeFormatter.ofPattern("d-M-yyyy"),
+                                    DateTimeFormatter.ofPattern("d-M-yy")
+                            };
+                            for (DateTimeFormatter fmt : supportedFormats) {
+                                try {
+                                    localDate = LocalDate.parse(dateStr, fmt);
+                                    break;
+                                } catch (Exception ignored) {}
+                            }
+                        }
+                    }
+                }
+
+                if (localDate == null) {
+                    throw new RuntimeException("Invalid or missing date at row " + rowNum);
+                }
+
+                LocalDateTime fullDateTime = localDate.atTime(LocalTime.now());
+                input.setSoldDate(fullDateTime.format(outputFormatter));
+
+                // Column mappings (match Excel header order)
+                input.setProductCategory(formatter.formatCellValue(row.getCell(1)));
+                input.setProductType(formatter.formatCellValue(row.getCell(2)));
+                input.setProductName(formatter.formatCellValue(row.getCell(3)));
+                input.setUomQty(parseDoubleSafe(formatter.formatCellValue(row.getCell(4))));
+                input.setPaymentType(formatter.formatCellValue(row.getCell(5)));
+                input.setTotal(parseDoubleSafe(formatter.formatCellValue(row.getCell(6))));
+                String email = formatter.formatCellValue(row.getCell(7));
+                if (email == null || email.isEmpty()) {
+                    throw new RuntimeException("User email is required at row " + (i + 1));
+                }
+                User user = userRepository.findByEmailId(email).orElseThrow(() -> new RuntimeException("User not found for email: " + email + " at row " + rowNum));
+                input.setUserId(user.getId());
+                input.setPetrolPumpId(petrolPumpId);
+
+                saleInputs.add(input);
+            }
+        }
+
+        if (saleInputs.isEmpty()) {
+            throw new RuntimeException("No data found in Excel file.");
+        }
+
+        // Save without validation checks (for bulk historic data)
+        saveNonFuelSaleFromExcel(saleInputs);
+
+        return "Non-Fuel Sales data uploaded successfully.";
+    }
+
+
+    @Transactional(rollbackOn = Exception.class)
+    public String saveNonFuelSaleFromExcel(List<NonFuelSaleInput> nonFuelSaleInputs) {
+        try {
+            List<NonFuelSale> nonFuelSaleList = new ArrayList<>();
+
+            for (NonFuelSaleInput input : nonFuelSaleInputs) {
+                if (input.getProductCategory() == null || input.getProductName() == null ||
+                        input.getUomQty() == null || input.getPaymentType() == null ||
+                        input.getTotal() == null || input.getPetrolPumpId() == null) {
+                    throw new RuntimeException("Missing required fields for product: " + input.getProductName());
+                }
+
+                NonFuelSale sale = NonFuelSale.builder()
+                        .productCategory(input.getProductCategory())
+                        .productType(input.getProductType())
+                        .productName(input.getProductName())
+                        .uomQty(input.getUomQty())
+                        .paymentType(input.getPaymentType())
+                        .total(input.getTotal())
+                        .userId(input.getUserId())
+                        .petrolPumpId(input.getPetrolPumpId())
+                        .soldDate(input.getSoldDate())
+                        .status(EfuelConstants.APPROVED)
+                        .build();
+
+                nonFuelSaleList.add(sale);
+            }
+
+            nonFuelSaleRepository.saveAll(nonFuelSaleList);
+            return "Non-Fuel Sale Excel data uploaded successfully (" + nonFuelSaleList.size() + " rows).";
+
+        } catch (Exception e) {
+            log.error("Error saving Non-Fuel Sale Excel data: {}", e.getMessage(), e);
+            throw new RuntimeException("Failed to save Excel data: " + e.getMessage());
+        }
+    }
+
+
+    private Double parseDoubleSafe(String value) {
+        try {
+            return (value == null || value.isEmpty()) ? 0.0 : Double.parseDouble(value);
+        } catch (Exception e) {
+            return 0.0;
+        }
+    }
+
+    private Integer parseIntSafe(String value) {
+        try {
+            return (value == null || value.isEmpty()) ? null : Integer.parseInt(value);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+
+
 
     @Transactional(rollbackOn = Exception.class)
     @Override
