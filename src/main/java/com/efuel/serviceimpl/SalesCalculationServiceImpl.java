@@ -1391,8 +1391,9 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		SummaryReportResponse summaryReportResponse = new SummaryReportResponse();
 
 		// ---- Opening balance ----
-        Double openingBalance =  saleCalculationRepository.findTodayOpeningBalance(petrolPumpId, date);
-		summaryReportResponse.setOpeningBalance(openingBalance != null ? openingBalance : 0.0);
+        Double openingBalance = saleCalculationRepository.findTodayOpeningBalance(petrolPumpId, date);
+		openingBalance = openingBalance != null ? openingBalance : 0.0;
+		summaryReportResponse.setOpeningBalance(openingBalance);
 
 		// ---- Fuel Sales ----
 		List<Object[]> fuelSales = nozzleReadingRepository.findFuelSalesWithFuelType(petrolPumpId, date);
