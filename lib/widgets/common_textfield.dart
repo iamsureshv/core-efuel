@@ -18,6 +18,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
   final bool isPasswordField;
   final bool isTransparent;
   final bool isDecimalEnable;
+  final bool isDecimal;
   final bool showErrorText;
   final FocusNode? focusNode;
   const CommonTextFieldWidget(
@@ -27,6 +28,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
       this.errorText,
       required this.controller,
       this.onChanged,
+      this.isDecimal=false,
       this.onEditingComplete,
       this.header,
       this.isReadOnly = false,
@@ -70,7 +72,11 @@ class CommonTextFieldWidget extends ConsumerWidget {
               : isLastField
                   ? TextInputAction.done
                   : TextInputAction.next,
-          keyboardType: isDecimalEnable
+                 
+            
+          keyboardType:
+          isDecimal ? TextInputType.numberWithOptions(decimal: isDecimal) :
+           isDecimalEnable
               ? TextInputType.numberWithOptions(decimal: isDecimalEnable)
               : isNumberEnable
                   ? TextInputType.number
@@ -79,6 +85,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
               ? TextCapitalization.sentences
               : TextCapitalization.none,
           inputFormatters: [
+           if (isDecimal)  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,3}')),
             FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX),
             if (isDecimalEnable)
               AllowInitialNegativeFormatter(decimalDigits: 3)
@@ -92,6 +99,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
             Constant.FONT_WEIGHT_400,
             Constant.CONTAINER_SIZE_14,
           ),
+                 // maxLengthEnforcement: MaxLengthEnforcement.none,
           enableInteractiveSelection: !isReadOnly,
           focusNode: isReadOnly ? AlwaysDisabledFocusNode() : focusNode,
           obscureText: obscureText,
@@ -107,6 +115,7 @@ class CommonTextFieldWidget extends ConsumerWidget {
               Constant.FONT_WEIGHT_400,
               Constant.CONTAINER_SIZE_14,
             ),
+            
             filled: true,
             fillColor: isReadOnly
                 ? Colors.grey.shade200
@@ -198,8 +207,10 @@ class AllowInitialNegativeFormatter extends TextInputFormatter {
     if (text.indexOf('-') > 0) return oldValue;
 
     // Regex: optional minus, digits, optional decimal
+    // final regex =
+    //     RegExp(r'^-?\d*(\.\d{0,' + decimalDigits.toString() + r'})?$');
     final regex =
-        RegExp(r'^-?\d*(\.\d{0,' + decimalDigits.toString() + r'})?$');
+    RegExp(r'^-?\d+(\.\d{1,' + decimalDigits.toString() + r'})?$');
 
     if (!regex.hasMatch(text)) return oldValue;
 

@@ -1178,52 +1178,78 @@ class ApprovedRequestDetailsState
   }
 
   /// Calculate total amount
-  double calculateTotalAmount(
-    List<ViewNonFuelCreditPendingApprovalModel> models,
-    bool isEdit,
-    Map<String, TextEditingController> givenControllers,
-    Map<String, TextEditingController> requestedControllers,
-    Map<String, double> priceMap,
-  ) {
-    double total = 0.0;
+  // double calculateTotalAmount(
+  //   List<ViewNonFuelCreditPendingApprovalModel> models,
+  //   bool isEdit,
+  //   Map<String, TextEditingController> givenControllers,
+  //   Map<String, TextEditingController> requestedControllers,
+  //   Map<String, double> priceMap,
+  // ) {
+  //   double total = 0.0;
 
-    for (var model in models) {
-      for (var vehicle in model.productDetails ?? []) {
-        final creditId = vehicle.creditId.toString();
+  //   for (var model in models) {
+  //     for (var vehicle in model.productDetails ?? []) {
+  //       final creditId = vehicle.creditId.toString();
 
-        final productKey =
-            "${vehicle.productType?.trim()}|${vehicle.productName?.trim()}|${vehicle.productCategory?.trim()}";
+  //       final productKey =
+  //           "${vehicle.productType?.trim()}|${vehicle.productName?.trim()}|${vehicle.productCategory?.trim()}";
 
-        final pricePerUnit = priceMap[productKey] ?? 0.0;
+  //       final pricePerUnit = priceMap[productKey] ?? 0.0;
 
-        double quantity = 0.0;
-        if (!isEdit) {
-          final givenTxt = givenControllers[creditId]?.text ?? "";
-          if (givenTxt.trim().isNotEmpty) {
-            quantity = _toDouble(givenTxt);
-          } else if (vehicle.approvedQuantity != null) {
-            quantity = _toDouble(vehicle.approvedQuantity);
-          } else {
-            quantity = _toDouble(vehicle.requestedQuandity);
-          }
-        } else {
-          final reqTxt = requestedControllers[creditId]?.text ?? "";
-          if (reqTxt.trim().isNotEmpty) {
-            quantity = _toDouble(reqTxt);
-          } else if (vehicle.requestedQuandity != null) {
-            quantity = _toDouble(vehicle.requestedQuandity);
-          } else {
-            quantity = _toDouble(vehicle.approvedQuantity);
-          }
-        }
+  //       double quantity = 0.0;
+  //       if (!isEdit) {
+  //         final givenTxt = givenControllers[creditId]?.text ?? "";
+  //         if (givenTxt.trim().isNotEmpty) {
+  //           quantity = _toDouble(givenTxt);
+  //         } else if (vehicle.approvedQuantity != null) {
+  //           quantity = _toDouble(vehicle.approvedQuantity);
+  //         } else {
+  //           quantity = _toDouble(vehicle.requestedQuandity);
+  //         }
+  //       } else {
+  //         final reqTxt = requestedControllers[creditId]?.text ?? "";
+  //         if (reqTxt.trim().isNotEmpty) {
+  //           quantity = _toDouble(reqTxt);
+  //         } else if (vehicle.requestedQuandity != null) {
+  //           quantity = _toDouble(vehicle.requestedQuandity);
+  //         } else {
+  //           quantity = _toDouble(vehicle.approvedQuantity);
+  //         }
+  //       }
 
-        final subtotal = quantity * pricePerUnit;
-        total += subtotal;
-      }
+  //       final subtotal = quantity * pricePerUnit;
+  //       total += subtotal;
+  //     }
+  //   }
+
+  //   return total;
+  // }
+
+
+ double calculateTotalAmount(
+  List<ViewNonFuelCreditPendingApprovalModel> models,
+  bool isEdit,
+  Map<String, TextEditingController> givenControllers,
+  Map<String, TextEditingController> requestedControllers,
+  Map<String, double> priceMap,
+) {
+  double total = 0.0;
+
+  for (var model in models) {
+    for (var vehicle in model.productDetails ?? []) {
+      final unitPrice = vehicle.price ?? 0.0;
+      Utils.printLog("vehicle price  :::: $unitPrice");
+
+      // **Don't use quantity, just sum the unit prices**
+      total += unitPrice;
     }
-
-    return total;
   }
+
+  Utils.printLog("total Price amount ::::::::::::::::::: $total");
+  return total;
+}
+
+
 
   void _onSubmit(
       BuildContext context,
@@ -1291,7 +1317,7 @@ class ApprovedRequestDetailsState
             requestData.add({
               "creditId": request.creditId,
               "productId": request.productId,
-              "totalAmount": totalAmount,
+              "totalAmount":request.price ,
               "requestedQuantity": requestedLitres,
             });
           } else {

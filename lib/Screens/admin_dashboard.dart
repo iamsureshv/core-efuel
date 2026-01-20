@@ -114,7 +114,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         width: double.infinity,
                         child: Column(
                           children: [
-                            SizedBox(height: sectionSpacing),
+                            // SizedBox(height: sectionSpacing),
                             Padding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: constraints.maxHeight * 0.01,
@@ -133,7 +133,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         width: double.infinity,
                         child: Column(
                           children: [
-                            SizedBox(height: sectionSpacing),
+                            // SizedBox(height: sectionSpacing),
                             NonFuelStockSection(
                                 petrolPumpId: petrolPumpId,
                                 constraints: constraints),
@@ -307,7 +307,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-          horizontal: cardPadding, vertical: Constant.SIZE_02),
+          horizontal: cardPadding,),
       decoration: AppStyles.loginContainer(context),
       child: Column(
         children: [

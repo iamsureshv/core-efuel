@@ -1,12 +1,13 @@
+import 'dart:math';
 import 'package:efuelsoft/common/app_imports.dart';
-import 'package:efuelsoft/model/dispensingUnitDetails.dart' as dispense;
 import 'package:efuelsoft/model/sales_calculation_model/report_summary_model.dart';
-import 'package:efuelsoft/model/sales_calculation_model/view_sales_calculation_model.dart'
-    as sales;
 import 'package:efuelsoft/model/sales_calculation_model/view_sales_calculation_model.dart';
 import 'package:efuelsoft/provider/SalesCalculationProvider/edit_sales_calculation_notifier.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
+import 'package:efuelsoft/model/dispensingUnitDetails.dart' as dispense;
+import 'package:efuelsoft/model/sales_calculation_model/view_sales_calculation_model.dart'
+    as sales;
 
 final totalSaleAmountProvider = StateProvider<double>((ref) => 0.0);
 final openingBalanceProvider = StateProvider<double>((ref) => 0.0);
@@ -32,29 +33,19 @@ class CreateFuelsaleData extends ConsumerStatefulWidget {
 class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     with TickerProviderStateMixin {
   late TabController _subTabController;
-  bool isNozzle = false;
-  final Map<String, List<File>> receiptImagesByTab = {};
+
   final List<String> subTabs = [];
   final Map<String, List<NozzleReadings>> readingsByUnit = {};
+
   final Set<String> _prefilledTabs = {};
+
   final Map<String, TextEditingController> _dateControllers = {};
   final Map<String, TextEditingController> _timeControllers = {};
-  final Map<String, List<dynamic>> _receiptImages = {};
+  final Map<String, List<File>> _receiptImages = {};
+
   int loginUserId = 0;
   int petrolPumpId = 0;
   bool isDataLoaded = false;
-  bool isPrefilled = false;
-  final ImagePicker picker1 = ImagePicker();
-  Map<String, dynamic> finalData = {
-    'date': '',
-    'time': '',
-    'nozzles': [],
-  };
-  int nozzleCount = 1;
-  String scannedText = '';
-  List<Map<String, String>> parsedResults = [];
-  bool _isInitialized = false;
-  bool isFirstTime = true;
 
   @override
   void initState() {
@@ -74,15 +65,13 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                 TabController(length: subTabs.length, vsync: this);
             isDataLoaded = true;
 
-            //  Restore dispensing units
+            // ✅ Restore dispensing units
             final cachedUnits = cachedData.unitTabs;
             ref.read(dispensingUnitsProvider.notifier).state = [...cachedUnits];
-            Utils.printLog(" Restored Dispensing Units: $cachedUnits");
+            Utils.printLog("♻️ Restored Dispensing Units: $cachedUnits");
 
-            //  Restore nozzle IDs from cached unitResponses
+            // ✅ Restore nozzle IDs from cached unitResponses
             final cachedNozzles = <int>{};
-            final cachedNozzleNumber = <int>{};
-
             for (var unit in cachedData.unitResponses) {
               for (var nozzle in unit.dispensingUnitSales ?? []) {
                 if (nozzle.nozzleId != null) {
@@ -90,18 +79,14 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                 }
               }
             }
-            ref.read(nozzleNumberProvider.notifier).state =
-                cachedNozzleNumber.toList();
-
             ref.read(nozzleIdsProvider.notifier).state = cachedNozzles.toList();
-            Utils.printLog(" Restored Nozzle IDs: ${cachedNozzles.toList()}");
+            Utils.printLog("♻️ Restored Nozzle IDs: ${cachedNozzles.toList()}");
 
             setState(() {});
           }
         } else {
           // New entry case — reset providers
           ref.invalidate(nozzleIdsProvider);
-          ref.invalidate(nozzleNumberProvider);
           ref.invalidate(dispensingUnitsProvider);
         }
       });
@@ -117,13 +102,20 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   }
 
   fetchLoginUserDetails() async {
-    petrolPumpId =
+    final userId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.USERID);
-    petrolPumpId =
+    final pumpId =
         await SharedPreferenceUtils.getIntValuesSF(StringsUtil.PETROLPUMPID);
-    _isInitialized = true;
-    setState(() {});
+
+    setState(() {
+      loginUserId = userId;
+      petrolPumpId = pumpId;
+      _isInitialized = true;
+    });
   }
+
+  bool isNozzle = false;
+  final Map<String, List<File>> receiptImagesByTab = {};
 
   void initControllersForTab(String tab) {
     _dateControllers.putIfAbsent(tab, () => TextEditingController());
@@ -131,12 +123,32 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     _receiptImages.putIfAbsent(tab, () => <File>[]);
   }
 
+  bool isPrefilled = false;
+
+  final ImagePicker picker1 = ImagePicker();
+
+  Map<String, dynamic> finalData = {
+    'date': '',
+    'time': '',
+    'nozzles': [],
+  };
+
+  int nozzleCount = 1;
+  String scannedText = '';
+  List<Map<String, String>> parsedResults = [];
+
+  bool _isInitialized = false;
+
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return const Center(child: ColorLoader3());
+      return Center(child: ColorLoader3());
     }
     final cachedData = ref.watch(salesCalculationCacheProvider);
+
+    Utils.printLog("🛠️cached data :::::::::::::: $cachedData");
+    Utils.printLog(
+        "🛠️ isEdit: ${widget.isEdit}, Cached Tabs: ${cachedData.unitTabs}, Cached Responses Count: ${cachedData.unitResponses.length}");
 
     if (widget.isEdit) {
       return _buildUIFromProvider(
@@ -147,7 +159,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     }
     final tabParams = jsonEncode({
       'partUrl':
-          "${NetworkUrl.dispensingUnitListsUrl}?petrolPumpId=$petrolPumpId",
+          "efuel/salesCalculation/dispensing-units?petrolPumpId=$petrolPumpId",
     });
 
     final dispensingUnitList = ref.watch(getdispensingUnitList(tabParams));
@@ -173,20 +185,23 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
               }
 
               ref.read(dispensingUnitsProvider.notifier).state = updatedUnits;
-              Utils.printLog("Stored Dispensing Units: $updatedUnits");
+              Utils.printLog("📦 Stored Dispensing Units: $updatedUnits");
             });
           }
 
           return _buildAPIBasedUI(context);
         },
-        loading: () => const Center(child: ColorLoader3()),
+        loading: () => Center(child: ColorLoader3()),
         error: (err, _) => Center(
-          child: Text("$err",
-              style: AppStyles.customTextStyle(
-                  context,
-                  Constant.BLACK_SECONDARY,
-                  Constant.FONT_WEIGHT_500,
-                  Constant.CONTAINER_SIZE_20)),
+          child: Text(
+            "$err",
+            style: AppStyles.customTextStyle(
+              context,
+              Constant.BLACK_SECONDARY,
+              FontWeight.w500,
+              Constant.CONTAINER_SIZE_20,
+            ),
+          ),
         ),
       ),
     );
@@ -208,7 +223,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                 final selectedDU = subTabs[index];
                 final params = jsonEncode({
                   'partUrl':
-                      "${NetworkUrl.nozzleListsUrl}?petrolpumpId=$petrolPumpId&dispensingUnit=$selectedDU&date=${widget.saleDate}",
+                      "efuel/salesCalculation/listOfNozzles?petrolpumpId=$petrolPumpId&dispensingUnit=$selectedDU&date=${widget.saleDate}",
                 });
 
                 final dispensingUnitListDetails =
@@ -216,14 +231,17 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
                 return dispensingUnitListDetails.when(
                   data: (response) {
+                    final nozzleIds = <int>[];
                     final data = response.data ?? [];
+                    List<int>? nozzleList;
+
                     final existingNozzleIds = ref.read(nozzleIdsProvider);
                     final updatedNozzleIds = [...existingNozzleIds];
 
                     for (var item in data) {
                       if (item.nozzleId != null &&
                           !updatedNozzleIds.contains(item.nozzleId)) {
-                        Utils.printLog("item.nozzleId  ::: ${item.nozzleId}");
+                        Utils.printLog(" item.nozzleId  ::: ${item.nozzleId}");
                         updatedNozzleIds.add(item.nozzleId!);
                       }
                     }
@@ -238,7 +256,8 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
                         ref.read(nozzleIdsProvider.notifier).state =
                             mergedNozzleIds;
-                        Utils.printLog("Merged Nozzle IDs: $mergedNozzleIds");
+                        Utils.printLog(
+                            "🧩 Merged Nozzle IDs: $mergedNozzleIds");
                       });
                     }
 
@@ -252,7 +271,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                       });
 
                       return Padding(
-                        padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
+                        padding: const EdgeInsets.all(16.0),
                         child: SizedBox(
                           height: Constant.CONATAINER_SIZE_400,
                           child: Center(
@@ -261,7 +280,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                               style: AppStyles.customTextStyle(
                                 context,
                                 Constant.BLACK_SECONDARY,
-                                Constant.FONT_WEIGHT_500,
+                                FontWeight.w500,
                                 Constant.CONTAINER_SIZE_20,
                               ),
                             ),
@@ -274,7 +293,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                   },
                   loading: () => SizedBox(
                       height: Constant.CONATAINER_SIZE_400,
-                      child: const Center(child: ColorLoader3())),
+                      child: Center(child: ColorLoader3())),
                   error: (err, _) => Text('Error loading nozzle data: $err'),
                 );
               }),
@@ -481,6 +500,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
             color: Constant.WHITE_SECONDARY,
             child: Column(
               children: [
+                // ----------------- Image Section -----------------
                 Container(
                   margin: const EdgeInsets.all(12.0),
                   padding:
@@ -584,6 +604,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                   ),
                 ),
 
+                // ----------------- Date & Time Section -----------------
                 Container(
                   decoration: AppStyles.cardContainerDecoration(context),
                   margin: const EdgeInsets.all(12.0),
@@ -649,8 +670,8 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
                           final cumVolume =
                               filtered.isNotEmpty ? filtered.first : '';
-                          // debugPrint(
-                          //     "🧾 Matched: DU=$selectedDU | Nozzle=${item.nozzleId} | CumVolume=$cumVolume");
+                          debugPrint(
+                              "🧾 Matched: DU=$selectedDU | Nozzle=${item.nozzleId} | CumVolume=$cumVolume");
 
                           return Column(
                             children: [
@@ -659,12 +680,12 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                                       id: index,
                                       nozzle: item.nozzleId?.toString() ?? "",
                                       nozzleNumber:
-                                          item.nozzleNumber?.toString() ?? "",
+                                          item.nozzleId?.toString() ?? "",
                                       opening: item.openingNozzleReading
                                               ?.toString() ??
                                           "",
                                       dispensingUnit: selectedDU,
-                                      pricePerLiter: item.fuelPrice ?? 0.0,
+                                      pricePerLiter: item.salesAmount ?? 0.0,
                                       cumulativeVolume: cumVolume,
                                     )
                                   : _buildNozzleSection(
@@ -735,28 +756,41 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
     bool isError = false;
     bool isOcrValueSet = false;
+    return StatefulBuilder(
+  builder: (context, setState) {
+    // Format double without exponential notation and remove trailing zeros
+    String formatDouble(double value, {int maxDecimal = 3}) {
+      String text = value.toStringAsPrecision(12);
+      if (text.contains('e')) {
+        text = value.toStringAsFixed(maxDecimal);
+      }
+      text = text.replaceAll(RegExp(r'\.?0+$'), '');
+      return text;
+    }
 
     Future<void> calculateVolumeAndAmount() async {
       final open = double.tryParse(openingController.text) ?? 0;
       final close = double.tryParse(closingController.text) ?? 0;
 
       if (close < open) {
-        isError = true;
-        volumeController.text = '';
-        amountController.text = '';
-        print("❌ Error: Closing reading $close is less than Opening $open");
+        setState(() {
+          isError = true;
+          volumeController.text = '';
+          amountController.text = '';
+        });
         return;
       }
 
-      isError = false;
       final volume = close - open;
       final amount = volume * pricePerLiter;
 
-      volumeController.text = volume.toStringAsFixed(2);
-      amountController.text = amount.toStringAsFixed(2);
-      print(
-          "✅ Step 1: Open=$open, Close=$close, Volume=$volume, Amount=$amount");
+      setState(() {
+        isError = false;
+        volumeController.text = formatDouble(volume, maxDecimal: 3);
+        amountController.text = formatDouble(amount, maxDecimal: 2);
+      });
 
+      /// ---------------- NOZZLE READING ----------------
       final reading = NozzleReadings(
         nozzleId: int.tryParse(nozzle) ?? 0,
         nozzleNumber: int.tryParse(nozzleNumber) ?? 0,
@@ -770,72 +804,31 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
       readingsByUnit.putIfAbsent(dispensingUnit, () => []);
       final idx = readingsByUnit[dispensingUnit]!
           .indexWhere((r) => r.nozzleId == reading.nozzleId);
+
       if (idx >= 0) {
         readingsByUnit[dispensingUnit]![idx] = reading;
       } else {
         readingsByUnit[dispensingUnit]!.add(reading);
       }
-      print(
-          "✅ Step 2: Updated readingsByUnit for nozzleId=${reading.nozzleId}");
 
+      /// ---------------- RECEIPT IMAGE ----------------
       String? base64String;
       if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
-        final dynamic firstItem = _receiptImages[dispensingUnit]!.first;
-        if (widget.isEdit) {
-          // Utils.getValidFile likely returns Future<bool>, so await it.
-          // if (Utils.isValidFile(firstItem)) {
-          //   Utils.printLog("Im in Edit and Valid File");
-          //   // Assume it's a File when valid
-          //   final file = firstItem as File;
-          //   Uint8List imageBytes = await file.readAsBytes();
-          //   base64String = base64Encode(imageBytes);
-          // } else {
-          //   Utils.printLog("Im in Edit and Invalid File");
-          //   Utils.printLog(
-          //       "First Item Type: ${firstItem.runtimeType}, Value: ${firstItem.toString()}");
-
-          //   final cleaned =
-          //       firstItem.replaceAll("File: '", "").replaceAll("'", "");
-
-          //   // If not a valid file, assume stored value is already a base64 String
-          //   base64String = cleaned;
-          // }
-
-          if (Utils.isValidFile(firstItem)) {
-            // It's a real File → encode normally
-            final file = firstItem as File;
-            Uint8List imageBytes = await file.readAsBytes();
-            base64String = base64Encode(imageBytes);
-          } else {
-            Utils.printLog("Im in Edit and Invalid File");
-            Utils.printLog(
-                "First Item Type: ${firstItem.runtimeType}, Value: ${firstItem.toString()}");
-
-            // Extract correct filename
-            final raw = firstItem.toString();
-            final clean = cleanFileName(raw);
-
-            base64String = clean; // store only filename
-          }
-        } else {
-          Utils.printLog("Im in Create and Vaild File");
-
-          // In non-edit case we expect a File
-          final file = firstItem as File;
-          Uint8List imageBytes = await file.readAsBytes();
-          base64String = base64Encode(imageBytes);
-        }
+        final bytes =
+            await _receiptImages[dispensingUnit]!.first.readAsBytes();
+        base64String = base64Encode(bytes);
       }
 
-      final String? date = _dateControllers[dispensingUnit]?.text;
       final String? time = _timeControllers[dispensingUnit]?.text;
+      final String? date = _dateControllers[dispensingUnit]?.text;
 
-      Utils.printLog("Date: $date, Time: $time");
+      Utils.printLog("widget date :;  ${widget.saleDate} , time :: ${time} , :;;; date :::${date} ");
 
+      /// ---------------- FUEL SALE REQUEST ----------------
       final fuelRequest = FuelSaleRequests(
         id: id,
         dispensingUnit: dispensingUnit,
-        date: widget.saleDate,
+        date: widget.saleDate, 
         time: time,
         receiptCopy: base64String,
         nozzleReadings: readingsByUnit[dispensingUnit] ?? [],
@@ -845,201 +838,621 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
       final existingList = currentState.fuelSaleRequests ?? [];
 
       final existingIdx = existingList.indexWhere(
-        (req) => req.dispensingUnit == dispensingUnit && req.date == date,
+        (req) =>
+            req.dispensingUnit == dispensingUnit &&
+            req.date == widget.saleDate,
       );
 
+      final List<FuelSaleRequests> updatedList = [...existingList];
+
       if (existingIdx >= 0) {
-        final updatedList = [...existingList];
         updatedList[existingIdx] = fuelRequest;
-        ref
-            .read(salesCalculationProvider.notifier)
-            .updateFuelSaleRequests(updatedList);
       } else {
-        final updatedList = [...existingList, fuelRequest];
-        ref
-            .read(salesCalculationProvider.notifier)
-            .updateFuelSaleRequests(updatedList);
+        updatedList.add(fuelRequest);
       }
 
-      // Total Sale Calculation
+      ref
+          .read(salesCalculationProvider.notifier)
+          .updateFuelSaleRequests(updatedList);
+
+      /// ---------------- TOTAL SALE AMOUNT ----------------
       double totalSaleAmount = 0.0;
       for (final unit in readingsByUnit.values) {
-        for (final reading in unit) {
-          totalSaleAmount += reading.saleAmount ?? 0.0;
+        for (final r in unit) {
+          totalSaleAmount += r.saleAmount ?? 0.0;
         }
       }
       ref.read(totalSaleAmountProvider.notifier).state = totalSaleAmount;
 
-      // ✅ Step 5: Group Responses by Fuel Type
-      print("Step 5: Starting grouping by fuelType...");
+      /// ---------------- GROUP BY FUEL TYPE ----------------
+      final Map<String, List<NozzleReadings>> groupedByFuelType = {};
 
-      final groupedByFuelType = <String, List<NozzleReadings>>{};
-
-      for (final request in existingList) {
+      for (final request in updatedList) {
         for (final r in request.nozzleReadings ?? []) {
-          final fuelType = r.fuelType ?? "";
-          groupedByFuelType.putIfAbsent(fuelType, () => []);
-          groupedByFuelType[fuelType]!.add(r);
+          final key = r.fuelType?.trim() ?? 'Unknown';
+          groupedByFuelType.putIfAbsent(key, () => []);
+          groupedByFuelType[key]!.add(r);
         }
       }
 
-      final List<FuelSaleResponses> updatedGroupedList = [];
-
+      final List<FuelSaleResponses> groupedResponses = [];
       groupedByFuelType.forEach((fuelType, readings) {
         double qty = 0;
-        double amount = 0;
+        double amt = 0;
 
-        for (var r in readings) {
+        for (final r in readings) {
           qty += r.saleVolume ?? 0;
-          amount += r.saleAmount ?? 0;
+          amt += r.saleAmount ?? 0;
         }
 
-        updatedGroupedList.add(FuelSaleResponses(
-          fuelType: fuelType,
-          quantity: qty,
-          salesAmount: amount,
-        ));
+        groupedResponses.add(
+          FuelSaleResponses(
+            fuelType: fuelType,
+            quantity: qty,
+            salesAmount: amt,
+          ),
+        );
       });
-      print("✅ Step 6: Grouped by fuelType: $updatedGroupedList");
 
-      // Utils.printLog(
-      //     "🔍@2@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
-      ref.read(fuelSaleResponsesProvider.notifier).state = updatedGroupedList;
+      ref.read(fuelSaleResponsesProvider.notifier).state =
+          groupedResponses;
     }
 
-    return StatefulBuilder(
-      builder: (context, setState) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          Utils.printLog("Im in Edit Screen Callback");
+    /// ---------------- OCR SET ON FIRST BUILD ----------------
+    if (!isOcrValueSet) {
+      final matchedNozzles = finalData['nozzles'].where((nozzleData) =>
+          nozzleData['dispensingUnit'] == dispensingUnit &&
+          nozzleData['nozzleId'].toString() == nozzle.toString());
 
-          if (widget.isEdit && !isOcrValueSet) {
-            Utils.printLog("Im in Edit Scrren But Not Set OCR Value");
-            isOcrValueSet = true;
+      if (matchedNozzles.isNotEmpty) {
+        final rawValue = matchedNozzles.first['cumVolume'].toString();
+        if (rawValue.isNotEmpty) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            setState(() {
+              closingController.text = rawValue;
+              isOcrValueSet = true;
+            });
             calculateVolumeAndAmount();
-          }
-        });
-        // SET OCR VALUE AND TRIGGER CALCULATION ON FIRST BUILD
-        if (!isOcrValueSet) {
-          final matchedNozzles = finalData['nozzles'].where((nozzleData) =>
-              nozzleData['dispensingUnit'] == dispensingUnit &&
-              nozzleData['nozzleId'].toString() == nozzle.toString());
-
-          if (matchedNozzles.isNotEmpty) {
-            final rawValue = matchedNozzles.first['cumVolume'].toString();
-            if (rawValue.isNotEmpty) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                setState(() {
-                  closingController.text = rawValue;
-                  isOcrValueSet = true;
-                });
-                calculateVolumeAndAmount();
-              });
-            }
-          }
+          });
         }
+      }
+    }
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    /// ---------------- UI ----------------
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CommonTextFieldWidget(
+          header: "Dispensing Unit SNo*",
+          placeholder: "Enter Number",
+          controller: TextEditingController(text: dispensingUnit),
+          isNumberEnable: true,
+          isReadOnly: true,
+          onChanged: (_) {},
+        ),
+        const SizedBox(height: 10),
+        Row(
           children: [
-            CommonTextFieldWidget(
-              header: "Dispensing Unit SNo*",
-              placeholder: "Enter Number",
-              errorText: null,
-              controller: TextEditingController(text: dispensingUnit),
-              onChanged: (value) => {},
-              isNumberEnable: true,
-              isReadOnly: true,
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: CommonTextFieldWidget(
-                    header: "Nozzle*",
-                    placeholder: "Enter Number",
-                    errorText: null,
-                    controller: TextEditingController(text: nozzleNumber),
-                    onChanged: (value) => {},
-                    isNumberEnable: true,
-                    isReadOnly: true,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: CommonTextFieldWidget(
-                    header: "Opening Nozzle Reading",
-                    placeholder: "Enter Number",
-                    errorText: null,
-                    controller: openingController,
-                    onChanged: (value) => {},
-                    isNumberEnable: true,
-                    isReadOnly: true,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: CommonTextFieldWidget(
-                    header: "Closing Nozzle Reading*",
-                    placeholder: "Enter Number",
-                    errorText: null,
-                    controller: closingController,
-                    onChanged: (value) => {
-                      setState(() {
-                        isOcrValueSet = true;
-                        calculateVolumeAndAmount();
-                      })
-                    },
-                    isDecimalEnable: true,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: CommonTextFieldWidget(
-                    header: "Calculated sales Volume",
-                    placeholder: "Enter Number",
-                    errorText: null,
-                    controller: volumeController,
-                    onChanged: (value) => {},
-                    isNumberEnable: true,
-                    isReadOnly: true,
-                  ),
-                ),
-              ],
-            ),
-            if (isError)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  "Closing reading must be greater than opening reading",
-                  style: TextStyle(color: Colors.red.shade700, fontSize: 12),
-                ),
+            Expanded(
+              child: CommonTextFieldWidget(
+                header: "Nozzle*",
+                placeholder: "Enter Number",
+                controller: TextEditingController(text: nozzleNumber),
+                isNumberEnable: true,
+                isReadOnly: true,
+                onChanged: (_) {},
               ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: CommonTextFieldWidget(
-                    header: "Sales Amount",
-                    placeholder: "Enter Number",
-                    errorText: null,
-                    controller: amountController,
-                    onChanged: (value) => {},
-                    isNumberEnable: true,
-                    isReadOnly: true,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: Container()),
-              ],
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: CommonTextFieldWidget(
+                header: "Opening Nozzle Reading",
+                placeholder: "Enter Number",
+                controller: openingController,
+                isDecimalEnable: true,
+                isReadOnly: true,
+                onChanged: (_) {},
+              ),
             ),
           ],
-        );
-      },
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: CommonTextFieldWidget(
+                header: "Closing Nozzle Reading*",
+                placeholder: "Enter Number",
+                controller: closingController,
+                isDecimal: true,
+                onChanged: (_) {
+                  setState(() {
+                    isOcrValueSet = true;
+                  });
+                  calculateVolumeAndAmount();
+                },
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: CommonTextFieldWidget(
+                header: "Calculated sales Volume",
+                placeholder: "Enter Number",
+                controller: volumeController,
+                isNumberEnable: true,
+                isReadOnly: true,
+                onChanged: (_) {},
+              ),
+            ),
+          ],
+        ),
+        if (isError)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              "Closing reading must be greater than opening reading",
+              style: TextStyle(color: Colors.red.shade700, fontSize: 12),
+            ),
+          ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: CommonTextFieldWidget(
+                header: "Sales Amount",
+                placeholder: "Enter Number",
+                controller: amountController,
+                isNumberEnable: true,
+                isReadOnly: true,
+                onChanged: (_) {},
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Container()),
+          ],
+        ),
+      ],
     );
+  },
+);
+
+
+    // return StatefulBuilder(
+    //   builder: (context, setState) {
+    //     Future<void> calculateVolumeAndAmount() async {
+    //       final open = double.tryParse(openingController.text) ?? 0;
+    //       final close = double.tryParse(closingController.text) ?? 0;
+
+    //       if (close < open) {
+    //         isError = true;
+    //         volumeController.text = '';
+    //         amountController.text = '';
+    //         print("❌ Error: Closing reading $close is less than Opening $open");
+    //         return;
+    //       }
+
+    //       isError = false;
+    //       final volume = close - open;
+    //       final amount = volume * pricePerLiter;
+    //       volumeController.text = volume.toString();
+    //       amountController.text = amount.toString();
+    //       print(
+    //           "✅ Step 1: Open=$open, Close=$close, Volume=$volume, Amount=$amount");
+
+    //       final reading = NozzleReadings(
+    //         nozzleId: int.tryParse(nozzle) ?? 0,
+    //         nozzleNumber: int.tryParse(nozzleNumber) ?? 0,
+    //         openingReading: open,
+    //         closingReading: close,
+    //         saleVolume: volume,
+    //         saleAmount: amount,
+    //         fuelType: fuelType ?? '',
+    //       );
+
+    //       readingsByUnit.putIfAbsent(dispensingUnit, () => []);
+    //       final idx = readingsByUnit[dispensingUnit]!
+    //           .indexWhere((r) => r.nozzleId == reading.nozzleId);
+    //       if (idx >= 0) {
+    //         readingsByUnit[dispensingUnit]![idx] = reading;
+    //       } else {
+    //         readingsByUnit[dispensingUnit]!.add(reading);
+    //       }
+    //       print(
+    //           "✅ Step 2: Updated readingsByUnit for nozzleId=${reading.nozzleId}");
+
+    //       String? base64String;
+    //       if (_receiptImages[dispensingUnit]?.isNotEmpty ?? false) {
+    //         Uint8List imageBytes =
+    //             await _receiptImages[dispensingUnit]!.first.readAsBytes();
+    //         base64String = base64Encode(imageBytes);
+    //       }
+
+    //       final String? date = _dateControllers[dispensingUnit]?.text;
+    //       final String? time = _timeControllers[dispensingUnit]?.text;
+
+    //       Utils.printLog("Date: $date, Time: $time");
+
+    //       final fuelRequest = FuelSaleRequests(
+    //         id: id,
+    //         dispensingUnit: dispensingUnit,
+    //         date: widget.saleDate,
+    //         time: time,
+    //         receiptCopy: base64String,
+    //         nozzleReadings: readingsByUnit[dispensingUnit] ?? [],
+    //       );
+
+    //       // Step 3: Update fuelSaleRequests list
+    //       final currentState = ref.read(salesCalculationProvider);
+    //       final existingList = currentState.fuelSaleRequests ?? [];
+
+    //       final existingIdx = existingList.indexWhere(
+    //         (req) => req.dispensingUnit == dispensingUnit && req.date == date,
+    //       );
+
+    //       List<FuelSaleRequests> updatedList = [...existingList];
+    //       if (existingIdx >= 0) {
+    //         updatedList[existingIdx] = fuelRequest;
+    //       } else {
+    //         updatedList.add(fuelRequest);
+    //       }
+
+    //       // Update provider
+    //       ref
+    //           .read(salesCalculationProvider.notifier)
+    //           .updateFuelSaleRequests(updatedList);
+
+    //       // Step 4: Total Sale Calculation
+    //       double totalSaleAmount = 0.0;
+    //       for (final unit in readingsByUnit.values) {
+    //         for (final r in unit) {
+    //           totalSaleAmount += r.saleAmount ?? 0.0;
+    //         }
+    //       }
+    //       ref.read(totalSaleAmountProvider.notifier).state = totalSaleAmount;
+
+    //       // ✅ Step 5: Group Responses by Fuel Type (use updatedList!)
+    //       print("Step 5: Starting grouping by fuelType...");
+
+    //       final groupedByFuelType = <String, List<NozzleReadings>>{};
+
+    //       for (final request in updatedList) {
+    //         // <-- use updatedList here!
+    //         print("entering request: $request");
+    //         for (final r in request.nozzleReadings ?? []) {
+    //           print("processing reading: ${r.fuelType}");
+    //           final fuelType = r.fuelType?.trim() ?? "Unknown";
+    //           groupedByFuelType.putIfAbsent(fuelType, () => []);
+    //           groupedByFuelType[fuelType]!.add(r);
+    //         }
+    //       }
+
+    //       // Convert to FuelSaleResponses list
+    //       final List<FuelSaleResponses> updatedGroupedList = [];
+    //       groupedByFuelType.forEach((fuelType, readings) {
+    //         double qty = 0;
+    //         double amount = 0;
+
+    //         for (var r in readings) {
+    //           qty += r.saleVolume ?? 0;
+    //           amount += r.saleAmount ?? 0;
+    //         }
+
+    //         updatedGroupedList.add(FuelSaleResponses(
+    //           fuelType: fuelType,
+    //           quantity: qty,
+    //           salesAmount: amount,
+    //         ));
+    //       });
+
+    //       Utils.printLog(
+    //           "✅ FuelSaleResponses in create screen : $updatedGroupedList");
+    //       final updateddata = ref.watch(fuelSaleResponsesProvider);
+    //       Utils.printLog(
+    //           "✅ FuelSaleResponses in create screen provider : $updateddata");
+
+    //       // Step 6: Update state for UI
+    //       ref.read(fuelSaleResponsesProvider.notifier).state =
+    //           updatedGroupedList;
+    //     }
+
+    //     // SET OCR VALUE AND TRIGGER CALCULATION ON FIRST BUILD
+    //     if (!isOcrValueSet) {
+    //       final matchedNozzles = finalData['nozzles'].where((nozzleData) =>
+    //           nozzleData['dispensingUnit'] == dispensingUnit &&
+    //           nozzleData['nozzleId'].toString() == nozzle.toString());
+
+    //       if (matchedNozzles.isNotEmpty) {
+    //         final rawValue = matchedNozzles.first['cumVolume'].toString();
+    //         if (rawValue.isNotEmpty) {
+    //           WidgetsBinding.instance.addPostFrameCallback((_) {
+    //             setState(() {
+    //               closingController.text = rawValue;
+    //               isOcrValueSet = true;
+    //             });
+    //             calculateVolumeAndAmount();
+    //           });
+    //         }
+    //       }
+    //     }
+
+    //     return Column(
+    //       crossAxisAlignment: CrossAxisAlignment.start,
+    //       children: [
+    //         CommonTextFieldWidget(
+    //           header: "Dispensing Unit SNo*",
+    //           placeholder: "Enter Number",
+    //           errorText: null,
+    //           controller: TextEditingController(text: dispensingUnit),
+    //           onChanged: (value) => {},
+    //           isNumberEnable: true,
+    //           isReadOnly: true,
+    //         ),
+    //         const SizedBox(height: 10),
+    //         Row(
+    //           children: [
+    //             Expanded(
+    //               child: CommonTextFieldWidget(
+    //                 header: "Nozzle*",
+    //                 placeholder: "Enter Number",
+    //                 errorText: null,
+    //                 controller: TextEditingController(text: nozzleNumber),
+    //                 onChanged: (value) => {},
+    //                 isNumberEnable: true,
+    //                 isReadOnly: true,
+    //               ),
+    //             ),
+    //             const SizedBox(width: 12),
+    //             Expanded(
+    //               child: CommonTextFieldWidget(
+    //                 header: "Opening Nozzle Reading",
+    //                 placeholder: "Enter Number",
+    //                 errorText: null,
+    //                 controller: openingController,
+    //                 onChanged: (value) => {},
+    //                 isNumberEnable: true,
+    //                 isReadOnly: true,
+    //                 maxLength: 200,
+    //               ),
+    //             ),
+    //           ],
+    //         ),
+    //         const SizedBox(height: 10),
+    //         Row(
+    //           children: [
+    //             Expanded(
+    //               child: CommonTextFieldWidget(
+    //                 header: "Closing Nozzle Reading*",
+    //                 placeholder: "Enter Number",
+    //                 errorText: null,
+    //                 controller: closingController,
+    //                 onChanged: (value) => {
+    //                   setState(() {
+    //                     isOcrValueSet = true;
+    //                     calculateVolumeAndAmount();
+    //                   })
+    //                 },
+    //                 // isDecimalEnable: true,
+    //                 maxLength: 200,
+    //               ),
+    //             ),
+    //             const SizedBox(width: 12),
+    //             Expanded(
+    //               child: CommonTextFieldWidget(
+    //                 header: "Calculated sales Volume",
+    //                 placeholder: "Enter Number",
+    //                 errorText: null,
+    //                 controller: volumeController,
+    //                 onChanged: (value) => {},
+    //                 isNumberEnable: true,
+    //                 isReadOnly: true,
+    //               ),
+    //             ),
+    //           ],
+    //         ),
+    //         if (isError)
+    //           Padding(
+    //             padding: const EdgeInsets.only(top: 6),
+    //             child: Text(
+    //               "Closing reading must be greater than opening reading",
+    //               style: TextStyle(color: Colors.red.shade700, fontSize: 12),
+    //             ),
+    //           ),
+    //         const SizedBox(height: 10),
+    //         Row(
+    //           children: [
+    //             Expanded(
+    //               child: CommonTextFieldWidget(
+    //                 header: "Sales Amount",
+    //                 placeholder: "Enter Number",
+    //                 errorText: null,
+    //                 controller: amountController,
+    //                 onChanged: (value) => {},
+    //                 isNumberEnable: true,
+    //                 isReadOnly: true,
+    //               ),
+    //             ),
+    //             const SizedBox(width: 12),
+    //             Expanded(child: Container()),
+    //           ],
+    //         ),
+    //       ],
+    //     );
+    //   },
+    // );
+
+    // return StatefulBuilder(
+    //   builder: (context, setState) {
+    //     // Format double without exponential notation and remove trailing zeros
+    //     String formatDouble(double value, {int maxDecimal = 3}) {
+    //       String text = value.toStringAsPrecision(12); // high precision
+    //       if (text.contains('e')) {
+    //         // If exponential, convert to decimal
+    //         text = value.toStringAsFixed(maxDecimal);
+    //       }
+    //       text =
+    //           text.replaceAll(RegExp(r'\.?0+$'), ''); // remove trailing zeros
+    //       return text;
+    //     }
+
+    //     Future<void> calculateVolumeAndAmount() async {
+    //       final open = double.tryParse(openingController.text) ?? 0;
+    //       final close = double.tryParse(closingController.text) ?? 0;
+
+    //       if (close < open) {
+    //         setState(() {
+    //           isError = true;
+    //           volumeController.text = '';
+    //           amountController.text = '';
+    //         });
+    //         return;
+    //       }
+
+    //       setState(() {
+    //         isError = false;
+    //         final volume = close - open;
+    //         final amount = volume * pricePerLiter;
+
+    //         volumeController.text = formatDouble(volume, maxDecimal: 3);
+    //         amountController.text = formatDouble(amount, maxDecimal: 2);
+    //       });
+
+    //       final reading = NozzleReadings(
+    //         nozzleId: int.tryParse(nozzle) ?? 0,
+    //         nozzleNumber: int.tryParse(nozzleNumber) ?? 0,
+    //         openingReading: open,
+    //         closingReading: close,
+    //         saleVolume: double.tryParse(volumeController.text) ?? 0,
+    //         saleAmount: double.tryParse(amountController.text) ?? 0,
+    //         fuelType: fuelType ?? '',
+    //       );
+
+    //       readingsByUnit.putIfAbsent(dispensingUnit, () => []);
+    //       final idx = readingsByUnit[dispensingUnit]!
+    //           .indexWhere((r) => r.nozzleId == reading.nozzleId);
+    //       if (idx >= 0) {
+    //         readingsByUnit[dispensingUnit]![idx] = reading;
+    //       } else {
+    //         readingsByUnit[dispensingUnit]!.add(reading);
+    //       }
+    //     }
+
+    //     // SET OCR VALUE ON FIRST BUILD
+    //     if (!isOcrValueSet) {
+    //       final matchedNozzles = finalData['nozzles'].where((nozzleData) =>
+    //           nozzleData['dispensingUnit'] == dispensingUnit &&
+    //           nozzleData['nozzleId'].toString() == nozzle.toString());
+
+    //       if (matchedNozzles.isNotEmpty) {
+    //         final rawValue = matchedNozzles.first['cumVolume'].toString();
+    //         if (rawValue.isNotEmpty) {
+    //           WidgetsBinding.instance.addPostFrameCallback((_) {
+    //             setState(() {
+    //               closingController.text = rawValue;
+    //               isOcrValueSet = true;
+    //             });
+    //             calculateVolumeAndAmount();
+    //           });
+    //         }
+    //       }
+    //     }
+
+    //     return Column(
+    //       crossAxisAlignment: CrossAxisAlignment.start,
+    //       children: [
+    //         CommonTextFieldWidget(
+    //           header: "Dispensing Unit SNo*",
+    //           placeholder: "Enter Number",
+    //           controller: TextEditingController(text: dispensingUnit),
+    //           onChanged: (_) {},
+    //           isNumberEnable: true,
+    //           isReadOnly: true,
+    //         ),
+    //         const SizedBox(height: 10),
+    //         Row(
+    //           children: [
+    //             Expanded(
+    //               child: CommonTextFieldWidget(
+    //                 header: "Nozzle*",
+    //                 placeholder: "Enter Number",
+    //                 controller: TextEditingController(text: nozzleNumber),
+    //                 onChanged: (_) {},
+    //                 isNumberEnable: true,
+    //                 isReadOnly: true,
+    //               ),
+    //             ),
+    //             const SizedBox(width: 12),
+    //             Expanded(
+    //               child: CommonTextFieldWidget(
+    //                 header: "Opening Nozzle Reading",
+    //                 placeholder: "Enter Number",
+    //                 controller: openingController,
+    //                 onChanged: (_) {},
+    //                 isDecimalEnable: true,
+    //                 isReadOnly: true,
+    //               ),
+    //             ),
+    //           ],
+    //         ),
+    //         const SizedBox(height: 10),
+    //         Row(
+    //           children: [
+    //             Expanded(
+    //               child: CommonTextFieldWidget(
+    //                 header: "Closing Nozzle Reading*",
+    //                 placeholder: "Enter Number",
+    //                 controller: closingController,
+    //                 onChanged: (_) {
+    //                   setState(() {
+    //                     isOcrValueSet = true;
+    //                     calculateVolumeAndAmount();
+    //                   });
+    //                 },
+    //                 isDecimal: true,
+    //                 // isDecimalEnable: true, // decimal allowed
+    //               ),
+    //             ),
+    //             const SizedBox(width: 12),
+    //             Expanded(
+    //               child: CommonTextFieldWidget(
+    //                 header: "Calculated sales Volume",
+    //                 placeholder: "Enter Number",
+    //                 controller: volumeController,
+    //                 onChanged: (_) {},
+    //                 isNumberEnable: true,
+    //                 isReadOnly: true,
+    //               ),
+    //             ),
+    //           ],
+    //         ),
+    //         if (isError)
+    //           Padding(
+    //             padding: const EdgeInsets.only(top: 6),
+    //             child: Text(
+    //               "Closing reading must be greater than opening reading",
+    //               style: TextStyle(color: Colors.red.shade700, fontSize: 12),
+    //             ),
+    //           ),
+    //         const SizedBox(height: 10),
+    //         Row(
+    //           children: [
+    //             Expanded(
+    //               child: CommonTextFieldWidget(
+    //                 header: "Sales Amount",
+    //                 placeholder: "Enter Number",
+    //                 controller: amountController,
+    //                 onChanged: (_) {},
+    //                 isNumberEnable: true,
+    //                 isReadOnly: true,
+    //               ),
+    //             ),
+    //             const SizedBox(width: 12),
+    //             Expanded(child: Container()),
+    //           ],
+    //         ),
+    //       ],
+    //     );
+    //   },
+    // );
   }
 
   void _updateFuelRequestWithDateTime(String dispensingUnit) {
@@ -1113,9 +1526,15 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           final int id = matchingRequest.id ?? 0;
 
           await _updateFuelSaleRequest(
-              id: id, dispensingUnit: selectedDispenseUnit);
+            id: id,
+            dispensingUnit: selectedDispenseUnit,
+          );
         } else {
-          Utils.showToasts("No image captured.", context, ToastGravity.CENTER);
+          Utils.showToasts(
+            "No image captured.",
+            context,
+            ToastGravity.CENTER,
+          );
         }
       },
     );
@@ -1165,19 +1584,21 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
         .updateFuelSaleRequests(updatedList);
   }
 
-  Future<void> processText(String imagePath, String selectedDispenseUnit,
-      List<dynamic> apiNozzleData,
-      {required bool isEdit}) async {
+  Future<void> processText(
+    String imagePath,
+    String selectedDispenseUnit,
+    List<dynamic> apiNozzleData, {
+    required bool isEdit,
+  }) async {
     try {
-      final cleanedPath = await Utils.preprocessImage(imagePath);
-      final inputImage = InputImage.fromFilePath(cleanedPath);
+      final inputImage = InputImage.fromFilePath(imagePath);
       final textRecognizer =
           TextRecognizer(script: TextRecognitionScript.latin);
       final recognizedText = await textRecognizer.processImage(inputImage);
 
       scannedText = recognizedText.text;
       final lines = scannedText.split('\n');
-      debugPrint(" OCR Raw Text:\n$scannedText");
+      debugPrint("📄 OCR Raw Text:\n$scannedText");
 
       String? date;
       String? time;
@@ -1192,7 +1613,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
         final originalLine = lines[i];
         final cleanLine = originalLine.toLowerCase().replaceAll(' ', '');
 
-        //  Date & Time (Small Format)
+        // 📅 Date & Time (Small Format)
         final dateTimeMatch = RegExp(
           r'Date[:\s]*(\d{2}/\d{2}/\d{2})\s*Time[:\s]*(\d{2}:\d{2})',
           caseSensitive: false,
@@ -1201,13 +1622,13 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
         if (dateTimeMatch != null) {
           date = dateTimeMatch.group(1);
           time = dateTimeMatch.group(2);
-          debugPrint(" Date: $date  Time: $time");
+          debugPrint("📅 Date: $date 🕒 Time: $time");
 
           _dateControllers[selectedDispenseUnit]?.text = date!;
           _timeControllers[selectedDispenseUnit]?.text = time!;
         }
 
-        //  DU SERIAL NO
+        // 🔢 DU SERIAL NO
         final duMatch = RegExp(
           r'DU\s+SERIAL\s+NO[:\s]*([A-Z0-9]+)',
           caseSensitive: false,
@@ -1215,7 +1636,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
         if (duMatch != null) {
           smallDU = duMatch.group(1);
-          debugPrint(" DU SERIAL NO: $smallDU");
+          debugPrint("🔢 DU SERIAL NO: $smallDU");
 
           if (smallDU != selectedDispenseUnit) {
             Utils.showToasts(
@@ -1229,7 +1650,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           }
         }
 
-        //  Small Receipt Nozzle + Volume
+        // ✅ Small Receipt Nozzle + Volume
         final nozzleMatch = RegExp(
           r'Nozzle\s+No\.?\s*[:\s]*(\d+)',
           caseSensitive: false,
@@ -1238,21 +1659,21 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
         if (nozzleMatch != null) {
           final nozzle = nozzleMatch.group(1);
           detectedNozzles.add(nozzle!);
-          debugPrint(" Nozzle No: $nozzle");
+          debugPrint("🔢 Nozzle No: $nozzle");
         }
 
         final vtotMatch = RegExp(
-          r'Vo[lt]?:?\s*([0-9]+\.[0-9]+)',
+          r'Vto[lt]?:?\s*([0-9]+\.[0-9]+)',
           caseSensitive: false,
         ).firstMatch(originalLine);
 
         if (vtotMatch != null) {
           final volume = vtotMatch.group(1);
           detectedVolumes.add(volume!);
-          debugPrint(" CumVolume (Vtot): $volume");
+          debugPrint("⛽ CumVolume (Vtot): $volume");
         }
 
-        //  Big Receipt Format
+        // ✅ Big Receipt Format
         if (_looksLikeNozzleId(cleanLine) && extractedNozzleNumber == null) {
           final normalizedLine = originalLine
               .toLowerCase()
@@ -1267,7 +1688,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           if (match != null) {
             extractedNozzleNumber = int.tryParse(match.group(1)!);
             debugPrint(
-                " Extracted Nozzle Number (big): $extractedNozzleNumber");
+                "🔢 Extracted Nozzle Number (big): $extractedNozzleNumber");
           }
         }
 
@@ -1280,7 +1701,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
               ? '${nextLine.substring(0, nextLine.length - 3)}.${nextLine.substring(nextLine.length - 3)}'
               : nextLine;
 
-          debugPrint(" Extracted CumVolume (big): $cumVolume");
+          debugPrint("⛽ Extracted CumVolume (big): $cumVolume");
         }
       }
 
@@ -1291,7 +1712,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
         final formatted =
             '${dateMatch.group(1)}/${dateMatch.group(2)}/${dateMatch.group(3)}';
         _dateControllers[selectedDispenseUnit]?.text = formatted;
-        debugPrint(" Date (fallback): $formatted");
+        debugPrint("📅 Date (fallback): $formatted");
       }
 
       final timeMatch =
@@ -1299,10 +1720,10 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
       if (timeMatch != null) {
         final timeFormatted = timeMatch.group(1)!;
         _timeControllers[selectedDispenseUnit]?.text = timeFormatted;
-        debugPrint(" Time (fallback): $timeFormatted");
+        debugPrint("🕒 Time (fallback): $timeFormatted");
       }
 
-      //  Fix: cast nozzle IDs as String
+      // ✅ Fix: cast nozzle IDs as String
       final Set<String> addedNozzleIds = finalData['nozzles']
           .map<String>((e) => e['nozzleId'].toString())
           .toSet();
@@ -1335,7 +1756,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
       await textRecognizer.close();
       setState(() {});
     } catch (e) {
-      debugPrint(" Error processing image: $e");
+      debugPrint("❌ Error processing image: $e");
       Utils.showToasts(
         "Error processing receipt image.",
         // ignore: use_build_context_synchronously
@@ -1355,7 +1776,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
   ) async {
     final normalizedNozzle = int.tryParse(rawNozzle);
     if (normalizedNozzle == null) {
-      debugPrint(" Invalid nozzle number: $rawNozzle");
+      debugPrint("❌ Invalid nozzle number: $rawNozzle");
       return;
     }
 
@@ -1389,7 +1810,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
           : (matched as dispense.Data).nozzleId.toString();
 
       if (addedNozzleIds.contains(nozzleId)) {
-        debugPrint(" Duplicate nozzleId=$nozzleId found. Skipping...");
+        debugPrint("⚠️ Duplicate nozzleId=$nozzleId found. Skipping...");
         return;
       }
 
@@ -1405,10 +1826,10 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
       addedNozzleIds.add(nozzleId);
       debugPrint(
-          " Added: DU=$selectedDispenseUnit | Nozzle=$normalizedNozzle | Volume=$volume");
+          "✅ Added: DU=$selectedDispenseUnit | Nozzle=$normalizedNozzle | Volume=$volume");
     } else {
       debugPrint(
-          " No match for nozzle=$normalizedNozzle in DU=$selectedDispenseUnit");
+          "❌ No match for nozzle=$normalizedNozzle in DU=$selectedDispenseUnit");
     }
   }
 
@@ -1449,7 +1870,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
       builder: (_) => FuelInputDialog(
         fuelType: '',
         child: Padding(
-          padding: EdgeInsets.all(Constant.CONTAINER_SIZE_20),
+          padding: const EdgeInsets.all(20.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1458,17 +1879,18 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
               Row(
                 children: [
                   Text(
+                    // 'Instructions',
                     StringsUtil.INSTRACTION,
                     style: AppStyles.customTextStyle(
                       context,
                       Constant.BLACK_PRIMARY,
-                      Constant.FONT_WEIGHT_600,
+                      FontWeight.w600,
                       Constant.CONTAINER_SIZE_20,
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: Constant.CONTAINER_SIZE_12),
+              const SizedBox(height: 12),
               _buildInstruction(
                 context,
                 'Make sure the receipt is placed flat and well-lit.',
@@ -1498,9 +1920,9 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
 
   Widget _buildInstruction(BuildContext context, String text) {
     return Padding(
-      padding: EdgeInsets.only(bottom: Constant.SIZE_08),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Text(
-        "* $text",
+        "* ${text}",
         style: AppStyles.customTextStyle(context, Constant.BLACK_SECONDARY,
             FontWeight.w400, Constant.CONTAINER_SIZE_16),
       ),
@@ -1523,7 +1945,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
         onConfirm: (date) {
           String formattedDate = DateFormat('dd/MM/yyyy').format(date);
 
-          //  Compare with widget.selected (your sales date)
+          // 🔍 Compare with widget.selected (your sales date)
           final String? selectedSaleDate = widget.saleDate;
           if (selectedSaleDate != null && selectedSaleDate.isNotEmpty) {
             // normalize both dates to dd/MM/yyyy for comparison
@@ -1534,16 +1956,16 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
                 context,
                 ToastGravity.CENTER,
               );
-              return; // stop further processing
+              return; // 🚫 stop further processing
             }
           }
 
-          // If matched, proceed
+          // ✅ If matched, proceed
           setState(() {
             _dateControllers[selectedDU]?.text = formattedDate;
           });
 
-          //  Update FuelSaleRequest immediately
+          // 🔥 Update FuelSaleRequest immediately
           _updateFuelRequestWithDateTime(selectedDU);
         },
         currentTime: now,
@@ -1560,7 +1982,7 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
             _timeControllers[selectedDU]?.text = formattedTime;
           });
 
-          //  Update FuelSaleRequest immediately
+          // 🔥 Update FuelSaleRequest immediately
           _updateFuelRequestWithDateTime(selectedDU);
         },
         currentTime: now,
@@ -1608,12 +2030,4 @@ class FuelSalescalculationDetailsState extends ConsumerState<CreateFuelsaleData>
     // Final validation: Are all expected nozzles added?
     return recordedNozzleIds.containsAll(expectedNozzleIds ?? {});
   }
-
-  String cleanFileName(String value) {
-    value = value.replaceAll("File:", "").trim();
-    value = value.replaceAll("'", "");
-    value = value.replaceAll('"', "");
-    return value;
-  }
 }
-//1557

@@ -139,4 +139,9 @@ class FuelSaleResponses {
     _data["salesAmount"] = salesAmount;
     return _data;
   }
+
+  @override
+  String toString() {
+    return '$fuelType - $quantity ltr - ₹$salesAmount';
+  }
 }

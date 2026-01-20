@@ -739,6 +739,200 @@ class _CreditAndPaymentReportsScreenState
   }
 }
 
+// class BarChartWithScroll extends StatefulWidget {
+//   final List<double> creditData;
+//   final List<double> paymentData;
+//   final List<String> months;
+//   final double maxY;
+
+//   const BarChartWithScroll({
+//     super.key,
+//     required this.creditData,
+//     required this.paymentData,
+//     required this.months,
+//     required this.maxY,
+//   });
+
+//   @override
+//   State<BarChartWithScroll> createState() => _BarChartWithScrollState();
+// }
+
+// class _BarChartWithScrollState extends State<BarChartWithScroll> {
+//   final ScrollController _scrollController = ScrollController();
+//   bool _atEnd = false;
+
+//   void _toggleScroll() {
+//     final double scrollAmount = _scrollController.position.maxScrollExtent;
+//     _scrollController.animateTo(
+//       _atEnd ? 0 : scrollAmount,
+//       duration: const Duration(milliseconds: 500),
+//       curve: Curves.easeInOut,
+//     );
+//     setState(() {
+//       _atEnd = !_atEnd;
+//     });
+//   }
+
+//   @override
+//   Widget build(BuildContext context) {
+//     final barWidth = Constant.CONTAINER_SIZE_40;
+
+//     return Column(
+//       mainAxisSize: MainAxisSize.min,
+//       children: [
+//         Row(
+//           crossAxisAlignment: CrossAxisAlignment.center,
+//           mainAxisAlignment: MainAxisAlignment.center,
+//           mainAxisSize: MainAxisSize.min,
+//           children: [
+//             // Rotated Y-axis label
+//             Container(
+//               height: Constant.CONTAINER_SIZE_200,
+//               alignment: Alignment.center,
+//               child: RotatedBox(
+//                 quarterTurns: 3,
+//                 child: Text(
+//                   'Amount',
+//                   style: AppStyles.customTextStyle(
+//                     context,
+//                     Constant.BLACK_PRIMARY,
+//                     Constant.FONT_WEIGHT_400,
+//                     Constant.CONTAINER_SIZE_14,
+//                   ),
+//                 ),
+//               ),
+//             ),
+//             SizedBox(width: Constant.SIZE_05),
+
+//             // Horizontal scrollable chart with arrow icon
+//             Expanded(
+//               child: Stack(
+//                 children: [
+//                   SingleChildScrollView(
+//                     scrollDirection: Axis.horizontal,
+//                     controller: _scrollController,
+//                     child: SizedBox(
+//                       width: widget.months.length * barWidth,
+//                       height: Constant.CONTAINER_SIZE_200,
+//                       child: BarChart(
+//                         BarChartData(
+//                           alignment: BarChartAlignment.spaceAround,
+//                           maxY: widget.maxY == 0 ? 10000 : widget.maxY,
+//                           barTouchData: BarTouchData(enabled: false),
+//                           borderData: FlBorderData(show: false),
+//                           gridData: const FlGridData(show: false),
+//                           titlesData: FlTitlesData(
+//                             leftTitles: AxisTitles(
+//                               sideTitles: SideTitles(
+//                                 showTitles: true,
+//                                 reservedSize: 40,
+//                                 interval: 20000,
+//                                 getTitlesWidget: (value, _) {
+//                                   final int intValue = value.toInt();
+//                                   if (intValue % 20000 != 0) return SizedBox();
+//                                   return Text(
+//                                     '${(intValue ~/ 1000)}k',
+//                                     style:
+//                                         TextStyle(fontSize: Constant.SIZE_10),
+//                                   );
+//                                 },
+//                               ),
+//                             ),
+//                             bottomTitles: AxisTitles(
+//                               sideTitles: SideTitles(
+//                                 showTitles: true,
+//                                 getTitlesWidget: (value, _) {
+//                                   if (value.toInt() >= widget.months.length) {
+//                                     return const SizedBox();
+//                                   }
+//                                   return Padding(
+//                                     padding:
+//                                         EdgeInsets.only(top: Constant.SIZE_04),
+//                                     child: Text(
+//                                       widget.months[value.toInt()]
+//                                           .substring(0, 3),
+//                                       style: TextStyle(
+//                                           fontSize: Constant.CONTAINER_SIZE_12),
+//                                     ),
+//                                   );
+//                                 },
+//                               ),
+//                             ),
+//                             rightTitles: const AxisTitles(
+//                                 sideTitles: SideTitles(showTitles: false)),
+//                             topTitles: const AxisTitles(
+//                                 sideTitles: SideTitles(showTitles: false)),
+//                           ),
+//                           barGroups: List.generate(widget.months.length, (i) {
+//                             return BarChartGroupData(x: i, barRods: [
+//                               BarChartRodData(
+//                                 toY: widget.creditData[i],
+//                                 color: Constant.GREEN_PRIMARY,
+//                                 width: Constant.SIZE_10,
+//                                 borderRadius:
+//                                     BorderRadius.circular(Constant.SIZE_04),
+//                               ),
+//                               BarChartRodData(
+//                                 toY: widget.paymentData[i],
+//                                 color: Constant.BLACK_PRIMARY,
+//                                 width: Constant.SIZE_10,
+//                                 borderRadius:
+//                                     BorderRadius.circular(Constant.SIZE_04),
+//                               ),
+//                             ]);
+//                           }),
+//                         ),
+//                       ),
+//                     ),
+//                   ),
+//                   // Toggle scroll button
+//                   // Positioned(
+//                   //   right: 0,
+//                   //   top: 0,
+//                   //   bottom: 0,
+//                   //   child: IconButton(
+//                   //     icon:
+//                   //         Icon(_atEnd ? Icons.arrow_back : Icons.arrow_forward),
+//                   //     onPressed: _toggleScroll,
+//                   //   ),
+//                   // ),
+//                   Positioned(
+//                     right: 0,
+//                     top: 0,
+//                     bottom: 0,
+//                     child: GestureDetector(
+//                       onTap: _toggleScroll,
+//                       child: _atEnd
+//                           ? const ShimmerArrows(
+//                               direction: ShimmerArrowDirection.backward)
+//                           : const ShimmerArrows(
+//                               direction: ShimmerArrowDirection.forward),
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//             ),
+//           ],
+//         ),
+//         SizedBox(
+//           height: Constant.CONTAINER_SIZE_30,
+//           child: Center(
+//             child: Text(
+//               'Months',
+//               style: AppStyles.customTextStyle(
+//                 context,
+//                 Constant.BLACK_PRIMARY,
+//                 Constant.FONT_WEIGHT_400,
+//                 Constant.CONTAINER_SIZE_14,
+//               ),
+//             ),
+//           ),
+//         ),
+//       ],
+//     );
+//   }
+// }
+
 class BarChartWithScroll extends StatefulWidget {
   final List<double> creditData;
   final List<double> paymentData;
@@ -775,36 +969,32 @@ class _BarChartWithScrollState extends State<BarChartWithScroll> {
 
   @override
   Widget build(BuildContext context) {
-    final barWidth = Constant.CONTAINER_SIZE_40;
+    const barWidth = 10.0; // width of each individual bar
+    const groupSpacing = 35.0; // horizontal gap between months
+    final chartWidth = widget.months.length * (barWidth * 2 + groupSpacing);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Rotated Y-axis label
+            // Y-axis label
             Container(
-              height: Constant.CONTAINER_SIZE_200,
+              height: 200,
               alignment: Alignment.center,
               child: RotatedBox(
                 quarterTurns: 3,
                 child: Text(
                   'Amount',
-                  style: AppStyles.customTextStyle(
-                    context,
-                    Constant.BLACK_PRIMARY,
-                    Constant.FONT_WEIGHT_400,
-                    Constant.CONTAINER_SIZE_14,
-                  ),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
                 ),
               ),
             ),
-            SizedBox(width: Constant.SIZE_05),
+            const SizedBox(width: 5),
 
-            // Horizontal scrollable chart with arrow icon
+            // Scrollable chart
             Expanded(
               child: Stack(
                 children: [
@@ -812,11 +1002,12 @@ class _BarChartWithScrollState extends State<BarChartWithScroll> {
                     scrollDirection: Axis.horizontal,
                     controller: _scrollController,
                     child: SizedBox(
-                      width: widget.months.length * barWidth,
-                      height: Constant.CONTAINER_SIZE_200,
+                      width: chartWidth,
+                      height: 200,
                       child: BarChart(
                         BarChartData(
-                          alignment: BarChartAlignment.spaceAround,
+                          alignment: BarChartAlignment.start,
+                          groupsSpace: groupSpacing,
                           maxY: widget.maxY == 0 ? 10000 : widget.maxY,
                           barTouchData: BarTouchData(enabled: false),
                           borderData: FlBorderData(show: false),
@@ -829,12 +1020,9 @@ class _BarChartWithScrollState extends State<BarChartWithScroll> {
                                 interval: 20000,
                                 getTitlesWidget: (value, _) {
                                   final int intValue = value.toInt();
-                                  if (intValue % 20000 != 0) return SizedBox();
-                                  return Text(
-                                    '${(intValue ~/ 1000)}k',
-                                    style:
-                                        TextStyle(fontSize: Constant.SIZE_10),
-                                  );
+                                  if (intValue % 20000 != 0) return const SizedBox();
+                                  return Text('${(intValue ~/ 1000)}k',
+                                      style: const TextStyle(fontSize: 10));
                                 },
                               ),
                             ),
@@ -842,60 +1030,45 @@ class _BarChartWithScrollState extends State<BarChartWithScroll> {
                               sideTitles: SideTitles(
                                 showTitles: true,
                                 getTitlesWidget: (value, _) {
-                                  if (value.toInt() >= widget.months.length) {
-                                    return const SizedBox();
-                                  }
+                                  final index = value.toInt();
+                                  if (index >= widget.months.length) return const SizedBox();
                                   return Padding(
-                                    padding:
-                                        EdgeInsets.only(top: Constant.SIZE_04),
+                                    padding: const EdgeInsets.only(top: 4),
                                     child: Text(
-                                      widget.months[value.toInt()]
-                                          .substring(0, 3),
-                                      style: TextStyle(
-                                          fontSize: Constant.CONTAINER_SIZE_12),
+                                      widget.months[index].substring(0, 3),
+                                      style: const TextStyle(fontSize: 12),
                                     ),
                                   );
                                 },
                               ),
                             ),
-                            rightTitles: const AxisTitles(
-                                sideTitles: SideTitles(showTitles: false)),
-                            topTitles: const AxisTitles(
-                                sideTitles: SideTitles(showTitles: false)),
+                            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                           ),
                           barGroups: List.generate(widget.months.length, (i) {
-                            return BarChartGroupData(x: i, barRods: [
-                              BarChartRodData(
-                                toY: widget.creditData[i],
-                                color: Constant.GREEN_PRIMARY,
-                                width: Constant.SIZE_10,
-                                borderRadius:
-                                    BorderRadius.circular(Constant.SIZE_04),
-                              ),
-                              BarChartRodData(
-                                toY: widget.paymentData[i],
-                                color: Constant.BLACK_PRIMARY,
-                                width: Constant.SIZE_10,
-                                borderRadius:
-                                    BorderRadius.circular(Constant.SIZE_04),
-                              ),
-                            ]);
+                            return BarChartGroupData(
+                              x: i,
+                              barRods: [
+                                BarChartRodData(
+                                  toY: widget.creditData[i],
+                                  color: Colors.green,
+                                  width: barWidth,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                BarChartRodData(
+                                  toY: widget.paymentData[i],
+                                  color: Colors.black,
+                                  width: barWidth,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              ],
+                            );
                           }),
                         ),
                       ),
                     ),
                   ),
-                  // Toggle scroll button
-                  // Positioned(
-                  //   right: 0,
-                  //   top: 0,
-                  //   bottom: 0,
-                  //   child: IconButton(
-                  //     icon:
-                  //         Icon(_atEnd ? Icons.arrow_back : Icons.arrow_forward),
-                  //     onPressed: _toggleScroll,
-                  //   ),
-                  // ),
+                  // Scroll toggle arrow
                   Positioned(
                     right: 0,
                     top: 0,
@@ -903,10 +1076,8 @@ class _BarChartWithScrollState extends State<BarChartWithScroll> {
                     child: GestureDetector(
                       onTap: _toggleScroll,
                       child: _atEnd
-                          ? const ShimmerArrows(
-                              direction: ShimmerArrowDirection.backward)
-                          : const ShimmerArrows(
-                              direction: ShimmerArrowDirection.forward),
+                          ? const ShimmerArrows(direction: ShimmerArrowDirection.backward)
+                          : const ShimmerArrows(direction: ShimmerArrowDirection.forward),
                     ),
                   ),
                 ],
@@ -914,21 +1085,10 @@ class _BarChartWithScrollState extends State<BarChartWithScroll> {
             ),
           ],
         ),
-        SizedBox(
-          height: Constant.CONTAINER_SIZE_30,
-          child: Center(
-            child: Text(
-              'Months',
-              style: AppStyles.customTextStyle(
-                context,
-                Constant.BLACK_PRIMARY,
-                Constant.FONT_WEIGHT_400,
-                Constant.CONTAINER_SIZE_14,
-              ),
-            ),
-          ),
-        ),
+        const SizedBox(height: 30),
+        const Text('Months', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400)),
       ],
     );
   }
 }
+

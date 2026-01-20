@@ -984,20 +984,69 @@ final updateCertificateProvider = FutureProvider.autoDispose
   // }
 });
 
+// final updateAdminProfileProvider = FutureProvider.autoDispose
+//     .family<SuccessErrorMessageModel, Map<String, dynamic>>(
+//         (ref, params) async {
+//   // final networkConnected = ref.watch(networkProvider);
+//   // if (networkConnected) {
+//   try {
+//     var loginService = ref.read(loginApiProvider);
+//     // int petrolPumpID = params['petrolPumpID'] ?? 0;
+//     String partUrl = params['url'] as String? ?? "";
+//     String jsonKey1 = params['jsonKey1'] as String? ?? "";
+
+//     Map<String, dynamic> json1 =
+//         Map<String, dynamic>.from(params['jsonData'] ?? {});
+//     File? image1 = params['image1'] as File? ?? File("");
+//     String imageKey1 = params['filekeyname1'] as String? ?? "";
+
+//     String url = '${NetworkUrl.BASE_URL}$partUrl';
+
+//     var responseData = await loginService.putMultiplePurchaseFormDataServices(
+//       url,
+//       jsonKey1,
+//       json.encode(json1),
+//       0,
+//       imageKey1,
+//       image1,
+//       "",
+//       "",
+//       "",
+//       File(''),
+//       "",
+//       [],
+//     );
+
+//     Utils.printLog("Responce in Provider $responseData");
+//     return responseData;
+//   } catch (e) {
+//     throw ('Failed to load');
+//   }
+//   // } else {
+//   //   throw (StringsUtil.NO_CONNECTION_TEXT);
+//   // }
+// });
+
 final updateAdminProfileProvider = FutureProvider.autoDispose
     .family<SuccessErrorMessageModel, Map<String, dynamic>>(
         (ref, params) async {
-  // final networkConnected = ref.watch(networkProvider);
-  // if (networkConnected) {
   try {
     var loginService = ref.read(loginApiProvider);
-    // int petrolPumpID = params['petrolPumpID'] ?? 0;
+
     String partUrl = params['url'] as String? ?? "";
     String jsonKey1 = params['jsonKey1'] as String? ?? "";
-
     Map<String, dynamic> json1 =
         Map<String, dynamic>.from(params['jsonData'] ?? {});
-    File? image1 = params['image1'] as File? ?? File("");
+
+    dynamic imageParam = params['image1'];
+    File image1;
+    if (imageParam is File) {
+      image1 = imageParam;
+    } else {
+      // If no new image, pass empty file
+      image1 = File("");
+    }
+
     String imageKey1 = params['filekeyname1'] as String? ?? "";
 
     String url = '${NetworkUrl.BASE_URL}$partUrl';
@@ -1017,15 +1066,14 @@ final updateAdminProfileProvider = FutureProvider.autoDispose
       [],
     );
 
-    Utils.printLog("Responce in Provider $responseData");
+    Utils.printLog("Response in Provider: $responseData");
     return responseData;
   } catch (e) {
+    Utils.printLog("Error in provider: $e");
     throw ('Failed to load');
   }
-  // } else {
-  //   throw (StringsUtil.NO_CONNECTION_TEXT);
-  // }
 });
+
 
 final getCSOReportsViewProvider = FutureProvider.autoDispose
     .family<GetCsoReportsViewModel, String>((ref, params) async {

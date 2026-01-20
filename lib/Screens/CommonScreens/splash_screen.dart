@@ -34,6 +34,9 @@ class _SplashScreenState extends State<SplashScreen> {
     // debugPrint(" [SplashScreen] isFirstTime: $isFirstTime");
     // debugPrint(" [SplashScreen] role: $role");
 
+
+    
+
     String route = '/login';
 
     if (lastLoginStr != null) {

@@ -1,0 +1,13 @@
+DDo mapping 
+
+1. from gstin and to gstin selection not proper 
+2. after mapping not refreshing
+
+3gst in profile screen dont have bank details data (backend)
+
+4.mail is not getting triggered (user & password )- backend
+5. ddo dashboard api not ready (backend)  .
+
+6. loading is starting late in list - preforma advice 
+
+7.

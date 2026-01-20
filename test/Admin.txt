@@ -1,0 +1,85 @@
+Admin:::::::::::::::
+GSTIN master
+
+ - hide gstin Name not mandatory                                       -done
+
+-Bank
+ Effective date should be current date                                 -done
+
+Monthly gst tds
+
+- difference will be (paid - declare), amount should be right aligned  - done
+
+
+
+  remark -> status                                                       -done
+
+  Fully Compliance                                                       -done
+  Partial Compliance                                                     -done
+
+quarterly :::::
+total challan amount - deducted amount                                   -done
+
+  Fully Compliance                                                       -done
+  Partial Compliance                                                     -done
+
+
+GstIn :::::::::::
+
+Add quarterly and monthly tds report as admin                           -done
+
+DDO==========================
+
+- DDO/ddo code/gstin  number add in the title                            -done
+
+Sales(as Left Menu)                                                    -done
+
+  - Proforma Advice
+  - Receipt
+  - shortfall
+  - Invoice 
+  - Credit Note
+
+Customer
+
+- For Govt notification will be auto populated in add customer   
+- Validation of customer gst 1 should be last but 3rd character      -done
+
+Bank
+
+ - Auto reflection of ddo name                                 -done
+ - Effective date will be always current date                  -done
+ - Inactive bank is not showing
+
+Proforma Advice
+
+ - hsn code not showing in list preview
+ - customer declared notification can be removed
+ - Fit to the page for print
+ - After delete it should refresh PA number
+ - GST calculation template is not showing
+ - GST for rcm is not showing in preview
+ - RCM not calculating gst for different state code
+
+Receipt
+  
+  - other also payment reference no. should be mandatory       --done
+  - save and generate should show pop up and navigate to invoice list,      back button to back to receipts                                                                                            -done
+  - remark for short fall
+
+Invoice : 
+
+  - Logic for invoice number is not correct showing two time for same number  
+  - Preview for invoice is needed
+
+Monthly : 
+  - all previous year financial year should show
+  - Monthly once, if already entered should not allow to entered. 
+  - Edit and delete option 
+  - arn should not be duplicated
+
+quarterly 
+
+  - provisional receipt should not be repeated
+  - Edit and delete option 
+  - fy, return type and quarter always only once

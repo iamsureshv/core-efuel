@@ -1,3 +1,4 @@
+
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_calculation_screens/create_fuel_sale.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_calculation_screens/create_payment_sale_calculation.dart';
 import 'package:efuelsoft/common/app_imports.dart';
@@ -48,7 +49,6 @@ class _SummaryReportBottomSheetState
 
   Future<void> submitData() async {
     Utils.showCustomDialogueBox(
-      // ignore: use_build_context_synchronously
       context: context,
       title: widget.isEdit
           ? StringsUtil.CONFIRM_UPDATE_HEADER
@@ -61,10 +61,7 @@ class _SummaryReportBottomSheetState
 
         final isConnected =
             await ref.read(networkProvider.notifier).isNetworkAvailable();
-        if (!isConnected) {
-          Utils.printLog(StringsUtil.NO_CONNECTION_TEXT);
-          return;
-        }
+        if (!isConnected) return;
 
         try {
           setState(() => _isLoading = true);
@@ -77,41 +74,23 @@ class _SummaryReportBottomSheetState
                 : "${NetworkUrl.createSalesCalculationUrl}?petrolPumpId=$petrolPumpId&userId=$loginUserId",
           };
 
-          Utils.printLog(" sale cal save data :::: $savedData");
-          Utils.printLog(
-              " sale cal save data totalAmount:::: ${savedData.totalAmount}");
+          final SuccessErrorMessageModel responseData =
+              widget.isEdit
+                  ? await ref
+                      .read(updateSalesCalculationProvider(params).future)
+                  : await ref
+                      .read(createSalesCalculationProvider(params).future);
 
-          final SuccessErrorMessageModel responseData;
-          if (widget.isEdit) {
-            responseData =
-                await ref.read(updateSalesCalculationProvider(params).future);
-          } else {
-            responseData =
-                await ref.read(createSalesCalculationProvider(params).future);
-          }
-
-          final hasError = responseData.error?.isNotEmpty == true;
-          final hasMessage = responseData.message?.isNotEmpty == true;
-
-          if (hasError) {
+          if (responseData.error?.isNotEmpty == true) {
             Utils.showToasts(
-                responseData.error ?? "",
-                // ignore: use_build_context_synchronously
-                context,
-                ToastGravity.CENTER);
-          } else if (hasMessage) {
+                responseData.error!, context, ToastGravity.CENTER);
+          } else if (responseData.message?.isNotEmpty == true) {
             ref.invalidate(getDensityListProvider);
-            // Show success and navigate
             Utils.showToasts(
-                responseData.message!,
-                // ignore: use_build_context_synchronously
-                context,
-                ToastGravity.CENTER);
-            // ignore: use_build_context_synchronously
-            NavUtil.navigateToPushScreen(context, const SalesListTabScreen());
+                responseData.message!, context, ToastGravity.CENTER);
+            NavUtil.navigateToPushScreen(
+                context, const SalesListTabScreen());
           }
-        } catch (e) {
-          Utils.printLog('Error during submission: $e');
         } finally {
           if (mounted) setState(() => _isLoading = false);
         }
@@ -119,7 +98,34 @@ class _SummaryReportBottomSheetState
     );
   }
 
-  Widget buildProductDetails(GetCreateNonFuelDetails? data) {
+  /// FORMAT AMOUNT
+  String formatAmount(double? amount) =>
+      (amount ?? 0.0).toStringAsFixed(2);
+
+  /// 🔥 FUEL GROUPING (ONLY ADDITION)
+  Map<String, Map<String, double>> groupFuelSales(List<dynamic> fuelSales) {
+    final Map<String, Map<String, double>> grouped = {};
+    print("Grouping fuel sales: $fuelSales");
+
+    for (final fuel in fuelSales) {
+      final fuelType = fuel.fuelType ?? 'Unknown';
+      final qty = (fuel.quantity as num?)?.toDouble() ?? 0.0;
+      final amount = (fuel.salesAmount as num?)?.toDouble() ?? 0.0;
+
+      grouped.putIfAbsent(
+        fuelType,
+        () => {'quantity': 0.0, 'amount': 0.0},
+      );
+
+      grouped[fuelType]!['quantity'] =
+          grouped[fuelType]!['quantity']! + qty;
+      grouped[fuelType]!['amount'] =
+          grouped[fuelType]!['amount']! + amount;
+    }
+
+    return grouped;
+  }
+    Widget buildProductDetails(GetCreateNonFuelDetails? data) {
     if (data == null || data.nonFuelSales == null) {
       return const SizedBox.shrink();
     }
@@ -180,53 +186,43 @@ class _SummaryReportBottomSheetState
     );
   }
 
-  String getFormattedDate(DateTime date) {
-    return DateFormat('dd/MM/yyyy').format(date);
-  }
-
-  String formatAmount(double? amount) {
-    if (amount == null) return "0.00";
-    return amount.toStringAsFixed(2);
-  }
-
   @override
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
     final screenHeight = mediaQuery.size.height;
-    final openingBalance = ref.watch(openingBalanceProvider);
+
     final fuelSales = ref.watch(fuelSaleResponsesProvider);
+    final groupedFuelSales = groupFuelSales(fuelSales);
+
+    Utils.printLog("Fuel Sales in bottom sheet: $fuelSales");
+
     final totalGiven = ref.watch(totalCreditGivenProvider);
     final totalReceived = ref.watch(totalCreditReceivedProvider);
-    final totalAdvance = ref.watch(totalAdvanceSalaryProvider);
+    final advanceSalaryExpense =
+        ref.watch(totalAdvanceSalaryExpenseProvider);
     final nonfuelSaleDetails = ref.watch(nonFuelSaleDataProvider);
 
-    Text("Fuel Sales: $fuelSales");
-    Text("Credit Received: $totalReceived");
-    Text("Advance Salary: $totalAdvance");
-    Utils.printLog("opening balance bottom shreeef :: $openingBalance");
     final totalDgFuel = ref.watch(totalDgFuelAmountProvider);
     final otherexpense = ref.watch(totalExpenseAmountProvider);
-    final advanceSalaryExpense = ref.watch(totalAdvanceSalaryExpenseProvider);
-
     final totalPayment = ref.watch(totalPaymentAmountProvider);
     final carryForward = ref.watch(totalCarryForwardAmountProvider);
-    final grandaTotalPayment = totalPayment + carryForward;
 
+    final grandaTotalPayment = totalPayment + carryForward;
     final grandtotalExpanse = totalDgFuel + otherexpense;
 
     final totalfuelSales = fuelSales.fold<double>(
       0.0,
-      (prev, fuel) => prev + (fuel.salesAmount ?? 0.0),
+      (prev, fuel) => prev + ((fuel.salesAmount as num?)?.toDouble() ?? 0.0),
     );
-    double openingBalancess =
+
+    final openingBalancess =
         double.tryParse(widget.openingBalance ?? "0.0") ?? 0.0;
 
-    Utils.printLog(" totalfuelSales : $totalfuelSales");
     final totalNonFuelSales = nonfuelSaleDetails?.nonFuelSales
-            ?.expand((category) => category.productType ?? [])
-            .expand((productType) => productType.product ?? [])
+            ?.expand((c) => c.productType ?? [])
+            .expand((p) => p.product ?? [])
             .fold<double>(
-                0.0, (sum, product) => sum + (product.total ?? 0.0)) ??
+                0.0, (sum, p) => sum + (p.total ?? 0.0)) ??
         0.0;
 
     final totalSale = (totalfuelSales +
@@ -235,20 +231,12 @@ class _SummaryReportBottomSheetState
             openingBalancess) -
         (totalGiven + grandtotalExpanse + advanceSalaryExpense);
 
-    Utils.printLog(" totalExpanse : $grandtotalExpanse");
-    Utils.printLog(" totalReceived : $totalReceived");
-    Utils.printLog(" carryForward : $carryForward");
-    Utils.printLog(" advanceSalaryExpense : $advanceSalaryExpense");
-    Utils.printLog(" otherexpense : $otherexpense");
-    Utils.printLog(" totalDgFuel : $totalDgFuel");
-
     return Stack(
       children: [
         Padding(
           padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: 0,
               maxHeight: screenHeight * 0.7,
             ),
             child: Column(
@@ -256,6 +244,7 @@ class _SummaryReportBottomSheetState
               children: [
                 const DragIndicatorWidget(),
                 SizedBox(height: Constant.CONTAINER_SIZE_12),
+
                 Text(
                   widget.header,
                   style: AppStyles.customTextStyle(
@@ -264,178 +253,86 @@ class _SummaryReportBottomSheetState
                       Constant.FONT_WEIGHT_600,
                       Constant.CONTAINER_SIZE_20),
                 ),
+
                 SizedBox(height: Constant.CONTAINER_SIZE_16),
-                // Scrollable content
+
                 Expanded(
                   child: SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        SingleChildScrollView(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                        _buildKeyValueRow(
+                            'Opening Balance',
+                            widget.openingBalance ?? "0.0",
+                            isHighlighted: true),
+
+                        SizedBox(height: Constant.SIZE_10),
+
+                        /// 🔥 FUEL SALES (UI SAME)
+                        Text("Fuel Sales",
+                            style: AppStyles.customTextStyle(
+                                context,
+                                Constant.BLACK_PRIMARY,
+                                Constant.FONT_WEIGHT_500,
+                                Constant.CONTAINER_SIZE_16)),
+                        SizedBox(height: Constant.SIZE_06),
+
+                        ...groupedFuelSales.entries.map((entry) {
+                          final fuelType = entry.key;
+                          final qty = entry.value['quantity'] ?? 0.0;
+                          final amount = entry.value['amount'] ?? 0.0;
+
+                          return Column(
                             children: [
-                              _buildKeyValueRow('Opening Balance',
-                                  widget.openingBalance ?? "0.0",
-                                  isHighlighted: true),
-                              SizedBox(height: Constant.SIZE_10),
-
-                              // Fuel Sales
-                              Text("Fuel Sales",
-                                  style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.BLACK_PRIMARY,
-                                      Constant.FONT_WEIGHT_500,
-                                      Constant.CONTAINER_SIZE_16)),
-                              SizedBox(height: Constant.SIZE_06),
-
-                              ...List.generate(fuelSales.length, (index) {
-                                final fuel = fuelSales[index];
-                                return Column(
-                                  children: [
-                                    _buildKeyValueRow(
-                                      "${fuel.fuelType} (${fuel.quantity?.toStringAsFixed(2)} ltr)",
-                                      formatAmount(fuel.salesAmount),
-                                    ),
-                                    if (index < fuelSales.length - 1)
-                                      const Divider(thickness: 0.5),
-                                  ],
-                                );
-                              }),
-                              SizedBox(height: Constant.SIZE_10),
-                              buildProductDetails(nonfuelSaleDetails),
-                              SizedBox(height: Constant.SIZE_10),
-                              _buildKeyValueRow('Credit Payment (Cash)',
-                                  formatAmount(totalReceived),
-                                  isHighlighted: true),
-                              SizedBox(height: Constant.SIZE_10),
-                              _buildKeyValueRow('Credit Given',
-                                  '-${formatAmount(totalGiven)}',
-                                  isHighlighted: true),
-                              SizedBox(height: Constant.SIZE_10),
-                              _buildKeyValueRow('Adavance Salary',
-                                  '-${formatAmount(advanceSalaryExpense)}',
-                                  isHighlighted: true),
-                              SizedBox(height: Constant.SIZE_10),
-
-                              _buildKeyValueRow('Expenses',
-                                  '-${formatAmount(grandtotalExpanse)}',
-                                  isHighlighted: true),
-                              SizedBox(height: Constant.SIZE_10),
-
                               _buildKeyValueRow(
-                                  'Total Sales', formatAmount(totalSale),
-                                  isHighlighted: true),
-
-                              SizedBox(height: Constant.SIZE_10),
-
-                              _buildKeyValueRow('Total Payment ',
-                                  formatAmount(grandaTotalPayment),
-                                  isHighlighted: true),
-                              SizedBox(height: Constant.SIZE_10),
-
-                              Padding(
-                                padding: EdgeInsets.symmetric(
-                                    vertical: Constant.SIZE_08),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: RichText(
-                                        text: TextSpan(
-                                          style: AppStyles.customTextStyle(
-                                            context,
-                                            Constant.BLACK_PRIMARY,
-                                            Constant.FONT_WEIGHT_500,
-                                            Constant.CONTAINER_SIZE_16,
-                                          ),
-                                          children: [
-                                            const TextSpan(
-                                                text: 'Total sale ('),
-                                            TextSpan(
-                                              text: '-',
-                                              style: AppStyles.customTextStyle(
-                                                context,
-                                                Constant.RED_PRIMARY,
-                                                Constant.FONT_WEIGHT_500,
-                                                Constant.CONTAINER_SIZE_16,
-                                              ),
-                                            ),
-                                            const TextSpan(
-                                                text: ') Total  Payment '),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    Text(
-                                      ":",
-                                      style: TextStyle(
-                                          fontSize: Constant.CONTAINER_SIZE_14),
-                                    ),
-                                    Expanded(
-                                      child: Align(
-                                        alignment: Alignment.centerRight,
-                                        child: Column(
-                                          children: [
-                                            Text(
-                                              "Closing Balance",
-                                              style: AppStyles.customTextStyle(
-                                                  context,
-                                                  Constant.BLACK_SECONDARY,
-                                                  Constant.FONT_WEIGHT_400,
-                                                  Constant.CONTAINER_SIZE_14),
-                                            ),
-                                            Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                SvgPicture.asset(
-                                                    ImageAndSvgUtils.RUPEE_SVG,
-                                                    color: (double.tryParse(
-                                                                    formatAmount(
-                                                                        totalSale -
-                                                                            grandaTotalPayment)) ??
-                                                                0) <
-                                                            0
-                                                        ? Constant.RED_PRIMARY
-                                                        : Constant
-                                                            .BLACK_PRIMARY,
-                                                    width: Constant
-                                                        .CONTAINER_SIZE_12,
-                                                    height: Constant
-                                                        .CONTAINER_SIZE_12),
-                                                SizedBox(
-                                                    width: Constant.SIZE_04),
-                                                Text(
-                                                  formatAmount(totalSale -
-                                                      grandaTotalPayment),
-                                                  style:
-                                                      AppStyles.customTextStyle(
-                                                    context,
-                                                    (double.tryParse(formatAmount(
-                                                                    totalSale -
-                                                                        grandaTotalPayment)) ??
-                                                                0) <
-                                                            0
-                                                        ? Constant.RED_PRIMARY
-                                                        : Constant
-                                                            .BLACK_PRIMARY,
-                                                    Constant.FONT_WEIGHT_500,
-                                                    Constant.CONTAINER_SIZE_16,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                "$fuelType (${qty.toStringAsFixed(2)} ltr)",
+                                formatAmount(amount),
                               ),
+                              const Divider(thickness: 0.5),
                             ],
-                          ),
-                        ),
-                        SizedBox(height: Constant.CONTAINER_SIZE_20),
+                          );
+                        }).toList(),
+
+                        SizedBox(height: Constant.SIZE_10),
+                        buildProductDetails(nonfuelSaleDetails),
+                        SizedBox(height: Constant.SIZE_10),
+
+                        _buildKeyValueRow('Credit Payment (Cash)',
+                            formatAmount(totalReceived),
+                            isHighlighted: true),
+
+                        SizedBox(height: Constant.SIZE_10),
+
+                        _buildKeyValueRow(
+                            'Credit Given',
+                            '-${formatAmount(totalGiven)}',
+                            isHighlighted: true),
+
+                        SizedBox(height: Constant.SIZE_10),
+
+                        _buildKeyValueRow(
+                            'Adavance Salary',
+                            '-${formatAmount(advanceSalaryExpense)}',
+                            isHighlighted: true),
+
+                        SizedBox(height: Constant.SIZE_10),
+
+                        _buildKeyValueRow(
+                            'Expenses',
+                            '-${formatAmount(grandtotalExpanse)}',
+                            isHighlighted: true),
+
+                        SizedBox(height: Constant.SIZE_10),
+
+                        _buildKeyValueRow('Total Sales',
+                            formatAmount(totalSale),
+                            isHighlighted: true),
+
+                        SizedBox(height: Constant.SIZE_10),
+
+                        _buildKeyValueRow('Total Payment',
+                            formatAmount(grandaTotalPayment),
+                            isHighlighted: true),
                       ],
                     ),
                   ),
@@ -462,66 +359,14 @@ class _SummaryReportBottomSheetState
             ),
           ),
         ),
+
         if (_isLoading)
-          Positioned.fill(
-            child: Container(
-              color: Constant.transparent,
-              child: Center(
-                child: ColorLoader3(),
-              ),
-            ),
+          const Positioned.fill(
+            child: Center(child: ColorLoader3()),
           ),
       ],
     );
   }
-  //   return Stack(
-  //     children: [
-  //       Padding(
-  //         padding: EdgeInsets.all(Constant.CONTAINER_SIZE_16),
-  //         child: ConstrainedBox(
-  //           constraints: BoxConstraints(
-  //             minHeight: 0,
-  //             maxHeight: screenHeight * 0.7,
-  //           ),
-  //           child: SingleChildScrollView(
-  //             child: Column(
-  //               crossAxisAlignment: CrossAxisAlignment.start,
-  //               mainAxisSize: MainAxisSize.min,
-  //               children: [
-  //              SizedBox(
-  //                   width: double.infinity,
-  //                   height: Constant.CONTAINER_SIZE_48,
-  //                   child: ElevatedButton(
-  //                     style: AppStyles.alertBoxButtonStyle(),
-  //                     onPressed: submitData,
-  //                     child: Text(widget.isEdit ? 'Update' : 'Submit',
-  //                         style: AppStyles.customTextStyle(
-  //                             context,
-  //                             Constant.WHITE_PRIMARY,
-  //                             Constant.FONT_WEIGHT_500,
-  //                             Constant.CONTAINER_SIZE_16)),
-  //                   ),
-  //                 ),
-  //               ],
-  //             ),
-  //           ),
-  //         ),
-  //       ),
-
-  //       if (_isLoading)
-  //         Positioned.fill(
-  //           child: Container(
-  //             color: Constant.transparent,
-  //             child: Center(
-  //               child: ColorLoader3(),
-  //             ),
-  //           ),
-  //         ),
-  //     ],
-  //   );
-  // }
-
-  // ToDO create one Util
 
   Widget _buildKeyValueRow(String key, String value,
       {bool isHighlighted = false}) {
@@ -548,18 +393,14 @@ class _SummaryReportBottomSheetState
               ),
             ),
           ),
-          Text(":", style: TextStyle(fontSize: Constant.CONTAINER_SIZE_14)),
+          const Text(":"),
           Expanded(
             child: Align(
               alignment: Alignment.centerRight,
               child: RichText(
-                textAlign: TextAlign.right,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 text: TextSpan(
                   children: [
                     WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
                       child: SvgPicture.asset(
                         ImageAndSvgUtils.RUPEE_SVG,
                         width: Constant.CONTAINER_SIZE_12,

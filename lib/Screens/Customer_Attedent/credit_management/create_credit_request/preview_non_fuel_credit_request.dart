@@ -101,7 +101,7 @@ class PreviewNonFuelCreditState
                 lube.productCategory,
                 lube.productName,
                 lube.productType,
-                lube.uomQuantity?.toString() ?? '',
+                lube.price?.toString() ?? '',
               );
             },
           ),

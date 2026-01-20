@@ -1,19 +1,20 @@
+
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_calculation_screens/create_fuel_sale.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_calculation_screens/create_payment_sale_calculation.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 
 class SaleCalculationPreview extends ConsumerStatefulWidget {
-  const SaleCalculationPreview(
-      {super.key,
-      required this.isEdit,
-      required this.saleDate,
-      required this.openingBalance,
-      this.saleId});
+  const SaleCalculationPreview({
+    super.key,
+    required this.isEdit,
+    required this.saleDate,
+    required this.openingBalance,
+    this.saleId,
+  });
 
   final bool isEdit;
   final String? saleId;
   final String? saleDate;
-
   final String openingBalance;
 
   @override
@@ -24,7 +25,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
     with TickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
   int currentTabIndex = 0;
-  String totalAmount = "";
+  String totalAmount = "0.00";
 
   late TabController _mainTabController;
 
@@ -35,11 +36,12 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
     "Expense",
     "Payment"
   ];
+
   @override
   void initState() {
     super.initState();
-    _calculateTotalAmount();
     _mainTabController = TabController(length: mainTabs.length, vsync: this);
+    _calculateTotalAmount();
   }
 
   @override
@@ -48,13 +50,10 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
     super.dispose();
   }
 
+  // Utility method to format double to 2 decimal digits
+  String formatAmount(double value) => value.toStringAsFixed(2);
+
   void _calculateTotalAmount() {
-    // final computedTotal = ref.read(totalSaleAmountProvider);
-    // final totalPayment = ref.read(totalPaymentAmountProvider);
-
-    // final balanceAmount = computedTotal - totalPayment;
-
-    // Set value in state
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final openingBalance = ref.watch(openingBalanceProvider);
       final fuelSales = ref.watch(fuelSaleResponsesProvider);
@@ -63,57 +62,53 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
       final totalAdvance = ref.watch(totalAdvanceSalaryProvider);
       final nonfuelSaleDetails = ref.watch(nonFuelSaleDataProvider);
 
-      Text("Credit Given: $totalGiven");
-      Text("Credit Received: $totalReceived");
-      Text("Advance Salary: $totalAdvance");
-      Utils.printLog("openingBalance :: $openingBalance");
       final totalDgFuel = ref.watch(totalDgFuelAmountProvider);
-      final otherexpense = ref.watch(totalExpenseAmountProvider);
+      final otherExpense = ref.watch(totalExpenseAmountProvider);
       final advanceSalaryExpense = ref.watch(totalAdvanceSalaryExpenseProvider);
-
       final totalPayment = ref.watch(totalPaymentAmountProvider);
       final carryForward = ref.watch(totalCarryForwardAmountProvider);
-      final grandaTotalPayment = totalPayment + carryForward;
 
-      final GrandtotalExpanse =
-          totalDgFuel + otherexpense + advanceSalaryExpense;
+      final grandTotalPayment = totalPayment + carryForward;
+      final grandTotalExpense = totalDgFuel + otherExpense + advanceSalaryExpense;
 
-      final totalfuelSales = fuelSales.fold<double>(
+      final totalFuelSales = fuelSales.fold<double>(
         0.0,
         (prev, fuel) => prev + (fuel.salesAmount ?? 0.0),
       );
+
       final totalNonFuelSales = nonfuelSaleDetails?.nonFuelSales
               ?.expand((category) => category.productType ?? [])
               .expand((productType) => productType.product ?? [])
-              .fold<double>(
-                  0.0, (sum, product) => sum + (product.total ?? 0.0)) ??
+              .fold<double>(0.0, (sum, product) => sum + (product.total ?? 0.0)) ??
           0.0;
-      double openingBalances = double.tryParse(widget.openingBalance) ?? 0.0;
-      final totalSale = (totalfuelSales +
+
+      final double openingBalances = double.tryParse(widget.openingBalance) ?? 0.0;
+
+      final double totalSale = (totalFuelSales +
               totalNonFuelSales +
               totalReceived +
               openingBalances) -
-          (totalGiven + GrandtotalExpanse);
+          (totalGiven + grandTotalExpense);
+
       setState(() {
-        totalAmount = (totalSale - grandaTotalPayment).toStringAsFixed(2);
+        totalAmount = formatAmount(totalSale - grandTotalPayment);
       });
 
-      Utils.printLog("Opening balanc ${widget.openingBalance}");
-      ref
-          .read(salesCalculationProvider.notifier)
-          .setOpeningBalance(double.tryParse(widget.openingBalance) ?? 0.0);
-
-      ref
-          .read(salesCalculationProvider.notifier)
-          .setTotalAmount(double.parse(totalAmount));
+      // Update providers
+      ref.read(salesCalculationProvider.notifier)
+        ..setOpeningBalance(openingBalances)
+        ..setTotalAmount(double.tryParse(totalAmount) ?? 0.0);
     });
   }
 
   void _scrollToSelectedTab() {
     final selectedTabIndex = _mainTabController.index;
     final double offset = selectedTabIndex * 120.0;
-    _scrollController.animateTo(offset,
-        duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+    _scrollController.animateTo(
+      offset,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
   }
 
   @override
@@ -130,6 +125,7 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
       ),
       body: Column(
         children: [
+          // Opening Balance Section
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: Container(
@@ -154,11 +150,9 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
                           width: 18,
                           height: 18,
                         ),
-                        SizedBox(
-                          width: Constant.SIZE_10,
-                        ),
+                         SizedBox(width: Constant.SIZE_10),
                         Text(
-                          widget.openingBalance,
+                          formatAmount(double.tryParse(widget.openingBalance) ?? 0.0),
                           style: AppStyles.customTextStyle(
                               context,
                               Constant.BLACK_PRIMARY,
@@ -172,9 +166,10 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
               ),
             ),
           ),
-          SizedBox(
-            height: Constant.SIZE_10,
-          ),
+
+           SizedBox(height: Constant.SIZE_10),
+
+          // Tab Selector
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
             child: SingleChildScrollView(
@@ -183,7 +178,6 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
               child: Row(
                 children: List.generate(mainTabs.length, (index) {
                   final isSelected = _mainTabController.index == index;
-
                   return GestureDetector(
                     onTap: () {
                       _mainTabController.animateTo(index);
@@ -222,7 +216,10 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
               ),
             ),
           ),
+
           const SizedBox(height: 10),
+
+          // Tab View
           Expanded(
             child: TabBarView(
               controller: _mainTabController,
@@ -240,6 +237,8 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
           ),
         ],
       ),
+
+      // Bottom Bar with Total Amount
       bottomNavigationBar: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10),
         height: Constant.CONTAINER_SIZE_50,

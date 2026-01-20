@@ -478,84 +478,159 @@ class _UpdateProfileBottomSheetState
     );
   }
 
+
   void _submitUpdate() async {
-    bool validation = ref.read(addEmployeeProvider).validateUserProfile(
-          context,
-          _fullNameController.text,
-          _phoneController.text,
-          _emailController.text,
-        );
+  bool validation = ref.read(addEmployeeProvider).validateUserProfile(
+        context,
+        _fullNameController.text,
+        _phoneController.text,
+        _emailController.text,
+      );
 
-    if (validation) {
-      final hasChanged = _fullNameController.text.trim() !=
-              (widget.profile?.fullName ?? "").trim() ||
-          _phoneController.text.trim() !=
-              (widget.profile?.mobileNo ?? "").trim() ||
-          _emailController.text.trim() !=
-              (widget.profile?.companyEmail ?? "").trim() ||
-          imageFile?.path != null &&
-              imageFile?.path !=
-                  (widget.profile?.base64Image?.isNotEmpty == true
-                      ? "profile_image.jpg"
-                      : null);
-
-      if (!hasChanged) {
-        Utils.showToasts("No changes detected", context, ToastGravity.CENTER);
-        return;
-      }
-
-      setState(() => _isLoading = true);
-
-      try {
-        final params = {
-          'jsonKey1': "userData",
-          'jsonData': getUpdateCertificateJsonData(),
-          'filekeyname1': "file",
-          "image1": imageFile,
-          'url': NetworkUrl.updateProfileUrl
-        };
-
-        final response =
-            await ref.read(updateAdminProfileProvider(params).future);
-
-        final message = response.message?.isNotEmpty == true
-            ? response.message
-            : response.error;
-
-        if (message?.isNotEmpty == true) {
-          SharedPreferenceUtils.removeValueFromSF(StringsUtil.USERPROFILE);
-          ref.invalidate(getProfileDetailsProvider);
-          // ignore: use_build_context_synchronously
-          Utils.showToasts(message!, context, ToastGravity.CENTER);
-
-          if (imageFile != null && await imageFile!.exists()) {
-            await SharedPreferenceUtils.saveDataInSF(
-              StringsUtil.USERPROFILE,
-              response.updatedImageName ?? "",
-            );
-
-            final storedImage = await SharedPreferenceUtils.getStringValuesSF(
-                StringsUtil.USERPROFILE);
-            Utils.printLog(" Stored: $storedImage...");
-          } else {
-            print(" imageFile is null or does not exist.");
-          }
-
-          if (mounted) {
-            setState(() => _isLoading = false);
-            NavUtil.onBackPressed(context);
-          }
-        }
-      } catch (e) {
-        if (mounted) {
-          setState(() => _isLoading = false);
-        }
-      }
-    } else {
-      Utils.showToasts(
-          "Please Fill Mandatory Fields", context, ToastGravity.CENTER);
-    }
+  if (!validation) {
+    Utils.showToasts(
+        "Please Fill Mandatory Fields", context, ToastGravity.CENTER);
+    return;
   }
+
+  // Check if any field changed
+  final bool isNewImageSelected =
+      imageFile != null && imageFile?.path != oldFileImage?.path;
+
+  final hasChanged = _fullNameController.text.trim() !=
+          (widget.profile?.fullName ?? "").trim() ||
+      _phoneController.text.trim() !=
+          (widget.profile?.mobileNo ?? "").trim() ||
+      _emailController.text.trim() !=
+          (widget.profile?.companyEmail ?? "").trim() ||
+      isNewImageSelected;
+
+  if (!hasChanged) {
+    Utils.showToasts("No changes detected", context, ToastGravity.CENTER);
+    return;
+  }
+
+  setState(() => _isLoading = true);
+
+  try {
+    final params = {
+      'jsonKey1': "userData",
+      'jsonData': getUpdateCertificateJsonData(),
+      'filekeyname1': "file" ,
+      'image1': isNewImageSelected ? imageFile : "", 
+      'url': NetworkUrl.updateProfileUrl,
+    };
+
+    final response =
+        await ref.read(updateAdminProfileProvider(params).future);
+
+    final message = response.message?.isNotEmpty == true
+        ? response.message
+        : response.error;
+
+    if (message?.isNotEmpty == true) {
+      SharedPreferenceUtils.removeValueFromSF(StringsUtil.USERPROFILE);
+      ref.invalidate(getProfileDetailsProvider);
+
+      Utils.showToasts(message!, context, ToastGravity.CENTER);
+
+      if (isNewImageSelected && imageFile != null && await imageFile!.exists()) {
+        await SharedPreferenceUtils.saveDataInSF(
+          StringsUtil.USERPROFILE,
+          response.updatedImageName ?? "",
+        );
+      }
+
+      if (mounted) {
+        setState(() => _isLoading = false);
+        NavUtil.onBackPressed(context);
+      }
+    }
+  } catch (e) {
+    Utils.printLog("Error updating profile: $e");
+    if (mounted) setState(() => _isLoading = false);
+  }
+}
+
+
+  // void _submitUpdate() async {
+  //   bool validation = ref.read(addEmployeeProvider).validateUserProfile(
+  //         context,
+  //         _fullNameController.text,
+  //         _phoneController.text,
+  //         _emailController.text,
+  //       );
+
+  //   if (validation) {
+  //     final hasChanged = _fullNameController.text.trim() !=
+  //             (widget.profile?.fullName ?? "").trim() ||
+  //         _phoneController.text.trim() !=
+  //             (widget.profile?.mobileNo ?? "").trim() ||
+  //         _emailController.text.trim() !=
+  //             (widget.profile?.companyEmail ?? "").trim() ||
+  //         imageFile?.path != null &&
+  //             imageFile?.path !=
+  //                 (widget.profile?.base64Image?.isNotEmpty == true
+  //                     ? "profile_image.jpg"
+  //                     : null);
+
+  //     if (!hasChanged) {
+  //       Utils.showToasts("No changes detected", context, ToastGravity.CENTER);
+  //       return;
+  //     }
+
+  //     setState(() => _isLoading = true);
+
+  //     try {
+  //       final params = {
+  //         'jsonKey1': "userData",
+  //         'jsonData': getUpdateCertificateJsonData(),
+  //         'filekeyname1': "file",
+  //         "image1": imageFile?.path== widget.profile?.base64Image?"": imageFile,
+  //         'url': NetworkUrl.updateProfileUrl
+  //       };
+
+  //       final response =
+  //           await ref.read(updateAdminProfileProvider(params).future);
+
+  //       final message = response.message?.isNotEmpty == true
+  //           ? response.message
+  //           : response.error;
+
+  //       if (message?.isNotEmpty == true) {
+  //         SharedPreferenceUtils.removeValueFromSF(StringsUtil.USERPROFILE);
+  //         ref.invalidate(getProfileDetailsProvider);
+  //         // ignore: use_build_context_synchronously
+  //         Utils.showToasts(message!, context, ToastGravity.CENTER);
+
+  //         if (imageFile != null && await imageFile!.exists()) {
+  //           await SharedPreferenceUtils.saveDataInSF(
+  //             StringsUtil.USERPROFILE,
+  //             response.updatedImageName ?? "",
+  //           );
+
+  //           final storedImage = await SharedPreferenceUtils.getStringValuesSF(
+  //               StringsUtil.USERPROFILE);
+  //           Utils.printLog(" Stored: $storedImage...");
+  //         } else {
+  //           print(" imageFile is null or does not exist.");
+  //         }
+
+  //         if (mounted) {
+  //           setState(() => _isLoading = false);
+  //           NavUtil.onBackPressed(context);
+  //         }
+  //       }
+  //     } catch (e) {
+  //       if (mounted) {
+  //         setState(() => _isLoading = false);
+  //       }
+  //     }
+  //   } else {
+  //     Utils.showToasts(
+  //         "Please Fill Mandatory Fields", context, ToastGravity.CENTER);
+  //   }
+  // }
 
   Map<String, dynamic> getUpdateCertificateJsonData() {
     return {

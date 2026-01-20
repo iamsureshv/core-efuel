@@ -2432,7 +2432,9 @@ class LoginService {
       File? image2,
       String imageKey3,
       List<File> image3) async {
+        Utils.printLog("Entered service class ");
     ApiCallPresentor presenter = ApiCallPresentor();
+
 
     var response = await presenter.asyncPutMultiplePurchaseUploadPresenter(
         url,

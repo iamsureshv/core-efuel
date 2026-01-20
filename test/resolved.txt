@@ -1,0 +1,7 @@
+resolved
+
+1.in purchase only pdf is allowing its not giving option take photo from galary or take photo.
+2. in sales calculatiuon summary report volume coming large number after decimal point.
+
+internal bug
+3.Edit time fuel details are showing .

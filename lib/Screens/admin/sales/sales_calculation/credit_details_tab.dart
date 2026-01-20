@@ -113,15 +113,16 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
-                                    Text(
-                                      "₹ ${entry["amount"]?.toString() ?? '0'}",
-                                      style: AppStyles.customTextStyle(
-                                        context,
-                                        Constant.BLACK_PRIMARY,
-                                        Constant.FONT_WEIGHT_500,
-                                        Constant.CONTAINER_SIZE_16,
-                                      ),
-                                    ),
+                                   Text(
+  "₹ ${(entry["amount"] as num?)?.toStringAsFixed(2) ?? '0.00'}",
+  style: AppStyles.customTextStyle(
+    context,
+    Constant.BLACK_PRIMARY,
+    Constant.FONT_WEIGHT_500,
+    Constant.CONTAINER_SIZE_16,
+  ),
+),
+
                                   ],
                                 ),
                               ),
@@ -206,15 +207,16 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
-                                  Text(
-                                    "₹ ${entry["amount"]?.toString() ?? '0'}",
-                                    style: AppStyles.customTextStyle(
-                                      context,
-                                      Constant.BLACK_PRIMARY,
-                                      Constant.FONT_WEIGHT_500,
-                                      Constant.CONTAINER_SIZE_16,
-                                    ),
-                                  ),
+                                Text(
+  "₹ ${(entry["amount"] as num?)?.toStringAsFixed(2) ?? '0.00'}",
+  style: AppStyles.customTextStyle(
+    context,
+    Constant.BLACK_PRIMARY,
+    Constant.FONT_WEIGHT_500,
+    Constant.CONTAINER_SIZE_16,
+  ),
+),
+
                                   if (showArrow) const SizedBox(width: 5),
                                   if (showArrow)
                                     const Icon(Icons.chevron_right, size: 18),
@@ -305,7 +307,7 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
             [];
 
         double totalCreditReceived =
-            groupedCreditReceived['Cash Hand Over To The Owner']?.fold<double>(
+            groupedCreditReceived['Cash']?.fold<double>(
                   0.0,
                   (sum, e) => sum + ((e['amount'] as num?)?.toDouble() ?? 0.0),
                 ) ??
@@ -327,9 +329,16 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
           ref.read(totalCreditGivenProvider.notifier).state = totalCreditGiven;
           ref.read(totalCreditReceivedProvider.notifier).state =
               totalCreditReceived;
+
+
           ref.read(totalAdvanceSalaryProvider.notifier).state =
               totalAdvanceSalary;
         });
+
+        final recievedpayment =ref.watch(totalCreditReceivedProvider);
+
+        Utils.printLog(
+            "Total Credit Received in payment tab ::::::::::::::: $recievedpayment,  $totalCreditReceived");
 
         return Padding(
           padding: const EdgeInsets.all(16.0),

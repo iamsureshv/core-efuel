@@ -1,0 +1,78 @@
+plugins {
+    id("com.android.application")
+    id("kotlin-android")
+    // Apply Flutter's Gradle plugin using the declarative plugins block
+    id("dev.flutter.flutter-gradle-plugin")
+}
+
+android {
+
+    namespace = "com.ksnalabs.school" 
+    compileSdk = 35
+    
+    defaultConfig {
+        manifestPlaceholders += mapOf(
+            "appAuthRedirectScheme" to "com.ksnalabs.school" 
+        )
+        minSdk = flutter.minSdkVersion.toInt()
+        targetSdk = flutter.targetSdkVersion.toInt()
+        versionCode = (properties["flutter.versionCode"] as? String)?.toInt() ?: 1
+        versionName = properties["flutter.versionName"] as? String ?: "1.0"
+    }
+
+    // For NDK version (if needed)
+    ndkVersion = properties["flutter.ndkVersion"] as? String ?: "27.0.12077973"
+
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+        isCoreLibraryDesugaringEnabled = true
+    }
+
+    kotlinOptions {
+        jvmTarget = "11"
+    }
+
+     signingConfigs {
+        create("release") {
+            storeFile = file(keystoreProperties["storeFile"] as String)
+            storePassword = keystoreProperties["storePassword"] as String
+            keyAlias = keystoreProperties["keyAlias"] as String
+            keyPassword = keystoreProperties["keyPassword"] as String
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+   
+
+        }
+    }
+}
+
+flutter {
+    source = "../.."
+}
+
+dependencies {
+    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8")
+    implementation("com.google.android.gms:play-services-location:17.0.0")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.3")
+      implementation("com.google.mlkit:text-recognition:16.0.0")
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.0")
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.0")
+    implementation("com.google.mlkit:text-recognition-japanese:16.0.0")
+    implementation("com.google.mlkit:text-recognition-korean:16.0.0")
+}
+
+
+
+
+keytool -genkey -v -keystore D:\school_UI\core-school-app-ui\android\app\signed-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias key01

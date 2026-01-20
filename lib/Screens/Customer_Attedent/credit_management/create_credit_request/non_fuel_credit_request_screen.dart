@@ -257,7 +257,7 @@ class _NonFuelCreditRequestScreenState
         title: Text(
             widget.isEdit
                 ? "Edit Non-fuel Credit Request"
-                : "Non-fuel Credit Request",
+                : "Non-fuel Credit Request  kndk",
             style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
                 FontWeight.w600, Constant.CONTAINER_SIZE_20)),
         leading: IconButton(
@@ -554,6 +554,262 @@ class _NonFuelCreditRequestScreenState
       );
 }
 
+// class ProductForm extends ConsumerStatefulWidget {
+//   final NonFuelProduct product;
+//   final bool isEdit;
+//   final VoidCallback? onRemove;
+//   final Function(NonFuelProduct) onUpdate;
+
+//   const ProductForm({
+//     Key? key,
+//     required this.product,
+//     required this.isEdit,
+//     required this.onRemove,
+//     required this.onUpdate,
+//   }) : super(key: key);
+
+//   @override
+//   ConsumerState<ProductForm> createState() => _ProductFormState();
+// }
+
+// class _ProductFormState extends ConsumerState<ProductForm> {
+//   late TextEditingController uomController;
+//   late TextEditingController amountController;
+//   String? productCategory;
+//   String? productName;
+//   String? productType;
+//   String? productCreditId;
+
+//   Timer? _debounce;
+
+//   @override
+//   void initState() {
+//     super.initState();
+//     uomController = TextEditingController(text: widget.product.uomQuantity?.toString() ?? "");
+//     amountController = TextEditingController(text: widget.product.price?.toString() ?? "");
+//     productCategory = widget.product.productCategory;
+//     productName = widget.product.productName;
+//     productType = widget.product.productType;
+//   }
+
+//   @override
+//   void dispose() {
+//     _debounce?.cancel();
+//     uomController.dispose();
+//     amountController.dispose();
+//     super.dispose();
+//   }
+
+//   void _onQuantityChanged(String value) {
+//     if (_debounce?.isActive ?? false) _debounce?.cancel();
+//     _debounce = Timer(const Duration(milliseconds: 400), () {
+//       _updateProductDebounced();
+//     });
+//   }
+
+//   void _updateProductDebounced() {
+//     final newQuantity = double.tryParse(uomController.text);
+//     final newProduct = NonFuelProduct(
+//       creditId: productCreditId,
+//       productCategory: productCategory ?? '',
+//       productName: productName ?? '',
+//       productType: productType ?? '',
+//       uomQuantity: newQuantity,
+//       price: _calculateAmount(double.tryParse(amountController.text) ?? 0.0),
+//     );
+
+//     if (widget.product != newProduct) {
+//       widget.onUpdate(newProduct);
+//     }
+//   }
+
+//   double _getPricePerUnit() {
+//     final prices = ref.watch(getProductPriceListProvider("Non-Fuel"));
+
+//     return prices.maybeWhen(
+//       data: (list) {
+//         final item = list.firstWhere(
+//           (p) =>
+//               p.productCategory == productCategory &&
+//               p.productName == productName &&
+//               p.productType == productType,
+//           orElse: () =>
+//               PriceDetailsModel(quantity: "1", productCategory: "", price: 0.0),
+//         );
+//         return item.price ?? 0.0;
+//       },
+//       orElse: () => 0.0,
+//     );
+//   }
+
+//   double _calculateAmount(double quantity) {
+//     final unitPrice = _getPricePerUnit();
+//     return double.parse((quantity * unitPrice).toStringAsFixed(2));
+//   }
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Stack(
+//       children: [
+//         Container(
+//           margin: const EdgeInsets.symmetric(vertical: 5),
+//           padding: const EdgeInsets.all(16),
+//           decoration: AppStyles.cardContainerDecoration(context),
+//           child: Column(
+//             children: [
+//               Row(
+//                 children: [
+//                   Expanded(
+//                       child: _buildDropdown(context, "Product Category*",
+//                           productCategory, "product_category", (val) {
+//                     setState(() {
+//                       productCategory = val;
+//                       productName = '';
+//                       productType = '';
+//                       ref
+//                           .read(dropdownProvider.notifier)
+//                           .updateDropdowns(val, 0);
+//                     });
+//                     _updateProductDebounced();
+//                   })),
+//                   const SizedBox(width: 10),
+//                   Expanded(
+//                       child: _buildDropdown(
+//                           context, "Product Type*", productType, "product_type",
+//                           (val) {
+//                     setState(() => productType = val);
+//                     _updateProductDebounced();
+//                   }, isDisabled: productCategory?.isEmpty ?? true)),
+//                 ],
+//               ),
+//               const SizedBox(height: 10),
+//               Row(
+//                 children: [
+//                   Expanded(
+//                       child: _buildDropdown(
+//                           context, "Product Name*", productName, "product_name",
+//                           (val) {
+//                     setState(() => productName = val);
+//                     _updateProductDebounced();
+//                   }, isDisabled: productCategory?.isEmpty ?? true)),
+//                   const SizedBox(width: 10),
+//                   Expanded(
+//                     child: CommonTextFieldWidget(
+//                       header: "UOM/Qty*",
+//                       placeholder: "Enter Number",
+//                       errorText: null,
+//                       controller: uomController,
+//                       isDecimalEnable: true,
+//                       onChanged: _onQuantityChanged,
+//                       isReadOnly: !(productCategory?.isNotEmpty == true &&
+//                           productType?.isNotEmpty == true &&
+//                           productName?.isNotEmpty == true),
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//                CommonTextFieldWidget(
+//                  header: "Amount*",
+//                  placeholder: "Enter Number",
+//                  errorText: null,
+//                  controller: amountController,
+//                  isDecimalEnable: true,
+//                  onChanged:(_) {},
+//                  isReadOnly: !(productCategory?.isNotEmpty == true &&
+//                      productType?.isNotEmpty == true &&
+//                      productName?.isNotEmpty == true),
+//                ),
+//             ],
+//           ),
+//         ),
+//         if (widget.onRemove != null && !widget.isEdit)
+//           Positioned(
+//             top: 0,
+//             right: 0,
+//             child: IconButton(
+//               padding: EdgeInsets.zero,
+//               icon: SvgPicture.asset(
+//                 ImageAndSvgUtils.CLOSE_SVG,
+//                 color: Constant.grey,
+//               ),
+//               onPressed: widget.onRemove,
+//             ),
+//           ),
+//       ],
+//     );
+//   }
+
+//   Widget _buildDropdown(BuildContext context, String label,
+//       String? selectedValue, String selecedType, Function(String) onSelected,
+//       {bool isDisabled = false}) {
+//     return Column(
+//       crossAxisAlignment: CrossAxisAlignment.start,
+//       children: [
+//         Text(label,
+//             style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
+//                 FontWeight.w400, Constant.CONTAINER_SIZE_14)),
+//         const SizedBox(height: 5),
+//         GestureDetector(
+//           onTap: isDisabled
+//               ? () => Utils.showToasts("Please select Product Category first.",
+//                   context, ToastGravity.CENTER)
+//               : () {
+//                   ref.invalidate(searchQueryProvider);
+
+//                   Utils.showAnimatedBottomDialog(
+//                     context: context,
+//                     header: "",
+//                     child: CommonDropdownBottomSheet(
+//                       selectedType: selecedType,
+//                       title: label,
+//                       initialSelectedValue: selectedValue,
+//                       onSelected: onSelected,
+//                     ),
+//                   );
+//                 },
+//           child: Container(
+//             padding: EdgeInsets.symmetric(
+//                 horizontal: Constant.CONTAINER_SIZE_12,
+//                 vertical: Constant.CONTAINER_SIZE_14),
+//             decoration: BoxDecoration(
+//               borderRadius: BorderRadius.circular(10),
+//               border: Border.all(
+//                 color: isDisabled ? Colors.grey : Constant.BLACK_SECONDARY,
+//                 width: 0.3,
+//               ),
+//               color: isDisabled ? Colors.grey[200] : Colors.white,
+//             ),
+//             child: Row(
+//               children: [
+//                 Expanded(
+//                   child: Text(
+//                     selectedValue?.isEmpty ?? true
+//                         ? "Please Select"
+//                         : selectedValue!,
+//                     overflow: TextOverflow.ellipsis,
+//                     style: AppStyles.customTextStyle(
+//                         context,
+//                         isDisabled ? Colors.grey : Constant.BLACK_PRIMARY,
+//                         FontWeight.w500,
+//                         Constant.CONTAINER_SIZE_14),
+//                   ),
+//                 ),
+//                 SvgPicture.asset(
+//                   ImageAndSvgUtils.ARROW_DOWN_SVG,
+//                   color: isDisabled
+//                       ? Constant.GREYISH_BLUE
+//                       : Constant.BLACK_PRIMARY,
+//                   height: Constant.SIZE_08,
+//                   width: Constant.SIZE_08,
+//                 ),
+//               ],
+//             ),
+//           ),
+//         ),
+//       ],
+//     );
+//   }
+// }
 class ProductForm extends ConsumerStatefulWidget {
   final NonFuelProduct product;
   final bool isEdit;
@@ -574,18 +830,18 @@ class ProductForm extends ConsumerStatefulWidget {
 
 class _ProductFormState extends ConsumerState<ProductForm> {
   late TextEditingController uomController;
+  late TextEditingController amountController;
   String? productCategory;
   String? productName;
   String? productType;
-  String? productCreditId;
 
   Timer? _debounce;
 
   @override
   void initState() {
     super.initState();
-    uomController = TextEditingController(
-        text: widget.product.uomQuantity?.toString() ?? "");
+    uomController = TextEditingController(text: widget.product.uomQuantity?.toString() ?? "");
+    amountController = TextEditingController(text: widget.product.price?.toString() ?? "");
     productCategory = widget.product.productCategory;
     productName = widget.product.productName;
     productType = widget.product.productType;
@@ -595,35 +851,47 @@ class _ProductFormState extends ConsumerState<ProductForm> {
   void dispose() {
     _debounce?.cancel();
     uomController.dispose();
+    amountController.dispose();
     super.dispose();
   }
 
   void _onQuantityChanged(String value) {
     if (_debounce?.isActive ?? false) _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), () {
-      _updateProductDebounced();
+      final quantity = double.tryParse(uomController.text) ?? 0.0;
+      final calculatedAmount = _calculateAmount(quantity);
+
+      // Update Amount field
+      amountController.text = calculatedAmount.toStringAsFixed(2);
+
+      _updateProduct(quantity, calculatedAmount);
     });
   }
 
-  void _updateProductDebounced() {
-    final newQuantity = double.tryParse(uomController.text);
-    final newProduct = NonFuelProduct(
-      creditId: productCreditId,
+  void _onAmountChanged(String value) {
+    if (_debounce?.isActive ?? false) _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), () {
+      final amount = double.tryParse(amountController.text) ?? 0.0;
+      final quantity = double.tryParse(uomController.text) ?? 0.0;
+      _updateProduct(quantity, amount);
+    });
+  }
+
+  void _updateProduct(double quantity, double amount) {
+    final updatedProduct = NonFuelProduct(
+      creditId: widget.product.creditId,
       productCategory: productCategory ?? '',
       productName: productName ?? '',
       productType: productType ?? '',
-      uomQuantity: newQuantity,
-      price: _calculateAmount(newQuantity ?? 0.0),
+      uomQuantity: quantity,
+      price: amount,
     );
 
-    if (widget.product != newProduct) {
-      widget.onUpdate(newProduct);
-    }
+    widget.onUpdate(updatedProduct);
   }
 
   double _getPricePerUnit() {
     final prices = ref.watch(getProductPriceListProvider("Non-Fuel"));
-
     return prices.maybeWhen(
       data: (list) {
         final item = list.firstWhere(
@@ -631,8 +899,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
               p.productCategory == productCategory &&
               p.productName == productName &&
               p.productType == productType,
-          orElse: () =>
-              PriceDetailsModel(quantity: "1", productCategory: "", price: 0.0),
+          orElse: () => PriceDetailsModel(quantity: "1", productCategory: "", price: 0.0),
         );
         return item.price ?? 0.0;
       },
@@ -658,38 +925,37 @@ class _ProductFormState extends ConsumerState<ProductForm> {
               Row(
                 children: [
                   Expanded(
-                      child: _buildDropdown(context, "Product Category*",
-                          productCategory, "product_category", (val) {
-                    setState(() {
-                      productCategory = val;
-                      productName = '';
-                      productType = '';
-                      ref
-                          .read(dropdownProvider.notifier)
-                          .updateDropdowns(val, 0);
-                    });
-                    _updateProductDebounced();
-                  })),
+                    child: _buildDropdown(
+                        context, "Product Category*", productCategory, "product_category", (val) {
+                      setState(() {
+                        productCategory = val;
+                        productName = '';
+                        productType = '';
+                        ref.read(dropdownProvider.notifier).updateDropdowns(val, 0);
+                      });
+                      _onQuantityChanged(uomController.text); // Recalculate
+                    }),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
-                      child: _buildDropdown(
-                          context, "Product Type*", productType, "product_type",
-                          (val) {
-                    setState(() => productType = val);
-                    _updateProductDebounced();
-                  }, isDisabled: productCategory?.isEmpty ?? true)),
+                    child: _buildDropdown(context, "Product Type*", productType, "product_type",
+                        (val) {
+                      setState(() => productType = val);
+                      _onQuantityChanged(uomController.text); // Recalculate
+                    }, isDisabled: productCategory?.isEmpty ?? true),
+                  ),
                 ],
               ),
               const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
-                      child: _buildDropdown(
-                          context, "Product Name*", productName, "product_name",
-                          (val) {
-                    setState(() => productName = val);
-                    _updateProductDebounced();
-                  }, isDisabled: productCategory?.isEmpty ?? true)),
+                    child: _buildDropdown(context, "Product Name*", productName, "product_name",
+                        (val) {
+                      setState(() => productName = val);
+                      _onQuantityChanged(uomController.text); // Recalculate
+                    }, isDisabled: productCategory?.isEmpty ?? true),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: CommonTextFieldWidget(
@@ -705,6 +971,18 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 10),
+              CommonTextFieldWidget(
+                header: "Amount*",
+                placeholder: "Enter Number",
+                errorText: null,
+                controller: amountController,
+                isDecimalEnable: true,
+                onChanged: _onAmountChanged,
+                isReadOnly: !(productCategory?.isNotEmpty == true &&
+                    productType?.isNotEmpty == true &&
+                    productName?.isNotEmpty == true),
               ),
             ],
           ),
@@ -726,20 +1004,20 @@ class _ProductFormState extends ConsumerState<ProductForm> {
     );
   }
 
-  Widget _buildDropdown(BuildContext context, String label,
-      String? selectedValue, String selecedType, Function(String) onSelected,
+  Widget _buildDropdown(BuildContext context, String label, String? selectedValue,
+      String selecedType, Function(String) onSelected,
       {bool isDisabled = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: AppStyles.customTextStyle(context, Constant.BLACK_PRIMARY,
-                FontWeight.w400, Constant.CONTAINER_SIZE_14)),
+            style: AppStyles.customTextStyle(
+                context, Constant.BLACK_PRIMARY, FontWeight.w400, Constant.CONTAINER_SIZE_14)),
         const SizedBox(height: 5),
         GestureDetector(
           onTap: isDisabled
-              ? () => Utils.showToasts("Please select Product Category first.",
-                  context, ToastGravity.CENTER)
+              ? () => Utils.showToasts(
+                  "Please select Product Category first.", context, ToastGravity.CENTER)
               : () {
                   ref.invalidate(searchQueryProvider);
 
@@ -756,8 +1034,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                 },
           child: Container(
             padding: EdgeInsets.symmetric(
-                horizontal: Constant.CONTAINER_SIZE_12,
-                vertical: Constant.CONTAINER_SIZE_14),
+                horizontal: Constant.CONTAINER_SIZE_12, vertical: Constant.CONTAINER_SIZE_14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
@@ -770,22 +1047,16 @@ class _ProductFormState extends ConsumerState<ProductForm> {
               children: [
                 Expanded(
                   child: Text(
-                    selectedValue?.isEmpty ?? true
-                        ? "Please Select"
-                        : selectedValue!,
+                    selectedValue?.isEmpty ?? true ? "Please Select" : selectedValue!,
                     overflow: TextOverflow.ellipsis,
                     style: AppStyles.customTextStyle(
-                        context,
-                        isDisabled ? Colors.grey : Constant.BLACK_PRIMARY,
-                        FontWeight.w500,
+                        context, isDisabled ? Colors.grey : Constant.BLACK_PRIMARY, FontWeight.w500,
                         Constant.CONTAINER_SIZE_14),
                   ),
                 ),
                 SvgPicture.asset(
                   ImageAndSvgUtils.ARROW_DOWN_SVG,
-                  color: isDisabled
-                      ? Constant.GREYISH_BLUE
-                      : Constant.BLACK_PRIMARY,
+                  color: isDisabled ? Constant.GREYISH_BLUE : Constant.BLACK_PRIMARY,
                   height: Constant.SIZE_08,
                   width: Constant.SIZE_08,
                 ),

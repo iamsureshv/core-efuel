@@ -23,6 +23,7 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
       final savedData = ref.read(salesCalculationProvider);
       final fuelSaleRequestsList = savedData.fuelSaleRequests;
 
+  
       if (fuelSaleRequestsList == null || fuelSaleRequestsList.isEmpty) return;
 
       subTabs.addAll(fuelSaleRequestsList.map((e) => e.dispensingUnit ?? ""));
@@ -46,9 +47,18 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
           }
         }
       }
+    Utils.printLog(
+          "Preview Fuel Sale Data - fuelSaleRequestsList: $fuelSaleRequestsList");  
 
       setState(() {});
     });
+  }
+
+   String formatToTwoDecimal(dynamic value) {
+    if (value == null) return "-";
+    final num? number = num.tryParse(value.toString());
+    if (number == null) return value.toString();
+    return number.toStringAsFixed(2);
   }
 
   @override
@@ -170,24 +180,25 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
                       final item = nozzles[index];
 
                       return Column(
-                        children: [
+                                                children: [
                           _buildNozzleSection(
                             id: index,
                             nozzle: item.nozzleNumber?.toString() ?? "-",
-                            opening:
-                                item.openingReading?.toStringAsFixed(2) ?? "-",
-                            closing:
-                                item.closingReading?.toStringAsFixed(2) ?? "-",
+
+                            opening: formatToTwoDecimal(item.openingReading),
+                            closing: formatToTwoDecimal(item.closingReading),
                             saleVolume:
-                                item.saleVolume?.toStringAsFixed(2) ?? "-",
+                                formatToTwoDecimal(item.saleVolume ?? "-"),
+
                             saleAmount:
-                                item.saleAmount?.toStringAsFixed(2) ?? "-",
+                                formatToTwoDecimal(item.saleAmount ?? "-"),
                             dispensingUnit: selectedDU,
                             pricePerLiter: 0.0,
                           ),
                           if (index < nozzles.length - 1) const Divider(),
                           SizedBox(height: Constant.CONTAINER_SIZE_20),
                         ],
+
                       );
                     }),
                   ],
@@ -221,7 +232,7 @@ class PreviewFuelsaleDataState extends ConsumerState<PreviewFuelsaleData>
             child: Align(
               alignment: Alignment.topRight,
               child: Text(
-                value?.toString() ?? '',
+          (label== "Nozzle")  ? value:  formatToTwoDecimal(value).toString()??"",
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,

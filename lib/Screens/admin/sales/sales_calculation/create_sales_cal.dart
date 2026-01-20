@@ -3,6 +3,7 @@ import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_non_fuel_
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_calculation_screens/create_fuel_sale.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_calculation_screens/create_payment_sale_calculation.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/model/sales_calculation_model/report_summary_model.dart';
 
 class CreateSalesCalculationPage extends ConsumerStatefulWidget {
   const CreateSalesCalculationPage(
@@ -341,6 +342,99 @@ class _SalesCalculationPageState
     );
   }
 
+
+//   List<FuelSaleResponses> convertRequestsToResponses(
+//     List<FuelSaleRequests> requests) {
+//   return requests.map<FuelSaleResponses>((req) {
+//     final totalAmount = req.nozzleReadings
+//             ?.fold<double>(0.0, (sum, n) => sum + (n.saleAmount ?? 0.0)) ??
+//         0.0;
+
+//     final totalQty = req.nozzleReadings
+//             ?.fold<double>(0.0, (sum, n) => sum + (n.saleVolume ?? 0.0)) ??
+//         0.0;
+
+//     // Take fuel type from first nozzle
+//     final fuelType = req.nozzleReadings?.isNotEmpty == true
+//         ? req.nozzleReadings!.first.fuelType
+//         : "Fuel";
+
+//     return FuelSaleResponses(
+//       fuelType: fuelType,
+//       quantity: totalQty,
+//       salesAmount: totalAmount,
+//     );
+//   }).toList();
+// }
+
+// List<FuelSaleResponses> convertRequestsToResponses(
+//   List<FuelSaleRequests> fuelSaleRequests,
+// ) {
+//   // Ensure we have a list
+//   final requests = fuelSaleRequests;
+
+//   return requests.map<FuelSaleResponses>((req) {
+//     final totalAmount = req.nozzleReadings
+//             ?.fold<double>(0.0, (sum, n) => sum + (n.saleAmount ?? 0.0)) ??
+//         0.0;
+
+//     final totalQty = req.nozzleReadings
+//             ?.fold<double>(0.0, (sum, n) => sum + (n.saleVolume ?? 0.0)) ??
+//         0.0;
+
+//     // Extract fuelType strictly from nozzleReadings
+//     final fuelType = req.nozzleReadings
+//             ?.map((n) => n.fuelType)
+//             .firstWhere(
+//               (ft) => ft != null && ft.trim().isNotEmpty,
+//               orElse: () => null,
+//             ) ??
+//         "Fuel";
+
+//     Utils.printLog(
+//         "Converting Request - Fuel Type: $fuelType, Total Qty: $totalQty, Total Amount: $totalAmount");
+
+//     return FuelSaleResponses(
+//       fuelType: fuelType,
+//       quantity: totalQty,
+//       salesAmount: totalAmount,
+//     );
+//   }).toList();
+// }
+
+List<FuelSaleResponses> convertRequestsToResponses(
+  List<FuelSaleRequests> fuelSaleRequests,
+) {
+  final List<FuelSaleResponses> responses = [];
+
+  for (final req in fuelSaleRequests) {
+    if (req.nozzleReadings == null || req.nozzleReadings!.isEmpty) continue;
+
+    for (final nozzle in req.nozzleReadings!) {
+      final fuelType = (nozzle.fuelType != null && nozzle.fuelType!.trim().isNotEmpty)
+          ? nozzle.fuelType!
+          : "Fuel";
+
+      final qty = nozzle.saleVolume ?? 0.0;
+      final amount = nozzle.saleAmount ?? 0.0;
+
+      responses.add(FuelSaleResponses(
+        fuelType: fuelType,
+        quantity: qty,
+        salesAmount: amount,
+      ));
+
+      Utils.printLog(
+          "Adding nozzle - Fuel Type: $fuelType, Qty: $qty, Amount: $amount");
+    }
+  }
+
+  return responses;
+}
+
+
+
+
   Future<bool> _validateDispensingUnitData(BuildContext context) async {
     final provider = ref.read(salesCalculationProvider);
     final iseditfuelsaleCal = ref.read(editfuelsaleCal);
@@ -439,6 +533,9 @@ class _SalesCalculationPageState
           nozzleIds.add(reading.nozzleId!);
         }
       }
+
+    
+
     }
 
     // ✅ Final validation after loop
@@ -461,6 +558,11 @@ class _SalesCalculationPageState
           "Please fill all nozzle data", context, ToastGravity.CENTER);
       return false;
     }
+      final convertedList = convertRequestsToResponses(fuelSaleRequests);
+
+ref.read(fuelSaleResponsesProvider.notifier).state = convertedList;
+
+Utils.printLog("Fuel Sale Responses Saved: $convertedList");
 
     Utils.printLog(
         "✅ All dispensing units and nozzle readings validated successfully.");
