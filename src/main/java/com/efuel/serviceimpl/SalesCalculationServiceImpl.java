@@ -1005,41 +1005,119 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	}
 
 
+//	@Override
+//	public List<SalesPaymentResponse> getPaymentDetails(Integer petrolPumpId, String date) {
+//		List<SalesPayment> payments = salesPaymentRepository.findByPetrolPumpIdAndDate(petrolPumpId, date);
+//
+//		return payments.stream().map(payment -> {
+//			SalesPaymentResponse response = new SalesPaymentResponse();
+//			response.setPaymentType(payment.getPaymentType());
+//			response.setUtrNo(payment.getUtrNo());
+//			response.setCarryForward(payment.getCarryForward());
+//			response.setAmount(payment.getAmount());
+//			response.setPaymentImageFile(payment.getPaymentImage());
+//
+//			try {
+//				String filePath = uploadPath + File.separator + payment.getPaymentImage();
+//				Path path = Paths.get(filePath);
+//
+//				if (!Files.exists(path)) {
+//					System.err.println(EfuelConstants.FILE_NOT_FOUND+ path.toAbsolutePath());
+//					response.setPaymentImage(null);
+//				} else {
+//					byte[] imageBytes = Files.readAllBytes(path);
+//					String base64Image = Base64.getEncoder().encodeToString(imageBytes);
+//					response.setPaymentImage(base64Image);
+//				}
+//
+//
+//			} catch (IOException e) {
+//				System.err.println(EfuelConstants.ERROR_READING_PAYMENT_IMAGE_FILE + e.getMessage());
+//				e.printStackTrace();
+//				response.setPaymentImage(null);
+//			}
+//
+//			return response;
+//		}).collect(Collectors.toList());
+//	}
+
+
+	private static final Set<String> UPI_TYPES = Set.of(
+			"Phone Pay",
+			"Paytm",
+			"Google Pay",
+			"UPI Payments"
+	);
+
 	@Override
 	public List<SalesPaymentResponse> getPaymentDetails(Integer petrolPumpId, String date) {
-		List<SalesPayment> payments = salesPaymentRepository.findByPetrolPumpIdAndDate(petrolPumpId, date);
 
-		return payments.stream().map(payment -> {
-			SalesPaymentResponse response = new SalesPaymentResponse();
-			response.setPaymentType(payment.getPaymentType());
-			response.setUtrNo(payment.getUtrNo());
-			response.setCarryForward(payment.getCarryForward());
-			response.setAmount(payment.getAmount());
-			response.setPaymentImageFile(payment.getPaymentImage());
+		List<SalesPayment> payments =
+				salesPaymentRepository.findByPetrolPumpIdAndDate(petrolPumpId, date);
 
-			try {
-				String filePath = uploadPath + File.separator + payment.getPaymentImage();
-				Path path = Paths.get(filePath);
+		List<SalesPaymentResponse> finalList = new ArrayList<>();
 
-				if (!Files.exists(path)) {
-					System.err.println(EfuelConstants.FILE_NOT_FOUND+ path.toAbsolutePath());
-					response.setPaymentImage(null);
-				} else {
-					byte[] imageBytes = Files.readAllBytes(path);
-					String base64Image = Base64.getEncoder().encodeToString(imageBytes);
-					response.setPaymentImage(base64Image);
+		SalesPaymentResponse upiResponse = new SalesPaymentResponse();
+		upiResponse.setPaymentType("UPI Payments");
+		upiResponse.setAmount(0.0);
+		upiResponse.setCarryForward(0.0);
+		upiResponse.setUpiBreakup(new LinkedHashMap<>());
+
+		for (SalesPayment payment : payments) {
+
+			String type = payment.getPaymentType();
+			Double amt = payment.getAmount() == null ? 0 : payment.getAmount();
+			Double cf  = payment.getCarryForward() == null ? 0 : payment.getCarryForward();
+
+			// ---------------- UPI ----------------
+			if (UPI_TYPES.contains(type)) {
+
+				UpiPaymentDetailsResponse details =
+						upiResponse.getUpiBreakup()
+								.computeIfAbsent(type, k -> {
+									UpiPaymentDetailsResponse d = new UpiPaymentDetailsResponse();
+									d.setAmount(0.0);
+									d.setCarryForward(0.0);
+									d.setImages(new ArrayList<>());
+									return d;
+								});
+
+				// per app totals
+				details.setAmount(details.getAmount() + amt);
+				details.setCarryForward(details.getCarryForward() + cf);
+
+				// images
+				if (payment.getPaymentImage() != null) {
+					details.getImages().add(payment.getPaymentImage());
 				}
 
-
-			} catch (IOException e) {
-				System.err.println(EfuelConstants.ERROR_READING_PAYMENT_IMAGE_FILE + e.getMessage());
-				e.printStackTrace();
-				response.setPaymentImage(null);
+				// overall UPI totals
+				upiResponse.setAmount(upiResponse.getAmount() + amt);
+				upiResponse.setCarryForward(upiResponse.getCarryForward() + cf);
 			}
+			// ---------------- OTHERS ----------------
+			else {
+				SalesPaymentResponse r = new SalesPaymentResponse();
+				r.setPaymentType(type);
+				r.setAmount(amt);
+				r.setUtrNo(payment.getUtrNo());
+				r.setCarryForward(cf);
+				r.setPaymentImage(payment.getPaymentImage());
 
-			return response;
-		}).collect(Collectors.toList());
+				finalList.add(r);
+			}
+		}
+
+		if (!upiResponse.getUpiBreakup().isEmpty()) {
+			finalList.add(upiResponse);
+		}
+
+		return finalList;
 	}
+
+
+
+
 
 //	@Override
 //	public SummaryReportResponse getSummaryReport(Integer petrolPumpId, String date) {
@@ -1501,6 +1579,9 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		Double salesPayment = salesPaymentRepository.findTotalByPetrolPumpIdAndDate(petrolPumpId, date);
 		salesPayment = salesPayment != null ? salesPayment : 0.0;
 
+
+		Double carryForwardAmount = salesPaymentRepository.findCarryForwardByPetrolPumpIdAndDate(petrolPumpId, date);
+
 		// ✅ Total Sale formula you asked
 		double totalSale = openingBalance
 				+ totalFuelSales
@@ -1516,8 +1597,9 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		double totalPayment = creditPaymentCash; // only cash
 
 		// ---- Closing Balance ----
-		double closingBalance = totalSale-salesPayment;
+		double closingBalance = totalSale-salesPayment - carryForwardAmount;
         System.err.println("closingBalance: " + closingBalance);
+		summaryReportResponse.setTotalPayment(salesPayment+carryForwardAmount);
 		summaryReportResponse.setClosingBalance(roundToTwoDecimals(closingBalance));
 
 		return summaryReportResponse;

@@ -31,4 +31,6 @@ public interface SalesPaymentRepository extends JpaRepository<SalesPayment,Integ
                                               @Param("dates") List<LocalDate> dates);
 
 
+    @Query("SELECT SUM(p.carryForward) FROM SalesPayment p WHERE p.petrolPumpId = :petrolPumpId AND p.date LIKE CONCAT(:date, '%')")
+    Double findCarryForwardByPetrolPumpIdAndDate(Integer petrolPumpId, String date);
 }
