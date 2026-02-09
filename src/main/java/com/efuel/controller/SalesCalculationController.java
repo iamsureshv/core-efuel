@@ -100,6 +100,8 @@ public class SalesCalculationController {
 			objectMapper.findAndRegisterModules();
 			SalesCalculationInput salesCalculationInput = objectMapper.readValue(salesCalculationJson, SalesCalculationInput.class);
 
+			System.err.println("Received Sales Calculation Input: " + salesCalculationInput);
+
 			if (salesCalculationInput == null || salesCalculationInput.getFuelSaleRequests() == null) {
 				return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Invalid request: Sales data is missing."));
 			}

@@ -12,6 +12,7 @@ import org.hibernate.annotations.BatchSize;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@BatchSize(size = 1000)
 public class FuelStockLog {
 
     @Id

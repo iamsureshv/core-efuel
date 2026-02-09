@@ -1069,33 +1069,27 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			Double amt = payment.getAmount() == null ? 0 : payment.getAmount();
 			Double cf  = payment.getCarryForward() == null ? 0 : payment.getCarryForward();
 
-			// ---------------- UPI ----------------
+			// -------- UPI --------
 			if (UPI_TYPES.contains(type)) {
 
-				UpiPaymentDetailsResponse details =
+				List<UpiPaymentDetailsResponse> list =
 						upiResponse.getUpiBreakup()
-								.computeIfAbsent(type, k -> {
-									UpiPaymentDetailsResponse d = new UpiPaymentDetailsResponse();
-									d.setAmount(0.0);
-									d.setCarryForward(0.0);
-									d.setImages(new ArrayList<>());
-									return d;
-								});
+								.computeIfAbsent(type, k -> new ArrayList<>());
 
-				// per app totals
-				details.setAmount(details.getAmount() + amt);
-				details.setCarryForward(details.getCarryForward() + cf);
+				UpiPaymentDetailsResponse d = new UpiPaymentDetailsResponse();
+				d.setPaymentId(payment.getId());
+				d.setPaymentType(type);
+				d.setAmount(amt);
+				d.setCarryForward(cf);
+				d.setImages(payment.getPaymentImage());
 
-				// images
-				if (payment.getPaymentImage() != null) {
-					details.getImages().add(payment.getPaymentImage());
-				}
+				list.add(d);
 
-				// overall UPI totals
+				// overall totals
 				upiResponse.setAmount(upiResponse.getAmount() + amt);
 				upiResponse.setCarryForward(upiResponse.getCarryForward() + cf);
 			}
-			// ---------------- OTHERS ----------------
+			// -------- NON-UPI --------
 			else {
 				SalesPaymentResponse r = new SalesPaymentResponse();
 				r.setPaymentType(type);
@@ -1114,8 +1108,6 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 		return finalList;
 	}
-
-
 
 
 
@@ -1705,8 +1697,10 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
             // ✅ Handle UPI Payments safely
 			if (salesCalculationInput.getUpiPaymentInputs() != null) {
 				salesCalculationInput.getUpiPaymentInputs().forEach(upiPayment -> {
-					Optional<SalesPayment> existingUpiPaymentOpt =
-							salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, upiPayment.getPaymentType());
+//					Optional<SalesPayment> existingUpiPaymentOpt =
+//							salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, upiPayment.getPaymentType());
+
+					Optional<SalesPayment> existingUpiPaymentOpt = salesPaymentRepository.findById(upiPayment.getPaymentId());
 
 					if (existingUpiPaymentOpt.isPresent()) {
 						SalesPayment existingUpiPayment = existingUpiPaymentOpt.get();

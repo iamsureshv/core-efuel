@@ -12,8 +12,10 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class UpiPaymentDetailsResponse {
+    private String paymentType; // PhonePe, Google Pay, Paytm, etc.
+    private Integer paymentId;
     private Double amount;
     private Double carryForward;
-    private List<String> images;
+    private String images;
 
 }

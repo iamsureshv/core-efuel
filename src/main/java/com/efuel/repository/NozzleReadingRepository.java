@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface NozzleReadingRepository extends JpaRepository<NozzleReading, Integer> {
@@ -276,4 +277,16 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
             ORDER BY TO_DATE(nr.date, 'DD-MM-YYYY') DESC
             """)
     List<NozzleReading> fetchByPetrolPumpIdAndDateRange(Integer petrolPumpId, String fromDate, String toDate);
+
+	@Query("""
+    select nr from NozzleReading nr
+    join nr.nozzle n
+    join n.dispensingUnit du
+    where du.petrolPumpId = :petrolPumpId
+      and nr.date in :dates
+""")
+	List<NozzleReading> fetchByPetrolPumpIdAndDates(
+			@Param("petrolPumpId") Integer petrolPumpId,
+			@Param("dates") Set<String> dates
+	);
 }

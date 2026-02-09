@@ -11,6 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 @AllArgsConstructor
 @NoArgsConstructor
 public class UpiPaymentInput {
+    private Integer paymentId;
     private String paymentType;
     private Double amount;
     private Double carryForward;

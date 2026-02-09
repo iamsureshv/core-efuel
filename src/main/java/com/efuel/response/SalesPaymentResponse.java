@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
 import java.util.Map;
 
 @Getter
@@ -31,5 +32,7 @@ public class SalesPaymentResponse {
     private String paymentImage;
 
     // only for UPI
-    private Map<String, UpiPaymentDetailsResponse> upiBreakup;
+    private Map<String, List<UpiPaymentDetailsResponse>> upiBreakup;
+
+//    private Map<String, UpiPaymentDetailsResponse> upiBreakup;
 }
