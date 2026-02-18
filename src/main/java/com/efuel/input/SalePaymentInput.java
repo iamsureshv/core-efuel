@@ -9,6 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 @NoArgsConstructor
 @ToString
 public class SalePaymentInput {
+    private Integer paymentId;
     private String paymentType;
     private Double amount;
     private Double carryForward;

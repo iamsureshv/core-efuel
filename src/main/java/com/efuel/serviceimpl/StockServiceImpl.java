@@ -1498,6 +1498,8 @@ public class StockServiceImpl implements StockService {
             String fuelType = entry.getKey();
             List<FuelStockLog> fuelLogs = entry.getValue();
 
+            System.err.println("Processing Fuel Type: " + fuelType + " with " + fuelLogs.size() + " logs.");
+
             List<FuelOpeningDetailResponse> openingDetails = new ArrayList<>();
             List<ClosingAndVariationResponse> closingDetails = new ArrayList<>();
 
@@ -1517,6 +1519,7 @@ public class StockServiceImpl implements StockService {
                         .mapToDouble(nr -> nr.getSaleVolume() != null ? nr.getSaleVolume() : 0.0)
                         .sum();
 
+
                 System.err.println("Total Sale Volume: for FuelType: " +fuelType+ " " + totalSaleVolume);
                 // 🔹 Step 1: Get yesterday’s closing stock
                 System.err.println(yesterday);
@@ -1524,6 +1527,8 @@ public class StockServiceImpl implements StockService {
                 FuelStockLog yesterdayLog = fuelStockLogRepository
                         .findYesterdayClosingStock(
                                 petrolPumpId, log.getTankNumber(), yesterday + "%");
+
+                System.err.println("Yesterday Log: " + (yesterdayLog != null ? yesterdayLog.getCurrentStock() : "No data"));
 
                 double openingStock = (yesterdayLog != null && yesterdayLog.getCurrentStock() != null)
                         ? yesterdayLog.getCurrentStock() : 0.0;

@@ -21,6 +21,8 @@ public class SalesPaymentResponse {
 //    private String paymentImage;
 //    private String paymentImageFile;
 
+
+    private Integer paymentId;
     private String paymentType;
 
     // common

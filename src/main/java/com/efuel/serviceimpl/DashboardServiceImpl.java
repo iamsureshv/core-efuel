@@ -10,7 +10,6 @@ import com.efuel.model.PurchaseProduct;
 import com.efuel.repository.*;
 import com.efuel.response.*;
 import com.efuel.service.DashboardService;
-import com.efuel.util.EfuelUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -580,38 +579,38 @@ public FuelSalesAndPurchaseResponse getFuelSalesAndPurchase(
     AtomicReference<Double> totalFuelQty = new AtomicReference<>(0.0);
 
     // 5. Process sales data safely
-    List<FuelSaleResponse> fuelSaleResponses = fuelSales.stream()
-            .map(row -> {
-                // Completely null-safe extraction
-                Double saleAmount = Optional.ofNullable(row[0])
-                        .filter(Number.class::isInstance)
-                        .map(Number.class::cast)
-                        .map(Number::doubleValue)
-                        .orElse(0.0);
-
-                Integer nozzleId = (row[1] instanceof Number)
-                        ? ((Number) row[1]).intValue()
-                        : null;
-
-                if (saleAmount <= 0 || nozzleId == null) return null;
-
-                String fuelType = nozzleFuelMap.get(nozzleId);
-                if (fuelType == null) return null;
-
-                if (fuelTypeFilter != null && !fuelType.equalsIgnoreCase(fuelTypeFilter))
-                    return null;
-
-                Double fuelPrice = fuelPriceMap.get(fuelType.toUpperCase());
-                if (fuelPrice == null || fuelPrice <= 0) return null;
-
-                double qty = saleAmount / fuelPrice;
-
-                totalFuelQty.updateAndGet(v -> v + qty);
-
-                return new FuelSaleResponse(fuelType, saleAmount, qty);
-            })
-            .filter(Objects::nonNull)
-            .toList();
+//    List<FuelSaleResponse> fuelSaleResponses = fuelSales.stream()
+//            .map(row -> {
+//                // Completely null-safe extraction
+//                Double saleAmount = Optional.ofNullable(row[0])
+//                        .filter(Number.class::isInstance)
+//                        .map(Number.class::cast)
+//                        .map(Number::doubleValue)
+//                        .orElse(0.0);
+//
+//                Integer nozzleId = (row[1] instanceof Number)
+//                        ? ((Number) row[1]).intValue()
+//                        : null;
+//
+//                if (saleAmount <= 0 || nozzleId == null) return null;
+//
+//                String fuelType = nozzleFuelMap.get(nozzleId);
+//                if (fuelType == null) return null;
+//
+//                if (fuelTypeFilter != null && !fuelType.equalsIgnoreCase(fuelTypeFilter))
+//                    return null;
+//
+//                Double fuelPrice = fuelPriceMap.get(fuelType.toUpperCase());
+//                if (fuelPrice == null || fuelPrice <= 0) return null;
+//
+//                double qty = saleAmount / fuelPrice;
+//
+//                totalFuelQty.updateAndGet(v -> v + qty);
+//
+//                return new FuelSaleResponse(fuelType, saleAmount, qty);
+//            })
+//            .filter(Objects::nonNull)
+//            .toList();
 
     // 6. Monthly data
     List<MonthWiseSalesAndPurchaseResponse> monthlyData =
@@ -620,6 +619,8 @@ public FuelSalesAndPurchaseResponse getFuelSalesAndPurchase(
     double totalSalesKl = monthlyData.stream()
             .mapToDouble(MonthWiseSalesAndPurchaseResponse::getSalesKl)
             .sum();
+
+    System.err.println("Total sales KL from monthly data: " + totalSalesKl);
 
     double totalPurchaseKl = monthlyData.stream()
             .mapToDouble(MonthWiseSalesAndPurchaseResponse::getPurchaseKl)
@@ -768,7 +769,7 @@ public FuelSalesAndPurchaseResponse getFuelSalesAndPurchase(
             if (fuelTypeFilter != null && !fuelType.equalsIgnoreCase(fuelTypeFilter)) continue;
 
             Double fuelPrice = fuelPriceMap.get(fuelType.toUpperCase());
-            Double quantityKl = (fuelPrice != null && fuelPrice > 0) ? saleAmount / fuelPrice / 1000 : 0;
+            Double quantityKl = (fuelPrice != null && fuelPrice > 0 && saleAmount != null) ? saleAmount / fuelPrice / 1000 : 0;
 
             String key = formattedDate + "|" + fuelType;
             salesMap.merge(key, quantityKl, Double::sum);

@@ -15,4 +15,6 @@ public class NozzleReadingRequest {
 	private String date; // Expected in format: dd-MM-yyyy
 	private Double saleAmount;
 	private Double saleVolume;
+	private String fuelType;
+	private Integer nozzleNumber;
 }

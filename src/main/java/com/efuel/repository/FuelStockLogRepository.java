@@ -187,7 +187,7 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
             "WHERE f.fuelStock.petrolPumpId = :petrolPumpId " +
             "AND f.tankNumber = :tankNumber " +
             "AND f.fuelStock.status = 'ACTIVE' " +
-            "AND f.createdTime LIKE CONCAT(:yesterday, '%') " +
+            "AND f.date LIKE CONCAT(:yesterday, '%') " +
             "ORDER BY f.createdTime DESC")
     FuelStockLog findYesterdayClosingStock(Integer petrolPumpId, Integer tankNumber, String yesterday);
 

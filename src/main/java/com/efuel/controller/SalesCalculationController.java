@@ -100,7 +100,7 @@ public class SalesCalculationController {
 			objectMapper.findAndRegisterModules();
 			SalesCalculationInput salesCalculationInput = objectMapper.readValue(salesCalculationJson, SalesCalculationInput.class);
 
-			System.err.println("Received Sales Calculation Input: " + salesCalculationInput);
+//			System.err.println("Received Sales Calculation Input: " + salesCalculationInput);
 
 			if (salesCalculationInput == null || salesCalculationInput.getFuelSaleRequests() == null) {
 				return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Invalid request: Sales data is missing."));
@@ -260,6 +260,7 @@ public class SalesCalculationController {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 					.body(Collections.singletonMap("error", e.getMessage()));
 		} catch (Exception e) {
+			e.printStackTrace();
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 					.body(Collections.singletonMap("error", "Failed to save sales calculation: " + e.getMessage()));
 		}
