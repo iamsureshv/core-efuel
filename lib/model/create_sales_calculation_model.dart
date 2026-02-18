@@ -120,8 +120,6 @@ class FuelSaleRequests {
         nozzleReadings!.add(new NozzleReadings.fromJson(v));
       });
     }
-
-
   }
 
   Map<String, dynamic> toJson() {
@@ -141,17 +139,17 @@ class FuelSaleRequests {
   String toString() {
     return 'FuelSaleRequests(id: $id, dispensingUnit: $dispensingUnit, receiptCopy: $receiptCopy, date: $date, time: $time, nozzleReadings: $nozzleReadings)';
   }
-  
 }
+
 class NozzleReadings {
-   int? id;
-    int? nozzleId;
-   int? nozzleNumber;
-   double? openingReading;
-   double? closingReading;
-   double? saleVolume;
-   double? saleAmount;
-   String? fuelType;
+  int? id;
+  int? nozzleId;
+  int? nozzleNumber;
+  double? openingReading;
+  double? closingReading;
+  double? saleVolume;
+  double? saleAmount;
+  String? fuelType;
 
   NozzleReadings({
     this.id,
@@ -187,8 +185,8 @@ class NozzleReadings {
   }
 }
 
-
 class SalePaymentInputs {
+  int? paymentId;
   String? paymentType;
   double? amount;
   String? paymentImage;
@@ -196,13 +194,15 @@ class SalePaymentInputs {
   double? carryForward;
 
   SalePaymentInputs(
-      {this.paymentType,
+      {this.paymentId,
+      this.paymentType,
       this.amount,
       this.paymentImage,
       this.carryForward,
       this.utrNo});
 
   SalePaymentInputs.fromJson(Map<String, dynamic> json) {
+    paymentId = json['paymentId'] ?? json['id'];
     paymentType = json['paymentType'];
     amount = json['amount'];
     paymentImage = json['paymentImage'];
@@ -212,6 +212,7 @@ class SalePaymentInputs {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['paymentId'] = this.paymentId;
     data['paymentType'] = this.paymentType;
     data['amount'] = this.amount;
     data['utrNo'] = this.utrNo;
@@ -223,12 +224,14 @@ class SalePaymentInputs {
 }
 
 class UpiPaymentInputs {
+  int? paymentId;
   final String paymentType;
   final double? amount;
   final double? carryForward;
   final String? paymentImage;
 
   UpiPaymentInputs({
+    this.paymentId,
     required this.paymentType,
     this.amount,
     this.carryForward,
@@ -253,6 +256,7 @@ class UpiPaymentInputs {
   // Optional: If you need JSON serialization
   factory UpiPaymentInputs.fromJson(Map<String, dynamic> json) {
     return UpiPaymentInputs(
+      paymentId: json['paymentId'] ?? 0,
       paymentType: json['paymentType'] ?? '',
       amount: (json['amount'] as num?)?.toDouble(),
       carryForward: (json['carryForward'] as num?)?.toDouble(),
@@ -260,14 +264,18 @@ class UpiPaymentInputs {
     );
   }
 
-  Map<String, dynamic> toJson() => {
-        'paymentType': paymentType,
-        'amount': amount,
-        'carryForward': carryForward,
-        'paymentImage': paymentImage,
-      };
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = {
+      'paymentType': paymentType,
+      'amount': amount,
+      'carryForward': carryForward,
+      'paymentImage': paymentImage,
+      'paymentId': paymentId,
+    };
+    // if (paymentId != null) data['paymentId'] = paymentId;
+    return data;
+  }
 }
-
 
 class ClosingVolumeInputs {
   String? fuelType;

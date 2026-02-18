@@ -35,7 +35,6 @@
 //   }
 // }
 
-
 // class PayMentDetailSaleCalculation {
 //   String? paymentType;
 //   double? amount;
@@ -128,8 +127,8 @@
 //   }
 // }
 
-
 class PayMentDetailSaleCalculation {
+  int? paymentId;
   String? paymentType;
   double? amount;
   String? utrNo;
@@ -138,6 +137,7 @@ class PayMentDetailSaleCalculation {
   UpiBreakup? upiBreakup;
 
   PayMentDetailSaleCalculation({
+    this.paymentId,
     this.paymentType,
     this.amount,
     this.utrNo,
@@ -147,6 +147,8 @@ class PayMentDetailSaleCalculation {
   });
 
   PayMentDetailSaleCalculation.fromJson(Map<String, dynamic> json) {
+    // backend sometimes uses different key names
+    paymentId = json["paymentId"] ?? json["id"] ?? json["paymentid"];
     paymentType = json["paymentType"];
     amount = (json["amount"] as num?)?.toDouble();
     utrNo = json["utrNo"];
@@ -158,16 +160,20 @@ class PayMentDetailSaleCalculation {
   }
 
   Map<String, dynamic> toJson() {
-    return {
+    final data = {
       "paymentType": paymentType,
       "amount": amount,
       "utrNo": utrNo,
       "carryForward": carryForward,
       "paymentImage": paymentImage,
       "upiBreakup": upiBreakup?.toJson(),
+      "paymentId": paymentId,
     };
+
+    return data;
   }
 }
+
 class UpiBreakup {
   /// key = App name (Phone Pay, GPay, Paytm...)
   Map<String, List<UpiApp>>? apps;
@@ -177,9 +183,7 @@ class UpiBreakup {
   UpiBreakup.fromJson(Map<String, dynamic> json) {
     apps = {};
     json.forEach((key, value) {
-      apps![key] = (value as List)
-          .map((e) => UpiApp.fromJson(e))
-          .toList();
+      apps![key] = (value as List).map((e) => UpiApp.fromJson(e)).toList();
     });
   }
 
@@ -191,6 +195,7 @@ class UpiBreakup {
     return data;
   }
 }
+
 class UpiApp {
   String? paymentType;
   int? paymentId;
@@ -208,7 +213,7 @@ class UpiApp {
 
   UpiApp.fromJson(Map<String, dynamic> json) {
     paymentType = json["paymentType"];
-    paymentId = json["paymentId"];
+    paymentId = json["paymentId"] ?? json["id"] ?? json["paymentid"];
     amount = (json["amount"] as num?)?.toDouble();
     carryForward = (json["carryForward"] as num?)?.toDouble();
     images = json["images"];

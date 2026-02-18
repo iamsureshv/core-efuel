@@ -1,4 +1,3 @@
-
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_calculation_screens/create_fuel_sale.dart';
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_calculation_screens/create_payment_sale_calculation.dart';
 import 'package:efuelsoft/common/app_imports.dart';
@@ -59,6 +58,14 @@ class _SummaryReportBottomSheetState
       onConfirm: () async {
         final savedData = ref.read(salesCalculationProvider);
 
+        // debug: ensure paymentId fields are included
+        Utils.printLog("=== SUBMISSION PAYMENTS DEBUG ===");
+        Utils.printLog(
+            "SalePaymentInputs: ${savedData.salePaymentInputs?.map((p) => p.toJson()).toList()}");
+        Utils.printLog(
+            "UpiPaymentInputs: ${savedData.upiPaymentInputs?.map((u) => u.toJson()).toList()}");
+        Utils.printLog("=== END DEBUG ===");
+
         final isConnected =
             await ref.read(networkProvider.notifier).isNetworkAvailable();
         if (!isConnected) return;
@@ -66,30 +73,44 @@ class _SummaryReportBottomSheetState
         try {
           setState(() => _isLoading = true);
 
+          // Ensure UPI paymentIds (per-transaction) are preserved in the final payload.
+          final Map<String, dynamic> jsonMap = widget.isEdit
+              ? Map<String, dynamic>.from(savedData.toUpdateJson())
+              : Map<String, dynamic>.from(savedData.toJson());
+
+          // Prefer the provider's UPI list (this matches the earlier debug print)
+          final providerUpi = savedData.upiPaymentInputs ?? [];
+          if (providerUpi.isNotEmpty) {
+            jsonMap['upiPaymentInputs'] =
+                providerUpi.map((u) => u.toJson()).toList();
+          } else {
+            // fallback to selected payment details if provider empty
+            final selectedUpi = ref.read(selectedpaymentdetailsProvider) ?? [];
+            jsonMap['upiPaymentInputs'] =
+                selectedUpi.map((u) => u.toJson()).toList();
+          }
+
+          // debug: final UPI payload (should match the `UpiPaymentInputs` log above)
+          Utils.printLog('FINAL UPI PAYLOAD: ${jsonMap['upiPaymentInputs']}');
+
           final params = {
-            'jsonData':
-                widget.isEdit ? savedData.toUpdateJson() : savedData.toJson(),
+            'jsonData': jsonMap,
             'url': widget.isEdit
                 ? "${NetworkUrl.editSalesCalculationUrl}?petrolPumpId=$petrolPumpId&salesCalculationId=${widget.saleId}&userId=$loginUserId"
                 : "${NetworkUrl.createSalesCalculationUrl}?petrolPumpId=$petrolPumpId&userId=$loginUserId",
           };
 
-          final SuccessErrorMessageModel responseData =
-              widget.isEdit
-                  ? await ref
-                      .read(updateSalesCalculationProvider(params).future)
-                  : await ref
-                      .read(createSalesCalculationProvider(params).future);
+          final SuccessErrorMessageModel responseData = widget.isEdit
+              ? await ref.read(updateSalesCalculationProvider(params).future)
+              : await ref.read(createSalesCalculationProvider(params).future);
 
           if (responseData.error?.isNotEmpty == true) {
-            Utils.showToasts(
-                responseData.error!, context, ToastGravity.CENTER);
+            Utils.showToasts(responseData.error!, context, ToastGravity.CENTER);
           } else if (responseData.message?.isNotEmpty == true) {
             ref.invalidate(getDensityListProvider);
             Utils.showToasts(
                 responseData.message!, context, ToastGravity.CENTER);
-            NavUtil.navigateToPushScreen(
-                context, const SalesListTabScreen());
+            NavUtil.navigateToPushScreen(context, const SalesListTabScreen());
           }
         } finally {
           if (mounted) setState(() => _isLoading = false);
@@ -99,8 +120,7 @@ class _SummaryReportBottomSheetState
   }
 
   /// FORMAT AMOUNT
-  String formatAmount(double? amount) =>
-      (amount ?? 0.0).toStringAsFixed(2);
+  String formatAmount(double? amount) => (amount ?? 0.0).toStringAsFixed(2);
 
   /// 🔥 FUEL GROUPING (ONLY ADDITION)
   Map<String, Map<String, double>> groupFuelSales(List<dynamic> fuelSales) {
@@ -117,15 +137,14 @@ class _SummaryReportBottomSheetState
         () => {'quantity': 0.0, 'amount': 0.0},
       );
 
-      grouped[fuelType]!['quantity'] =
-          grouped[fuelType]!['quantity']! + qty;
-      grouped[fuelType]!['amount'] =
-          grouped[fuelType]!['amount']! + amount;
+      grouped[fuelType]!['quantity'] = grouped[fuelType]!['quantity']! + qty;
+      grouped[fuelType]!['amount'] = grouped[fuelType]!['amount']! + amount;
     }
 
     return grouped;
   }
-    Widget buildProductDetails(GetCreateNonFuelDetails? data) {
+
+  Widget buildProductDetails(GetCreateNonFuelDetails? data) {
     if (data == null || data.nonFuelSales == null) {
       return const SizedBox.shrink();
     }
@@ -198,8 +217,7 @@ class _SummaryReportBottomSheetState
 
     final totalGiven = ref.watch(totalCreditGivenProvider);
     final totalReceived = ref.watch(totalCreditReceivedProvider);
-    final advanceSalaryExpense =
-        ref.watch(totalAdvanceSalaryExpenseProvider);
+    final advanceSalaryExpense = ref.watch(totalAdvanceSalaryExpenseProvider);
     final nonfuelSaleDetails = ref.watch(nonFuelSaleDataProvider);
 
     final totalDgFuel = ref.watch(totalDgFuelAmountProvider);
@@ -221,29 +239,30 @@ class _SummaryReportBottomSheetState
     final totalNonFuelSales = nonfuelSaleDetails?.nonFuelSales
             ?.expand((c) => c.productType ?? [])
             .expand((p) => p.product ?? [])
-            .fold<double>(
-                0.0, (sum, p) => sum + (p.total ?? 0.0)) ??
+            .fold<double>(0.0, (sum, p) => sum + (p.total ?? 0.0)) ??
         0.0;
 
-Utils.printLog("/////////////////////////////////////////////////////////////////////////////");
+    Utils.printLog(
+        "/////////////////////////////////////////////////////////////////////////////");
 
-        Utils.printLog("Total Fuel Sales: $totalfuelSales");
-        Utils.printLog("Total Non-Fuel Sales: $totalNonFuelSales");
-        Utils.printLog("Total totalReceived: $totalReceived");
-        Utils.printLog("Total openingBalancess: $openingBalancess");
-        Utils.printLog("Total totalGiven: $totalGiven");
-        Utils.printLog("Total grandtotalExpanse: $grandtotalExpanse");
-        Utils.printLog("advanceSalaryExpense: $advanceSalaryExpense");
-        Utils.printLog("carryForward: $carryForward");
-        Utils.printLog("totalPayment: $totalPayment");
-        Utils.printLog("grandaTotalPayment: $grandaTotalPayment");
+    Utils.printLog("Total Fuel Sales: $totalfuelSales");
+    Utils.printLog("Total Non-Fuel Sales: $totalNonFuelSales");
+    Utils.printLog("Total totalReceived: $totalReceived");
+    Utils.printLog("Total openingBalancess: $openingBalancess");
+    Utils.printLog("Total totalGiven: $totalGiven");
+    Utils.printLog("Total grandtotalExpanse: $grandtotalExpanse");
+    Utils.printLog("advanceSalaryExpense: $advanceSalaryExpense");
+    Utils.printLog("carryForward: $carryForward");
+    Utils.printLog("totalPayment: $totalPayment");
+    Utils.printLog("grandaTotalPayment: $grandaTotalPayment");
 
-Utils.printLog("/////////////////////////////////////////////////////////////////////////////");
+    Utils.printLog(
+        "/////////////////////////////////////////////////////////////////////////////");
     final totalSale = (totalfuelSales +
             totalNonFuelSales +
             totalReceived +
             openingBalancess) -
-        (totalGiven + grandtotalExpanse + advanceSalaryExpense );
+        (totalGiven + grandtotalExpanse + advanceSalaryExpense);
 
     return Stack(
       children: [
@@ -258,7 +277,6 @@ Utils.printLog("////////////////////////////////////////////////////////////////
               children: [
                 const DragIndicatorWidget(),
                 SizedBox(height: Constant.CONTAINER_SIZE_12),
-
                 Text(
                   widget.header,
                   style: AppStyles.customTextStyle(
@@ -267,17 +285,14 @@ Utils.printLog("////////////////////////////////////////////////////////////////
                       Constant.FONT_WEIGHT_600,
                       Constant.CONTAINER_SIZE_20),
                 ),
-
                 SizedBox(height: Constant.CONTAINER_SIZE_16),
-
                 Expanded(
                   child: SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildKeyValueRow(
-                            'Opening Balance',
-                            widget.openingBalance ?? "0.0",
+                            'Opening Balance', widget.openingBalance ?? "0.0",
                             isHighlighted: true),
 
                         SizedBox(height: Constant.SIZE_10),
@@ -318,139 +333,127 @@ Utils.printLog("////////////////////////////////////////////////////////////////
                         SizedBox(height: Constant.SIZE_10),
 
                         _buildKeyValueRow(
-                            'Credit Given',
-                            '-${formatAmount(totalGiven)}',
+                            'Credit Given', '-${formatAmount(totalGiven)}',
                             isHighlighted: true),
 
                         SizedBox(height: Constant.SIZE_10),
 
-                        _buildKeyValueRow(
-                            'Adavance Salary',
+                        _buildKeyValueRow('Adavance Salary',
                             '-${formatAmount(advanceSalaryExpense)}',
                             isHighlighted: true),
 
                         SizedBox(height: Constant.SIZE_10),
 
                         _buildKeyValueRow(
-                            'Expenses',
-                            '-${formatAmount(grandtotalExpanse)}',
+                            'Expenses', '-${formatAmount(grandtotalExpanse)}',
                             isHighlighted: true),
 
                         SizedBox(height: Constant.SIZE_10),
 
-                        _buildKeyValueRow('Total Sales',
-                            formatAmount(totalSale),
+                        _buildKeyValueRow(
+                            'Total Sales', formatAmount(totalSale),
                             isHighlighted: true),
 
                         SizedBox(height: Constant.SIZE_10),
 
-                        _buildKeyValueRow('Total Payment',
-                            formatAmount(grandaTotalPayment),
+                        _buildKeyValueRow(
+                            'Total Payment', formatAmount(grandaTotalPayment),
                             isHighlighted: true),
-                             SizedBox(height: Constant.SIZE_10),
+                        SizedBox(height: Constant.SIZE_10),
 
-                              Padding(
-                                padding: EdgeInsets.symmetric(
-                                    vertical: Constant.SIZE_08),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: RichText(
-                                        text: TextSpan(
-                                          style: AppStyles.customTextStyle(
-                                            context,
-                                            Constant.BLACK_PRIMARY,
-                                            Constant.FONT_WEIGHT_500,
-                                            Constant.CONTAINER_SIZE_16,
-                                          ),
-                                          children: [
-                                            const TextSpan(
-                                                text: 'Total sale ('),
-                                            TextSpan(
-                                              text: '-',
-                                              style: AppStyles.customTextStyle(
-                                                context,
-                                                Constant.RED_PRIMARY,
-                                                Constant.FONT_WEIGHT_500,
-                                                Constant.CONTAINER_SIZE_16,
-                                              ),
-                                            ),
-                                            const TextSpan(
-                                                text: ') Total  Payment '),
-                                          ],
+                        Padding(
+                          padding:
+                              EdgeInsets.symmetric(vertical: Constant.SIZE_08),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: RichText(
+                                  text: TextSpan(
+                                    style: AppStyles.customTextStyle(
+                                      context,
+                                      Constant.BLACK_PRIMARY,
+                                      Constant.FONT_WEIGHT_500,
+                                      Constant.CONTAINER_SIZE_16,
+                                    ),
+                                    children: [
+                                      const TextSpan(text: 'Total sale ('),
+                                      TextSpan(
+                                        text: '-',
+                                        style: AppStyles.customTextStyle(
+                                          context,
+                                          Constant.RED_PRIMARY,
+                                          Constant.FONT_WEIGHT_500,
+                                          Constant.CONTAINER_SIZE_16,
                                         ),
                                       ),
-                                    ),
-                                    Text(
-                                      ":",
-                                      style: TextStyle(
-                                          fontSize: Constant.CONTAINER_SIZE_14),
-                                    ),
-                                    Expanded(
-                                      child: Align(
-                                        alignment: Alignment.centerRight,
-                                        child: Column(
-                                          children: [
-                                            Text(
-                                              "Closing Balance",
-                                              style: AppStyles.customTextStyle(
-                                                  context,
-                                                  Constant.BLACK_SECONDARY,
-                                                  Constant.FONT_WEIGHT_400,
-                                                  Constant.CONTAINER_SIZE_14),
-                                            ),
-                                            Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                SvgPicture.asset(
-                                                    ImageAndSvgUtils.RUPEE_SVG,
-                                                    color: (double.tryParse(
-                                                                    formatAmount(
-                                                                        totalSale -
-                                                                            grandaTotalPayment)) ??
-                                                                0) <
-                                                            0
-                                                        ? Constant.RED_PRIMARY
-                                                        : Constant
-                                                            .BLACK_PRIMARY,
-                                                    width: Constant
-                                                        .CONTAINER_SIZE_12,
-                                                    height: Constant
-                                                        .CONTAINER_SIZE_12),
-                                                SizedBox(
-                                                    width: Constant.SIZE_04),
-                                                Text(
-                                                  formatAmount(totalSale -
-                                                      grandaTotalPayment),
-                                                  style:
-                                                      AppStyles.customTextStyle(
-                                                    context,
-                                                    (double.tryParse(formatAmount(
-                                                                    totalSale -
-                                                                        grandaTotalPayment)) ??
-                                                                0) <
-                                                            0
-                                                        ? Constant.RED_PRIMARY
-                                                        : Constant
-                                                            .BLACK_PRIMARY,
-                                                    Constant.FONT_WEIGHT_500,
-                                                    Constant.CONTAINER_SIZE_16,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                                      const TextSpan(text: ') Total  Payment '),
+                                    ],
+                                  ),
                                 ),
-                              )
+                              ),
+                              Text(
+                                ":",
+                                style: TextStyle(
+                                    fontSize: Constant.CONTAINER_SIZE_14),
+                              ),
+                              Expanded(
+                                child: Align(
+                                  alignment: Alignment.centerRight,
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        "Closing Balance",
+                                        style: AppStyles.customTextStyle(
+                                            context,
+                                            Constant.BLACK_SECONDARY,
+                                            Constant.FONT_WEIGHT_400,
+                                            Constant.CONTAINER_SIZE_14),
+                                      ),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          SvgPicture.asset(
+                                              ImageAndSvgUtils.RUPEE_SVG,
+                                              color: (double.tryParse(formatAmount(
+                                                              totalSale -
+                                                                  grandaTotalPayment)) ??
+                                                          0) <
+                                                      0
+                                                  ? Constant.RED_PRIMARY
+                                                  : Constant.BLACK_PRIMARY,
+                                              width: Constant.CONTAINER_SIZE_12,
+                                              height:
+                                                  Constant.CONTAINER_SIZE_12),
+                                          SizedBox(width: Constant.SIZE_04),
+                                          Text(
+                                            formatAmount(
+                                                totalSale - grandaTotalPayment),
+                                            style: AppStyles.customTextStyle(
+                                              context,
+                                              (double.tryParse(formatAmount(
+                                                              totalSale -
+                                                                  grandaTotalPayment)) ??
+                                                          0) <
+                                                      0
+                                                  ? Constant.RED_PRIMARY
+                                                  : Constant.BLACK_PRIMARY,
+                                              Constant.FONT_WEIGHT_500,
+                                              Constant.CONTAINER_SIZE_16,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
                       ],
                     ),
                   ),
                 ),
-
                 SizedBox(
                   width: double.infinity,
                   height: Constant.CONTAINER_SIZE_48,
@@ -472,7 +475,6 @@ Utils.printLog("////////////////////////////////////////////////////////////////
             ),
           ),
         ),
-
         if (_isLoading)
           const Positioned.fill(
             child: Center(child: ColorLoader3()),
