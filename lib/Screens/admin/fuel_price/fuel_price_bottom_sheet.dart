@@ -209,7 +209,7 @@ class _FuelPriceBottomSheetState extends ConsumerState<FuelPriceBottomSheet> {
           onChanged: (value) => ref
               .read(addExpensesProvider.notifier)
               .setVolume(value, selectedTabName),
-          isDecimalEnable: true,
+          isDecimal: true,
           isReadOnly: !isShowEdit,
           showErrorText: true);
 

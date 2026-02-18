@@ -101,7 +101,7 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                             .watch(addPurchaseProvider.notifier)
                             .setLitres(value);
                       },
-                      isDecimalEnable: true,
+                      isDecimal: true,
                     ),
                   ),
                   SizedBox(width: Constant.SIZE_10),
@@ -117,7 +117,7 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                             .watch(addPurchaseProvider.notifier)
                             .setBaseValue(value);
                       },
-                      isDecimalEnable: true,
+                      isDecimal: true,
                     ),
                   ),
                 ],
@@ -135,7 +135,7 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                         _calculateTotalAmount();
                         ref.watch(addPurchaseProvider.notifier).setVat(value);
                       },
-                      isDecimalEnable: true,
+                      isDecimal: true,
                       isReadOnly: fuel == "MS" ||
                           fuel == "XP95" ||
                           fuel == "HSD" ||
@@ -153,7 +153,7 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                         _calculateTotalAmount();
                         ref.watch(addPurchaseProvider.notifier).setTcs(value);
                       },
-                      isDecimalEnable: true,
+                      isDecimal: true,
                     ),
                   ),
                 ],
@@ -167,7 +167,7 @@ class _FuelInputBottomSheetState extends ConsumerState<FuelInputBottomSheet> {
                 onChanged: (value) =>
                     ref.watch(addPurchaseProvider.notifier).setMsAmount(value),
                 isReadOnly: true,
-                isDecimalEnable: true,
+                isDecimal: true,
               ),
               SizedBox(height: Constant.CONTAINER_SIZE_20),
               SizedBox(

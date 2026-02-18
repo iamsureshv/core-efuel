@@ -49,7 +49,7 @@ class MeterReadingSection extends ConsumerWidget {
           errorText: null,
           controller: dispenserController,
           onChanged: (_) {},
-          isDecimalEnable: true,
+          isDecimal: true,
           isReadOnly: true,
         ),
       ));
@@ -85,7 +85,7 @@ class MeterReadingSection extends ConsumerWidget {
                 errorText: null,
                 controller: nozzle1Ctrl,
                 onChanged: (_) {},
-                isDecimalEnable: true,
+                isDecimal: true,
                 isReadOnly: true,
               ),
             ),
@@ -99,7 +99,7 @@ class MeterReadingSection extends ConsumerWidget {
                       controller: nozzle2Ctrl,
                       onChanged: (_) {},
                       isReadOnly: true,
-                      isDecimalEnable: true,
+                      isDecimal: true,
                     )
                   : Container(),
             ),

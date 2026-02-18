@@ -279,7 +279,7 @@ class _AddCreditCustomerScreenState
                                 .read(addCreditCustomerFormProvider.notifier)
                                 .updateDueAmount(value),
                           },
-                          isDecimalEnable: true,
+                          isDecimal: true,
                           isLastField: true,
                         ),
                         const SizedBox(height: 8),
@@ -496,7 +496,7 @@ class _AddCreditCustomerScreenState
                             .read(addCreditCustomerFormProvider.notifier)
                             .updateCreditLimitAmount(value);
                       },
-                      isDecimalEnable: true,
+                      isDecimal: true,
                       isLastField: false,
                     ),
                   ),

@@ -27,7 +27,7 @@ class TankRowWidget extends StatelessWidget {
                 placeholder: StringsUtil.ENTER_NUMBER,
                 errorText: null,
                 controller: leftController,
-                isDecimalEnable: true,
+                isDecimal: true,
                 onChanged: (_) => onChanged?.call())),
         SizedBox(width: Constant.SIZE_08),
         Expanded(
@@ -36,7 +36,7 @@ class TankRowWidget extends StatelessWidget {
                 placeholder: StringsUtil.ENTER_NUMBER,
                 errorText: null,
                 controller: rightController,
-                isDecimalEnable: true,
+                isDecimal: true,
                 onChanged: (_) => onChanged?.call())),
       ])
     ]);

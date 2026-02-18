@@ -128,7 +128,7 @@ class _EditNonFuelProductBottomSheetState
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           child: CommonTextFieldWidget(
                             controller: qtyControllers[index],
-                            isDecimalEnable: true,
+                            isDecimal: true,
                           ),
                         ),
                       ],

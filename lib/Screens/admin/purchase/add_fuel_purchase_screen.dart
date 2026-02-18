@@ -428,7 +428,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                           onChanged: (value) => ref
                               .watch(invoiceProvider.notifier)
                               .setRoundOff(value),
-                          isDecimalEnable: true,
+                          isDecimal: true,
                         ),
                       ),
                       SizedBox(width: Constant.SIZE_08),
@@ -445,7 +445,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                                   .setAmount(value);
                             }
                           },
-                          isDecimalEnable: true,
+                          isDecimal: true,
                           isReadOnly: true,
                         ),
                       ),

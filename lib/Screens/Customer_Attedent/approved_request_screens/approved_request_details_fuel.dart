@@ -528,7 +528,7 @@ class ApprovedRequestFuelDetailsState
                                       isReadOnly:
                                           (fullTankMap[creditId] ?? false) ||
                                               !isEdit,
-                                      isDecimalEnable: true,
+                                      isDecimal: true,
                                       onChanged: isEdit
                                           ? (v) {
                                               setState(() {});
@@ -559,7 +559,7 @@ class ApprovedRequestFuelDetailsState
                                       TextEditingController(),
                               isReadOnly:
                                   fullTankMap[creditId] == true || !isEdit,
-                              isDecimalEnable: true,
+                              isDecimal: true,
                               onChanged: isEdit
                                   ? (v) {
                                       setState(() {});
@@ -588,7 +588,7 @@ class ApprovedRequestFuelDetailsState
                               controller: approvedLitersControllers[creditId] ??
                                   TextEditingController(),
                               isReadOnly: true,
-                              isDecimalEnable: true,
+                              isDecimal: true,
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -634,7 +634,7 @@ class ApprovedRequestFuelDetailsState
                               //   }
                               //   setState(() {});
                               // },
-                              isDecimalEnable: true,
+                              isDecimal: true,
                             ),
                           ),
                         ],

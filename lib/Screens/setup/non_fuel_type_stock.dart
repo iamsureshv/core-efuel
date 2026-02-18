@@ -368,7 +368,7 @@ class NonFuelStockFormState extends ConsumerState<NonFuelStockForm> {
                                   item.copyWith(price: val),
                                 );
                               },
-                              isDecimalEnable: true,
+                              isDecimal: true,
                               isTransparent: true),
                         ),
                       ],

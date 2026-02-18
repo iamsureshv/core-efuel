@@ -768,7 +768,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                           placeholder: "Enter Number",
                           errorText: validationState.litersError,
                           controller: litresController,
-                          isDecimalEnable: true,
+                          isDecimal: true,
                           isReadOnly: fuelType == null,
                         ),
                       )
@@ -792,7 +792,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> {
                         placeholder: "Enter Number",
                         errorText: validationState.litersError,
                         controller: litresController,
-                        isDecimalEnable: true,
+                        isDecimal: true,
                         isReadOnly: fuelType == null || fullTank),
                   ),
                   SizedBox(width: Constant.CONTAINER_SIZE_14),

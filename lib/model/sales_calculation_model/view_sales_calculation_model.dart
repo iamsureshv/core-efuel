@@ -65,6 +65,7 @@ class DispensingUnitSalesDetailResponses {
   String? time;
   String? dispensingUnit;
   List<DispensingUnitSales>? dispensingUnitSales;
+    String? fuelType;
 
   DispensingUnitSalesDetailResponses(
       {this.receiptCopy,
@@ -72,7 +73,7 @@ class DispensingUnitSalesDetailResponses {
       this.date,
       this.time,
       this.dispensingUnit,
-      this.dispensingUnitSales});
+      this.dispensingUnitSales , this.fuelType});
 
   DispensingUnitSalesDetailResponses.fromJson(Map<String, dynamic> json) {
     receiptCopy = json['receiptCopy'];
@@ -80,6 +81,7 @@ class DispensingUnitSalesDetailResponses {
     date = json['date'];
     time = json['time'];
     dispensingUnit = json['dispensingUnit'];
+    fuelType = json['fuelType'];
     if (json['dispensingUnitSales'] != null) {
       dispensingUnitSales = <DispensingUnitSales>[];
       json['dispensingUnitSales'].forEach((v) {
@@ -88,21 +90,35 @@ class DispensingUnitSalesDetailResponses {
     }
   }
 
+  // Map<String, dynamic> toJson() {
+  //   final Map<String, dynamic> data = new Map<String, dynamic>();
+  //   data['receiptCopy'] = this.receiptCopy;
+  //   data['receiptCopyFilePath'] = this.receiptCopyFilePath;
+  //   data['date'] = this.date;
+  //   data['time'] = this.time;
+  //   data['dispensingUnit'] = this.dispensingUnit;
+  //   if (this.dispensingUnitSales != null) {
+  //     data['dispensingUnitSales'] =
+  //         this.dispensingUnitSales!.map((v) => v.toJson()).toList();
+  //   }
+  //   return data;
+  // }
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['receiptCopy'] = this.receiptCopy;
-    data['receiptCopyFilePath'] = this.receiptCopyFilePath;
-    data['date'] = this.date;
-    data['time'] = this.time;
-    data['dispensingUnit'] = this.dispensingUnit;
-    if (this.dispensingUnitSales != null) {
-      data['dispensingUnitSales'] =
-          this.dispensingUnitSales!.map((v) => v.toJson()).toList();
-    }
-    return data;
+  final Map<String, dynamic> data = {};
+  data['receiptCopy'] = this.receiptCopy;
+  data['receiptCopyFilePath'] = this.receiptCopyFilePath;
+  data['date'] = this.date;
+  data['time'] = this.time;
+  data['dispensingUnit'] = this.dispensingUnit;
+  data['fuelType'] = this.fuelType; // ✅ add this
+  if (this.dispensingUnitSales != null) {
+    data['dispensingUnitSales'] =
+        this.dispensingUnitSales!.map((v) => v.toJson()).toList();
   }
+  return data;
 }
 
+}
 class DispensingUnitSales {
   int? nozzleId;
   int? nozzleNumber;
@@ -111,6 +127,7 @@ class DispensingUnitSales {
   double? fuelPrice;
   double? salesVolume;
   double? salesAmount;
+  String? fuelType; // <-- Add this line
 
   DispensingUnitSales({
     this.nozzleId,
@@ -120,6 +137,7 @@ class DispensingUnitSales {
     this.fuelPrice,
     this.salesVolume,
     this.salesAmount,
+    this.fuelType, // <-- optional in constructor
   });
 
   DispensingUnitSales.fromJson(Map<String, dynamic> json) {
@@ -130,20 +148,23 @@ class DispensingUnitSales {
     fuelPrice = json['fuelPrice'];
     salesVolume = json['salesVolume'];
     salesAmount = json['salesAmount'];
+    fuelType = json['fuelType']; // <-- load from JSON if exists
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['nozzleId'] = this.nozzleId;
-    data['nozzleNumber'] = this.nozzleNumber;
-    data['openingNozzleReading'] = this.openingNozzleReading;
-    data['closingNozzleReading'] = this.closingNozzleReading;
-    data['fuelPrice'] = this.fuelPrice;
-    data['salesVolume'] = this.salesVolume;
-    data['salesAmount'] = this.salesAmount;
+    final Map<String, dynamic> data = {};
+    data['nozzleId'] = nozzleId;
+    data['nozzleNumber'] = nozzleNumber;
+    data['openingNozzleReading'] = openingNozzleReading;
+    data['closingNozzleReading'] = closingNozzleReading;
+    data['fuelPrice'] = fuelPrice;
+    data['salesVolume'] = salesVolume;
+    data['salesAmount'] = salesAmount;
+    data['fuelType'] = fuelType; // <-- include in JSON
     return data;
   }
 }
+
 
 class ClosingVolumeResponses {
   String? fuelType;

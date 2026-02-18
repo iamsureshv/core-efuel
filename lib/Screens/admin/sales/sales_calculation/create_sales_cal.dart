@@ -4,6 +4,7 @@ import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_cal
 import 'package:efuelsoft/Screens/admin/sales/sales_calculation/create_sales_calculation_screens/create_payment_sale_calculation.dart';
 import 'package:efuelsoft/common/app_imports.dart';
 import 'package:efuelsoft/model/sales_calculation_model/report_summary_model.dart';
+import 'package:efuelsoft/provider/SalesCalculationProvider/edit_sales_calculation_notifier.dart';
 
 class CreateSalesCalculationPage extends ConsumerStatefulWidget {
   const CreateSalesCalculationPage(
@@ -41,6 +42,12 @@ class _SalesCalculationPageState
   @override
   void initState() {
     super.initState();
+
+    if (widget.isEdit == false) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ref.invalidate(salesCalculationCacheProvider);
+      });
+    }
     _mainTabController = TabController(length: mainTabs.length, vsync: this);
     _mainTabController.addListener(() {
       // Keep current index in sync
@@ -67,6 +74,9 @@ class _SalesCalculationPageState
 
   @override
   Widget build(BuildContext context) {
+    final ediProvider = ref.read(salesCalculationCacheProvider);
+    Utils.printLog(
+        "  ediProvider :          ${ediProvider.closingResponses.toString()}");
     return WillPopScope(
       onWillPop: () async {
         if (_mainTabController.index > 0) {
@@ -307,15 +317,36 @@ class _SalesCalculationPageState
                   _mainTabController.animateTo(nextIndex);
                   _scrollToSelectedTab();
                 } else {
+                  // Check if we have data before showing closing volume sheet
+                  final cacheClosure = ref.read(salesCalculationCacheProvider);
+                  final hasCacheData = cacheClosure.closingResponses.isNotEmpty;
+                  final isDataLoaded = ref.watch(dataLoaded);
+
+                  /// ✅ In edit mode: require both dataLoaded AND cache data
+                  /// In create mode: always allow (network fetch inside sheet)
+                  final canProceed = widget.isEdit 
+                      ? (isDataLoaded && hasCacheData)
+                      : true;
+Utils.printLog("canProceed to Closing Volume: ${cacheClosure}");
+                  if (!canProceed) {
+                    Utils.showToasts(
+                      "Closing volume data not available. Please try again.",
+                      context,
+                      ToastGravity.CENTER,
+                    );
+                    return;
+                  }
+
                   Utils.showAnimatedBottomDialog(
                     context: context,
                     header: "Closing Volume",
                     child: ClosingVolumeBottomSheet(
-                        header: "Closing Volume",
-                        isEdit: widget.isEdit,
-                        saleId: widget.saleId,
-                        saleDate: widget.saleDate,
-                        openingBalance: widget.openingBalance),
+                      header: "Closing Volume",
+                      isEdit: widget.isEdit,
+                      saleId: widget.saleId,
+                      saleDate: widget.saleDate,
+                      openingBalance: widget.openingBalance,
+                    ),
                   );
                 }
               },
@@ -342,116 +373,86 @@ class _SalesCalculationPageState
     );
   }
 
+  List<FuelSaleResponses> convertRequestsToResponses(
+    List<FuelSaleRequests> fuelSaleRequests,
+  ) {
+    Utils.printLog(
+        "Converting ${fuelSaleRequests} FuelSaleRequests to FuelSaleResponses");
+    final List<FuelSaleResponses> responses = [];
 
-//   List<FuelSaleResponses> convertRequestsToResponses(
-//     List<FuelSaleRequests> requests) {
-//   return requests.map<FuelSaleResponses>((req) {
-//     final totalAmount = req.nozzleReadings
-//             ?.fold<double>(0.0, (sum, n) => sum + (n.saleAmount ?? 0.0)) ??
-//         0.0;
+    for (final req in fuelSaleRequests) {
+      if (req.nozzleReadings == null || req.nozzleReadings!.isEmpty) continue;
 
-//     final totalQty = req.nozzleReadings
-//             ?.fold<double>(0.0, (sum, n) => sum + (n.saleVolume ?? 0.0)) ??
-//         0.0;
+      for (final nozzle in req.nozzleReadings!) {
+        Utils.printLog(
+            "Processing Nozzle - ID: ${nozzle.nozzleId}, Fuel Type: ${nozzle.fuelType}, Sale Volume: ${nozzle.saleVolume}, Sale Amount: ${nozzle.saleAmount}");
+        final fuelType =
+            (nozzle.fuelType != null && nozzle.fuelType!.trim().isNotEmpty)
+                ? nozzle.fuelType!
+                : "Fuel";
 
-//     // Take fuel type from first nozzle
-//     final fuelType = req.nozzleReadings?.isNotEmpty == true
-//         ? req.nozzleReadings!.first.fuelType
-//         : "Fuel";
+        final qty = nozzle.saleVolume ?? 0.0;
+        final amount = nozzle.saleAmount ?? 0.0;
 
-//     return FuelSaleResponses(
-//       fuelType: fuelType,
-//       quantity: totalQty,
-//       salesAmount: totalAmount,
-//     );
-//   }).toList();
-// }
+        responses.add(FuelSaleResponses(
+          fuelType: fuelType,
+          quantity: qty,
+          salesAmount: amount,
+        ));
 
-// List<FuelSaleResponses> convertRequestsToResponses(
-//   List<FuelSaleRequests> fuelSaleRequests,
-// ) {
-//   // Ensure we have a list
-//   final requests = fuelSaleRequests;
-
-//   return requests.map<FuelSaleResponses>((req) {
-//     final totalAmount = req.nozzleReadings
-//             ?.fold<double>(0.0, (sum, n) => sum + (n.saleAmount ?? 0.0)) ??
-//         0.0;
-
-//     final totalQty = req.nozzleReadings
-//             ?.fold<double>(0.0, (sum, n) => sum + (n.saleVolume ?? 0.0)) ??
-//         0.0;
-
-//     // Extract fuelType strictly from nozzleReadings
-//     final fuelType = req.nozzleReadings
-//             ?.map((n) => n.fuelType)
-//             .firstWhere(
-//               (ft) => ft != null && ft.trim().isNotEmpty,
-//               orElse: () => null,
-//             ) ??
-//         "Fuel";
-
-//     Utils.printLog(
-//         "Converting Request - Fuel Type: $fuelType, Total Qty: $totalQty, Total Amount: $totalAmount");
-
-//     return FuelSaleResponses(
-//       fuelType: fuelType,
-//       quantity: totalQty,
-//       salesAmount: totalAmount,
-//     );
-//   }).toList();
-// }
-
-List<FuelSaleResponses> convertRequestsToResponses(
-  List<FuelSaleRequests> fuelSaleRequests,
-) {
-  final List<FuelSaleResponses> responses = [];
-
-  for (final req in fuelSaleRequests) {
-    if (req.nozzleReadings == null || req.nozzleReadings!.isEmpty) continue;
-
-    for (final nozzle in req.nozzleReadings!) {
-      final fuelType = (nozzle.fuelType != null && nozzle.fuelType!.trim().isNotEmpty)
-          ? nozzle.fuelType!
-          : "Fuel";
-
-      final qty = nozzle.saleVolume ?? 0.0;
-      final amount = nozzle.saleAmount ?? 0.0;
-
-      responses.add(FuelSaleResponses(
-        fuelType: fuelType,
-        quantity: qty,
-        salesAmount: amount,
-      ));
-
-      Utils.printLog(
-          "Adding nozzle - Fuel Type: $fuelType, Qty: $qty, Amount: $amount");
+        Utils.printLog(
+            "Adding nozzle - Fuel Type: $fuelType, Qty: $qty, Amount: $amount");
+      }
     }
+
+    return responses;
   }
 
-  return responses;
-}
-
-
-
-
   Future<bool> _validateDispensingUnitData(BuildContext context) async {
+    Utils.printLog("🔹 Entered _validateDispensingUnitData");
+
     final provider = ref.read(salesCalculationProvider);
-    final iseditfuelsaleCal = ref.read(editfuelsaleCal);
-    final fuelSaleRequests = provider.fuelSaleRequests ?? [];
+    final editProvider = ref.read(salesCalculationCacheProvider);
 
-    final expectedNozzleIds = ref.watch(nozzleIdsProvider);
-    final expectedDispensingIds = ref.watch(dispensingUnitsProvider);
+    // Determine which data to use
+    final bool isEdit = widget.isEdit ?? false;
+    final List<FuelSaleRequests> fuelSaleRequests = [];
 
-    final Set<String> dispensingUnits = {};
-    final Set<int> nozzleIds = {};
+    if (isEdit) {
+      // ✅ Edit mode → only use edit cache
+      Utils.printLog("🔹 Using only edit cache data for validation.");
+      for (var unit in editProvider.unitResponses) {
+        final unitKey = unit.dispensingUnit;
+        if (unitKey == null || unitKey.isEmpty) continue;
 
-    Utils.printLog(
-        "🔍 Starting validation for ${fuelSaleRequests.length} fuelSaleRequests");
-    Utils.printLog("🔍 expectedNozzleIds${expectedNozzleIds.length} ");
+        fuelSaleRequests.add(FuelSaleRequests(
+          dispensingUnit: unitKey,
+          receiptCopy: unit.receiptCopy,
+          date: unit.date,
+          time: unit.time,
+          nozzleReadings: (unit.dispensingUnitSales ?? []).map((nozzle) {
+            return NozzleReadings(
+              id: nozzle.nozzleId,
+              nozzleId: nozzle.nozzleId,
+              nozzleNumber: nozzle.nozzleNumber,
+              fuelType: nozzle.fuelType ?? "",
+              openingReading: nozzle.openingNozzleReading ?? 0.0,
+              closingReading: nozzle.closingNozzleReading ?? 0.0,
+              saleVolume: nozzle.salesVolume ?? 0.0,
+              saleAmount: nozzle.salesAmount ?? 0.0,
+            );
+          }).toList(),
+        ));
+      }
+    } else {
+      // ✅ Normal/new mode → use provider data
+      Utils.printLog("🔹 Using provider data for validation.");
+      if (provider.fuelSaleRequests?.isNotEmpty == true) {
+        fuelSaleRequests.addAll(provider.fuelSaleRequests!);
+      }
+    }
 
     if (fuelSaleRequests.isEmpty) {
-      Utils.printLog("❌ No fuel sale requests available");
       Utils.showToasts(
         "Please enter fuel sale details first.",
         context,
@@ -460,112 +461,113 @@ List<FuelSaleResponses> convertRequestsToResponses(
       return false;
     }
 
-    if (expectedNozzleIds.isEmpty) {
-      Utils.printLog("⚠️ No nozzle IDs found in expected list!");
-    } else {
-      Utils.printLog("📋 Expected nozzle IDs:");
-      for (var id in expectedNozzleIds) {
-        Utils.printLog("   🔸 Nozzle ID: $id");
+    // ---------------- COLLECT FUEL TYPES ----------------
+    final Set<String> fuelTypes = {};
+    final Set<String> editFuelTypes = {};
+
+    for (var request in fuelSaleRequests) {
+      for (var nozzle in request.nozzleReadings ?? []) {
+        if (nozzle.fuelType.isNotEmpty) fuelTypes.add(nozzle.fuelType);
       }
     }
 
+    for (var unit in editProvider.unitResponses) {
+      if (unit.fuelType != null && unit.fuelType!.isNotEmpty)
+        editFuelTypes.add(unit.fuelType!);
+      for (var nozzle in unit.dispensingUnitSales ?? []) {
+        if (nozzle.fuelType != null && nozzle.fuelType!.isNotEmpty)
+          editFuelTypes.add(nozzle.fuelType!);
+      }
+    }
+
+    Utils.printLog("✅ All Fuel Types Present: ${fuelTypes.join(', ')}");
+    Utils.printLog(
+        "✅ All Edit Fuel Types Present: ${editFuelTypes.join(', ')}");
+
+    // ---------------- VALIDATION ----------------
+    final isEditFuelSale = ref.read(editfuelsaleCal);
+    final expectedNozzleIds = ref.watch(nozzleIdsProvider);
+    final expectedDispensingIds = ref.watch(dispensingUnitsProvider);
+
+    final Set<String> dispensingUnits = {};
+    final Set<int> nozzleIds = {};
+    bool xgFound = false;
+
     for (var request in fuelSaleRequests) {
       final unit = request.dispensingUnit;
-      final hasImage = request.receiptCopy != null ?? false;
+      final hasImage = request.receiptCopy?.isNotEmpty ?? false;
       final hasDate = request.date?.isNotEmpty ?? false;
       final hasTime = request.time?.isNotEmpty ?? false;
-      final readings = request.nozzleReadings;
 
-      Utils.printLog("📌 Validating unit: $unit");
-      Utils.printLog("   - Date: ${request.date}");
-      Utils.printLog("   - Time: ${request.time}");
-      Utils.printLog("   - HasImage: $hasImage");
-      Utils.printLog("   - Readings: ${readings?.length ?? 0}");
+      final readings = request.nozzleReadings ?? [];
 
-      // ✅ Validate dispensing unit fields
-      if (!hasImage &&  !iseditfuelsaleCal ) {
-        Utils.printLog("❌ Missing receipt image for unit $unit");
+      if (!hasImage && !isEditFuelSale) {
         Utils.showToasts("Please upload receipt image for unit $unit", context,
             ToastGravity.CENTER);
         return false;
       }
 
       if (!hasDate) {
-        Utils.printLog("❌ Missing date for unit $unit");
         Utils.showToasts("Please select a date for unit $unit", context,
             ToastGravity.CENTER);
         return false;
       }
 
       if (!hasTime) {
-        Utils.printLog("❌ Missing time for unit $unit");
         Utils.showToasts("Please select a time for unit $unit", context,
             ToastGravity.CENTER);
         return false;
       }
 
-      if (readings == null || readings.isEmpty) {
-        Utils.printLog("❌ No nozzle readings for unit $unit");
+      if (readings.isEmpty) {
         Utils.showToasts("Please enter nozzle readings for unit $unit", context,
             ToastGravity.CENTER);
         return false;
       }
 
-      // ✅ Add valid dispensing unit
-      if (unit != null && unit.isNotEmpty) {
-        dispensingUnits.add(unit);
-      }
+      if (unit != null && unit.isNotEmpty) dispensingUnits.add(unit);
 
-      // ✅ Validate nozzle readings
       for (var reading in readings) {
-        if (reading.closingReading == null || reading.closingReading == 0.0) {
-          Utils.printLog(
-              "❌ Invalid closing reading for nozzle ${reading.nozzleId} in unit $unit");
+        if (reading.fuelType == "XG") xgFound = true;
+
+        if (reading.closingReading == 0.0) {
           Utils.showToasts(
-            "Please enter valid closing reading for nozzle ${reading.nozzleId} in unit $unit",
-            context,
-            ToastGravity.CENTER,
-          );
+              "Please enter valid closing reading for nozzle ${reading.nozzleId} in unit $unit",
+              context,
+              ToastGravity.CENTER);
           return false;
         }
 
-        if (reading.nozzleId != null) {
-          nozzleIds.add(reading.nozzleId!);
-        }
+        if (reading.nozzleId != null) nozzleIds.add(reading.nozzleId!);
       }
-
-    
-
     }
 
-    // ✅ Final validation after loop
+    if (!xgFound && editFuelTypes.contains("XG")) {
+      Utils.printLog("⚠️ XG fuel type is present in edit cache.");
+    }
+
     if (dispensingUnits.length != expectedDispensingIds.length ||
         !dispensingUnits.containsAll(expectedDispensingIds)) {
-      Utils.printLog("❌ Dispensing unit mismatch");
-      Utils.printLog("dispensingUnits :::: $dispensingUnits");
-      Utils.printLog("expectedDispensingIds ::: $expectedDispensingIds");
       Utils.showToasts(
-          "Please fill all dispensing data", context, ToastGravity.CENTER);
+          "Please fill all dispensing unit data", context, ToastGravity.CENTER);
       return false;
     }
 
     if (nozzleIds.length != expectedNozzleIds.length ||
         !nozzleIds.containsAll(expectedNozzleIds)) {
-      Utils.printLog("❌ Nozzle ID mismatch");
-      Utils.printLog("nozzleIds :::: $nozzleIds");
-      Utils.printLog("expectedNozzleIds ::: $expectedNozzleIds");
       Utils.showToasts(
           "Please fill all nozzle data", context, ToastGravity.CENTER);
       return false;
     }
-      final convertedList = convertRequestsToResponses(fuelSaleRequests);
 
-ref.read(fuelSaleResponsesProvider.notifier).state = convertedList;
-
-Utils.printLog("Fuel Sale Responses Saved: $convertedList");
+    // ---------------- SAVE FINAL RESPONSES ----------------
+    final convertedList = convertRequestsToResponses(fuelSaleRequests);
+    ref.read(fuelSaleResponsesProvider.notifier).state = convertedList;
 
     Utils.printLog(
         "✅ All dispensing units and nozzle readings validated successfully.");
+    Utils.printLog("🔹 Fuel Sale Responses Saved: $convertedList");
+
     return true;
   }
 
@@ -594,13 +596,14 @@ Utils.printLog("Fuel Sale Responses Saved: $convertedList");
       final paymentType = p.paymentType ?? "";
       Utils.printLog("carryForward : ${carryForward}");
       Utils.printLog("paymentType : ${paymentType}");
+      Utils.printLog("hasImage : ${hasImage}");
       if (amount <= 0 && carryForward <= 0) {
         continue;
       }
 
       final imageRequired = (carryForward > 0 || amount > 0) &&
           paymentType != "Cash Hand Over To The Owner";
-      if (imageRequired && !hasImage) {
+      if (imageRequired && !hasImage && paymentType != "UPI Payments") {
         Utils.showToasts(
           "Please attach image for $paymentType.",
           context,
@@ -634,7 +637,10 @@ Utils.printLog("Fuel Sale Responses Saved: $convertedList");
       final carryForward = u.carryForward ?? 0;
       final hasImage = u.paymentImage != null && u.paymentImage!.isNotEmpty;
       final paymentType = u.paymentType ?? "";
-
+      Utils.printLog("paymentType : ${paymentType}");
+      Utils.printLog("hasImage : ${hasImage}");
+      Utils.printLog(
+          "carryForward : ${carryForward} and amount : ${amount}   images  ::: ${u.paymentImage}");
       if (amount <= 0 && carryForward <= 0) {
         continue;
       }
@@ -648,7 +654,9 @@ Utils.printLog("Fuel Sale Responses Saved: $convertedList");
         return false;
       }
 
-      if ((amount > 0 || carryForward > 0) && paymentType == "ITPS") {
+      if ((amount > 0 || carryForward > 0) &&
+          paymentType == "ITPS" &&
+          paymentType != "UPI Payments") {
         Utils.showToasts(
           "Please attach image for $paymentType UPI payment.",
           context,
@@ -657,7 +665,9 @@ Utils.printLog("Fuel Sale Responses Saved: $convertedList");
         return false;
       }
 
-      if ((amount > 0 || carryForward > 0) && !hasImage) {
+      if ((amount > 0 || carryForward > 0) &&
+          !hasImage &&
+          paymentType != "UPI Payments") {
         Utils.showToasts(
           "Please attach image for $paymentType UPI payment.",
           context,

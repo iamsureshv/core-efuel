@@ -264,7 +264,7 @@ class _NozzleSectionWidgetState extends ConsumerState<NozzleSectionWidget> {
               child: CommonTextFieldWidget(
                 header: "Closing Nozzle Reading*",
                 controller: closingController,
-                isDecimalEnable: true,
+                isDecimal: true,
                 onChanged: (value) {
                   setState(() {
                     isOcrValueSet = true;

@@ -88,7 +88,7 @@ class FuelVehicleTile extends StatelessWidget {
                     }
                   },
                   isTransparent: true,
-                  isDecimalEnable: true,
+                  isDecimal: true,
                 ),
               ),
             ] else

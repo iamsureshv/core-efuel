@@ -218,7 +218,7 @@ class AddStockLevelBottomSheetState
                     fuelProvider.setTankCapacity(value);
                     setState(() {});
                   },
-                  isDecimalEnable: true,
+                  isDecimal: true,
                   isReadOnly: widget.isEdit ? true : false,
                 ),
               ),
@@ -247,7 +247,7 @@ class AddStockLevelBottomSheetState
 
                     setState(() {});
                   },
-                  isDecimalEnable: true,
+                  isDecimal: true,
                 ),
               ),
             ],
@@ -314,7 +314,7 @@ class AddStockLevelBottomSheetState
                   errorText: nonFuelProvider.uomQuantityError,
                   controller: _uomQuantityController,
                   onChanged: (value) => nonFuelProvider.setUomQuantity(value),
-                  isDecimalEnable: true,
+                  isDecimal: true,
                 ),
               ),
             ],
@@ -340,7 +340,7 @@ class AddStockLevelBottomSheetState
                   errorText: nonFuelProvider.priceError,
                   controller: _priceController,
                   onChanged: (value) => nonFuelProvider.setPrice(value),
-                  isDecimalEnable: true,
+                  isDecimal: true,
                   isLastField: true,
                 ),
               ),

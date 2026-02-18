@@ -122,7 +122,7 @@ class _ViewPendingFuelBottomSheetState
                           .read(commonFormFieldsValidationProvider.notifier)
                           .setfirstField(value);
                     },
-                    isDecimalEnable: true,
+                    isDecimal: true,
                   ),
                   const DividerWidget(),
                 ] else ...[

@@ -169,7 +169,7 @@ class _DealerMarginBottomSheetState
                     onChanged: (value) => ref
                         .read(sellerMarginProvider.notifier)
                         .setFuelTypeAmount(fuelType, value),
-                    isDecimalEnable: true,
+                    isDecimal: true,
                     isLastField: isLast,
                   );
                 }),

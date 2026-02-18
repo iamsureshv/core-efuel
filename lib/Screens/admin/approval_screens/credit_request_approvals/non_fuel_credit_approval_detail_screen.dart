@@ -430,7 +430,7 @@ class NonFuelApprovedRequestFuelDetailsState
                                                 );
                                               },
                                               isTransparent: true,
-                                              isDecimalEnable: true,
+                                              isDecimal: true,
                                             ),
                                           ),
                                           SizedBox(

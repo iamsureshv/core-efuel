@@ -699,7 +699,7 @@ class _NonFuelCreditRequestScreenState
 //                       placeholder: "Enter Number",
 //                       errorText: null,
 //                       controller: uomController,
-//                       isDecimalEnable: true,
+//                       isDecimal: true,
 //                       onChanged: _onQuantityChanged,
 //                       isReadOnly: !(productCategory?.isNotEmpty == true &&
 //                           productType?.isNotEmpty == true &&
@@ -713,7 +713,7 @@ class _NonFuelCreditRequestScreenState
 //                  placeholder: "Enter Number",
 //                  errorText: null,
 //                  controller: amountController,
-//                  isDecimalEnable: true,
+//                  isDecimal: true,
 //                  onChanged:(_) {},
 //                  isReadOnly: !(productCategory?.isNotEmpty == true &&
 //                      productType?.isNotEmpty == true &&
@@ -963,7 +963,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                       placeholder: "Enter Number",
                       errorText: null,
                       controller: uomController,
-                      isDecimalEnable: true,
+                      isDecimal: true,
                       onChanged: _onQuantityChanged,
                       isReadOnly: !(productCategory?.isNotEmpty == true &&
                           productType?.isNotEmpty == true &&
@@ -978,7 +978,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                 placeholder: "Enter Number",
                 errorText: null,
                 controller: amountController,
-                isDecimalEnable: true,
+                isDecimal: true,
                 onChanged: _onAmountChanged,
                 isReadOnly: !(productCategory?.isNotEmpty == true &&
                     productType?.isNotEmpty == true &&

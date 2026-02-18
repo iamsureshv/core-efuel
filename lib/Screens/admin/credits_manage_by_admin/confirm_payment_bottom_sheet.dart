@@ -131,7 +131,7 @@ class _ConfirmPaymentBottomSheetState
                             .watch(commonFormFieldsValidationProvider.notifier)
                             .setfirstField(value),
                         maxLength: 10,
-                        isDecimalEnable: true,
+                        isDecimal: true,
                       ),
                     ),
                   ],

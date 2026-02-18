@@ -93,7 +93,7 @@ class DipDetailsSection extends ConsumerWidget {
                 errorText: null,
                 controller: totalCtrl,
                 onChanged: (_) {},
-                isDecimalEnable: true,
+                isDecimal: true,
                 isReadOnly: true)),
         SizedBox(height: Constant.SIZE_08),
       ]);

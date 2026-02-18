@@ -6,8 +6,8 @@ class NetworkUrl {
   static const bool STUB_DATA = false;
 
   // Base URLs
-  static const String BASE_URL = 'http://13.203.37.119:9091/'; // AWS
-//   static const String BASE_URL = 'http://192.168.1.7:9091/'; // Local
+  // static const String BASE_URL = 'http://13.203.37.119:9091/'; // AWS
+  static const String BASE_URL = 'http://192.168.1.7:9091/'; // Local
   // -------------------Auth -------------------
   static const String loginUrl = "efuel/auth/login";
   static const String emailOTPUrl = "efuel/auth/sendOtp";

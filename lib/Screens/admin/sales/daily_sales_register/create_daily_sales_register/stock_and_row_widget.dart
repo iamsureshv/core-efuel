@@ -28,7 +28,7 @@ class StockRowWidget extends StatelessWidget {
                 errorText: null,
                 controller: openingController,
                 onChanged: (_) {},
-                isDecimalEnable: true,
+                isDecimal: true,
                 isReadOnly: true)),
         SizedBox(width: Constant.SIZE_08),
         Expanded(
@@ -37,7 +37,7 @@ class StockRowWidget extends StatelessWidget {
           placeholder: StringsUtil.ENTER_NUMBER,
           errorText: null,
           controller: receiptController,
-          isDecimalEnable: true,
+          isDecimal: true,
           onChanged: (_) => onReceiptChanged(),
         )),
       ])

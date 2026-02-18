@@ -25,7 +25,7 @@ class SharedPreferenceUtils {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
     String? stringValue = prefs.containsKey(key) ? prefs.getString(key) : "";
-    return stringValue;
+    return stringValue ?? "";
   }
 
   static Future<bool?> getBoolValuesSF(String key) async {
@@ -38,15 +38,15 @@ class SharedPreferenceUtils {
   static getIntValuesSF(String key) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return int
-    int? intValue = prefs.containsKey(key) ? prefs.getInt(key) : -1;
-    return intValue;
+    int? intValue = prefs.containsKey(key) ? prefs.getInt(key) : 0;
+    return intValue ?? 0;
   }
 
   static getDoubleValuesSF(String key) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return double
-    double? doubleValue = prefs.containsKey(key) ? prefs.getDouble(key) : -1;
-    return doubleValue;
+    double? doubleValue = prefs.containsKey(key) ? prefs.getDouble(key) : 0.0;
+    return doubleValue ?? 0.0;
   }
 
   static Future<List<String>?> getListValuesSF(String key) async {

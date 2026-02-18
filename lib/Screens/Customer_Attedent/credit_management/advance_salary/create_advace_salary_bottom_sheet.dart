@@ -131,7 +131,7 @@ class _CreateAdvanceSalaryBottomSheetState
                 onChanged: (value) => ref
                     .read(commonFormFieldsValidationProvider)
                     .setsecondField(value),
-                isDecimalEnable: true,
+                isDecimal: true,
                 isLastField: true,
               ),
             ),

@@ -225,11 +225,25 @@ class _SummaryReportBottomSheetState
                 0.0, (sum, p) => sum + (p.total ?? 0.0)) ??
         0.0;
 
+Utils.printLog("/////////////////////////////////////////////////////////////////////////////");
+
+        Utils.printLog("Total Fuel Sales: $totalfuelSales");
+        Utils.printLog("Total Non-Fuel Sales: $totalNonFuelSales");
+        Utils.printLog("Total totalReceived: $totalReceived");
+        Utils.printLog("Total openingBalancess: $openingBalancess");
+        Utils.printLog("Total totalGiven: $totalGiven");
+        Utils.printLog("Total grandtotalExpanse: $grandtotalExpanse");
+        Utils.printLog("advanceSalaryExpense: $advanceSalaryExpense");
+        Utils.printLog("carryForward: $carryForward");
+        Utils.printLog("totalPayment: $totalPayment");
+        Utils.printLog("grandaTotalPayment: $grandaTotalPayment");
+
+Utils.printLog("/////////////////////////////////////////////////////////////////////////////");
     final totalSale = (totalfuelSales +
             totalNonFuelSales +
             totalReceived +
             openingBalancess) -
-        (totalGiven + grandtotalExpanse + advanceSalaryExpense);
+        (totalGiven + grandtotalExpanse + advanceSalaryExpense );
 
     return Stack(
       children: [
@@ -333,6 +347,105 @@ class _SummaryReportBottomSheetState
                         _buildKeyValueRow('Total Payment',
                             formatAmount(grandaTotalPayment),
                             isHighlighted: true),
+                             SizedBox(height: Constant.SIZE_10),
+
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                    vertical: Constant.SIZE_08),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: RichText(
+                                        text: TextSpan(
+                                          style: AppStyles.customTextStyle(
+                                            context,
+                                            Constant.BLACK_PRIMARY,
+                                            Constant.FONT_WEIGHT_500,
+                                            Constant.CONTAINER_SIZE_16,
+                                          ),
+                                          children: [
+                                            const TextSpan(
+                                                text: 'Total sale ('),
+                                            TextSpan(
+                                              text: '-',
+                                              style: AppStyles.customTextStyle(
+                                                context,
+                                                Constant.RED_PRIMARY,
+                                                Constant.FONT_WEIGHT_500,
+                                                Constant.CONTAINER_SIZE_16,
+                                              ),
+                                            ),
+                                            const TextSpan(
+                                                text: ') Total  Payment '),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    Text(
+                                      ":",
+                                      style: TextStyle(
+                                          fontSize: Constant.CONTAINER_SIZE_14),
+                                    ),
+                                    Expanded(
+                                      child: Align(
+                                        alignment: Alignment.centerRight,
+                                        child: Column(
+                                          children: [
+                                            Text(
+                                              "Closing Balance",
+                                              style: AppStyles.customTextStyle(
+                                                  context,
+                                                  Constant.BLACK_SECONDARY,
+                                                  Constant.FONT_WEIGHT_400,
+                                                  Constant.CONTAINER_SIZE_14),
+                                            ),
+                                            Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                SvgPicture.asset(
+                                                    ImageAndSvgUtils.RUPEE_SVG,
+                                                    color: (double.tryParse(
+                                                                    formatAmount(
+                                                                        totalSale -
+                                                                            grandaTotalPayment)) ??
+                                                                0) <
+                                                            0
+                                                        ? Constant.RED_PRIMARY
+                                                        : Constant
+                                                            .BLACK_PRIMARY,
+                                                    width: Constant
+                                                        .CONTAINER_SIZE_12,
+                                                    height: Constant
+                                                        .CONTAINER_SIZE_12),
+                                                SizedBox(
+                                                    width: Constant.SIZE_04),
+                                                Text(
+                                                  formatAmount(totalSale -
+                                                      grandaTotalPayment),
+                                                  style:
+                                                      AppStyles.customTextStyle(
+                                                    context,
+                                                    (double.tryParse(formatAmount(
+                                                                    totalSale -
+                                                                        grandaTotalPayment)) ??
+                                                                0) <
+                                                            0
+                                                        ? Constant.RED_PRIMARY
+                                                        : Constant
+                                                            .BLACK_PRIMARY,
+                                                    Constant.FONT_WEIGHT_500,
+                                                    Constant.CONTAINER_SIZE_16,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
                       ],
                     ),
                   ),

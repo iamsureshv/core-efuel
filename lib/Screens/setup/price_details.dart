@@ -69,7 +69,7 @@ class _FuelPriceScreenState extends ConsumerState<FuelPriceScreen> {
                           .read(fuelPriceProvider.notifier)
                           .updatePriceByFuelType(model.fuelType, value);
                     },
-                    isDecimalEnable: true,
+                    isDecimal: true,
                     isTransparent: true,
                   ),
                 );

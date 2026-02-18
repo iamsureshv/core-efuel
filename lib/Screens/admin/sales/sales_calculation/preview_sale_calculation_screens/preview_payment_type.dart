@@ -15,6 +15,30 @@ class _PreviewSalesPaymentScreenState
     final savedData = ref.watch(salesCalculationProvider);
     final upiPaymentList = savedData.upiPaymentInputs ?? [];
     final salesPaymentList = savedData.salePaymentInputs ?? [];
+print("========== FULL SALES DATA ==========");
+print(savedData.toJson());
+
+print("---------- UPI PAYMENTS ----------");
+for (var upi in savedData.upiPaymentInputs ?? []) {
+  print(upi.toJson());
+}
+
+print("---------- SALE PAYMENTS ----------");
+for (var sale in savedData.salePaymentInputs ?? []) {
+  print(sale.toJson());
+}
+
+print("---------- FUEL SALE REQUESTS ----------");
+for (var fuel in savedData.fuelSaleRequests ?? []) {
+  print(fuel.toJson());
+}
+
+print("---------- CLOSING VOLUME INPUTS ----------");
+for (var closing in savedData.closingVolumeInputs ?? []) {
+  print(closing.toJson());
+}
+
+print("===========================================");
 
     return Scaffold(
       backgroundColor: Constant.WHITE_SECONDARY,

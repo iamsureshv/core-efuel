@@ -4695,8 +4695,8 @@ final selectedPendingCreditProvider =
 final selectedPendingNonFuelCreditProvider =
     StateProvider<List<ViewNonFuelCreditPendingApprovalModel>?>((ref) => null);
 
-final selectedNonFuelSaleProvider =
-    StateProvider<List<ViewNonFuelCreditPendingApprovalModel>?>((ref) => null);
+final selectedNonFuelSaleProvider =StateProvider<List<ViewNonFuelCreditPendingApprovalModel>?>((ref) => null);
+final selectedpaymentdetailsProvider =StateProvider<List<UpiPaymentInputs>?>((ref) => null);
 
 final nonFuelSaleDataProvider =
     StateProvider<GetCreateNonFuelDetails?>((ref) => null);

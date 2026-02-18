@@ -94,7 +94,7 @@ class _DealerMarginScreenState extends ConsumerState<DealerMarginScreen> {
                           .read(dealerMarginProvider.notifier)
                           .update(fuelType, value);
                     },
-                    isDecimalEnable: true,
+                    isDecimal: true,
                     isTransparent: true,
                   ),
                 );

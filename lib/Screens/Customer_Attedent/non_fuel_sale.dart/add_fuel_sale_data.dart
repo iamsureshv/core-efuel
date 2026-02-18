@@ -540,7 +540,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                             controller: amountController,
                             onChanged: (_) {},
                             isLastField: true,
-                            isDecimalEnable: true,
+                            isDecimal: true,
                           ),
                           // ),
                         ),

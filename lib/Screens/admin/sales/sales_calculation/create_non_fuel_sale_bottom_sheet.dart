@@ -321,7 +321,7 @@ class _CreateNonFuelSaleBottomSheetState
               setState(() {});
             },
             isLastField: true,
-            isDecimalEnable: true,
+            isDecimal: true,
           ),
           // ),
         ),

@@ -485,7 +485,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                             _calculateTaxableAndTaxes();
                             setState(() {});
                           },
-                          isDecimalEnable: true,
+                          isDecimal: true,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -500,7 +500,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                             _calculateTaxableAndTaxes();
                           },
                           isReadOnly: grossAmountController.text.isEmpty,
-                          isDecimalEnable: true,
+                          isDecimal: true,
                         ),
                       ),
                     ],
@@ -517,7 +517,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                           onChanged: (value) {
                             invoiceNotifier.setTaxableAmount(value);
                           },
-                          isDecimalEnable: true,
+                          isDecimal: true,
                           isReadOnly: true,
                         ),
                       ),
@@ -531,7 +531,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                           onChanged: (value) {
                             invoiceNotifier.setCgst;
                           },
-                          isDecimalEnable: true,
+                          isDecimal: true,
                           isReadOnly: true,
                         ),
                       ),
@@ -549,7 +549,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                           onChanged: (value) {
                             invoiceNotifier.setSgst;
                           },
-                          isDecimalEnable: true,
+                          isDecimal: true,
                           isReadOnly: true,
                         ),
                       ),
@@ -564,7 +564,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                             invoiceNotifier.setNetTotal;
                             _calculateTotalAmount();
                           },
-                          isDecimalEnable: true,
+                          isDecimal: true,
                           isReadOnly: true,
                         ),
                       ),
@@ -583,7 +583,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                             invoiceNotifier.setRoundOff(value);
                             _calculateTotalAmount();
                           },
-                          isDecimalEnable: true,
+                          isDecimal: true,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -595,7 +595,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                           controller: invoiceAmountController,
                           onChanged: (value) =>
                               invoiceNotifier.setInvoiceAmount,
-                          isDecimalEnable: true,
+                          isDecimal: true,
                           isReadOnly: true,
                         ),
                       ),
@@ -818,7 +818,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
                                                     value: value);
                                             updateProduct(i);
                                           },
-                                          isDecimalEnable: true,
+                                          isDecimal: true,
                                           isLastField: true,
                                         ),
                                       ),

@@ -69,7 +69,7 @@ class SalesCalculationSection extends ConsumerWidget {
                     placeholder: StringsUtil.ENTER_NUMBER,
                     errorText: null,
                     controller: testingCtrl,
-                    isDecimalEnable: true,
+                    isDecimal: true,
                     onChanged: (value) {
                       final input = double.tryParse(value) ?? 0.0;
                       final todaySale = double.tryParse(todayCtrl.text) ?? 0.0;
@@ -91,7 +91,7 @@ class SalesCalculationSection extends ConsumerWidget {
                     errorText: null,
                     controller: yesterdayCtrl,
                     onChanged: (_) {},
-                    isDecimalEnable: true,
+                    isDecimal: true,
                     isReadOnly: true)),
           ]),
           SizedBox(height: Constant.SIZE_08),
@@ -103,7 +103,7 @@ class SalesCalculationSection extends ConsumerWidget {
                     errorText: null,
                     controller: todayCtrl,
                     onChanged: (_) {},
-                    isDecimalEnable: true,
+                    isDecimal: true,
                     isReadOnly: true)),
             SizedBox(width: Constant.SIZE_08),
             Expanded(
@@ -112,7 +112,7 @@ class SalesCalculationSection extends ConsumerWidget {
                     placeholder: StringsUtil.ENTER_NUMBER,
                     errorText: null,
                     controller: cumulativeCtrl,
-                    isDecimalEnable: true,
+                    isDecimal: true,
                     onChanged: (_) => onChanged(),
                     isReadOnly: true)),
           ]),

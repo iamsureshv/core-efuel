@@ -85,11 +85,15 @@ class CommonTextFieldWidget extends ConsumerWidget {
               ? TextCapitalization.sentences
               : TextCapitalization.none,
           inputFormatters: [
-           if (isDecimal)  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,3}')),
+           if (isDecimal) DecimalTextInputFormatter(decimalRange: 3),
+//             FilteringTextInputFormatter.allow(
+//   RegExp(r'^\d+(\.\d{0,3})?$'),
+// ),
             FilteringTextInputFormatter.deny(StringsUtil.EMOJI_DENY_REGEX),
-            if (isDecimalEnable)
-              AllowInitialNegativeFormatter(decimalDigits: 3)
-            else if (isNumberEnable)
+            // if (isDecimalEnable)
+            //   AllowInitialNegativeFormatter(decimalDigits: 3)
+            // else
+             if (isNumberEnable)
               FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(maxLength),
           ],
@@ -181,6 +185,43 @@ class CommonTextFieldWidget extends ConsumerWidget {
     );
   }
 }
+
+
+
+
+class DecimalTextInputFormatter extends TextInputFormatter {
+  final int decimalRange;
+
+  DecimalTextInputFormatter({required this.decimalRange});
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final text = newValue.text;
+
+    if (text.isEmpty) return newValue;
+
+    if (!RegExp(r'^\d*\.?\d*$').hasMatch(text)) {
+      return oldValue;
+    }
+
+    if ('.'.allMatches(text).length > 1) {
+      return oldValue;
+    }
+
+    if (text.contains('.')) {
+      final parts = text.split('.');
+      if (parts[1].length > decimalRange) {
+        return oldValue;
+      }
+    }
+
+    return newValue; 
+  }
+}
+
 
 class AllowInitialNegativeFormatter extends TextInputFormatter {
   final int decimalDigits;

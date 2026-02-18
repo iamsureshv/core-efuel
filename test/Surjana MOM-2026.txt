@@ -1,0 +1,13 @@
+Customer will give the rough drawing, the surjana technical person will choose the parts based on the drawings
+Number of column may vary for the customer to customer
+Tool cost depends on customer it will be there for some customer or for some customer will not be there
+Types of plating, we should choose from the drop down
+Working sheet Tool cost, Trivik team also they are not clarified
+Technical person will choose the products and he can add the coil size
+Surjana has to give the master data for the parts list
+Scrap and raw material is come for LME Q3 Sheet
+For LME we need to fetch data from the WESTMETAL Website
+For Dolor exchange price we need to fetch from the FASTFOREX
+Provide a Field to manually enter Monthly Average price for Zinc and auto calculate Quarterly Average price. For this we need to take the average of each three month
+Alloys Combination we need to store based on the Composition of the percentage. We can add the parent alloys as well as their combination
+PVC has to do by the non techenical. End of the three month he has to run the PVC to calculate the average prices

@@ -143,49 +143,50 @@ class FuelSaleRequests {
   }
   
 }
-
 class NozzleReadings {
-  int? nozzleId;
-  int? nozzleNumber;
-  double? openingReading;
-  double? closingReading;
-  double? saleAmount;
-  double? saleVolume;
-  String? fuelType;
+   int? id;
+    int? nozzleId;
+   int? nozzleNumber;
+   double? openingReading;
+   double? closingReading;
+   double? saleVolume;
+   double? saleAmount;
+   String? fuelType;
 
-  NozzleReadings(
-      {this.nozzleId,
-      this.nozzleNumber,
-      this.openingReading,
-      this.closingReading,
-      this.saleAmount,
-      this.saleVolume,
-      this.fuelType});
+  NozzleReadings({
+    this.id,
+    this.nozzleId,
+    this.nozzleNumber,
+    this.openingReading,
+    this.closingReading,
+    this.saleVolume,
+    this.saleAmount,
+    this.fuelType,
+  });
 
   NozzleReadings.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
     nozzleId = json['nozzleId'];
     nozzleNumber = json['nozzleNumber'];
-    openingReading = json['openingReading'];
-    closingReading = json['closingReading'];
-    saleAmount = json['saleAmount'];
-    saleVolume = json['saleVolume'];
+    openingReading = (json['openingReading'] as num?)?.toDouble();
+    closingReading = (json['closingReading'] as num?)?.toDouble();
+    saleVolume = (json['saleVolume'] as num?)?.toDouble();
+    saleAmount = (json['saleAmount'] as num?)?.toDouble();
     fuelType = json['fuelType'] ?? "";
   }
-
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['nozzleId'] = this.nozzleId;
+    data['nozzleNumber'] = this.nozzleNumber;
     data['openingReading'] = this.openingReading;
     data['closingReading'] = this.closingReading;
-    data['saleAmount'] = this.saleAmount;
     data['saleVolume'] = this.saleVolume;
+    data['saleAmount'] = this.saleAmount;
+    data['fuelType'] = this.fuelType;
     return data;
   }
-   @override
-  String toString() {
-    return '$fuelType ';
-  }
 }
+
 
 class SalePaymentInputs {
   String? paymentType;
@@ -222,30 +223,51 @@ class SalePaymentInputs {
 }
 
 class UpiPaymentInputs {
-  String? paymentType;
-  double? amount;
-  double? carryForward;
-  String? paymentImage;
+  final String paymentType;
+  final double? amount;
+  final double? carryForward;
+  final String? paymentImage;
 
-  UpiPaymentInputs(
-      {this.paymentType, this.carryForward, this.paymentImage, this.amount});
+  UpiPaymentInputs({
+    required this.paymentType,
+    this.amount,
+    this.carryForward,
+    this.paymentImage,
+  });
 
-  UpiPaymentInputs.fromJson(Map<String, dynamic> json) {
-    paymentType = json['paymentType'];
-    amount = json['amount'];
-    carryForward = json['carryForward'];
-    paymentImage = json['paymentImage'];
+  // Add this method to safely update fields
+  UpiPaymentInputs copyWith({
+    String? paymentType,
+    double? amount,
+    double? carryForward,
+    String? paymentImage,
+  }) {
+    return UpiPaymentInputs(
+      paymentType: paymentType ?? this.paymentType,
+      amount: amount ?? this.amount,
+      carryForward: carryForward ?? this.carryForward,
+      paymentImage: paymentImage ?? this.paymentImage,
+    );
   }
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['paymentType'] = this.paymentType;
-    data['amount'] = this.amount;
-    data['carryForward'] = this.carryForward;
-    data['paymentImage'] = this.paymentImage;
-    return data;
+  // Optional: If you need JSON serialization
+  factory UpiPaymentInputs.fromJson(Map<String, dynamic> json) {
+    return UpiPaymentInputs(
+      paymentType: json['paymentType'] ?? '',
+      amount: (json['amount'] as num?)?.toDouble(),
+      carryForward: (json['carryForward'] as num?)?.toDouble(),
+      paymentImage: json['paymentImage'],
+    );
   }
+
+  Map<String, dynamic> toJson() => {
+        'paymentType': paymentType,
+        'amount': amount,
+        'carryForward': carryForward,
+        'paymentImage': paymentImage,
+      };
 }
+
 
 class ClosingVolumeInputs {
   String? fuelType;

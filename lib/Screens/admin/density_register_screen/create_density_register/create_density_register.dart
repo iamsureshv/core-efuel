@@ -534,7 +534,7 @@ class CreateDensityRegisterState
       controller: controller,
       header: label,
       placeholder: "Enter number",
-      isDecimalEnable: true,
+      isDecimal: true,
       errorText: errorText,
       onChanged: (value) {
         ref.read(densityRegisterProvider.notifier).updateFieldAndClearError(
@@ -553,7 +553,7 @@ class CreateDensityRegisterState
       controller: controller,
       header: label,
       placeholder: "Enter Number",
-      isDecimalEnable: true,
+      isDecimal: true,
     );
   }
 
