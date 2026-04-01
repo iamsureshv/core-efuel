@@ -321,6 +321,7 @@ class _ClosingVolumeBottomSheetState
   }
 }
 
+
 class _FuelTypeFields extends ConsumerWidget {
   final List<ClosingVolumeFuelTypeModel> fuelTypes;
   final Map<String, TextEditingController> controllers;
@@ -337,7 +338,10 @@ class _FuelTypeFields extends ConsumerWidget {
       runSpacing: 12,
       children: fuelTypes.expand((fuelType) {
         final fuelKey = fuelType.fuelType ?? '';
-        final tankNumbers = fuelType.tankNumbers ?? [];
+
+        // ✅ SORT tank numbers properly
+        final tankNumbers = [...?fuelType.tankNumbers]
+          ..sort((a, b) => a.compareTo(b));
 
         return tankNumbers.map((tankNo) {
           final fieldKey = '$fuelKey-$tankNo';
@@ -365,6 +369,51 @@ class _FuelTypeFields extends ConsumerWidget {
     );
   }
 }
+
+// class _FuelTypeFields extends ConsumerWidget {
+//   final List<ClosingVolumeFuelTypeModel> fuelTypes;
+//   final Map<String, TextEditingController> controllers;
+
+//   const _FuelTypeFields({
+//     required this.fuelTypes,
+//     required this.controllers,
+//   });
+
+//   @override
+//   Widget build(BuildContext context, WidgetRef ref) {
+//     return Wrap(
+//       spacing: 12,
+//       runSpacing: 12,
+//       children: fuelTypes.expand((fuelType) {
+//         final fuelKey = fuelType.fuelType ?? '';
+//         final tankNumbers = fuelType.tankNumbers ?? [];
+
+//         return tankNumbers.map((tankNo) {
+//           final fieldKey = '$fuelKey-$tankNo';
+//           final error =
+//               ref.watch(sellerMarginProvider).fuelTypeErrors[fuelType];
+
+//           return SizedBox(
+//             width: (MediaQuery.of(context).size.width - 32 - 12) / 2,
+//             child: CommonTextFieldWidget(
+//               header: "$fuelKey T$tankNo",
+//               placeholder: "Enter Volume",
+//               errorText: error,
+//               controller: controllers[fieldKey]!,
+//               onChanged: (value) {
+//                 ref
+//                     .read(sellerMarginProvider.notifier)
+//                     .setFuelTypeAmount(fieldKey, value);
+//               },
+//               isDecimal: true,
+//               isLastField: false,
+//             ),
+//           );
+//         });
+//       }).toList(),
+//     );
+//   }
+// }
 
 class _NoFuelTypesWidget extends StatelessWidget {
   const _NoFuelTypesWidget();
