@@ -30,4 +30,5 @@ public class AuthResponse {
 	private String alreadyLoggedInDeviceId;
 	private Boolean anotherDeviceLoggedIn;
     private Boolean isInitialSetupComplete;
+//	private Boolean isClosingBalanceExist;
 }

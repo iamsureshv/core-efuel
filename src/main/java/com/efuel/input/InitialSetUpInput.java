@@ -27,5 +27,7 @@ public class InitialSetUpInput {
     private String adminApprovals;
     private String paymentMethod;
 
+    private Double yesterdayClosingBalance;
+
 
 }

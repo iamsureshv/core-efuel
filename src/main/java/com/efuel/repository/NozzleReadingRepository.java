@@ -289,4 +289,9 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 			@Param("petrolPumpId") Integer petrolPumpId,
 			@Param("dates") Set<String> dates
 	);
+
+
+	@Query("SELECT nr FROM NozzleReading nr WHERE nr.nozzleId IN :nozzleIds " +
+			"AND nr.id = (SELECT MAX(nr2.id) FROM NozzleReading nr2 WHERE nr2.nozzleId = nr.nozzleId)")
+	List<NozzleReading> findLatestReadingsByNozzleIds(@Param("nozzleIds") List<Integer> nozzleIds);
 }

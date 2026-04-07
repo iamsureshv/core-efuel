@@ -38,6 +38,7 @@ import static com.efuel.model.PetrolPumpEmployee.*;
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
+    private final SalesCalculationRepository salesCalculationRepository;
 
 
     @Value("${shift.upload.path}")
@@ -69,6 +70,8 @@ public class UserServiceImpl implements UserService {
     private final SuperAdminSubscriptionApprovalRepository superAdminSubscriptionApprovalRepository;
     private final DensityRegisterNotificationSettingRepository densityRegisterNotificationSettingRepository;
     private final VehicleDetailsTableRepository vehicleDetailsTableRepository;
+    private final SaleCalculationRepository saleCalculationRepository;
+    private final NozzleReadingRepository nozzleReadingRepository;
 
     private final Map<String, Object> storedOpt = new HashMap<>();
 
@@ -181,7 +184,44 @@ public class UserServiceImpl implements UserService {
             }
 
             // Save all nozzles
-            nozzleRepository.saveAll(nozzles);
+            List<Nozzle> savedNozzle = nozzleRepository.saveAll(nozzles);
+
+            SaleCalculation saleCalculation = saleCalculationRepository.findTopByPetrolPumpIdOrderByIdDesc(input.getPetrolPumpId());
+            System.err.println("Sales calculation id: "+ saleCalculation.getId());
+
+
+            // write logic for save in nozzlereading table
+
+            // Map nozzle number → closingReading from input for quick lookup
+            Map<Integer, Double> nozzleNumberToClosingReading = input.getNozzleInputs().stream()
+                    .collect(Collectors.toMap(
+                            NozzleInput::getNozzleNumber,
+                            ni -> ni.getClosingReading() != null ? ni.getClosingReading() : 0.0
+                    ));
+
+//            String yesterday = LocalDateTime.now()
+//                    .minusDays(1)
+//                    .format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm"));
+
+            List<NozzleReading> nozzleReadings = savedNozzle.stream()
+                    .map(nozzle -> {
+                        Double currentMeterReading = nozzleNumberToClosingReading
+                                .getOrDefault(nozzle.getNozzleNumber(), 0.0);
+
+                        return NozzleReading.builder()
+                                .nozzleId(nozzle.getId())
+                                .openingReading(currentMeterReading)   // meter reading at time of installation
+                                .closingReading(currentMeterReading)   // same — no sale has happened yet
+                                .saleVolume(0.0)
+                                .saleAmount(0.0)
+                                .cumulativeVolume(0.0)
+                                .date(saleCalculation != null ? saleCalculation.getStoredDate() : null)
+                                .salesCalculationId(saleCalculation != null ? saleCalculation.getId() : null)
+                                .build();
+                    })
+                    .collect(Collectors.toList());
+
+            List<NozzleReading> savedNozzleReadings = nozzleReadingRepository.saveAll(nozzleReadings);
 
             return Map.of(EfuelConstants.MESSAGE, "Dispensing unit added successfully.");
         } catch (Exception e) {
@@ -190,48 +230,108 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-@Override
-public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
-    if (petrolPumpId == null) {
-        throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-    }
+//@Override
+//public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
+//    if (petrolPumpId == null) {
+//        throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//    }
+//
+//    List<DispensingUnit> units = dispensingUnitRepository.findByPetrolPumpIdWithNozzles(petrolPumpId);
+//
+//    if (units.isEmpty()) {
+//        throw new RuntimeException("No Dispensing unit data available, please add to see.");
+//    }
+//
+//    List<DispensingUnitResponse> responses = units.stream()
+//            .map(du -> {
+//                try {
+//                    return new DispensingUnitResponse(
+//                            du.getId(),
+//                            du.getUnitSerialNo(),
+//                            null,
+//                            du.getDispensingUnitImage(), // or extract just file name if needed
+//                            du.getNozzles().stream()
+//                                    .map(n -> new NozzleResponse(
+//                                            n.getId(),
+//                                            n.getNozzleNumber(),
+//                                            n.getFuelType(),
+//                                            n.getTankNumber()
+//                                    ))
+//                                    .toList()
+//                    );
+//                } catch (Exception e) {
+//                    throw new RuntimeException(e);
+//                }
+//            })
+//            .toList();
+//
+//    return Map.of(
+//            EfuelConstants.MESSAGE, "All dispensing unit data",
+//            EfuelConstants.DISPENSING_UNIT, responses,
+//            EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+//    );
+//}
+//
 
-    List<DispensingUnit> units = dispensingUnitRepository.findByPetrolPumpIdWithNozzles(petrolPumpId);
+    @Override
+    public Map<String, Object> getAllDispensingUnit(Integer petrolPumpId) {
+        if (petrolPumpId == null) {
+            throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+        }
 
-    if (units.isEmpty()) {
-        throw new RuntimeException("No Dispensing unit data available, please add to see.");
-    }
+        List<DispensingUnit> units = dispensingUnitRepository.findByPetrolPumpIdWithNozzles(petrolPumpId);
+        if (units.isEmpty()) {
+            throw new RuntimeException("No Dispensing unit data available, please add to see.");
+        }
 
-    List<DispensingUnitResponse> responses = units.stream()
-            .map(du -> {
-                try {
+        // Collect all nozzle IDs across all dispensing units in one shot
+        List<Integer> allNozzleIds = units.stream()
+                .flatMap(du -> du.getNozzles().stream())
+                .map(Nozzle::getId)
+                .toList();
+
+        // Fetch latest reading per nozzle — single DB call instead of N calls
+        Map<Integer, NozzleReading> latestReadingByNozzleId = nozzleReadingRepository
+                .findLatestReadingsByNozzleIds(allNozzleIds)
+                .stream()
+                .collect(Collectors.toMap(NozzleReading::getNozzleId, nr -> nr));
+
+        List<DispensingUnitResponse> responses = units.stream()
+                .map(du -> {
+                    List<NozzleResponse> nozzleResponses = du.getNozzles().stream()
+                            .map(n -> {
+                                NozzleReading latestReading = latestReadingByNozzleId.get(n.getId());
+                                return new NozzleResponse(
+                                        n.getId(),
+                                        n.getNozzleNumber(),
+                                        n.getFuelType(),
+                                        n.getTankNumber(),
+                                        latestReading != null
+                                                ? latestReading.getClosingReading().intValue()
+                                                : null,
+                                        latestReading != null
+                                                ? latestReading.getId()
+                                                : null
+                                );
+                            })
+                            .toList();
+
                     return new DispensingUnitResponse(
                             du.getId(),
                             du.getUnitSerialNo(),
                             null,
-                            du.getDispensingUnitImage(), // or extract just file name if needed
-                            du.getNozzles().stream()
-                                    .map(n -> new NozzleResponse(
-                                            n.getId(),
-                                            n.getNozzleNumber(),
-                                            n.getFuelType(),
-                                            n.getTankNumber()
-                                    ))
-                                    .toList()
+                            du.getDispensingUnitImage(),
+                            nozzleResponses
                     );
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-            })
-            .toList();
+                })
+                .toList();
 
-    return Map.of(
-            EfuelConstants.MESSAGE, "All dispensing unit data",
-            EfuelConstants.DISPENSING_UNIT, responses,
-            EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
-    );
-}
-
+        return Map.of(
+                EfuelConstants.MESSAGE, "All dispensing unit data",
+                EfuelConstants.DISPENSING_UNIT, responses,
+                EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
+        );
+    }
 
     @Override
     public Map<String, Object> deleteDispensingUnit(Integer dispensingUnitId) {
