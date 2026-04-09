@@ -349,62 +349,192 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    @Override
-    public Map<String, Object> updateDispensingUnit(String dispensingUnitInputData, MultipartFile file) throws Exception {
-        try {
-            if (dispensingUnitInputData == null) {
-                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-            }
-            DispensingUnitInput dispensingUnitInput = EfuelUtil.convertToJson(dispensingUnitInputData, DispensingUnitInput.class);
-            if (dispensingUnitInput == null) {
-                throw new RuntimeException("Parsing error");
-            }
+//    @Override
+//    public Map<String, Object> updateDispensingUnit(String dispensingUnitInputData, MultipartFile file) throws Exception {
+//        try {
+//            if (dispensingUnitInputData == null) {
+//                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+//            }
+//            DispensingUnitInput dispensingUnitInput = EfuelUtil.convertToJson(dispensingUnitInputData, DispensingUnitInput.class);
+//            if (dispensingUnitInput == null) {
+//                throw new RuntimeException("Parsing error");
+//            }
+//
+//            if (dispensingUnitInput.getId() == null) {
+//                throw new RuntimeException("Please provide dispensing unit ID for update");
+//            }
+//
+//            DispensingUnit dispensingUnit = dispensingUnitRepository.findById(dispensingUnitInput.getId())
+//                    .orElseThrow(() -> new RuntimeException("Dispensing unit not found"));
+//
+//            Optional.ofNullable(dispensingUnitInput.getDispensingUnitSerialNo()).ifPresent(dispensingUnit::setUnitSerialNo);
+//
+//            if (file != null && !file.isEmpty()) {
+//                String image = uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0);
+//                dispensingUnit.setDispensingUnitImage(image);
+//            }
+//            List<Nozzle> existingNozzles = nozzleRepository.findByDispensingUnitId(dispensingUnit.getId());
+//            Map<Integer, Nozzle> existingNozzleMap = existingNozzles.stream()
+//                    .filter(n -> n.getId() != null)
+//                    .collect(Collectors.toMap(Nozzle::getId, nozzle -> nozzle));
+//            List<Nozzle> finalNozzles = new ArrayList<>();
+//            for (NozzleInput input : dispensingUnitInput.getNozzleInputs()) {
+//                Nozzle nozzle;
+//
+//                if (input.getNozzleId() != null && existingNozzleMap.containsKey(input.getNozzleId())) {
+//                    // Update existing nozzle
+//                    nozzle = existingNozzleMap.remove(input.getNozzleId());
+//                } else {
+//                    nozzle = new Nozzle();
+//                }
+//
+//                nozzle.setNozzleNumber(input.getNozzleNumber());
+//                nozzle.setFuelType(input.getFuelType());
+//                nozzle.setDispensingUnitId(dispensingUnit.getId());
+//                nozzle.setTankNumber(input.getTankNumber());
+//                finalNozzles.add(nozzle);
+//            }
+//
+////            dispensingUnit.setNozzle(finalNozzles);
+//            dispensingUnitRepository.save(dispensingUnit);
+//
+//            return Map.of("status", "success", "message", "Dispensing unit updated successfully");
+//
+//        } catch (Exception e) {
+//            log.error("Error on updating dispensing unit data: {}", e.getMessage());
+//            throw e;
+//        }
+//    }
 
-            if (dispensingUnitInput.getId() == null) {
-                throw new RuntimeException("Please provide dispensing unit ID for update");
-            }
 
-            DispensingUnit dispensingUnit = dispensingUnitRepository.findById(dispensingUnitInput.getId())
-                    .orElseThrow(() -> new RuntimeException("Dispensing unit not found"));
-
-            Optional.ofNullable(dispensingUnitInput.getDispensingUnitSerialNo()).ifPresent(dispensingUnit::setUnitSerialNo);
-
-            if (file != null && !file.isEmpty()) {
-                String image = uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0);
-                dispensingUnit.setDispensingUnitImage(image);
-            }
-            List<Nozzle> existingNozzles = nozzleRepository.findByDispensingUnitId(dispensingUnit.getId());
-            Map<Integer, Nozzle> existingNozzleMap = existingNozzles.stream()
-                    .filter(n -> n.getId() != null)
-                    .collect(Collectors.toMap(Nozzle::getId, nozzle -> nozzle));
-            List<Nozzle> finalNozzles = new ArrayList<>();
-            for (NozzleInput input : dispensingUnitInput.getNozzleInputs()) {
-                Nozzle nozzle;
-
-                if (input.getNozzleId() != null && existingNozzleMap.containsKey(input.getNozzleId())) {
-                    // Update existing nozzle
-                    nozzle = existingNozzleMap.remove(input.getNozzleId());
-                } else {
-                    nozzle = new Nozzle();
-                }
-
-                nozzle.setNozzleNumber(input.getNozzleNumber());
-                nozzle.setFuelType(input.getFuelType());
-                nozzle.setDispensingUnitId(dispensingUnit.getId());
-                nozzle.setTankNumber(input.getTankNumber());
-                finalNozzles.add(nozzle);
-            }
-
-//            dispensingUnit.setNozzle(finalNozzles);
-            dispensingUnitRepository.save(dispensingUnit);
-
-            return Map.of("status", "success", "message", "Dispensing unit updated successfully");
-
-        } catch (Exception e) {
-            log.error("Error on updating dispensing unit data: {}", e.getMessage());
-            throw e;
+@Transactional(rollbackOn = Exception.class)
+@Override
+public Map<String, Object> updateDispensingUnit(String dispensingUnitInputData, MultipartFile file) throws Exception {
+    try {
+        if (dispensingUnitInputData == null) {
+            throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
         }
+
+        DispensingUnitInput dispensingUnitInput = EfuelUtil.convertToJson(dispensingUnitInputData, DispensingUnitInput.class);
+        if (dispensingUnitInput == null) {
+            throw new RuntimeException("Parsing error");
+        }
+
+        if (dispensingUnitInput.getId() == null) {
+            throw new RuntimeException("Please provide dispensing unit ID for update");
+        }
+
+        DispensingUnit dispensingUnit = dispensingUnitRepository.findById(dispensingUnitInput.getId())
+                .orElseThrow(() -> new RuntimeException("Dispensing unit not found"));
+
+        Optional.ofNullable(dispensingUnitInput.getDispensingUnitSerialNo())
+                .ifPresent(dispensingUnit::setUnitSerialNo);
+
+        if (file != null && !file.isEmpty()) {
+            String image = uploadImageHelper.uploadImages(List.of(file)).getFileNames().get(0);
+            dispensingUnit.setDispensingUnitImage(image);
+        }
+
+        // ── Nozzle update ──────────────────────────────────────────────────────
+        List<Nozzle> existingNozzles = nozzleRepository.findByDispensingUnitId(dispensingUnit.getId());
+        Map<Integer, Nozzle> existingNozzleMap = existingNozzles.stream()
+                .filter(n -> n.getId() != null)
+                .collect(Collectors.toMap(Nozzle::getId, nozzle -> nozzle));
+
+        List<Nozzle> finalNozzles = new ArrayList<>();
+
+        for (NozzleInput input : dispensingUnitInput.getNozzleInputs()) {
+            Nozzle nozzle;
+
+            if (input.getNozzleId() != null && existingNozzleMap.containsKey(input.getNozzleId())) {
+                // Update existing nozzle
+                nozzle = existingNozzleMap.remove(input.getNozzleId());
+            } else {
+                // New nozzle
+                nozzle = new Nozzle();
+            }
+
+            nozzle.setNozzleNumber(input.getNozzleNumber());
+            nozzle.setFuelType(input.getFuelType());
+            nozzle.setDispensingUnitId(dispensingUnit.getId());
+            nozzle.setTankNumber(input.getTankNumber());
+            finalNozzles.add(nozzle);
+        }
+
+        // Save dispensing unit and nozzles
+        dispensingUnitRepository.save(dispensingUnit);
+        List<Nozzle> savedNozzles = nozzleRepository.saveAll(finalNozzles);
+
+        // ── NozzleReading update (only if closingReading is provided) ──────────
+        List<Integer> nozzleIdsWithReading = dispensingUnitInput.getNozzleInputs().stream()
+                .filter(ni -> ni.getNozzleId() != null && ni.getClosingReading() != null)
+                .map(NozzleInput::getNozzleId)
+                .toList();
+
+        if (!nozzleIdsWithReading.isEmpty()) {
+
+            // Map of nozzleId → closingReading from input
+            Map<Integer, Double> nozzleIdToClosingReading = dispensingUnitInput.getNozzleInputs().stream()
+                    .filter(ni -> ni.getNozzleId() != null && ni.getClosingReading() != null)
+                    .collect(Collectors.toMap(NozzleInput::getNozzleId, NozzleInput::getClosingReading));
+
+            // Fetch latest NozzleReading per nozzleId — single DB call
+            List<NozzleReading> latestReadings = nozzleReadingRepository
+                    .findLatestReadingsByNozzleIds(nozzleIdsWithReading);
+
+            // In case query returns multiple rows per nozzle, keep the one with highest id
+            Map<Integer, NozzleReading> latestReadingByNozzleId = latestReadings.stream()
+                    .collect(Collectors.toMap(
+                            NozzleReading::getNozzleId,
+                            nr -> nr,
+                            (existing, replacement) ->
+                                    existing.getId() > replacement.getId() ? existing : replacement
+                    ));
+
+            List<NozzleReading> readingsToSave = new ArrayList<>();
+
+            for (Map.Entry<Integer, Double> entry : nozzleIdToClosingReading.entrySet()) {
+                Integer nozzleId = entry.getKey();
+                Double newClosingReading = entry.getValue();
+
+                NozzleReading latestReading = latestReadingByNozzleId.get(nozzleId);
+
+                if (latestReading != null) {
+                    // Update existing latest reading
+                    latestReading.setClosingReading(newClosingReading);
+                    latestReading.setSaleVolume(
+                            newClosingReading - latestReading.getOpeningReading()
+                    );
+                    readingsToSave.add(latestReading);
+                } else {
+                    // No reading exists yet — create a seed record
+                    NozzleReading newReading = NozzleReading.builder()
+                            .nozzleId(nozzleId)
+                            .openingReading(newClosingReading)
+                            .closingReading(newClosingReading)
+                            .saleVolume(0.0)
+                            .saleAmount(0.0)
+                            .cumulativeVolume(0.0)
+                            .date(LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")))
+                            .build();
+                    readingsToSave.add(newReading);
+                }
+            }
+
+            System.err.println("Size="+ readingsToSave.size());
+
+            if (!readingsToSave.isEmpty()) {
+                nozzleReadingRepository.saveAll(readingsToSave);
+            }
+        }
+
+        return Map.of("status", "success", "message", "Dispensing unit updated successfully");
+
+    } catch (Exception e) {
+        log.error("Error on updating dispensing unit data: {}", e.getMessage());
+        throw e;
     }
+}
 
     @Override
     public Map<String, Object> uploadCertificate(String certificateData, List<MultipartFile> files) throws Exception {
