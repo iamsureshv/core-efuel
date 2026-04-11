@@ -2,10 +2,7 @@ package com.efuel.response;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDate;
 import java.util.Date;
@@ -14,7 +11,7 @@ import java.util.Date;
 @NoArgsConstructor
 @Getter
 @Setter
-
+@ToString
 public class AdvanceSalaryResponse {
     private Integer id;
     private String userName;
@@ -29,8 +26,8 @@ public class AdvanceSalaryResponse {
     private String remarks;
 
 
-    public AdvanceSalaryResponse(String userName, Double requestedAmount) {
-        this.userName = userName;
-        this.requestedAmount = requestedAmount;
-    }
+//    public AdvanceSalaryResponse(String userName, Double requestedAmount) {
+//        this.userName = userName;
+//        this.requestedAmount = requestedAmount;
+//    }
 }
