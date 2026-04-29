@@ -515,7 +515,6 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
     Integer userId = pumpRequest.getUserId();
     if (userId != null) {
         User user = userRepository.findById(userId).orElseThrow(() -> new EntityNotFoundException("User with ID " + userId + " not found."));
-        user.setFirstTimeLogin(Boolean.TRUE);
         user.setIsInitialSetUp(Boolean.TRUE);
         user.setIsSubscribed(Boolean.TRUE);
         userRepository.save(user);
