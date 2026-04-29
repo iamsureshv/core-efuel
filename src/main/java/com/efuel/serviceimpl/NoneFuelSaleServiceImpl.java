@@ -449,7 +449,11 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
             }
 
             List<NonFuelSale> sales = nonFuelSaleRepository.getByPetrolPumpIdAndSoldDate(petrolPumpId, soldDate);
-            List<ProductDetails> productDetails = productRepository.getByPetrolPumpIdAndSoldDate(petrolPumpId, soldDate);
+            System.err.println("NonFuel size:"+ sales.size());
+            System.err.println("NonFuel sale:"+ sales.get(0));
+//            List<ProductDetails> productDetails = productRepository.getByPetrolPumpIdAndSoldDate(petrolPumpId, soldDate);
+//            System.err.println("product details size:"+ productDetails.size());
+//            System.err.println("product details: "+ productDetails.get(0));
 
             // Group NonFuelSale: category → productType
             Map<String, Map<String, List<NonFuelSale>>> groupedSales = sales.stream()
@@ -505,44 +509,44 @@ public class NoneFuelSaleServiceImpl implements NonFuelSaleService {
             }
 
             // Add missing ProductDetails (not in sales)
-            for (ProductDetails pd : productDetails) {
-                String category = pd.getProductCategory();
-                String productType = pd.getProductType();
-                String productName = pd.getProductName();
-                String key = category + "|" + productType + "|" + productName;
-
-                if (!addedProductKeys.contains(key)) {
-                    // Find or create category group
-                    CategoryWiseNonFuelSaleResponse categoryGroup = responseList.stream()
-                            .filter(c -> c.getCategory().equals(category))
-                            .findFirst()
-                            .orElseGet(() -> {
-                                CategoryWiseNonFuelSaleResponse newCat = new CategoryWiseNonFuelSaleResponse(category, new ArrayList<>());
-                                responseList.add(newCat);
-                                return newCat;
-                            });
-
-                    // Find or create product type group
-                    ProductTypeGroup typeGroup = categoryGroup.getProductType().stream()
-                            .filter(t -> t.getProductType().equals(productType))
-                            .findFirst()
-                            .orElseGet(() -> {
-                                ProductTypeGroup newType = new ProductTypeGroup(productType, new ArrayList<>());
-                                categoryGroup.getProductType().add(newType);
-                                return newType;
-                            });
-
-                    // Add the product with paymentType = null
-                    typeGroup.getProduct().add(new NonFuelSaleProductDetailResponse(
-                            productName,
-                            pd.getUomQuantity(),
-                            null,
-                            pd.getPrice()
-                    ));
-
-                    addedProductKeys.add(key); // track it
-                }
-            }
+//            for (ProductDetails pd : productDetails) {
+//                String category = pd.getProductCategory();
+//                String productType = pd.getProductType();
+//                String productName = pd.getProductName();
+//                String key = category + "|" + productType + "|" + productName;
+//
+//                if (!addedProductKeys.contains(key)) {
+//                    // Find or create category group
+//                    CategoryWiseNonFuelSaleResponse categoryGroup = responseList.stream()
+//                            .filter(c -> c.getCategory().equals(category))
+//                            .findFirst()
+//                            .orElseGet(() -> {
+//                                CategoryWiseNonFuelSaleResponse newCat = new CategoryWiseNonFuelSaleResponse(category, new ArrayList<>());
+//                                responseList.add(newCat);
+//                                return newCat;
+//                            });
+//
+//                    // Find or create product type group
+//                    ProductTypeGroup typeGroup = categoryGroup.getProductType().stream()
+//                            .filter(t -> t.getProductType().equals(productType))
+//                            .findFirst()
+//                            .orElseGet(() -> {
+//                                ProductTypeGroup newType = new ProductTypeGroup(productType, new ArrayList<>());
+//                                categoryGroup.getProductType().add(newType);
+//                                return newType;
+//                            });
+//
+//                    // Add the product with paymentType = null
+//                    typeGroup.getProduct().add(new NonFuelSaleProductDetailResponse(
+//                            productName,
+//                            pd.getUomQuantity(),
+//                            null,
+//                            pd.getPrice()
+//                    ));
+//
+//                    addedProductKeys.add(key); // track it
+//                }
+//            }
 
             return Map.of(
                     EfuelConstants.MESSAGE, "All Non fuel sale list",

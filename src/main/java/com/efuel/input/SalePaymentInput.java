@@ -1,16 +1,15 @@
 package com.efuel.input;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.springframework.web.multipart.MultipartFile;
 
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class SalePaymentInput {
+    private Integer paymentId;
     private String paymentType;
     private Double amount;
     private Double carryForward;

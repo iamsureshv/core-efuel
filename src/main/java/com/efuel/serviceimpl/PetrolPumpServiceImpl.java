@@ -515,11 +515,22 @@ public class PetrolPumpServiceImpl implements PetrolPumpService {
     Integer userId = pumpRequest.getUserId();
     if (userId != null) {
         User user = userRepository.findById(userId).orElseThrow(() -> new EntityNotFoundException("User with ID " + userId + " not found."));
-        user.setFirstTimeLogin(Boolean.TRUE);
         user.setIsInitialSetUp(Boolean.TRUE);
         user.setIsSubscribed(Boolean.TRUE);
         userRepository.save(user);
     }
+
+	if (req.getYesterdayClosingBalance() != null){
+		SaleCalculation saleCalculation = new SaleCalculation();
+		saleCalculation.setPetrolPumpId(savedPump.getId());
+		saleCalculation.setStoredDate(LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm")));
+		saleCalculation.setClosingBalance(req.getYesterdayClosingBalance());
+		saleCalculation.setApprovedById(userId);
+		saleCalculation.setManagerId(userId);
+		saleCalculation.setIsActive(EfuelConstants.STATUS_ACTIVE);
+		saleCalculation.setStatus(EfuelConstants.APPROVED);
+		saleCalculationRepository.save(saleCalculation);
+	}
 
     return "Initial setup submitted successfully.";
 
@@ -698,8 +709,10 @@ catch (IllegalArgumentException | EntityNotFoundException ex) {
 		}
 
 		// ✅ Save only fresh values
-		dropdown.setValue(String.join(",", finalValues));
-		petrolPumpDropDownRepository.save(dropdown);
+		if (!finalValues.isEmpty()) {
+			dropdown.setValue(String.join(",", finalValues));
+			petrolPumpDropDownRepository.save(dropdown);
+		}
 	}
 
 	private String toSnakeCase(String key) {

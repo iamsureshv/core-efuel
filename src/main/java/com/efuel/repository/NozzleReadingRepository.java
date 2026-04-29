@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface NozzleReadingRepository extends JpaRepository<NozzleReading, Integer> {
@@ -160,7 +161,7 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
     SELECT nr.nozzle_id, nr.opening_reading, nr.closing_reading, nr.sale_volume, nr.sale_amount, nr.cumulative_volume,
            n.nozzle_number, n.fuel_type
     FROM nozzle_reading nr
-    INNER JOIN fuel_sale fs ON nr.fuel_sale_id = fs.id
+    INNER JOIN fuel_sale fs ON nr.fuel_sale_id = fs.id 
     INNER JOIN nozzle n ON nr.nozzle_id = n.id
     WHERE fs.dispensing_unit = :dispensingUnit
       AND nr.date LIKE CONCAT(:date, '%')
@@ -276,4 +277,21 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
             ORDER BY TO_DATE(nr.date, 'DD-MM-YYYY') DESC
             """)
     List<NozzleReading> fetchByPetrolPumpIdAndDateRange(Integer petrolPumpId, String fromDate, String toDate);
+
+	@Query("""
+    select nr from NozzleReading nr
+    join nr.nozzle n
+    join n.dispensingUnit du
+    where du.petrolPumpId = :petrolPumpId
+      and nr.date in :dates
+""")
+	List<NozzleReading> fetchByPetrolPumpIdAndDates(
+			@Param("petrolPumpId") Integer petrolPumpId,
+			@Param("dates") Set<String> dates
+	);
+
+
+	@Query("SELECT nr FROM NozzleReading nr WHERE nr.nozzleId IN :nozzleIds " +
+			"AND nr.id = (SELECT MAX(nr2.id) FROM NozzleReading nr2 WHERE nr2.nozzleId = nr.nozzleId)")
+	List<NozzleReading> findLatestReadingsByNozzleIds(@Param("nozzleIds") List<Integer> nozzleIds);
 }

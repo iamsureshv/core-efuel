@@ -2678,6 +2678,7 @@ public class CreditServiceImpl implements CreditService {
 
             List<CreditPaymentResponse> creditPaymentResponses = paymentRepository.getApprovedPaymentsByDate(dateFormat, petrolPumpId);
             List<AdvanceSalary> advanceSalary = advanceSalaryRepository.findByCreatedDate(formattedDate,petrolPumpId);
+            System.err.println("Advance salary: "+ advanceSalary);
             List<CreditGivenResponse> creditGivenResponses = creditRepository.findCreditGivenByPumpAndDate(petrolPumpId, creditGivenFormat);
             System.err.println("CreditGivenResponse"+creditGivenResponses);
             for (CreditGivenResponse response : creditGivenResponses){
@@ -2700,8 +2701,10 @@ public class CreditServiceImpl implements CreditService {
             List<AdvanceSalaryResponse> advanceSalaryResponses = new ArrayList<>();
 
             for (AdvanceSalary salary : advanceSalary){
-                advanceSalaryResponses.add(new AdvanceSalaryResponse(salary.getUser().getFullName(), salary.getRequestedAmount()));
+                advanceSalaryResponses.add(new AdvanceSalaryResponse(null, salary.getUser().getFullName(), null, null, salary.getApprovedAmount(), salary.getApprovedAmount(), null, null, null, null));
             }
+
+            System.err.println("Advance salary response:"+ advanceSalaryResponses.get(0));
 
             CreditCalculationResponse response = new CreditCalculationResponse(
                     creditPaymentResponses,

@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Integer> {
@@ -186,7 +187,7 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
             "WHERE f.fuelStock.petrolPumpId = :petrolPumpId " +
             "AND f.tankNumber = :tankNumber " +
             "AND f.fuelStock.status = 'ACTIVE' " +
-            "AND f.createdTime LIKE CONCAT(:yesterday, '%') " +
+            "AND f.date LIKE CONCAT(:yesterday, '%') " +
             "ORDER BY f.createdTime DESC")
     FuelStockLog findYesterdayClosingStock(Integer petrolPumpId, Integer tankNumber, String yesterday);
 
@@ -194,7 +195,23 @@ public interface FuelStockLogRepository extends JpaRepository<FuelStockLog, Inte
     @Query("SELECT f FROM FuelStockLog f WHERE f.fuelStockId = :fuelStockId AND f.date = :date AND f.tankNumber = :tankNumber")
     FuelStockLog findExistingLog(@Param("fuelStockId") Integer fuelStockId,
                                  @Param("date") String date,
+
                                  @Param("tankNumber") Integer tankNumber);
+
+
+
+    @Query("""
+    select fsl from FuelStockLog fsl
+    join fsl.fuelStock fs
+    where fs.petrolPumpId = :petrolPumpId
+      and fsl.createdTime in :dates
+      and fs.status = 'ACTIVE'
+""")
+    List<FuelStockLog> fetchYesterdayClosingStocksBulk(
+            @Param("petrolPumpId") Integer petrolPumpId,
+            @Param("dates") Set<String> dates
+    );
+
 }
 
 

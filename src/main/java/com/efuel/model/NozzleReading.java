@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 @Setter
 @Builder
 @ToString
+@BatchSize(size = 1000)
 public class NozzleReading extends BaseModel {
 
     @Id

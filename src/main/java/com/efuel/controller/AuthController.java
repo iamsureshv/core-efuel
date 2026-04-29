@@ -48,7 +48,8 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/efuel/auth")
 @RequiredArgsConstructor
 public class AuthController {
-    @Autowired
+	private final SaleCalculationRepository saleCalculationRepository;
+	@Autowired
 	private UserRepository userRepository;
 
 	@Autowired
@@ -177,6 +178,7 @@ public class AuthController {
 	private AuthResponse buildAuthResponse(User user, UserPetrolPumpIdResponse userPumpResp, String username) throws Exception {
 		UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 		String token = jwtUtil.generateToken(userDetails);
+//		Boolean isClosingBalanceExist = saleCalculationRepository.existsSaleClosingBalanceByPumpId(userPumpResp.getPetrolPumpId());
 
 		AuthResponse response = new AuthResponse();
 		response.setToken(token);
@@ -196,6 +198,7 @@ public class AuthController {
 		response.setMobileNumber(user.getMobile());
 		response.setMessage(EfuelConstants.LOGIN_SUCCESSFUL);
         response.setProfilePicture(user.getProfilePicture());
+//		response.setIsClosingBalanceExist(isClosingBalanceExist);
         return response;
 	}
 
@@ -245,6 +248,9 @@ public class AuthController {
 
 			String token = jwtUtil.generateToken(userDetails);
 
+//			Boolean isClosingBalanceExist = saleCalculationRepository.existsSaleClosingBalanceByPumpId(userPumpResp.getPetrolPumpId());
+
+
 			// Prepare response
 			AuthResponse authResponse = new AuthResponse();
 			authResponse.setToken(token);
@@ -264,6 +270,7 @@ public class AuthController {
 			authResponse.setAlreadyLoggedInDeviceId(null);
 			authResponse.setAnotherDeviceLoggedIn(null);
             authResponse.setIsInitialSetupComplete(user.getIsInitialSetUp());
+//			authResponse.setIsClosingBalanceExist(isClosingBalanceExist);
 			return ResponseEntity.ok(authResponse);
 
 		} catch (Exception ex) {

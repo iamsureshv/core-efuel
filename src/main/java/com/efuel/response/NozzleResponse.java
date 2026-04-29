@@ -19,4 +19,8 @@ public class NozzleResponse {
 
     private Integer tankNumber;
 
+    private Integer closingReading;
+
+    private Integer nozzleReadingId;
+
 }

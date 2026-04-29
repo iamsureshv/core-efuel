@@ -1,10 +1,7 @@
 package com.efuel.model;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -19,6 +16,7 @@ import org.hibernate.annotations.BatchSize;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class AdvanceSalary {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -143,5 +143,18 @@ public interface SaleCalculationRepository extends JpaRepository<SaleCalculation
             "WHERE s.petrolPumpId = :petrolPumpId " +
             "AND s.storedDate LIKE CONCAT(:storedDate, '%')")
     Double findTodayOpeningBalance(Integer petrolPumpId, String storedDate);
+
+    @Query("""
+    SELECT CASE 
+        WHEN COUNT(s) > 0 THEN true 
+        ELSE false 
+    END
+    FROM SaleCalculation s
+    WHERE s.petrolPumpId = :petrolPumpId
+""")
+    Boolean existsSaleClosingBalanceByPumpId(Integer petrolPumpId);
+
+
+    SaleCalculation findTopByPetrolPumpIdOrderByIdDesc(Integer petrolPumpId);
 }
 

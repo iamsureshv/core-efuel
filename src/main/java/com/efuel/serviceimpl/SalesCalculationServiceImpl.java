@@ -693,6 +693,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 							throw new RuntimeException(e);
 						}
 					}
+					System.err.println("Payment type: " + payment.getPaymentType());
 					salesPayments.add(SalesPayment.builder()
 							.paymentImage(imageName)
 							.paymentType(payment.getPaymentType())
@@ -716,6 +717,8 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 							throw new RuntimeException(e);
 						}
 					}
+					System.err.println("UPI Payment type: " + upiPayment.getPaymentType());
+
 					salesPayments.add(SalesPayment.builder()
 							.paymentImage(imageName)
 							.paymentType(upiPayment.getPaymentType())
@@ -1005,41 +1008,112 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 	}
 
 
+//	@Override
+//	public List<SalesPaymentResponse> getPaymentDetails(Integer petrolPumpId, String date) {
+//		List<SalesPayment> payments = salesPaymentRepository.findByPetrolPumpIdAndDate(petrolPumpId, date);
+//
+//		return payments.stream().map(payment -> {
+//			SalesPaymentResponse response = new SalesPaymentResponse();
+//			response.setPaymentType(payment.getPaymentType());
+//			response.setUtrNo(payment.getUtrNo());
+//			response.setCarryForward(payment.getCarryForward());
+//			response.setAmount(payment.getAmount());
+//			response.setPaymentImageFile(payment.getPaymentImage());
+//
+//			try {
+//				String filePath = uploadPath + File.separator + payment.getPaymentImage();
+//				Path path = Paths.get(filePath);
+//
+//				if (!Files.exists(path)) {
+//					System.err.println(EfuelConstants.FILE_NOT_FOUND+ path.toAbsolutePath());
+//					response.setPaymentImage(null);
+//				} else {
+//					byte[] imageBytes = Files.readAllBytes(path);
+//					String base64Image = Base64.getEncoder().encodeToString(imageBytes);
+//					response.setPaymentImage(base64Image);
+//				}
+//
+//
+//			} catch (IOException e) {
+//				System.err.println(EfuelConstants.ERROR_READING_PAYMENT_IMAGE_FILE + e.getMessage());
+//				e.printStackTrace();
+//				response.setPaymentImage(null);
+//			}
+//
+//			return response;
+//		}).collect(Collectors.toList());
+//	}
+
+
+	private static final Set<String> UPI_TYPES = Set.of(
+			"Phone Pay",
+			"Paytm",
+			"Google Pay",
+			"UPI Payments"
+	);
+
 	@Override
 	public List<SalesPaymentResponse> getPaymentDetails(Integer petrolPumpId, String date) {
-		List<SalesPayment> payments = salesPaymentRepository.findByPetrolPumpIdAndDate(petrolPumpId, date);
 
-		return payments.stream().map(payment -> {
-			SalesPaymentResponse response = new SalesPaymentResponse();
-			response.setPaymentType(payment.getPaymentType());
-			response.setUtrNo(payment.getUtrNo());
-			response.setCarryForward(payment.getCarryForward());
-			response.setAmount(payment.getAmount());
-			response.setPaymentImageFile(payment.getPaymentImage());
+		List<SalesPayment> payments =
+				salesPaymentRepository.findByPetrolPumpIdAndDate(petrolPumpId, date);
 
-			try {
-				String filePath = uploadPath + File.separator + payment.getPaymentImage();
-				Path path = Paths.get(filePath);
+		List<SalesPaymentResponse> finalList = new ArrayList<>();
 
-				if (!Files.exists(path)) {
-					System.err.println(EfuelConstants.FILE_NOT_FOUND+ path.toAbsolutePath());
-					response.setPaymentImage(null);
-				} else {
-					byte[] imageBytes = Files.readAllBytes(path);
-					String base64Image = Base64.getEncoder().encodeToString(imageBytes);
-					response.setPaymentImage(base64Image);
-				}
+		SalesPaymentResponse upiResponse = new SalesPaymentResponse();
+		upiResponse.setPaymentType("UPI Payments");
+		upiResponse.setAmount(0.0);
+		upiResponse.setCarryForward(0.0);
+		upiResponse.setUpiBreakup(new LinkedHashMap<>());
 
+		for (SalesPayment payment : payments) {
 
-			} catch (IOException e) {
-				System.err.println(EfuelConstants.ERROR_READING_PAYMENT_IMAGE_FILE + e.getMessage());
-				e.printStackTrace();
-				response.setPaymentImage(null);
+			String type = payment.getPaymentType();
+			Double amt = payment.getAmount() == null ? 0 : payment.getAmount();
+			Double cf  = payment.getCarryForward() == null ? 0 : payment.getCarryForward();
+
+			// -------- UPI --------
+			if (UPI_TYPES.contains(type)) {
+
+				List<UpiPaymentDetailsResponse> list =
+						upiResponse.getUpiBreakup()
+								.computeIfAbsent(type, k -> new ArrayList<>());
+
+				UpiPaymentDetailsResponse d = new UpiPaymentDetailsResponse();
+				d.setPaymentId(payment.getId());
+				d.setPaymentType(type);
+				d.setAmount(amt);
+				d.setCarryForward(cf);
+				d.setImages(payment.getPaymentImage());
+
+				list.add(d);
+
+				// overall totals
+				upiResponse.setAmount(upiResponse.getAmount() + amt);
+				upiResponse.setCarryForward(upiResponse.getCarryForward() + cf);
 			}
+			// -------- NON-UPI --------
+			else {
+				SalesPaymentResponse r = new SalesPaymentResponse();
+				r.setPaymentId(payment.getId());
+				r.setPaymentType(type);
+				r.setAmount(amt);
+				r.setUtrNo(payment.getUtrNo());
+				r.setCarryForward(cf);
+				r.setPaymentImage(payment.getPaymentImage());
 
-			return response;
-		}).collect(Collectors.toList());
+				finalList.add(r);
+			}
+		}
+
+		if (!upiResponse.getUpiBreakup().isEmpty()) {
+			finalList.add(upiResponse);
+		}
+
+		return finalList;
 	}
+
+
 
 //	@Override
 //	public SummaryReportResponse getSummaryReport(Integer petrolPumpId, String date) {
@@ -1501,6 +1575,9 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		Double salesPayment = salesPaymentRepository.findTotalByPetrolPumpIdAndDate(petrolPumpId, date);
 		salesPayment = salesPayment != null ? salesPayment : 0.0;
 
+
+		Double carryForwardAmount = salesPaymentRepository.findCarryForwardByPetrolPumpIdAndDate(petrolPumpId, date);
+
 		// ✅ Total Sale formula you asked
 		double totalSale = openingBalance
 				+ totalFuelSales
@@ -1516,8 +1593,9 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		double totalPayment = creditPaymentCash; // only cash
 
 		// ---- Closing Balance ----
-		double closingBalance = totalSale-salesPayment;
+		double closingBalance = totalSale-salesPayment - carryForwardAmount;
         System.err.println("closingBalance: " + closingBalance);
+		summaryReportResponse.setTotalPayment(salesPayment+carryForwardAmount);
 		summaryReportResponse.setClosingBalance(roundToTwoDecimals(closingBalance));
 
 		return summaryReportResponse;
@@ -1599,6 +1677,7 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 				salesCalculationInput.getSalePaymentInputs().forEach(payment -> {
 					Optional<SalesPayment> existingPaymentOpt =
 							salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, payment.getPaymentType());
+					System.err.println("Payment Type: " + payment.getPaymentType() + ", Amount: " + payment.getAmount());
 
 					if (existingPaymentOpt.isPresent()) {
 						SalesPayment existingPayment = existingPaymentOpt.get();
@@ -1606,10 +1685,12 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 
 						// ✅ Fix: save image only if NOT empty
 						if (payment.getPaymentImage() != null && !payment.getPaymentImage().isEmpty()) {
-							try {
-								existingPayment.setPaymentImage(uploadImageHelper.saveBase64Image(payment.getPaymentImage()));
-							} catch (Exception e) {
-								throw new RuntimeException(e);
+							if (isBase64Image(payment.getPaymentImage())) {
+								try {
+									existingPayment.setPaymentImage(uploadImageHelper.saveBase64Image(payment.getPaymentImage()));
+								} catch (Exception e) {
+									throw new RuntimeException(e);
+								}
 							}
 						}
 
@@ -1623,19 +1704,27 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
             // ✅ Handle UPI Payments safely
 			if (salesCalculationInput.getUpiPaymentInputs() != null) {
 				salesCalculationInput.getUpiPaymentInputs().forEach(upiPayment -> {
-					Optional<SalesPayment> existingUpiPaymentOpt =
-							salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, upiPayment.getPaymentType());
+//					Optional<SalesPayment> existingUpiPaymentOpt =
+//							salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, upiPayment.getPaymentType());
+
+					System.err.println("UPI Payment ID: " + upiPayment.getPaymentId() + ", Type: " + upiPayment.getPaymentType() + ", Amount: " + upiPayment.getAmount());
+
+					Optional<SalesPayment> existingUpiPaymentOpt = salesPaymentRepository.findById(upiPayment.getPaymentId());
 
 					if (existingUpiPaymentOpt.isPresent()) {
+						System.err.println("Inside Admin UPI payment update. Payment ID: " + upiPayment.getPaymentId() + ", Type: " + upiPayment.getPaymentType() + ", Amount: " + upiPayment.getAmount());
+
 						SalesPayment existingUpiPayment = existingUpiPaymentOpt.get();
 						existingUpiPayment.setAmount(upiPayment.getAmount());
 						existingUpiPayment.setCarryForward(upiPayment.getCarryForward());
 
 						if (upiPayment.getPaymentImage() != null && !upiPayment.getPaymentImage().isEmpty()) {
-							try {
-								existingUpiPayment.setPaymentImage(uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage()));
-							} catch (Exception e) {
-								throw new RuntimeException(e);
+							if (isBase64Image(upiPayment.getPaymentImage())) {
+								try {
+									existingUpiPayment.setPaymentImage(uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage()));
+								} catch (Exception e) {
+									throw new RuntimeException(e);
+								}
 							}
 						}
 
@@ -1707,11 +1796,14 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 					existingPayment.setAmount(payment.getAmount());
 
 					if (payment.getPaymentImage() != null && !payment.getPaymentImage().isEmpty()) {
-                        try {
-                            existingPayment.setPaymentImage(uploadImageHelper.saveBase64Image(payment.getPaymentImage()));
-                        } catch (Exception e) {
-                            throw new RuntimeException(e);
-                        }
+
+						if (isBase64Image(payment.getPaymentImage())) {
+							try {
+								existingPayment.setPaymentImage(uploadImageHelper.saveBase64Image(payment.getPaymentImage()));
+							} catch (Exception e) {
+								throw new RuntimeException(e);
+							}
+						}
                     }
 
 					salesPaymentRepository.save(existingPayment);
@@ -1723,20 +1815,26 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			Optional.ofNullable(salesCalculationInput.getUpiPaymentInputs())
 					.orElse(Collections.emptyList())
 					.forEach(upiPayment -> {
-						Optional<SalesPayment> existingUpiPaymentOpt =
-								salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, upiPayment.getPaymentType());
+//						Optional<SalesPayment> existingUpiPaymentOpt =
+//								salesPaymentRepository.findBySalesCalculationIdAndPaymentType(salesCalculationId, upiPayment.getPaymentType());
+						Optional<SalesPayment> existingUpiPaymentOpt = salesPaymentRepository.findById(upiPayment.getPaymentId());
+
 
 						if (existingUpiPaymentOpt.isPresent()) {
+							System.err.println("Inside manager UPI payment update. Payment ID: " + upiPayment.getPaymentId() + ", Type: " + upiPayment.getPaymentType() + ", Amount: " + upiPayment.getAmount());
 							SalesPayment existingUpiPayment = existingUpiPaymentOpt.get();
 							existingUpiPayment.setAmount(upiPayment.getAmount());
 							existingUpiPayment.setCarryForward(upiPayment.getCarryForward());
 
 							if (upiPayment.getPaymentImage() != null && !upiPayment.getPaymentImage().isEmpty()) {
-                                try {
-                                    existingUpiPayment.setPaymentImage(uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage()));
-                                } catch (Exception e) {
-                                    throw new RuntimeException(e);
-                                }
+
+								if (isBase64Image(upiPayment.getPaymentImage())) {
+									try {
+										existingUpiPayment.setPaymentImage(uploadImageHelper.saveBase64Image(upiPayment.getPaymentImage()));
+									} catch (Exception e) {
+										throw new RuntimeException(e);
+									}
+								}
                             }
 
 							salesPaymentRepository.save(existingUpiPayment);
@@ -1753,6 +1851,11 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 		throw new RuntimeException("User have no access to edit sales calculation");
 	}
 
+
+
+	private boolean isBase64Image(String value) {
+		return value != null && value.startsWith("data:image");
+	}
 //	@Override
 //	public String editStockData(Integer petrolPumpId, List<ClosingVolumeInput> closingVolumeInputs, String date) {
 //        System.err.println("editStockData called with date: " + date);
