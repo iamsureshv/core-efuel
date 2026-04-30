@@ -67,7 +67,7 @@ class SalesSummaryReporttabState extends ConsumerState<SalesSummaryReporttab> {
                     "₹ $value",
                     style: AppStyles.customTextStyle(
                       context,
-                      isNegative || key == "Credit Given" || key == "Expenses"
+                      isNegative || key == "Credit Given" || key == "Expenses" || key == "Adavance Salary"
                           ? Constant.RED_PRIMARY
                           : Constant.BLACK_PRIMARY,
                       isHighlighted

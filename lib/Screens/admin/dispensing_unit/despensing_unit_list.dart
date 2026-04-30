@@ -294,6 +294,7 @@ class _DispensingUnitListScreenState
                       tankNo: nozzles[i].nozzleNumber?.toString() ?? '',
                       nozzleNumber: nozzles[i].nozzleNumber?.toString() ?? '',
                       fuelType: nozzles[i].fuelType ?? '',
+                      closingVolume: nozzles[i].closingReading ?? 0,
                     ),
                     if (i != nozzles.length - 1) const DividerWidget(),
                   ],
@@ -374,6 +375,7 @@ class _DispensingUnitListScreenState
     required String tankNo,
     required String nozzleNumber,
     required String fuelType,
+    required num closingVolume
   }) {
     return Column(
       children: [
@@ -420,7 +422,7 @@ class _DispensingUnitListScreenState
             Expanded(
               flex: 4,
               child: Text(
-                "Nozzle $nozzleNumber",
+                "Nozzle Number",
                 style: AppStyles.customTextStyle(
                   context,
                   Constant.BLACK_PRIMARY,
@@ -440,7 +442,83 @@ class _DispensingUnitListScreenState
             Expanded(
               flex: 4,
               child: Text(
-                fuelType,
+               " $nozzleNumber",
+                textAlign: TextAlign.right,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_500,
+                  Constant.CONTAINER_SIZE_16,
+                ),
+              ),
+            ),
+          ],
+        ),
+ const SizedBox(height: 4),
+ Row(
+          children: [
+            Expanded(
+              flex: 4,
+              child: Text(
+                "Fuel Type",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_14,
+                ),
+              ),
+            ),
+            const Expanded(
+              flex: 1,
+              child: Text(
+                ":",
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16),
+              ),
+            ),
+            Expanded(
+              flex: 4,
+              child: Text(
+               " $fuelType",
+                textAlign: TextAlign.right,
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_500,
+                  Constant.CONTAINER_SIZE_16,
+                ),
+              ),
+            ),
+          ],
+        ),
+ const SizedBox(height: 4),
+        Row(
+          children: [
+            Expanded(
+              flex: 4,
+              child: Text(
+                "Closing Reading",
+                style: AppStyles.customTextStyle(
+                  context,
+                  Constant.BLACK_PRIMARY,
+                  Constant.FONT_WEIGHT_400,
+                  Constant.CONTAINER_SIZE_14,
+                ),
+              ),
+            ),
+            const Expanded(
+              flex: 1,
+              child: Text(
+                ":",
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16),
+              ),
+            ),
+            Expanded(
+              flex: 4,
+              child: Text(
+                "$closingVolume",
                 textAlign: TextAlign.right,
                 style: AppStyles.customTextStyle(
                   context,

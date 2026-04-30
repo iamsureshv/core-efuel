@@ -1883,6 +1883,31 @@ final getExpensesSaleCalculation = FutureProvider.autoDispose
   }
 });
 
+// final getSaleCalculationPaymentDetail = FutureProvider.autoDispose
+//     .family<List<PayMentDetailSaleCalculation>, String>((ref, params) async {
+//   final networkConnected = ref.watch(networkProvider);
+
+//   Map<String, dynamic> decodedParams = jsonDecode(params);
+
+//   String partUrl = decodedParams['partUrl'] ?? '';
+
+//   String url = '${NetworkUrl.BASE_URL}$partUrl';
+
+//   if (networkConnected) {
+//     try {
+//       var loginService = ref.watch(loginApiProvider);
+
+//       var responseData = await loginService.getSalePaymentDetail(url);
+
+//       return responseData;
+//     } catch (e) {
+//       throw e.toString();
+//     }
+//   } else {
+//     throw Exception(StringsUtil.NO_CONNECTION_TEXT);
+//   }
+// });
+
 final getSaleCalculationPaymentDetail = FutureProvider.autoDispose
     .family<List<PayMentDetailSaleCalculation>, String>((ref, params) async {
   final networkConnected = ref.watch(networkProvider);
@@ -1901,6 +1926,15 @@ final getSaleCalculationPaymentDetail = FutureProvider.autoDispose
 
       return responseData;
     } catch (e) {
+      final errMsg = e.toString().toLowerCase();
+
+      // ✅ Treat "not found" as an empty list — not a crash
+      if (errMsg.contains('not found') ||
+          errMsg.contains('payment details not found') ||
+          errMsg.contains('404')) {
+        return [];
+      }
+
       throw e.toString();
     }
   } else {

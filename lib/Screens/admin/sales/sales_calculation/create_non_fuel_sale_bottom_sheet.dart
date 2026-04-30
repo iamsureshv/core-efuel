@@ -170,7 +170,26 @@ class _CreateNonFuelSaleBottomSheetState
           setState(() => _isLoading = false);
 
           if (statusCode == 200) {
-            ref.invalidate(getcreateNonFueldetails);
+            // Construct params to invalidate the correct provider instance
+            String? apiDate;
+            if (widget.saleDate != null && widget.saleDate!.isNotEmpty) {
+              try {
+                final parsedDate = DateFormat("dd/MM/yyyy").parse(widget.saleDate!);
+                apiDate = DateFormat("dd-MM-yyyy").format(parsedDate);
+              } catch (e) {
+                Utils.printLog("Error parsing date: $e");
+              }
+            }
+            
+            if (apiDate != null) {
+              var params = jsonEncode({
+                'partUrl':
+                    "efuel/nonfuelsale/soldallnonfuelproduct?petrolPumpId=$petrolPumpId&soldDate=$apiDate",
+              });
+              // Invalidate the specific provider instance with correct params
+              ref.invalidate(getcreateNonFueldetails(params));
+            }
+            
             NavUtil.onBackPressed(context);
           }
         } catch (e) {

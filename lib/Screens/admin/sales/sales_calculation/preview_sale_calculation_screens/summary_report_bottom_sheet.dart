@@ -217,7 +217,7 @@ class _SummaryReportBottomSheetState
 
     final totalGiven = ref.watch(totalCreditGivenProvider);
     final totalReceived = ref.watch(totalCreditReceivedProvider);
-    final advanceSalaryExpense = ref.watch(totalAdvanceSalaryExpenseProvider);
+    final advanceSalaryExpense = ref.watch(totalAdvanceSalaryProvider);
     final nonfuelSaleDetails = ref.watch(nonFuelSaleDataProvider);
 
     final totalDgFuel = ref.watch(totalDgFuelAmountProvider);

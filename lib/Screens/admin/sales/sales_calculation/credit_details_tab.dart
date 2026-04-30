@@ -323,6 +323,8 @@ class CreditDetailsTabState extends ConsumerState<CreditDetailsTab> {
           (sum, e) => sum + ((e['amount'] as num?)?.toDouble() ?? 0.0),
         );
 
+        Utils.printLog("totalAdvanceSalary in credit tab   ::: $totalAdvanceSalary");
+
         // Update providers
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;

@@ -1,4 +1,6 @@
+import 'package:efuelsoft/Screens/setup/closing_balance_screen.dart';
 import 'package:efuelsoft/common/app_imports.dart';
+import 'package:efuelsoft/provider/closing_volume_provider.dart';
 
 class InitialSetupPreviewScreen extends ConsumerStatefulWidget {
   const InitialSetupPreviewScreen({super.key});
@@ -9,6 +11,7 @@ class InitialSetupPreviewScreen extends ConsumerStatefulWidget {
 
 class InitialSetupPreviewState
     extends ConsumerState<InitialSetupPreviewScreen> {
+
   bool _isLoading = false;
 
   int loginUserId = 0;
@@ -39,6 +42,8 @@ class InitialSetupPreviewState
     final fuelPriceList = ref.read(fuelPriceProvider);
     final dealerMargins = ref.read(dealerMarginProvider);
     final approvalState = ref.read(approvalProvider);
+    final closingBalance = ref.watch(closingBalanceProvider);
+    Utils.printLog("Closing volume $closingBalance ");
 
     return Scaffold(
       appBar: CustomAppBar(
@@ -371,6 +376,27 @@ class InitialSetupPreviewState
                     ]),
                   ]),
                 ),
+                  SizedBox(
+                  width: double.infinity,
+                  child: buildSectionCard("11. Closing Balance", [
+                    Text(
+                      "Please enter the total closing balance from the previous day. This will be carried forward as the opening balance.",
+                      style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_SECONDARY,
+                        Constant.FONT_WEIGHT_400,
+                        Constant.CONTAINER_SIZE_14,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                   Text("$closingBalance" ,   style: AppStyles.customTextStyle(
+                        context,
+                        Constant.BLACK_PRIMARY,
+                        Constant.FONT_WEIGHT_500,
+                        Constant.CONTAINER_SIZE_16,
+                      ),)
+                  ]),
+                ),
                 const SizedBox(height: 30),
               ],
             ),
@@ -417,6 +443,7 @@ class InitialSetupPreviewState
   _handleSubmit(PumpDetails pumpDetails) async {
     final latitude = ref.watch(latitudeProvider);
     final longitude = ref.watch(longitudeProvider);
+    final closingbalance = ref.watch(closingBalanceProvider);
     setState(() {
       _isLoading = true;
     });
@@ -459,6 +486,7 @@ class InitialSetupPreviewState
           "zipCode": pumpDetails.zipCode,
           "companyEmail": pumpDetails.email,
           "userId": loginUserId,
+
         },
         "fuelTypes": allFuelItems.join(','),
         "nonFuelProducts": allNonFuelItems.join(','),
@@ -477,6 +505,7 @@ class InitialSetupPreviewState
           ...approvalState.selectedTransaction,
           ...approvalState.selectedCustomTransaction,
         ].join(','),
+        "yesterdayClosingBalance" :closingbalance??0
       };
 
       Utils.printLog("Submitting JSON data: $body");

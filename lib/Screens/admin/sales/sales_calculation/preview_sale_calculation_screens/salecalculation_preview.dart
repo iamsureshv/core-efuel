@@ -64,7 +64,9 @@ class SalesCalculationPageState extends ConsumerState<SaleCalculationPreview>
 
       final totalDgFuel = ref.watch(totalDgFuelAmountProvider);
       final otherExpense = ref.watch(totalExpenseAmountProvider);
-      final advanceSalaryExpense = ref.watch(totalAdvanceSalaryExpenseProvider);
+      final advanceSalaryExpense = ref.watch(totalAdvanceSalaryProvider);
+
+      Utils.printLog("advanceSalaryExpense in preview   ::: $advanceSalaryExpense");
       final totalPayment = ref.watch(totalPaymentAmountProvider);
       final carryForward = ref.watch(totalCarryForwardAmountProvider);
 

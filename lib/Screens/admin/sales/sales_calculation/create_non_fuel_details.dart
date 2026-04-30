@@ -179,8 +179,7 @@ class NonFuelSalescalculationDetailsState
                         child: EditNonFuelProductBottomSheet(
                           header: title,
                           data: items,
-                          isEdit: true,
-                        ),
+                          isEdit: true,                          saleDate: widget.saleDate,                        ),
                       );
                     },
                     child: SvgPicture.asset(
