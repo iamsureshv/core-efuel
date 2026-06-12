@@ -198,7 +198,7 @@ class NozzleResponses {
     int? nozzleNumber;
     String? fuelType;
     int? tankNumber;
-    int? closingReading;
+    double? closingReading;
     int? nozzleReadingId;
 
     NozzleResponses({this.nozzleId, this.nozzleNumber, this.fuelType, this.tankNumber, this.closingReading, this.nozzleReadingId});
@@ -208,7 +208,7 @@ class NozzleResponses {
         nozzleNumber = (json["nozzleNumber"] as num).toInt();
         fuelType = json["fuelType"];
         tankNumber = (json["tankNumber"] as num).toInt();
-        closingReading = (json["closingReading"] as num).toInt();
+        closingReading = (json["closingReading"] as num).toDouble();
         nozzleReadingId = (json["nozzleReadingId"] as num).toInt();
     }
 

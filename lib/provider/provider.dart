@@ -4651,7 +4651,8 @@ final dashboardCreditAndPaymentProvider = FutureProvider.autoDispose
   Map<String, dynamic> decodedParams = jsonDecode(params);
   String partUrl = decodedParams['partUrl'] ?? '';
   int petrolPumpId = decodedParams['petrolPumpId'] ?? 0;
-  String url = '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId';
+  String year = decodedParams['selectedYear']?.toString() ?? DateTime.now().year.toString();
+  String url = '${NetworkUrl.BASE_URL}$partUrl?petrolPumpId=$petrolPumpId&year=$year';
   if (NetworkUrl.STUB_DATA) {
     final stubData =
         await Utils.loadJsonDataobject<DashboardCreditAndPaymentModel>(

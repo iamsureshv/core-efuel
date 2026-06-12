@@ -422,6 +422,7 @@ class _FuelPurchaseScreenState extends ConsumerState<FuelPurchaseScreen> {
                       Expanded(
                         child: CommonTextFieldWidget(
                           header: "Round Off*",
+                          allowNegative: true,
                           placeholder: StringsUtil.ENTER_NUMBER,
                           errorText: invoice.roundOffError,
                           controller: roundOffController,
