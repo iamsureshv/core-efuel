@@ -93,7 +93,7 @@ class _AddOtherDGFuellingBottomSheetState
 
     picker.DatePicker.showDatePicker(
       context,
-      minTime: now.subtract(const Duration(days: 365)),
+      minTime: DateTime(now.year, now.month, now.day),
       maxTime: now.add(const Duration(days: 365)),
       currentTime: now,
       showTitleActions: true,
@@ -257,11 +257,12 @@ class _AddOtherDGFuellingBottomSheetState
           children: [
             Expanded(
               child: CommonTextFieldWidget(
+                isDecimal: true,
                 header: "Amount*",
                 placeholder: "Enter Number",
                 errorText: validationState.secondFieldError,
                 controller: amountController,
-                isNumberEnable: true,
+                // isNumberEnable: true,
                 onChanged: (val) => ref
                     .read(commonFormFieldsValidationProvider.notifier)
                     .setsecondField(val),

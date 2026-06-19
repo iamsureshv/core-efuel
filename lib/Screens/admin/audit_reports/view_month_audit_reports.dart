@@ -228,15 +228,23 @@ class ViewMonthAuditReportListState
                         fullList[month] = dateList;
 
                         // Filter by selected month
+                        final normalizedSelectedMonth =
+                            selectedMonth.trim().toLowerCase();
                         Map<String, List<Map<String, String>>> filteredList =
                             {};
-                        if (selectedMonth == "All") {
+                        if (normalizedSelectedMonth == "all") {
                           filteredList = fullList;
                         } else {
-                          String key = "$selectedMonth-2025";
-                          if (fullList.containsKey(key)) {
-                            filteredList[key] = fullList[key]!;
-                          }
+                          filteredList = Map.fromEntries(
+                            fullList.entries.where((entry) {
+                              final monthKey = entry.key.trim();
+                              final monthName = monthKey
+                                  .split(RegExp(r'[-\s]+'))
+                                  .first
+                                  .toLowerCase();
+                              return monthName == normalizedSelectedMonth;
+                            }),
+                          );
                         }
 
                         if (filteredList.isEmpty) {
