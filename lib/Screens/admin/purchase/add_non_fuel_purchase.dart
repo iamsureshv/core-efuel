@@ -918,6 +918,7 @@ class _NonFuelPurchaseScreenState extends ConsumerState<NonFuelPurchaseScreen> {
     invoiceNotifier.setCgst(cgst.toStringAsFixed(2));
     invoiceNotifier.setSgst(sgst.toStringAsFixed(2));
     invoiceNotifier.setNetTotal(netTotal.toStringAsFixed(2));
+    _calculateTotalAmount();
   }
 
   void _removeNozzleInput(int index) =>
