@@ -307,7 +307,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-          horizontal: cardPadding,),
+        horizontal: cardPadding,
+      ),
       decoration: AppStyles.loginContainer(context),
       child: Column(
         children: [

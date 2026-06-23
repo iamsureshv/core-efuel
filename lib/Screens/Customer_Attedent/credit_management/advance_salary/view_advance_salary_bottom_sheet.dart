@@ -231,7 +231,9 @@ class _ViewPendingAdvanceSalaryBottomSheetState
         Utils.showToasts(message!, context, ToastGravity.CENTER);
       }
 
-      ref.invalidate(getAdvanceSalaryListProvider);
+      final advanceSalaryListKey =
+          jsonEncode({"userId": widget.data.userId.toString()});
+      ref.invalidate(getAdvanceSalaryListProvider(advanceSalaryListKey));
 
       if (mounted) {
         setState(() => _isLoading = false);

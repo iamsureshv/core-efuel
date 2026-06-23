@@ -260,7 +260,9 @@ class _CreateAdvanceSalaryBottomSheetState
       if (!mounted) return;
 
       setState(() => _isLoading = false);
-      ref.invalidate(getAdvanceSalaryListProvider);
+      final advanceSalaryListKey =
+          jsonEncode({"userId": loginUserId.toString()});
+      ref.invalidate(getAdvanceSalaryListProvider(advanceSalaryListKey));
 
       final message = response.message?.isNotEmpty == true
           ? response.message

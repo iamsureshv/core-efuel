@@ -74,9 +74,9 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
           } else if (selectedTabIndex == 0) {
             ref.invalidate(getCreditCustomerListProvider);
           } else if (selectedTabIndex == 2) {
-            ref.invalidate(getAdvanceSalaryListProvider);
+            final params = jsonEncode({"userId": loginUserId.toString()});
+            ref.invalidate(getAdvanceSalaryListProvider(params));
           }
-
         },
         child: Scaffold(
           appBar: AppBar(
@@ -241,7 +241,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
         } else if (index == 0) {
           ref.invalidate(getCreditCustomerListProvider);
         } else if (index == 2) {
-          ref.invalidate(getAdvanceSalaryListProvider);
+          final params = jsonEncode({"userId": loginUserId.toString()});
+          ref.invalidate(getAdvanceSalaryListProvider(params));
         }
 
         ref.invalidate(selectedsearchData);

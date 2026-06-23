@@ -110,7 +110,11 @@ Future<void> handleNotification(String action) async {
       break;
     // === Advance Salary ===
     case 'advance salary request':
-      navigatorKey.currentState?.pushNamed('/notifictions');
+      // navigatorKey.currentState?.pushNamed('/notifictions');
+      navigatorKey.currentState?.pushNamed(
+        '/adminapprovals',
+        arguments: ApprovalTab.advanceSalary,
+      );
       break;
     case 'true': // approved
       navigatorKey.currentState?.pushNamed('/notifictions');
@@ -131,6 +135,13 @@ Future<void> handleNotification(String action) async {
       break;
     case 'expense rejected':
       navigatorKey.currentState?.pushNamed('/notifictions');
+      break;
+
+    case 'ADVANCE SALARY REQUEST':
+      navigatorKey.currentState?.pushNamed(
+        '/adminapprovals',
+        arguments: ApprovalTab.advanceSalary,
+      );
       break;
 
     // === Leave Request ===
