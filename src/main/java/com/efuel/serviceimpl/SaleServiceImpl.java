@@ -1,7 +1,9 @@
 package com.efuel.serviceimpl;
 
 import com.efuel.constants.EfuelConstants;
+import com.efuel.exceptions.EfuelException;
 import com.efuel.helper.UploadImageHelper;
+import com.efuel.input.NonFuelSaleDto;
 import com.efuel.model.*;
 import com.efuel.repository.*;
 import com.efuel.response.SaleDateWithUserResponse;
@@ -26,150 +28,216 @@ import java.util.stream.Collectors;
 @Service
 public class SaleServiceImpl implements SaleService {
 
-    private final NozzleReadingRepository nozzleReadingRepository;
-    private final SaleRepository saleRepository;
-    private final SaleCalculationRepository saleCalculationRepository;
+	private final NozzleReadingRepository nozzleReadingRepository;
+	private final SaleRepository saleRepository;
+	private final SaleCalculationRepository saleCalculationRepository;
+	private final NonFuelSaleRepository nonFuelSaleRepository;
 
+	@Override
+	public Map<String, Object> getYesterDaySale(Integer petrolPumpId, String saleDate, String fuelType) {
+		try {
+			if (petrolPumpId == null || saleDate == null) {
+				throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+			}
+			List<Object[]> rawResults = saleRepository.findByPetrolPumpIdAndCreatedDate(petrolPumpId, saleDate,
+					fuelType);
 
-    @Override
-    public Map<String, Object> getYesterDaySale(Integer petrolPumpId, String saleDate, String fuelType) {
-        try {
-            if (petrolPumpId == null || saleDate == null){
-                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-            }
-            List<Object[]> rawResults = saleRepository.findByPetrolPumpIdAndCreatedDate(petrolPumpId, saleDate, fuelType);
+			List<SalesData> salesData = rawResults.stream().map(row -> {
+				SalesData data = new SalesData();
+				data.setTankNumber((Integer) row[0]);
+				data.setTestingQuantity((Integer) row[1]);
+				data.setTodaysSales(row[2] != null ? ((Number) row[2]).doubleValue() : null);
+				data.setCumulativeSales(row[3] != null ? ((Number) row[3]).doubleValue() : null);
+				data.setYesterdaysSales(row[4] != null ? ((Number) row[4]).doubleValue() : null);
+				return data;
+			}).toList();
 
-            List<SalesData> salesData = rawResults.stream().map(row -> {
-                SalesData data = new SalesData();
-                data.setTankNumber((Integer) row[0]);
-                data.setTestingQuantity((Integer) row[1]);
-                data.setTodaysSales(row[2] != null ? ((Number) row[2]).doubleValue() : null);
-                data.setCumulativeSales(row[3] != null ? ((Number) row[3]).doubleValue() : null);
-                data.setYesterdaysSales(row[4] != null ? ((Number) row[4]).doubleValue() : null);
-                return data;
-            }).toList();
+			if (!salesData.isEmpty()) {
+				return Map.of(EfuelConstants.MESSAGE, "Yesterday sales details", "sale", salesData,
+						EfuelConstants.STATUS, EfuelConstants.SUCCESS);
+			}
 
-            if (!salesData.isEmpty()) {
-                return Map.of(
-                        EfuelConstants.MESSAGE, "Yesterday sales details",
-                        "sale", salesData,
-                        EfuelConstants.STATUS, EfuelConstants.SUCCESS
-                );
-            }
+			throw new RuntimeException("Sales not found");
+		} catch (Exception e) {
+			log.error("Error in getting yesterday sales: {}", e.getMessage());
+			throw e;
+		}
+	}
 
-            throw new RuntimeException("Sales not found");
-        } catch (Exception e) {
-            log.error("Error in getting yesterday sales: {}", e.getMessage());
-            throw e;
-        }
-    }
+	@Override
+	public Map<String, Object> getAllSaleMonthYearWithDates(Integer petrolPumpId) {
+		try {
+			Set<SaleDateWithUserResponse> dates = saleRepository.getAllFuelSoldDatesWithUserName(petrolPumpId);
 
+			DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
-    @Override
-    public Map<String, Object> getAllSaleMonthYearWithDates(Integer petrolPumpId) {
-        try {
-            Set<SaleDateWithUserResponse> dates = saleRepository.getAllFuelSoldDatesWithUserName(petrolPumpId);
+			List<SaleDateWithUserResponse> sortedDates = dates.stream()
+					.filter(dto -> dto.getFullName() != null && !dto.getFullName().isBlank())
+					.sorted(Comparator.comparing(dto -> LocalDate.parse(dto.getSaleDate(), inputFormatter))).toList();
 
-            DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+			String monthYear = "";
+			if (!sortedDates.isEmpty()) {
+				LocalDate referenceDate = LocalDate.parse(sortedDates.get(0).getSaleDate(), inputFormatter);
+				monthYear = referenceDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + " - "
+						+ referenceDate.getYear();
+			}
 
-            List<SaleDateWithUserResponse> sortedDates = dates.stream()
-                    .filter(dto -> dto.getFullName() != null && !dto.getFullName().isBlank())
-                    .sorted(Comparator.comparing(dto -> LocalDate.parse(dto.getSaleDate(), inputFormatter)))
-                    .toList();
+			// Create a list of date entries
+			List<Map<String, String>> dateList = new ArrayList<>();
+			for (SaleDateWithUserResponse dto : sortedDates) {
+				Map<String, String> dateEntry = new LinkedHashMap<>();
+				LocalDate parsedDate = LocalDate.parse(dto.getSaleDate(), inputFormatter);
+				dateEntry.put("date", parsedDate.format(inputFormatter)); // only date part
+				dateEntry.put("fullName", dto.getFullName());
+				dateList.add(dateEntry);
+			}
 
-            String monthYear = "";
-            if (!sortedDates.isEmpty()) {
-                LocalDate referenceDate = LocalDate.parse(sortedDates.get(0).getSaleDate(), inputFormatter);
-                monthYear = referenceDate.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
-                        + " - " + referenceDate.getYear();
-            }
+			// Prepare response with the total sales included
+			Map<String, Object> monthBlock = new LinkedHashMap<>();
+			monthBlock.put("month", monthYear);
+			monthBlock.put("date_list", dateList);
 
-            // Create a list of date entries
-            List<Map<String, String>> dateList = new ArrayList<>();
-            for (SaleDateWithUserResponse dto : sortedDates) {
-                Map<String, String> dateEntry = new LinkedHashMap<>();
-                LocalDate parsedDate = LocalDate.parse(dto.getSaleDate(), inputFormatter);
-                dateEntry.put("date", parsedDate.format(inputFormatter)); // only date part
-                dateEntry.put("fullName", dto.getFullName());
-                dateList.add(dateEntry);
-            }
+			Map<String, Object> response = new LinkedHashMap<>();
+			response.put("all_date_with_month", monthBlock);
 
-            // Prepare response with the total sales included
-            Map<String, Object> monthBlock = new LinkedHashMap<>();
-            monthBlock.put("month", monthYear);
-            monthBlock.put("date_list", dateList);
+			return response;
+		} catch (Exception e) {
+			log.error("Error on getting sale month and date list: {}", e.getMessage(), e);
+			throw e;
+		}
+	}
 
-            Map<String, Object> response = new LinkedHashMap<>();
-            response.put("all_date_with_month", monthBlock);
+	@Override
+	public Map<String, Object> getFuelRevenueAndVolumeStatus(Integer petrolPumpId) {
+		try {
+			if (petrolPumpId == null) {
+				throw new EfuelException(EfuelConstants.NEED_ALL_DETAILS);
+			}
 
-            return response;
-        } catch (Exception e) {
-            log.error("Error on getting sale month and date list: {}", e.getMessage(), e);
-            throw e;
-        }
-    }
+			LocalDateTime now = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
+			LocalDateTime startOfToday = now.toLocalDate().atStartOfDay();
+			LocalDateTime startOfWeek = now.with(DayOfWeek.MONDAY).toLocalDate().atStartOfDay();
+			LocalDateTime startOfMonth = now.withDayOfMonth(1).toLocalDate().atStartOfDay();
 
-    @Override
-    public Map<String, Object> getFuelRevenueAndVolumeStatus(Integer petrolPumpId) {
-        try {
-            if (petrolPumpId == null) {
-                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-            }
+			// Get fuel revenue and volume sold
+			Map<String, Object> todayStats = formatStats(
+					nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfToday, now));
+			Map<String, Object> weekStats = formatStats(
+					nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfWeek, now));
+			Map<String, Object> monthStats = formatStats(
+					nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfMonth, now));
 
-            LocalDateTime now = EfuelUtil.changeCurrentTimeToLocalDateTimeFromGmtToIST();
-            LocalDateTime startOfToday = now.toLocalDate().atStartOfDay();
-            LocalDateTime startOfWeek = now.with(DayOfWeek.MONDAY).toLocalDate().atStartOfDay();
-            LocalDateTime startOfMonth = now.withDayOfMonth(1).toLocalDate().atStartOfDay();
+			// Get today's date prefix
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+			String todayDatePrefix = now.format(formatter);
 
-            // Get fuel revenue and volume stats
-            Map<String, Object> todayStats = formatStats(
-                    nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfToday, now));
-            Map<String, Object> weekStats = formatStats(
-                    nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfWeek, now));
-            Map<String, Object> monthStats = formatStats(
-                    nozzleReadingRepository.getRevenueAndVolumeByDateRange(petrolPumpId, startOfMonth, now));
+			// Fetch latest sale calculation
+			SaleCalculation saleCalcOpt = saleCalculationRepository
+					.findLatestSaleCalculationByPetrolPumpId(petrolPumpId);
+			double closingBalance = 0;
+			double openingBalance = 0;
 
-            // Get today's date prefix
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-            String todayDatePrefix = now.format(formatter);
+			if (saleCalcOpt != null) {
+				closingBalance = truncateTo2DecimalPlaces(
+						saleCalcOpt.getClosingBalance() != null ? saleCalcOpt.getClosingBalance() : 0.0);
 
-            // Fetch latest sale calculation
-            SaleCalculation saleCalcOpt = saleCalculationRepository.findLatestSaleCalculationByPetrolPumpId(petrolPumpId);
-            double closingBalance = 0.0;
-            double openingBalance = 0.0;
+				if (saleCalcOpt.getStoredDate() != null && saleCalcOpt.getStoredDate().contains(todayDatePrefix)) {
+					openingBalance = truncateTo2DecimalPlaces(
+							saleCalcOpt.getOpeningBalance() != null ? saleCalcOpt.getOpeningBalance() : 0.0);
+				} else {
+					openingBalance = closingBalance;
+				}
+			} else {
+				log.warn("No SaleCalculation found for petrolPumpId: {}", petrolPumpId);
+				// openingBalance and closingBalance will remain 0.0
+			}
 
-            if (saleCalcOpt != null) {
-                closingBalance = truncateTo2DecimalPlaces(
-                        saleCalcOpt.getClosingBalance() != null ? saleCalcOpt.getClosingBalance() : 0.0);
+			// Non fuel sale data
+			Map<String, Object> revenueData = calculateNonFuelRevenue(petrolPumpId, now, startOfToday, startOfWeek,
+					startOfMonth, todayStats, weekStats, monthStats, openingBalance);
 
-                if (saleCalcOpt.getStoredDate() != null && saleCalcOpt.getStoredDate().contains(todayDatePrefix)) {
-                    openingBalance = truncateTo2DecimalPlaces(
-                            saleCalcOpt.getOpeningBalance() != null ? saleCalcOpt.getOpeningBalance() : 0.0);
-                } else {
-                    openingBalance = closingBalance;
-                }
-            } else {
-                log.warn("No SaleCalculation found for petrolPumpId: {}", petrolPumpId);
-                // openingBalance and closingBalance will remain 0.0
-            }
+			return Map.of(EfuelConstants.MESSAGE, "Fuel revenue details", "revenue", revenueData, EfuelConstants.STATUS,
+					EfuelConstants.STATUS_SUCCESS);
+		} catch (Exception e) {
+			log.error("Error on getting fuel revenue details: {}", e.getMessage(), e);
+			throw e;
+		}
+	}
 
-            // Prepare response
-            Map<String, Object> revenueData = new HashMap<>();
-            revenueData.put("todayOpeningBalance", openingBalance);
-            revenueData.put("today", todayStats);
-            revenueData.put("week", weekStats);
-            revenueData.put("month", monthStats);
+	/**
+	 * @param petrolPumpId
+	 * @param now
+	 * @param startOfToday
+	 * @param startOfWeek
+	 * @param startOfMonth
+	 * @param todayStats
+	 * @param weekStats
+	 * @param monthStats
+	 * @param openingBalance
+	 * @return
+	 */
+	private Map<String, Object> calculateNonFuelRevenue(Integer petrolPumpId, LocalDateTime now,
+			LocalDateTime startOfToday, LocalDateTime startOfWeek, LocalDateTime startOfMonth,
+			Map<String, Object> todayStats, Map<String, Object> weekStats, Map<String, Object> monthStats,
+			double openingBalance) {
+		LocalDate today = startOfToday.toLocalDate();
+		LocalDate week = startOfWeek.toLocalDate();
+		LocalDate month = startOfMonth.toLocalDate();
+		
+		String startDateToday = today.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+		String startDateWeek = week.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+		String startDateMonth = month.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+		String endDate = now.toLocalDate().plusDays(1).format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
 
-            return Map.of(
-                    EfuelConstants.MESSAGE, "Fuel revenue details",
-                    "revenue", revenueData,
-                    EfuelConstants.STATUS, EfuelConstants.STATUS_SUCCESS
-            );
-        } catch (Exception e) {
-            log.error("Error on getting fuel revenue details: {}", e.getMessage(), e);
-            throw e;
-        }
-    }
+		List<NonFuelSaleDto> nonFuelSaleToday = nonFuelSaleRepository.findSummaryByPumpAndSoldDateRange(
+				petrolPumpId, startDateToday, endDate);
+		List<NonFuelSaleDto> nonFuelSaleThisWeek = nonFuelSaleRepository.findSummaryByPumpAndSoldDateRange(
+				petrolPumpId, startDateWeek, endDate);
+		List<NonFuelSaleDto> nonFuelSaleThisMonth = nonFuelSaleRepository.findSummaryByPumpAndSoldDateRange(
+				petrolPumpId, startDateMonth, endDate);
+
+		double totalQuantityOfNonFuelSaleToday = nonFuelSaleToday.stream()
+				.mapToDouble(dto -> dto.getQuantity() != null ? dto.getQuantity() : 0.0).sum();
+
+		double totalAmountOfNonFuelSaleToday = nonFuelSaleToday.stream()
+				.mapToDouble(dto -> dto.getTotal() != null ? dto.getTotal() : 0.0).sum();
+
+		Map<String, Object> nonFuelSaleTodayMap = new HashMap<>();
+		nonFuelSaleTodayMap.put("total_volume", totalQuantityOfNonFuelSaleToday);
+		nonFuelSaleTodayMap.put("total_revenue", totalAmountOfNonFuelSaleToday);
+
+		double totalQuantityOfNonFuelSaleThisWeek = nonFuelSaleThisWeek.stream()
+				.mapToDouble(dto -> dto.getQuantity() != null ? dto.getQuantity() : 0.0).sum();
+
+		double totalAmountOfNonFuelSaleThisWeek = nonFuelSaleThisWeek.stream()
+				.mapToDouble(dto -> dto.getTotal() != null ? dto.getTotal() : 0.0).sum();
+
+		Map<String, Object> nonFuelSaleThisWeekMap = new HashMap<>();
+		nonFuelSaleThisWeekMap.put("total_volume", totalQuantityOfNonFuelSaleThisWeek);
+		nonFuelSaleThisWeekMap.put("total_revenue", totalAmountOfNonFuelSaleThisWeek);
+
+		double totalQuantityOfNonFuelSaleThisMonth = nonFuelSaleThisMonth.stream()
+				.mapToDouble(dto -> dto.getQuantity() != null ? dto.getQuantity() : 0.0).sum();
+
+		double totalAmountOfNonFuelSaleThisMonth = nonFuelSaleThisMonth.stream()
+				.mapToDouble(dto -> dto.getTotal() != null ? dto.getTotal() : 0.0).sum();
+
+		Map<String, Object> nonFuelSaleThisMonthMap = new HashMap<>();
+		nonFuelSaleThisMonthMap.put("total_volume", totalQuantityOfNonFuelSaleThisMonth);
+		nonFuelSaleThisMonthMap.put("total_revenue", totalAmountOfNonFuelSaleThisMonth);
+
+		// Prepare response
+		Map<String, Object> revenueData = new LinkedHashMap<>();
+		revenueData.put("fuelTodayOpeningBalance", openingBalance);
+		revenueData.put("fuelSaleToday", todayStats);
+		revenueData.put("fuelSaleThisWeek", weekStats);
+		revenueData.put("fuelSaleThismonth", monthStats);
+
+		revenueData.put("nonFuelSaleToday", nonFuelSaleTodayMap);
+		revenueData.put("nonFuelSaleThisWeek", nonFuelSaleThisWeekMap);
+		revenueData.put("nonFuelSaleThisMonth", nonFuelSaleThisMonthMap);
+		return revenueData;
+	}
 
 //    @Override
 //    public Map<String, Object> getLastSixMonthsSaleDates(Integer petrolPumpId) {
@@ -237,105 +305,92 @@ public class SaleServiceImpl implements SaleService {
 //        }
 //    }
 
+	@Override
+	public Map<String, List<Map<String, Object>>> getLastSixMonthsSaleDates(Integer petrolPumpId) {
+		try {
+			if (petrolPumpId == null) {
+				throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
+			}
 
-    @Override
-    public Map<String, List<Map<String, Object>>> getLastSixMonthsSaleDates(Integer petrolPumpId) {
-        try {
-            if (petrolPumpId == null) {
-                throw new RuntimeException(EfuelConstants.NEED_ALL_DETAILS);
-            }
-
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
 // Today
-            LocalDate today = LocalDate.now();
-            String todayStr = today.format(formatter);
+			LocalDate today = LocalDate.now();
+			String todayStr = today.format(formatter);
 
 // 6 months back (start of month)
-            LocalDate startDate = today.minusMonths(6).withDayOfMonth(1);
-            String startDateStr = startDate.format(formatter);
+			LocalDate startDate = today.minusMonths(6).withDayOfMonth(1);
+			String startDateStr = startDate.format(formatter);
 
 // Fetch by string range
-            List<Sale> sales = saleRepository.findByPetrolPumpIdAndSaleDateBetween(
-                    petrolPumpId,
-                    startDateStr,
-                    todayStr
-            );
+			List<Sale> sales = saleRepository.findByPetrolPumpIdAndSaleDateBetween(petrolPumpId, startDateStr,
+					todayStr);
 
+			// 🔹 Formatter for DB stored String saleDate
+			DateTimeFormatter dbFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
-            // 🔹 Formatter for DB stored String saleDate
-            DateTimeFormatter dbFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+			// 🔹 Map<LocalDate, Sale>
+			Map<LocalDate, Sale> saleMap = new HashMap<>();
+			for (Sale s : sales) {
+				if (s.getSaleDate() != null) {
+					LocalDate saleLocalDate = LocalDate.parse(s.getSaleDate(), dbFormatter);
+					saleMap.put(saleLocalDate, s);
+				}
+			}
 
-            // 🔹 Map<LocalDate, Sale>
-            Map<LocalDate, Sale> saleMap = new HashMap<>();
-            for (Sale s : sales) {
-                if (s.getSaleDate() != null) {
-                    LocalDate saleLocalDate = LocalDate.parse(s.getSaleDate(), dbFormatter);
-                    saleMap.put(saleLocalDate, s);
-                }
-            }
+			// 🔹 Formatters for output
+			DateTimeFormatter displayFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+			DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH);
 
-            // 🔹 Formatters for output
-            DateTimeFormatter displayFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-            DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH);
+			// ✅ Final Response
+			Map<String, List<Map<String, Object>>> result = new LinkedHashMap<>();
 
-            // ✅ Final Response
-            Map<String, List<Map<String, Object>>> result = new LinkedHashMap<>();
+			LocalDate iterDate = today;
+			while (!iterDate.isBefore(startDate)) {
+				String monthKey = iterDate.format(monthFormatter).toUpperCase();
+				result.putIfAbsent(monthKey, new ArrayList<>());
 
-            LocalDate iterDate = today;
-            while (!iterDate.isBefore(startDate)) {
-                String monthKey = iterDate.format(monthFormatter).toUpperCase();
-                result.putIfAbsent(monthKey, new ArrayList<>());
+				Map<String, Object> dayEntry = new LinkedHashMap<>();
+				dayEntry.put("date", iterDate.format(displayFormatter));
 
-                Map<String, Object> dayEntry = new LinkedHashMap<>();
-                dayEntry.put("date", iterDate.format(displayFormatter));
+				if (saleMap.containsKey(iterDate)) {
+					Sale sale = saleMap.get(iterDate);
+					dayEntry.put("user", sale.getUser() != null ? sale.getUser().getFullName() : "N/A");
+					dayEntry.put("remark", sale.getDailySalesReport() != null ? sale.getDailySalesReport() : "");
+					dayEntry.put("status", "Submitted");
+				} else {
+					dayEntry.put("user", "N/A");
+					dayEntry.put("status", "Not Submitted");
+				}
 
-                if (saleMap.containsKey(iterDate)) {
-                    Sale sale = saleMap.get(iterDate);
-                    dayEntry.put("user", sale.getUser() != null ? sale.getUser().getFullName() : "N/A");
-                    dayEntry.put("remark", sale.getDailySalesReport() != null ? sale.getDailySalesReport() : "");
-                    dayEntry.put("status", "Submitted");
-                } else {
-                    dayEntry.put("user", "N/A");
-                    dayEntry.put("status", "Not Submitted");
-                }
+				result.get(monthKey).add(dayEntry);
 
-                result.get(monthKey).add(dayEntry);
+				iterDate = iterDate.minusDays(1);
+			}
 
-                iterDate = iterDate.minusDays(1);
-            }
+			return result;
 
-            return result;
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
 
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
+	private double truncateTo2DecimalPlaces(double value) {
+		return BigDecimal.valueOf(value).setScale(2, RoundingMode.DOWN).doubleValue();
+	}
 
-
-
-    private double truncateTo2DecimalPlaces(double value) {
-        return BigDecimal.valueOf(value)
-                .setScale(2, RoundingMode.DOWN)
-                .doubleValue();
-    }
-
-    private Map<String, Object> formatStats(Map<String, Object> stats) {
-        Map<String, Object> formatted = new HashMap<>();
-        for (Map.Entry<String, Object> entry : stats.entrySet()) {
-            Object value = entry.getValue();
-            if (value instanceof Number) {
-                double val = ((Number) value).doubleValue();
-                formatted.put(entry.getKey(), truncateTo2DecimalPlaces(val));
-            } else {
-                formatted.put(entry.getKey(), value);
-            }
-        }
-        return formatted;
-    }
-
-
-
-
+	private Map<String, Object> formatStats(Map<String, Object> stats) {
+		Map<String, Object> formatted = new HashMap<>();
+		for (Map.Entry<String, Object> entry : stats.entrySet()) {
+			Object value = entry.getValue();
+			if (value instanceof Number) {
+				double val = ((Number) value).doubleValue();
+				formatted.put(entry.getKey(), truncateTo2DecimalPlaces(val));
+			} else {
+				formatted.put(entry.getKey(), value);
+			}
+		}
+		return formatted;
+	}
 
 }

@@ -1,6 +1,5 @@
 package com.efuel.repository;
 
-import com.efuel.constants.EfuelConstants;
 import com.efuel.model.Payment;
 import com.efuel.response.*;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,7 +9,6 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 
 @Repository
 public interface PaymentRepository extends JpaRepository<Payment, Integer> {

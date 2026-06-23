@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-public class PushNotificationService {
+public class PushNotificationService{
 
     public static String sendNotificationToMultipleDevices(NotificationRequestNew request) {
         try {
@@ -39,7 +39,7 @@ public class PushNotificationService {
                     failureCount++;
                     result.append("\nDevice Token: ").append(request.getDeviceTokens().get(i)).append(" - Error: ")
                             .append(sendResponse.getException().getMessage());
-                    System.err.println(sendResponse.getException().getMessage());
+//                    System.err.println(sendResponse.getException().getMessage());
                 }
             }
 

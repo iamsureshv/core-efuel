@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.List;
+import java.util.Map;
 
 @Getter
 @Setter
@@ -13,10 +14,10 @@ public class SummaryReportResponse {
     private Double openingBalance;
     private List<FuelSaleResponse> fuelSaleResponses;
     private  List<NonFuelSaleResponse> nonFuelSaleResponses;
-    private Double creditPaymentReceived;
+    private Map<String, Double> creditPaymentReceived;
     private Double creditGiven;
-    private Double AdvanceSalary;
-    private Double Expenses;
+    private Double advanceSalary;
+    private Double expenses;
     private Double totalSale;
     private Double totalPayment;
     private Double closingBalance;

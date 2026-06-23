@@ -1,24 +1,22 @@
 package com.efuel.repository;
 
-import com.efuel.model.CreditDetails;
-import com.efuel.model.CreditRequestType;
-import com.efuel.model.User;
-import com.efuel.response.ApprovedResponse;
-import com.efuel.response.CreditGivenResponse;
-import com.efuel.response.FuelCreditResponse;
-import com.efuel.response.NonFuelCreditResponse;
-import com.google.api.gax.rpc.ServerStream;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
-
-import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import com.efuel.model.CreditDetails;
+import com.efuel.model.CreditRequestType;
+import com.efuel.response.ApprovedResponse;
+import com.efuel.response.CreditGivenResponse;
+import com.efuel.response.FuelCreditResponse;
+import com.efuel.response.NonFuelCreditResponse;
 
 @Repository
 public interface CreditRepository extends JpaRepository<CreditDetails,Integer> {

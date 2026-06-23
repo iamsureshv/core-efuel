@@ -12,7 +12,6 @@ import com.efuel.response.MonthlyPurchaseResponse;
 import com.efuel.response.MultipleImageResponse;
 import com.efuel.response.PurchaseListResponse;
 import com.efuel.service.PurchaseService;
-import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -47,8 +46,6 @@ public class PurchaseServiceImpl implements PurchaseService {
     private final NonFuelStockRepository nonFuelStockRepository;
     private final PetrolPumpDropDownRepository petrolPumpDropDownRepository;
     private final NonFuelProductsRepository nonFuelProductsRepository;
-
-
 
     @Value("${shift.upload.path}")
     private String uploadPath;
