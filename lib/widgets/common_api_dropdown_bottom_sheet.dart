@@ -6,6 +6,7 @@ class CommonDropdownBottomSheet extends ConsumerStatefulWidget {
   final Function(String) onSelected;
   final String? initialSelectedValue;
   final bool isAddShow;
+  final bool showAddIconOnlyForProducts;
 
   const CommonDropdownBottomSheet(
       {Key? key,
@@ -13,6 +14,7 @@ class CommonDropdownBottomSheet extends ConsumerStatefulWidget {
       required this.title,
       required this.onSelected,
       required this.initialSelectedValue,
+      this.showAddIconOnlyForProducts = false,
       this.isAddShow = false})
       : super(key: key);
 
@@ -140,6 +142,17 @@ class _CommonDropdownBottomSheetState
   }
 
   Widget _buildHeader(BuildContext context, List<String> dropdownItems) {
+    final bool shouldShowEditIcon = widget.showAddIconOnlyForProducts
+        ? widget.selectedType == "product_name" && dropdownItems.isNotEmpty
+        : ["product_type", "product_category", "product_name"]
+                .contains(widget.selectedType) &&
+            dropdownItems.isNotEmpty;
+
+    final bool shouldShowAddIcon = widget.showAddIconOnlyForProducts
+        ? widget.selectedType == "product_name"
+        : ["product_type", "product_category", "product_name"]
+            .contains(widget.selectedType);
+
     return Row(
       children: [
         Expanded(
@@ -158,18 +171,16 @@ class _CommonDropdownBottomSheetState
         if (widget.isAddShow && !showEdit)
           Row(
             children: [
-              // if (["product_type", "product_category", "product_name"]
-              //     .contains(widget.selectedType))
-              if (["product_type", "product_category", "product_name"]
-                      .contains(widget.selectedType) &&
-                  dropdownItems.isNotEmpty)
+              if (shouldShowEditIcon)
                 IconButton(
-                  icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG,
-                      height: 18, color: Constant.BLACK_PRIMARY),
+                  icon: SvgPicture.asset(
+                    ImageAndSvgUtils.EDIT_SVG,
+                    height: 18,
+                    color: Constant.BLACK_PRIMARY,
+                  ),
                   onPressed: () => setState(() => showEdit = true),
                 ),
-              if (["product_type", "product_category", "product_name"]
-                  .contains(widget.selectedType))
+              if (shouldShowAddIcon)
                 IconButton(
                   icon: SvgPicture.asset(
                     "assets/svgs/add_plus.svg",
@@ -178,10 +189,54 @@ class _CommonDropdownBottomSheetState
                   onPressed: _handleAddNewItem,
                 ),
             ],
-          )
+          ),
       ],
     );
   }
+
+  // Widget _buildHeader(BuildContext context, List<String> dropdownItems) {
+  //   return Row(
+  //     children: [
+  //       Expanded(
+  //         child: Text(
+  //           showEdit
+  //               ? "Edit ${widget.title.replaceAll('*', '').trim()}"
+  //               : widget.title.replaceAll('*', '').trim(),
+  //           style: AppStyles.customTextStyle(
+  //             context,
+  //             Constant.BLACK_PRIMARY,
+  //             FontWeight.w700,
+  //             Constant.CONTAINER_SIZE_22,
+  //           ),
+  //         ),
+  //       ),
+  //       if (widget.isAddShow && !showEdit)
+  //         Row(
+  //           children: [
+  //             // if (["product_type", "product_category", "product_name"]
+  //             //     .contains(widget.selectedType))
+  //             if (["product_type", "product_category", "product_name"]
+  //                     .contains(widget.selectedType) &&
+  //                 dropdownItems.isNotEmpty)
+  //               IconButton(
+  //                 icon: SvgPicture.asset(ImageAndSvgUtils.EDIT_SVG,
+  //                     height: 18, color: Constant.BLACK_PRIMARY),
+  //                 onPressed: () => setState(() => showEdit = true),
+  //               ),
+  //             if (["product_type", "product_category", "product_name"]
+  //                 .contains(widget.selectedType))
+  //               IconButton(
+  //                 icon: SvgPicture.asset(
+  //                   "assets/svgs/add_plus.svg",
+  //                   height: 20,
+  //                 ),
+  //                 onPressed: _handleAddNewItem,
+  //               ),
+  //           ],
+  //         )
+  //     ],
+  //   );
+  // }
 
   Widget _buildSearchField(BuildContext context) {
     String cleanedTitle = widget.title.replaceAll('*', '').trim();

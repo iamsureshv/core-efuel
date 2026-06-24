@@ -514,6 +514,8 @@ class AddStockLevelBottomSheetState
                       title: label,
                       initialSelectedValue: selectedValue,
                       onSelected: onSelected,
+                      isAddShow: true,
+                      showAddIconOnlyForProducts: true,
                     ),
                   );
                 },
