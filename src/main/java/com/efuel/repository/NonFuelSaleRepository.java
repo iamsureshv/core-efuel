@@ -45,21 +45,9 @@ public interface NonFuelSaleRepository extends JpaRepository<NonFuelSale, Intege
 	List<NonFuelSale> findByPumpAndSoldDateRange(@Param("pumpId") Integer pumpId, @Param("start") String start,
 			@Param("end") String end);
 
-//	@Query("SELECT new com.efuel.input.NonFuelSaleDto(n.productCategory, n.productType, n.productName, n.paymentType, n.soldDate, n.uomQty as quantity, n.total) "
-//			+ "FROM NonFuelSale n WHERE n.petrolPumpId = :petrolPumpId "
-////			+ "AND n.soldDate BETWEEN :startDate AND :endDate")
-//+"	AND to_timestamp(n.soldDate, 'DD-MM-YYYY HH24:MI') "
-// +"   BETWEEN to_timestamp(:startDate, 'DD-MM-YYYY') "
-//  +"      AND to_timestamp(:endDate, 'DD-MM-YYYY')")
-//	
 	@Query("SELECT new com.efuel.input.NonFuelSaleDto(" +
-		       "n.productCategory, " +
-		       "n.productType, " +
-		       "n.productName, " +
-		       "n.paymentType, " +
-		       "n.total, " +        // match constructor order
-		       "n.soldDate, " +
-		       "n.uomQty) " +
+		       "n.productCategory, n.productType, n.productName, n.paymentType, " +
+		       "n.total, n.soldDate, n.uomQty) " +
 		       "FROM NonFuelSale n " +
 		       "WHERE n.petrolPumpId = :petrolPumpId " +
 		       "AND to_timestamp(n.soldDate, 'DD-MM-YYYY HH24:MI') " +

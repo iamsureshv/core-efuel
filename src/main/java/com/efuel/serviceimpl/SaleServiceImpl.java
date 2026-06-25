@@ -152,9 +152,16 @@ public class SaleServiceImpl implements SaleService {
 				// openingBalance and closingBalance will remain 0.0
 			}
 
-			// Non fuel sale data
-			Map<String, Object> revenueData = calculateNonFuelRevenue(petrolPumpId, now, startOfToday, startOfWeek,
-					startOfMonth, todayStats, weekStats, monthStats, openingBalance);
+			// Prepare response
+			Map<String, Object> revenueData = new LinkedHashMap<>();
+			revenueData.put("todayOpeningBalance", openingBalance);
+			revenueData.put("today", todayStats);
+			revenueData.put("week", weekStats);
+			revenueData.put("month", monthStats);
+			
+//			// Non fuel sale data
+//			Map<String, Object> revenueData = calculateNonFuelRevenue(petrolPumpId, now, startOfToday, startOfWeek,
+//					startOfMonth, todayStats, weekStats, monthStats, openingBalance);
 
 			return Map.of(EfuelConstants.MESSAGE, "Fuel revenue details", "revenue", revenueData, EfuelConstants.STATUS,
 					EfuelConstants.STATUS_SUCCESS);
@@ -165,6 +172,7 @@ public class SaleServiceImpl implements SaleService {
 	}
 
 	/**
+	 *  Non fuel sale data
 	 * @param petrolPumpId
 	 * @param now
 	 * @param startOfToday
@@ -225,17 +233,51 @@ public class SaleServiceImpl implements SaleService {
 		Map<String, Object> nonFuelSaleThisMonthMap = new HashMap<>();
 		nonFuelSaleThisMonthMap.put("total_volume", totalQuantityOfNonFuelSaleThisMonth);
 		nonFuelSaleThisMonthMap.put("total_revenue", totalAmountOfNonFuelSaleThisMonth);
+		//Sum the today revenue
+		double combinedTodayVolume =
+		        ((Double) todayStats.get("total_volume")) +
+		        ((Double) nonFuelSaleTodayMap.get("total_volume"));
 
+		double combinedTodayRevenue =
+		        ((Double) todayStats.get("total_revenue")) +
+		        ((Double) nonFuelSaleTodayMap.get("total_revenue"));
+		
+		Map<String, Object> combinedTodayMap = new HashMap<>();
+		combinedTodayMap.put("total_volume", combinedTodayVolume);
+		combinedTodayMap.put("total_revenue", combinedTodayRevenue);
+		
+		//Sum the week revenue
+		double combinedWeekVolume =
+		        ((Double) weekStats.get("total_volume")) +
+		        ((Double) nonFuelSaleThisWeekMap.get("total_volume"));
+
+		double combinedWeekRevenue =
+		        ((Double) weekStats.get("total_revenue")) +
+		        ((Double) nonFuelSaleThisWeekMap.get("total_revenue"));
+		
+		Map<String, Object> combinedWeekMap = new HashMap<>();
+		combinedWeekMap.put("total_volume", combinedWeekVolume);
+		combinedWeekMap.put("total_revenue", combinedWeekRevenue);
+		
+		//Sum the month revenue
+		double combinedMonthVolume =
+		        ((Double) monthStats.get("total_volume")) +
+		        ((Double) nonFuelSaleThisMonthMap.get("total_volume"));
+
+		double combinedMonthRevenue =
+		        ((Double) monthStats.get("total_revenue")) +
+		        ((Double) nonFuelSaleThisMonthMap.get("total_revenue"));
+		
+		Map<String, Object> combinedMonthMap = new HashMap<>();
+		combinedMonthMap.put("total_volume", combinedMonthVolume);
+		combinedMonthMap.put("total_revenue", combinedMonthRevenue);
+		
 		// Prepare response
 		Map<String, Object> revenueData = new LinkedHashMap<>();
-		revenueData.put("fuelTodayOpeningBalance", openingBalance);
-		revenueData.put("fuelSaleToday", todayStats);
-		revenueData.put("fuelSaleThisWeek", weekStats);
-		revenueData.put("fuelSaleThismonth", monthStats);
-
-		revenueData.put("nonFuelSaleToday", nonFuelSaleTodayMap);
-		revenueData.put("nonFuelSaleThisWeek", nonFuelSaleThisWeekMap);
-		revenueData.put("nonFuelSaleThisMonth", nonFuelSaleThisMonthMap);
+		revenueData.put("todayOpeningBalance", openingBalance);
+		revenueData.put("today", combinedTodayMap);
+		revenueData.put("week", combinedWeekMap);
+		revenueData.put("month", combinedMonthMap);
 		return revenueData;
 	}
 

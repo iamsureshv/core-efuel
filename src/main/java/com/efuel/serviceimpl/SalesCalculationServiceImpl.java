@@ -1492,20 +1492,30 @@ public class SalesCalculationServiceImpl implements SaleCalculationService {
 			summaryReportResponse.setAdvanceSalary(advanceSalary != null ? advanceSalary : 0.0);
 
 			// ---- Payments ---- (Only cash considered as credit payment received--old. Now
-			// calculate all type of payment and showcase)
 			List<Object[]> payments = paymentRepository.getSaleApprovedPaymentsByDate(date, petrolPumpId);
+			
 			Map<String, Double> paymentsReceived = new HashMap<>();
 			double totalPaymentReceivedByDifferentMode = 0;
+			double paymentsReceivedInCash = 0;
+			double paymentsReceivedInOtherModes = 0;
+			
 			if (payments != null) {
 				for (Object[] row : payments) {
 
 					String paymentType = (String) row[0];
 					Double amount = row[1] != null ? ((Number) row[1]).doubleValue() : 0.0;
+					if(paymentType!=null && EfuelConstants.CASH.equalsIgnoreCase(paymentType)) {
+						paymentsReceivedInCash=+amount;
+					}else {
+						paymentsReceivedInOtherModes=+amount;
+					}
 
 					paymentsReceived.merge(paymentType, amount, Double::sum);
 				}
 			}
-			summaryReportResponse.setCreditPaymentReceived(paymentsReceived);
+			summaryReportResponse.setCreditPaymentReceivedByCash(paymentsReceivedInCash);
+			summaryReportResponse.setCreditPaymentReceivedByOtherModes(paymentsReceivedInOtherModes);
+			
 			// sum all values in the map
 			totalPaymentReceivedByDifferentMode = paymentsReceived.values().stream().mapToDouble(Double::doubleValue)
 					.sum();

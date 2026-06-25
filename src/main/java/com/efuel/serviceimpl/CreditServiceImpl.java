@@ -1,6 +1,5 @@
 package com.efuel.serviceimpl;
 
-import com.amazonaws.services.applicationdiscovery.model.ResourceNotFoundException;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.exceptions.EfuelException;
 import com.efuel.helper.NotificationRequestNew;
@@ -28,10 +27,11 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.*;
-import java.sql.Timestamp;
 import java.text.DecimalFormat;
 import java.text.ParseException;
 import java.time.LocalDate;
@@ -39,7 +39,6 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -71,7 +70,6 @@ public class CreditServiceImpl implements CreditService {
 	private final FuelStockLogRepository fuelStockLogRepository;
 	private final FuelDetailsTableRepository fuelDetailsTableRepository;
 	private final NonFuelProductsRepository nonFuelProductsRepository;
-//	private final PetrolPumpRepository petrolPumpRepository;
 
 	@Value("${shift.upload.path}")
 	private String uploadPath;
@@ -211,7 +209,7 @@ public class CreditServiceImpl implements CreditService {
 
 		catch (Exception e) {
 			log.error("Error in initiateCreditForFuel: {}", e.getMessage(), e);
-			throw e; 
+			throw e;
 		}
 	}
 
@@ -779,7 +777,7 @@ public class CreditServiceImpl implements CreditService {
 		}
 
 		return responseMap;
-	}  
+	}
 
 	@Override
 	@Transactional(rollbackOn = Exception.class)
@@ -930,7 +928,7 @@ public class CreditServiceImpl implements CreditService {
 
 		List<CreditDetails> creditDetailsList = creditRepository.findByCustomerId(customerId);
 		if (creditDetailsList.isEmpty()) {
-			throw new ResourceNotFoundException(EfuelConstants.CREDIT_REQUEST_NOT_FOUND + customerId);
+			throw new EfuelException(EfuelConstants.CREDIT_REQUEST_NOT_FOUND + customerId);
 		}
 
 		List<Integer> pendingCreditIds = new ArrayList<>();
@@ -944,7 +942,7 @@ public class CreditServiceImpl implements CreditService {
 
 			CreditDetails creditDetails = creditDetailsList.stream()
 					.filter(cd -> cd.getId().equals(creditCompleteInput.getCreditId())).findFirst()
-					.orElseThrow(() -> new ResourceNotFoundException(
+					.orElseThrow(() -> new EfuelException(
 							"Approved Credit request not found for creditId: " + creditCompleteInput.getCreditId()));
 
 			if (!EfuelConstants.APPROVED.equalsIgnoreCase(creditDetails.getStatus())
@@ -995,8 +993,7 @@ public class CreditServiceImpl implements CreditService {
 			if (creditDetails.getCreditRequestType() == CreditRequestType.FUEL) {
 				if (creditCompleteInput.getRequestedLitres() != null) {
 					VehicleDetails vehicleDetails = vehicleRepository
-							.findById(creditDetails.getVehicleDetails().getId())
-							.orElseThrow(() -> new ResourceNotFoundException(
+							.findById(creditDetails.getVehicleDetails().getId()).orElseThrow(() -> new EfuelException(
 									"Vehicle not found for ID: " + creditDetails.getVehicleDetails().getId()));
 
 					String fuelType = vehicleDetails.getFuelType().toString();
@@ -1005,13 +1002,13 @@ public class CreditServiceImpl implements CreditService {
 							.findByPetrolPumpIdAndFuelType(creditDetails.getPetrolPumpId(), fuelType);
 
 					if (fuelStocks.isEmpty()) {
-						throw new ResourceNotFoundException("Fuel stock not found for petrolPumpId: "
+						throw new EfuelException("Fuel stock not found for petrolPumpId: "
 								+ creditDetails.getPetrolPumpId() + " and fuelType: " + fuelType);
 					}
 					double totalAvailableStock = 0.0;
 					for (FuelStock fuelStock : fuelStocks) {
 						FuelStockLog fuelStockLog = fuelStockLogRepository.findByFuelStockId(fuelStock.getId())
-								.orElseThrow(() -> new ResourceNotFoundException(
+								.orElseThrow(() -> new EfuelException(
 										"Fuel stock log not found for fuelStockId: " + fuelStock.getId()));
 
 						totalAvailableStock += fuelStockLog.getCurrentStock();
@@ -1067,8 +1064,8 @@ public class CreditServiceImpl implements CreditService {
 				}
 
 				if (creditCompleteInput.getTotalAmount() != null) {
-					Customer customer = customerRepository.findById(customerId).orElseThrow(
-							() -> new ResourceNotFoundException("Customer not found for ID: " + customerId));
+					Customer customer = customerRepository.findById(customerId)
+							.orElseThrow(() -> new EfuelException("Customer not found for ID: " + customerId));
 
 					double currentDue = customer.getDueAmount() != null ? customer.getDueAmount() : 0.0;
 					customer.setDueAmount(currentDue + creditCompleteInput.getTotalAmount());
@@ -1083,22 +1080,21 @@ public class CreditServiceImpl implements CreditService {
 
 			CreditDetails saveCreditDetails = creditRepository.save(creditDetails);
 
-			CreditDetails credit = creditRepository.findById(saveCreditDetails.getId())
-					.orElseThrow(() -> new ResourceNotFoundException(
-							"Credit not found after save for ID: " + saveCreditDetails.getId()));
+			CreditDetails credit = creditRepository.findById(saveCreditDetails.getId()).orElseThrow(
+					() -> new EfuelException("Credit not found after save for ID: " + saveCreditDetails.getId()));
 			String creditType = credit.getCreditRequestType().toString();
 
 			if (creditType.equalsIgnoreCase("NON_FUEL")) {
 				ProductDetails productDetails = productRepository.findById(credit.getProductDetails().getId())
-						.orElseThrow(() -> new ResourceNotFoundException(
+						.orElseThrow(() -> new EfuelException(
 								"Product not found for ID: " + credit.getProductDetails().getId()));
 				Optional<NonFuelStock> nonFuelStocks = nonFuelStockRepository
 						.findByProductCategoryAndProductTypeAndProductNameAndPetrolPumpId(
 								productDetails.getProductCategory(), productDetails.getProductType(),
 								productDetails.getProductName(), credit.getPetrolPumpId());
 				if (nonFuelStocks.isEmpty()) {
-					throw new ResourceNotFoundException("Non-Fuel stock not found for product: "
-							+ productDetails.getProductName() + " at petrolPumpId: " + credit.getPetrolPumpId());
+					throw new EfuelException("Non-Fuel stock not found for product: " + productDetails.getProductName()
+							+ " at petrolPumpId: " + credit.getPetrolPumpId());
 				}
 				NonFuelStock nonFuelStock = nonFuelStocks.get();
 				if (creditCompleteInput.getGivenQuantity() != null) {
@@ -1307,14 +1303,14 @@ public class CreditServiceImpl implements CreditService {
 		log.info("Fetched {} credit details from DB", creditDetailsList.size());
 
 		if (creditDetailsList.isEmpty()) {
-			throw new ResourceNotFoundException("Non-fuel credit details not found for customerId: " + customerId);
+			throw new EfuelException("Non-fuel credit details not found for customerId: " + customerId);
 		}
 		if (creditIds != null && !creditIds.isEmpty()) {
 			creditDetailsList = creditDetailsList.stream().filter(credit -> creditIds.contains(credit.getId()))
 					.toList();
 
 			if (creditDetailsList.isEmpty()) {
-				throw new ResourceNotFoundException("No matching credit details found for the provided creditIds.");
+				throw new EfuelException("No matching credit details found for the provided creditIds.");
 			}
 		}
 
@@ -1486,7 +1482,7 @@ public class CreditServiceImpl implements CreditService {
 			throw new RuntimeException("Some credit IDs do not belong to the specified customer.");
 		}
 		if (creditDetailsList.isEmpty() || creditDetailsList.size() != ids.size()) {
-			throw new ResourceNotFoundException("Some credit IDs do not exist.");
+			throw new EfuelException("Some credit IDs do not exist.");
 		}
 		creditRepository.deleteAll(creditDetailsList);
 		log.info("Successfully deleted credit details for customerId: {}", customerId);
@@ -1571,9 +1567,7 @@ public class CreditServiceImpl implements CreditService {
 		// Filter APPROVED only
 		creditDetailsList = creditDetailsList.stream()
 				.filter(cd -> EfuelConstants.APPROVED.equalsIgnoreCase(cd.getStatus())).collect(Collectors.toList());
-		System.out.println("After APPROVED Filter: " + creditDetailsList.size());
 
-//         Filter by user if provided
 		if (userId != null) {
 			String userFullName = user.getFullName();
 			creditDetailsList = creditDetailsList.stream()
@@ -1721,7 +1715,7 @@ public class CreditServiceImpl implements CreditService {
 
 			CreditDetails creditDetails = creditRepository
 					.findByIdAndCustomer_IdAndPetrolPumpId(creditId, customerId, creditUpdateInput.getPetrolPumpId())
-					.orElseThrow(() -> new ResourceNotFoundException(
+					.orElseThrow(() -> new EfuelException(
 							"Credit not found for the provided credit ID, customer ID, and petrol pump ID."));
 
 			if (!EfuelConstants.PENDING.equalsIgnoreCase(creditDetails.getStatus())) {
@@ -1793,7 +1787,7 @@ public class CreditServiceImpl implements CreditService {
 
 			CreditAmount existingCreditAmount = pumpIdToCreditAmount.get(pumpId);
 			if (existingCreditAmount == null) {
-				throw new ResourceNotFoundException(
+				throw new EfuelException(
 						"CreditAmount not found for customerId: " + customerId + " and petrolPumpId: " + pumpId);
 			}
 
@@ -1831,7 +1825,7 @@ public class CreditServiceImpl implements CreditService {
 				}
 
 				CreditDetails creditDetails = creditRepository.findByIdAndCustomerId(creditId, customerId)
-						.orElseThrow(() -> new ResourceNotFoundException(
+						.orElseThrow(() -> new EfuelException(
 								"Credit not found for ID: " + creditId + ", Customer ID: " + customerId));
 
 				if (!EfuelConstants.PENDING.equalsIgnoreCase(creditDetails.getStatus())) {
@@ -1877,7 +1871,7 @@ public class CreditServiceImpl implements CreditService {
 
 			CreditAmount creditAmount = creditAmountRepository
 					.findTopByCustomerIdAndPetrolPumpIdOrderByUpdatedDateDesc(customerId, pumpId)
-					.orElseThrow(() -> new ResourceNotFoundException("CreditAmount not found for pump ID: " + pumpId));
+					.orElseThrow(() -> new EfuelException("CreditAmount not found for pump ID: " + pumpId));
 
 			creditAmount.setTotalCreditGivenAmount(totalAmount);
 			creditAmount.setStatus(EfuelConstants.PENDING);
@@ -1907,8 +1901,6 @@ public class CreditServiceImpl implements CreditService {
 		}
 
 		try {
-			// creditRepository.findTopByCreatedByOrderByCreatedDateDesc(user.getFullName());
-
 			AdvanceSalary advanceSalary = new AdvanceSalary();
 			advanceSalary.setDate(advanceSalaryInput.getRequestedDate());
 			advanceSalary.setStatus(EfuelConstants.PENDING);
@@ -1929,10 +1921,7 @@ public class CreditServiceImpl implements CreditService {
 
 	public void sendAdvanceSalaryNotificationToAdmins(User requester, Integer petrolPumpId, String purpose,
 			Double requestedAmount, LocalDateTime requestedDate) {
-//        List<User> adminUsers = userRepository.findAdminsByPetrolPumpId(petrolPumpId);
 		List<UserResponseDTO> adminUsers = userService.getUsersByPumpAndRole(petrolPumpId, 3);
-		// List<User> adminUsers =
-		// userRepository.findAllAdminByPetrolPumpIds(Set.of(petrolPumpId));
 
 		if (CollectionUtils.isEmpty(adminUsers)) {
 			log.warn("No Admin users found. Notification not sent.");
@@ -2042,7 +2031,7 @@ public class CreditServiceImpl implements CreditService {
 		}
 
 		if (creditDetailsList.isEmpty()) {
-			throw new ResourceNotFoundException("No data found for the given criteria.");
+			throw new EfuelException("No data found for the given criteria.");
 		}
 		creditDetailsList.sort(
 				Comparator.comparing(CreditDetails::getCreatedDate, Comparator.nullsLast(Comparator.reverseOrder())));
@@ -2057,7 +2046,6 @@ public class CreditServiceImpl implements CreditService {
 			keyMap.put(EfuelConstants.CREATED_BY, cd.getCreatedBy() != null ? cd.getCreatedBy() : "Unknown Creator");
 			keyMap.put(EfuelConstants.COMPANY_NAME,
 					cd.getCustomer() != null ? cd.getCustomer().getCompanyName() : "Unknown Company");
-//                    keyMap.put(EfuelConstants.REJECTED_REMARK,cd.getGivenRemarks())
 
 			AtomicReference<String> assignedToName = new AtomicReference<>("Not Assigned");
 			if (cd.getAssignedToUserId() != null) {
@@ -2173,8 +2161,8 @@ public class CreditServiceImpl implements CreditService {
 
 	@Override
 	public List<Map<String, Object>> getAdvanceSalary(Integer requestId) {
-		AdvanceSalary advanceSalary = advanceSalaryRepository.findById(requestId).orElseThrow(
-				() -> new ResourceNotFoundException("No advance salary found for the requested ID: " + requestId));
+		AdvanceSalary advanceSalary = advanceSalaryRepository.findById(requestId)
+				.orElseThrow(() -> new EfuelException("No advance salary found for the requested ID: " + requestId));
 		Map<String, Object> salaryDetails = new LinkedHashMap<>();
 		salaryDetails.put(EfuelConstants.REQUESTED_BY, advanceSalary.getUser().getFullName());
 		salaryDetails.put(EfuelConstants.REQUESTED_AMOUNT, advanceSalary.getRequestedAmount());
@@ -2191,14 +2179,14 @@ public class CreditServiceImpl implements CreditService {
 	@Override
 	public Map<String, Object> updateAdvanceSalaryStatus(Integer requestId, Boolean isApproved, Double approvedAmount,
 			String remarks, Integer approverUserId) {
-		AdvanceSalary advanceSalary = advanceSalaryRepository.findById(requestId).orElseThrow(
-				() -> new ResourceNotFoundException("No advance salary found for the requested ID: " + requestId));
+		AdvanceSalary advanceSalary = advanceSalaryRepository.findById(requestId)
+				.orElseThrow(() -> new EfuelException("No advance salary found for the requested ID: " + requestId));
 
 		User approver = userRepository.findById(approverUserId)
-				.orElseThrow(() -> new ResourceNotFoundException("Approver not found with ID: " + approverUserId));
+				.orElseThrow(() -> new EfuelException("Approver not found with ID: " + approverUserId));
 
 		User requestor = userRepository.findById(requestId)
-				.orElseThrow(() -> new ResourceNotFoundException("Requester Id not found with ID: " + requestId));
+				.orElseThrow(() -> new EfuelException("Requester Id not found with ID: " + requestId));
 
 		if (approver.getRole() == null || approver.getRole().getId() != 3) {
 			throw new IllegalArgumentException("Only admins are allowed to approve advance salary requests.");
@@ -2276,8 +2264,8 @@ public class CreditServiceImpl implements CreditService {
 
 	@Override
 	public void deleteAdvanceSalary(Integer advanceSalaryId) {
-		AdvanceSalary advanceSalary = advanceSalaryRepository.findById(advanceSalaryId).orElseThrow(
-				() -> new ResourceNotFoundException("No advance salary found with ID: " + advanceSalaryId));
+		AdvanceSalary advanceSalary = advanceSalaryRepository.findById(advanceSalaryId)
+				.orElseThrow(() -> new EfuelException("No advance salary found with ID: " + advanceSalaryId));
 		if (!EfuelConstants.PENDING.equalsIgnoreCase(advanceSalary.getStatus())) {
 			throw new IllegalStateException("Advance salary can only be deleted if it is in 'Pending' status.");
 		}
@@ -2287,8 +2275,8 @@ public class CreditServiceImpl implements CreditService {
 
 	@Override
 	public Map<String, Object> updateAdvanceSalary(Integer advanceSalaryId, AdvanceSalaryInput input) {
-		AdvanceSalary advanceSalary = advanceSalaryRepository.findById(advanceSalaryId).orElseThrow(
-				() -> new ResourceNotFoundException("No advance salary found with ID: " + advanceSalaryId));
+		AdvanceSalary advanceSalary = advanceSalaryRepository.findById(advanceSalaryId)
+				.orElseThrow(() -> new EfuelException("No advance salary found with ID: " + advanceSalaryId));
 		if (!EfuelConstants.PENDING.equalsIgnoreCase(advanceSalary.getStatus())) {
 			throw new IllegalArgumentException("Advance salary can only be updated when the status is 'Pending'.");
 		}
@@ -2320,7 +2308,7 @@ public class CreditServiceImpl implements CreditService {
 				.collect(Collectors.toList());
 
 		if (creditDetailsList.isEmpty()) {
-			throw new ResourceNotFoundException("No rejected credit details found for the provided criteria.");
+			throw new EfuelException("No rejected credit details found for the provided criteria.");
 		}
 		Set<String> uniqueRemarks = creditDetailsList.stream().map(CreditDetails::getRemarks).filter(Objects::nonNull)
 				.collect(Collectors.toSet());
@@ -2333,16 +2321,16 @@ public class CreditServiceImpl implements CreditService {
 			throw new IllegalArgumentException(EfuelConstants.ADVANCE_SALARY_ID_MANDATORY);
 		}
 
-		AdvanceSalary advanceSalary = advanceSalaryRepository.findById(advanceSalaryId).orElseThrow(
-				() -> new ResourceNotFoundException(EfuelConstants.ADVANCE_SALARY_NOT_FOUND + advanceSalaryId));
+		AdvanceSalary advanceSalary = advanceSalaryRepository.findById(advanceSalaryId)
+				.orElseThrow(() -> new EfuelException(EfuelConstants.ADVANCE_SALARY_NOT_FOUND + advanceSalaryId));
 
 		if (!EfuelConstants.REJECTED.equalsIgnoreCase(advanceSalary.getStatus())) {
-			throw new ResourceNotFoundException(EfuelConstants.ADVANCE_SALARY_NOT_REJECTED + advanceSalaryId);
+			throw new EfuelException(EfuelConstants.ADVANCE_SALARY_NOT_REJECTED + advanceSalaryId);
 		}
 
 		String remarks = advanceSalary.getRemarks();
 		if (remarks == null || remarks.trim().isEmpty()) {
-			throw new ResourceNotFoundException("No rejected remarks found for advance salary ID: " + advanceSalaryId);
+			throw new EfuelException("No rejected remarks found for advance salary ID: " + advanceSalaryId);
 		}
 
 		return remarks;
@@ -2496,20 +2484,15 @@ public class CreditServiceImpl implements CreditService {
 			List<CreditPaymentResponse> creditPaymentResponses = paymentRepository.getApprovedPaymentsByDate(dateFormat,
 					petrolPumpId);
 			List<AdvanceSalary> advanceSalary = advanceSalaryRepository.findByCreatedDate(formattedDate, petrolPumpId);
-			System.err.println("Advance salary: " + advanceSalary);
 			List<CreditGivenResponse> creditGivenResponses = creditRepository.findCreditGivenByPumpAndDate(petrolPumpId,
 					creditGivenFormat);
-			System.err.println("CreditGivenResponse" + creditGivenResponses);
 			for (CreditGivenResponse response : creditGivenResponses) {
-				System.out.println(response.getCustomerId());
 				List<FuelCreditResponse> fuelCreditResponses = creditRepository
 						.getFuelCreditDetails(response.getCustomerId(), petrolPumpId, formattedDate);
 				List<NonFuelCreditResponse> nonFuelCreditResponses = creditRepository
 						.getNonFuelCreditDetails(response.getCustomerId(), petrolPumpId, formattedDate);
 				response.setFUEL(fuelCreditResponses);
 				response.setNon_Fuel(nonFuelCreditResponses);
-				System.err.println(fuelCreditResponses);
-				System.err.println(nonFuelCreditResponses);
 				double totalFuelCreditAmount = fuelCreditResponses.stream()
 						.mapToDouble(FuelCreditResponse::getCreditAmount).sum();
 				double totalNonFuelCreditAmount = nonFuelCreditResponses.stream()
@@ -2523,8 +2506,6 @@ public class CreditServiceImpl implements CreditService {
 				advanceSalaryResponses.add(new AdvanceSalaryResponse(null, salary.getUser().getFullName(), null, null,
 						salary.getApprovedAmount(), salary.getApprovedAmount(), null, null, null, null));
 			}
-
-			System.err.println("Advance salary response:" + advanceSalaryResponses.get(0));
 
 			CreditCalculationResponse response = new CreditCalculationResponse(creditPaymentResponses,
 					creditGivenResponses, advanceSalaryResponses);
@@ -2846,20 +2827,11 @@ public class CreditServiceImpl implements CreditService {
 				Double givenLitres = Double.valueOf(formatter.formatCellValue(row.getCell(4)));
 				Double price = Double.valueOf(formatter.formatCellValue(row.getCell(5)));
 
-				// ✅ Parse dates from Excel (dd-MM-yyyy)
-//                LocalDateTime createdDate = LocalDateTime.parse(formatter.formatCellValue(row.getCell(0)), dateFormatter);
-//                LocalDateTime approvedDate = LocalDateTime.parse(formatter.formatCellValue(row.getCell(0)), dateFormatter);
-
 				LocalDate completedDate = null;
 				String completedStr = formatter.formatCellValue(row.getCell(0));
 				if (completedStr != null && !completedStr.isEmpty()) {
 					completedDate = LocalDate.parse(completedStr, dateFormatter);
 				}
-
-//				System.err.println("Row " + (i + 1) + " values: " + formatter.formatCellValue(row.getCell(0)) + " | "
-//						+ formatter.formatCellValue(row.getCell(1)) + " | " + formatter.formatCellValue(row.getCell(2))
-//						+ " | " + formatter.formatCellValue(row.getCell(3)) + " | "
-//						+ formatter.formatCellValue(row.getCell(4)));
 
 				Customer customer = customerRepository.findByPhoneNumberANDPetrolPumpId(customerMobile, petrolPumpId)
 						.orElseThrow(() -> new RuntimeException("Customer not found: " + customerMobile));
@@ -2941,10 +2913,6 @@ public class CreditServiceImpl implements CreditService {
 				String productName = formatter.formatCellValue(row.getCell(4)).trim();
 				Double givenQuantity = Double.valueOf(formatter.formatCellValue(row.getCell(5)));
 				Double price = Double.valueOf(formatter.formatCellValue(row.getCell(6)));
-
-				// ✅ Parse dates from Excel (dd-MM-yyyy)
-//                LocalDateTime createdDate =  LocalDateTime.parse(formatter.formatCellValue(row.getCell(0)), dateFormatter);
-//                LocalDateTime approvedDate = LocalDateTime.parse(formatter.formatCellValue(row.getCell(0)), dateFormatter);
 
 				LocalDate completedDate = null;
 				String completedStr = formatter.formatCellValue(row.getCell(0));

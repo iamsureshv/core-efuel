@@ -31,8 +31,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
-import com.amazonaws.services.applicationdiscovery.model.ResourceNotFoundException;
 import com.efuel.constants.EfuelConstants;
 import com.efuel.exceptions.EfuelException;
 import com.efuel.input.AdvanceSalaryInput;
@@ -183,7 +183,7 @@ public class CreditController {
 			return ResponseEntity.ok(creditDetails);
 		} catch (IllegalArgumentException e) {
 			return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
-		} catch (ResourceNotFoundException e) {
+		} catch (ResponseStatusException e) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)
 					.body(Collections.singletonMap(EfuelConstants.ERROR, EfuelConstants.NO_DATA_FOUND));
 		} catch (RuntimeException e) {
@@ -201,7 +201,6 @@ public class CreditController {
 			@RequestParam(required = false) String remarks, @RequestParam boolean approve,
 			@RequestParam Integer approverId) {
 		try {
-			System.err.println("enter into approve credit");
 			// For rejection → remarks mandatory
 			if (!approve && (remarks == null || remarks.trim().isEmpty())) {
 				throw new EfuelException("Remarks are mandatory for rejection.");
@@ -236,7 +235,7 @@ public class CreditController {
 			response.put(EfuelConstants.MESSAGE, EfuelConstants.CREDIT_DETAILS_DELETED);
 			return ResponseEntity.ok(response);
 
-		} catch (ResourceNotFoundException e) {
+		} catch (ResponseStatusException e) {
 			log.error("Resource not found: {}", e.getMessage());
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)
 					.body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
@@ -313,7 +312,7 @@ public class CreditController {
 			log.error("Bad request: {}", e.getMessage());
 			return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR,
 					e.getMessage() != null ? e.getMessage() : "Invalid request parameters."));
-		} catch (ResourceNotFoundException e) {
+		} catch (ResponseStatusException e) {
 			log.warn("No data found for given criteria.");
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)
 					.body(Collections.singletonMap(EfuelConstants.ERROR, EfuelConstants.NO_DATA_FOUND));
@@ -387,7 +386,7 @@ public class CreditController {
 					remarks);
 			return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, response));
 
-		} catch (ResourceNotFoundException e) {
+		} catch (ResponseStatusException e) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)
 					.body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
 		} catch (IllegalArgumentException e) {
@@ -415,7 +414,7 @@ public class CreditController {
 			} else {
 				throw new IllegalArgumentException(EfuelConstants.PROVIDE);
 			}
-		} catch (ResourceNotFoundException e) {
+		} catch (ResponseStatusException e) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)
 					.body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
 		} catch (IllegalStateException | IllegalArgumentException e) {
@@ -435,7 +434,7 @@ public class CreditController {
 			List<CreditCompletedDetailResponse> response = creditService.fetchApprovedFuelCreditDetails(customerId,
 					creditIds);
 			return ResponseEntity.ok(response);
-		} catch (ResourceNotFoundException e) {
+		} catch (ResponseStatusException e) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)
 					.body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
 		} catch (Exception e) {
@@ -451,7 +450,7 @@ public class CreditController {
 			List<CreditCompleteResponseNonFuel> response = creditService.fetchApprovedNonFuelCreditDetails(customerId,
 					creditIds);
 			return ResponseEntity.ok(response);
-		} catch (ResourceNotFoundException e) {
+		} catch (ResponseStatusException e) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)
 					.body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
 		} catch (Exception e) {
@@ -476,7 +475,6 @@ public class CreditController {
 
 			List<Map<String, Object>> creditDetails = creditService.getCreditDetailsAfterApproveByUserOrCustomer(userId,
 					customerId, creditReqType, finalApprovedDate);
-			System.err.println(creditDetails);
 			if (creditDetails.isEmpty()) {
 				throw new RuntimeException("Approved credit details not found for the given criteria.");
 			}
@@ -507,7 +505,7 @@ public class CreditController {
 		try {
 			creditService.updateCreditsByCustomer(customerId, creditUpdateInputs);
 			return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.CREDIT_UPDATED));
-		} catch (ResourceNotFoundException e) {
+		} catch (ResponseStatusException e) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)
 					.body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
 		} catch (IllegalArgumentException e) {
@@ -525,7 +523,7 @@ public class CreditController {
 		try {
 			creditService.updateCreditsByCustomerForNonFuel(customerId, creditUpdateInputs);
 			return ResponseEntity.ok(Collections.singletonMap(EfuelConstants.MESSAGE, EfuelConstants.CREDIT_UPDATED));
-		} catch (ResourceNotFoundException e) {
+		} catch (ResponseStatusException e) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)
 					.body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
 		} catch (IllegalArgumentException e) {
@@ -543,7 +541,7 @@ public class CreditController {
 			Map<String, String> response = new HashMap<>();
 			response.put(EfuelConstants.MESSAGE, EfuelConstants.ADVANCE_SALARY_CREATED);
 			return ResponseEntity.ok(response);
-		} catch (ResourceNotFoundException e) {
+		} catch (ResponseStatusException e) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)
 					.body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
 		} catch (IllegalStateException | IllegalArgumentException e) {
@@ -578,7 +576,7 @@ public class CreditController {
 			return ResponseEntity.ok(response);
 		} catch (IllegalArgumentException e) {
 			return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
-		} catch (ResourceNotFoundException e) {
+		} catch (ResponseStatusException e) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)
 					.body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
 		} catch (RuntimeException e) {
@@ -594,7 +592,7 @@ public class CreditController {
 			Map<String, String> response = new HashMap<>();
 			response.put(EfuelConstants.MESSAGE, EfuelConstants.ADVANCE_SALARY_DELETE);
 			return ResponseEntity.ok(response);
-		} catch (ResourceNotFoundException e) {
+		} catch (ResponseStatusException e) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)
 					.body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
 		} catch (IllegalStateException e) {
@@ -614,7 +612,7 @@ public class CreditController {
 			return ResponseEntity.ok(response);
 		} catch (IllegalArgumentException e) {
 			return ResponseEntity.badRequest().body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
-		} catch (ResourceNotFoundException e) {
+		} catch (ResponseStatusException e) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)
 					.body(Collections.singletonMap(EfuelConstants.ERROR, e.getMessage()));
 		} catch (RuntimeException e) {

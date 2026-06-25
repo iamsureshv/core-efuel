@@ -181,18 +181,18 @@ public interface NozzleReadingRepository extends JpaRepository<NozzleReading, In
 	List<Object[]> getAllDailySalesAmountAndNozzleIdWithDate(@Param("petrolPumpId") Integer petrolPumpId);
 
 	@Query(value = """
-			SELECT
-			    COALESCE(SUM(nr.sale_amount), 0) AS total_revenue,
-			    COALESCE(SUM(nr.sale_volume), 0) AS total_volume
-			FROM nozzle_reading nr
-			JOIN nozzle n ON nr.nozzle_id = n.id
-			JOIN dispensing_unit du ON n.dispensing_unit_id = du.id
-			WHERE du.petrol_pump_id = :petrolPumpId
-			  AND nr.date BETWEEN :startDate AND :endDate
+			 SELECT ROUND(COALESCE(SUM(nr.sale_amount), 0)::numeric, 2) AS sale_amount,
+				ROUND(COALESCE(SUM(nr.sale_volume), 0)::numeric, 2)
+			    FROM nozzle_reading nr
+			    JOIN nozzle n ON nr.nozzle_id = n.id
+			    JOIN fuel_sale fs ON nr.fuel_sale_id = fs.id
+			    WHERE fs.petrol_pump_id = :petrolPumpId
+			    AND TO_DATE(nr.date, 'DD-MM-YYYY')
+			    BETWEEN TO_DATE(:startDate, 'DD-MM-YYYY')
+			       AND TO_DATE(:endDate, 'DD-MM-YYYY')
 			""", nativeQuery = true)
 	Map<String, Object> getRevenueAndVolumeByDateRange(@Param("petrolPumpId") Integer petrolPumpId,
 			@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
-//  AND TO_TIMESTAMP(nr.date, 'DD-MM-YYYY HH24:MI') BETWEEN :startDate AND :endDate
 
 	@Query(value = """
 			    SELECT
